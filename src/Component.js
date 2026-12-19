@@ -16,21 +16,14 @@ export default class Component extends BaseComponent {
 		// Idempotent, like BaseComponent._load(): require() runs once per instance
 		if (this._requireStarted) return;
 		this._requireStarted = true;
-		const fail = (err) => {
-			console.error(`Gia: Error loading dependencies for "${this._name}".`, err);
-		};
-		let req;
+		const fail = (err) => console.error(`Gia: Error loading dependencies for "${this._name}".`, err);
 		try {
-			req = this.require();
+			const req = this.require();
+			// BaseComponent._load re-checks that the instance is still alive and catches mount() errors
+			if (typeof req?.then === "function") req.then(() => super._load(), fail);
+			else super._load();
 		} catch (err) {
 			fail(err);
-			return;
-		}
-		// BaseComponent._load re-checks that the instance is still alive and catches mount() errors
-		if (req && typeof req.then === "function") {
-			req.then(() => super._load(), fail);
-		} else {
-			super._load();
 		}
 	}
 }

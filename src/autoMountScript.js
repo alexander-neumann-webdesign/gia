@@ -1,7 +1,3 @@
-// A module <script> that loads a Gia ESM bundle directly, e.g. <script type="module"
-// src="/dist/gia.full.mjs" data-auto-mount>; the tier is checked separately
-const ESM_BUNDLE = /\/gia\.(full|mini|nano)\.mjs(?:[?#]|$)/;
-
 /**
  * True when the <script> tag that loaded this bundle carries data-auto-mount.
  * - Classic scripts (the UMD builds): document.currentScript is that tag while it runs.
@@ -14,10 +10,10 @@ export function requestedAutoMount(tier) {
 	if (typeof document === "undefined") return false;
 	const own = document.currentScript;
 	if (own) return own.hasAttribute("data-auto-mount");
+	const suffix = `/gia.${tier}.mjs`;
 	const tags = document.querySelectorAll("script[type=module][data-auto-mount][src]");
 	for (let i = 0; i < tags.length; i++) {
-		const match = ESM_BUNDLE.exec(tags[i].src);
-		if (match && match[1] === tier) return true;
+		if (tags[i].src.split(/[?#]/)[0].endsWith(suffix)) return true;
 	}
 	return false;
 }

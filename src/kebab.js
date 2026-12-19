@@ -1,17 +1,16 @@
-// camelCase key -> kebab-case, e.g. "autoPlay" -> "auto-play"
+// camelCase key -> "data-kebab-case", e.g. "autoPlay" -> "data-auto-play"
 const cache = new Map();
 
 /**
- * Converts an option or state key to its kebab-case attribute suffix, cached: keys come from a
- * component's option defaults and state, a small set that repeats for every instance.
+ * Converts a camelCase option or state key directly to its cached "data-kebab-case" attribute name.
+ * Keys come from a component's option defaults and state, a small set that repeats per instance.
  * @param {string} key
  * @returns {string}
  */
-export function kebab(key) {
+export function dataAttr(key) {
 	let name = cache.get(key);
-	if (name === undefined) {
-		name = key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-		cache.set(key, name);
+	if (!name) {
+		cache.set(key, (name = `data-${key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`));
 	}
 	return name;
 }

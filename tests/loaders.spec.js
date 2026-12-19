@@ -150,4 +150,29 @@ test.describe('Script and Style Loaders with DOM Clobbering Protection (loaders.
         const result = await promise;
         expect(result).toBe(true);
     });
+
+    test('loadScript resolves with requested globalName even when another caller started loading without one', async () => {
+        const script = document.createElement('script');
+        script.id = 'shared-lib';
+        script.setAttribute('data-src', '/vendor/shared.js');
+        document.body.appendChild(script);
+
+        const pNoGlobal = loadScript('shared-lib');
+        const pWithGlobal = loadScript('shared-lib', 'SharedLib');
+
+        window.SharedLib = { ready: true };
+        script.dispatchEvent(new window.Event('load'));
+
+        expect(await pNoGlobal).toBe(true);
+        expect(await pWithGlobal).toEqual({ ready: true });
+    });
+
+    test('loadScript rejects cleanly when data-src is empty instead of hanging', async () => {
+        const script = document.createElement('script');
+        script.id = 'empty-script';
+        script.setAttribute('data-src', '');
+        document.body.appendChild(script);
+
+        await expect(loadScript('empty-script')).rejects.toThrow("has no src or data-src");
+    });
 });

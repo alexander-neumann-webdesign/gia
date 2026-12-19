@@ -1,7 +1,6 @@
-import config from "./config.js";
+import config, { getAttrs } from "./config.js";
 import { loadComponentsIn } from "./loadComponents.js";
 import destroyInstance from "./destroyInstance.js";
-import { queryAll } from "./utils.js";
 
 /**
  * Auto-mount state shared by every Gia bundle on the page (globalThis, like the store and the
@@ -40,7 +39,7 @@ function _processAttributeChange(oldValue, el) {
 }
 
 function handleMutations(mutations) {
-    const attrName = `${config.get("attrPrefix")}-component`;
+    const [, attrName, selector] = getAttrs();
 
     // ⚡ BOLT OPTIMIZATION: Use standard for loops to avoid Array/NodeList iteration overhead
     for (let m = 0; m < mutations.length; m++) {
@@ -54,18 +53,24 @@ function handleMutations(mutations) {
         }
 
         // Handle removed nodes
-        for (let i = 0; i < mutation.removedNodes.length; i++) {
-            const node = mutation.removedNodes[i];
+        const removed = mutation.removedNodes;
+        for (let i = 0, rLen = removed.length; i < rLen; i++) {
+            const node = removed[i];
             // A node that is connected again by the time this callback runs was moved (e.g. a
             // list re-sorted with appendChild), not removed: keep its components and their state.
             // Its addedNodes record finds them already mounted and leaves them alone.
-            if (node.nodeType === Node.ELEMENT_NODE && !node.isConnected) {
+            if (node.nodeType === 1 && !node.isConnected) {
                 // ⚡ BOLT OPTIMIZATION: Destroy nested child components first in reverse DOM order
-                // (bottom-up teardown). Leaf elements, the bulk of most removals, skip the query.
-                if (node.firstElementChild !== null) {
-                    const nestedComponents = queryAll(`[${attrName}]`, node);
-                    for (let j = nestedComponents.length - 1; j >= 0; j--) {
-                        destroyInstance(nestedComponents[j]);
+                // (bottom-up teardown). Leaf elements and single-leaf-child wrappers skip querySelectorAll.
+                const child = node.firstElementChild;
+                if (child !== null) {
+                    if (child.nextElementSibling === null && child.firstElementChild === null) {
+                        destroyInstance(child);
+                    } else {
+                        const nestedComponents = node.querySelectorAll(selector);
+                        for (let j = nestedComponents.length - 1; j >= 0; j--) {
+                            destroyInstance(nestedComponents[j]);
+                        }
                     }
                 }
                 // Unconditional: the attribute may have been removed in the same batch
@@ -75,12 +80,13 @@ function handleMutations(mutations) {
 
         // Queue the added elements themselves rather than their parent, so adding one node to
         // <body> never rescans the document; text nodes are ignored.
-        for (let j = 0; j < mutation.addedNodes.length; j++) {
-            const node = mutation.addedNodes[j];
-            // ⚡ BOLT OPTIMIZATION: Filter synchronously to skip plain HTML without querySelectorAll
+        const added = mutation.addedNodes;
+        for (let j = 0, aLen = added.length; j < aLen; j++) {
+            const node = added[j];
+            // ⚡ BOLT OPTIMIZATION: Filter synchronously; leaf elements skip querySelector completely
             if (
-                node.nodeType === Node.ELEMENT_NODE &&
-                (node.hasAttribute(attrName) || node.querySelector(`[${attrName}]`))
+                node.nodeType === 1 &&
+                (node.hasAttribute(attrName) || (node.firstElementChild !== null && node.querySelector(selector) !== null))
             ) {
                 _queueRoot(node);
             }
@@ -102,10 +108,7 @@ function handleMutations(mutations) {
         }
         _roots.length = keep;
         // One batch for every root, so mounting priority applies across all of them
-        if (keep > 0) {
-            const components = typeof window !== "undefined" && window.gia ? window.gia.components : {};
-            loadComponentsIn(components, _roots);
-        }
+        if (keep > 0) loadComponentsIn(null, _roots);
         _roots.length = 0;
         _rootSet.clear();
     }
@@ -117,19 +120,18 @@ export function initObserver() {
 
     if (config.get("autoMountComponents") && !shared.observer) {
         const root = document.documentElement || document.body;
-        if (!root) return;
-        const ObserverClass =
+        const MO =
             (typeof window !== "undefined" && window.MutationObserver) ||
-            (typeof MutationObserver !== "undefined" ? MutationObserver : null);
-        if (!ObserverClass) return;
-        shared.observer = new ObserverClass(handleMutations);
+            (typeof MutationObserver !== "undefined" && MutationObserver);
+        if (!root || !MO) return;
+        shared.observer = new MO(handleMutations);
         shared.observer.observe(root, {
             childList: true,
             subtree: true,
             // Only the component attribute, so other attribute changes cost nothing
             attributes: true,
             attributeOldValue: true,
-            attributeFilter: [`${config.get("attrPrefix")}-component`],
+            attributeFilter: [getAttrs()[1]],
         });
     } else if (!config.get("autoMountComponents") && shared.observer) {
         shared.observer.disconnect();

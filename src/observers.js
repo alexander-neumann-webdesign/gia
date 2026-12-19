@@ -21,9 +21,15 @@ function _addOnce(arr, item) {
 	if (arr.indexOf(item) === -1) arr.push(item);
 }
 
+const _win = () => typeof window !== "undefined" && window;
+const _get = (map, key, make) => {
+	let v = map.get(key);
+	if (!v) map.set(key, (v = make()));
+	return v;
+};
+
 // Dispatches in progress, flattened as [callbacks, nextIndex, end, ...]. Dispatches nest when a
 // callback synchronously triggers another one (e.g. dispatches a resize event).
-// ⚡ BOLT OPTIMIZATION: reused for every dispatch, so dispatching allocates nothing.
 const _active = [];
 
 /**
@@ -33,13 +39,12 @@ const _active = [];
  * A throwing callback is reported and does not stop the others.
  */
 function _dispatch(cbs, arg, arg2) {
-	if (!cbs || cbs.length === 0) return;
+	if (!cbs || !cbs.length) return;
 	const slot = _active.length;
 	_active.push(cbs, 0, cbs.length);
 	while (_active[slot + 1] < _active[slot + 2]) {
-		const cb = cbs[_active[slot + 1]++];
 		try {
-			cb(arg, arg2);
+			cbs[_active[slot + 1]++](arg, arg2);
 		} catch (e) {
 			console.error(e);
 		}
@@ -70,32 +75,21 @@ function _registry(start, stop, weak) {
 }
 
 function _observe(instance, reg, key, cb) {
+	if (instance?._isDestroyed) return;
 	let cbs = reg._cbs.get(key);
 	if (!cbs) {
-		cbs = [];
-		reg._cbs.set(key, cbs);
+		reg._cbs.set(key, (cbs = []));
 		reg._start(key);
 	}
 	_addOnce(cbs, cb);
-
-	const mine = instance._obs || (instance._obs = new Map());
-	let perKey = mine.get(reg);
-	if (!perKey) {
-		perKey = new Map();
-		mine.set(reg, perKey);
-	}
-	let list = perKey.get(key);
-	if (!list) {
-		list = [];
-		perKey.set(key, list);
-	}
-	_addOnce(list, cb);
+	const perKey = _get(instance._obs || (instance._obs = new Map()), reg, () => new Map());
+	_addOnce(_get(perKey, key, () => []), cb);
 }
 
 /** Removes `cb` (or, when omitted, all of this instance's callbacks) for `key` in `reg`. */
 function _unobserve(instance, reg, key, cb) {
-	const perKey = instance && instance._obs && instance._obs.get(reg);
-	const list = perKey && perKey.get(key);
+	const perKey = instance?._obs?.get(reg);
+	const list = perKey?.get(key);
 	if (!list) return;
 	const cbs = reg._cbs.get(key);
 
@@ -110,17 +104,15 @@ function _unobserve(instance, reg, key, cb) {
 			}
 		}
 	} else {
-		for (let i = 0; i < list.length; i++) {
-			_removeCallback(cbs, list[i]);
-		}
+		for (let i = 0; i < list.length; i++) _removeCallback(cbs, list[i]);
 		list.length = 0;
 	}
 
-	if (list.length === 0) {
+	if (!list.length) {
 		perKey.delete(key);
-		if (perKey.size === 0) instance._obs.delete(reg);
+		if (!perKey.size) instance._obs.delete(reg);
 	}
-	if (cbs && cbs.length === 0) {
+	if (cbs && !cbs.length) {
 		reg._cbs.delete(key);
 		reg._stop(key);
 	}
@@ -131,17 +123,9 @@ function _unobserve(instance, reg, key, cb) {
 let globalLenisInstance = null;
 
 function handleGlobalScroll(e) {
-	// ⚡ BOLT OPTIMIZATION: Read layout synchronously OUTSIDE requestAnimationFrame to prevent layout thrashing
-	if (globalLenisInstance) {
-		_scrollPayload.scroll = globalLenisInstance.scroll;
-		_scrollPayload.velocity = globalLenisInstance.velocity;
-	} else if (e && typeof e.scroll === "number") {
-		_scrollPayload.scroll = e.scroll;
-		_scrollPayload.velocity = e.velocity || 0;
-	} else {
-		_scrollPayload.scroll = window.scrollY;
-		_scrollPayload.velocity = 0;
-	}
+	const src = globalLenisInstance || (e && typeof e.scroll === "number" && e);
+	_scrollPayload.scroll = src ? src.scroll : window.scrollY;
+	_scrollPayload.velocity = src ? src.velocity || 0 : 0;
 	_dispatch(scrollRegistry._cbs.get(window), _scrollPayload);
 }
 
@@ -166,20 +150,17 @@ const scrollRegistry = _registry(
 
 export function observeScroll(instance, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeScroll");
-	if (typeof window === "undefined") return;
-	_observe(instance, scrollRegistry, window, callback);
+	if (_win()) _observe(instance, scrollRegistry, window, callback);
 }
 
 export function unobserveScroll(instance, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	if (typeof window === "undefined") return;
-	_unobserve(instance, scrollRegistry, window, callback);
+	if (_win()) _unobserve(instance, scrollRegistry, window, callback);
 }
 
 // ─── Window resize ──────────────────────────────────────────────────────────
 
 function handleGlobalResize() {
-	// ⚡ BOLT OPTIMIZATION: Read layout synchronously OUTSIDE requestAnimationFrame to prevent layout thrashing
 	_resizePayload.width = window.innerWidth;
 	_resizePayload.height = window.innerHeight;
 	_dispatch(windowResizeRegistry._cbs.get(window), _resizePayload);
@@ -194,32 +175,26 @@ const windowResizeRegistry = _registry(
 
 export function observeWindowResize(instance, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeWindowResize");
-	if (typeof window === "undefined") return;
-	_observe(instance, windowResizeRegistry, window, callback);
+	if (_win()) _observe(instance, windowResizeRegistry, window, callback);
 }
 
 export function unobserveWindowResize(instance, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	if (typeof window === "undefined") return;
-	_unobserve(instance, windowResizeRegistry, window, callback);
+	if (_win()) _unobserve(instance, windowResizeRegistry, window, callback);
 }
 
 // ─── Element observers (ResizeObserver / IntersectionObserver) ──────────────
 
 // Routes native observer entries to the callbacks registered for each entry's target
-function _entryDispatcher(getReg) {
-	return (entries) => {
-		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations in high-frequency callbacks
-		const reg = getReg();
-		for (let i = 0; i < entries.length; i++) {
-			const entry = entries[i];
-			const cbs = reg._cbs.get(entry.target);
-			if (cbs) {
-				_entryArr[0] = entry;
-				_dispatch(cbs, _entryArr);
-			}
+function _dispatchEntries(reg, entries) {
+	for (let i = 0; i < entries.length; i++) {
+		const entry = entries[i];
+		const cbs = reg._cbs.get(entry.target);
+		if (cbs) {
+			_entryArr[0] = entry;
+			_dispatch(cbs, _entryArr);
 		}
-	};
+	}
 }
 
 // One ResizeObserver shared by every element and component
@@ -232,14 +207,14 @@ const resizeRegistry = _registry(
 
 export function observeResize(instance, element, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeResize");
-	if (typeof window === "undefined" || !window.ResizeObserver) return;
+	if (!_win()?.ResizeObserver) return;
 	if (!globalResizeObserver) {
-		globalResizeObserver = new ResizeObserver(_entryDispatcher(() => resizeRegistry));
+		globalResizeObserver = new ResizeObserver((entries) => _dispatchEntries(resizeRegistry, entries));
 	}
 	_observe(instance, resizeRegistry, element, callback);
 }
 
-export function unobserveResize(instance, element, callback = null) {
+export function unobserveResize(instance, element, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	_unobserve(instance, resizeRegistry, element, callback);
 }
@@ -253,15 +228,11 @@ function _intersectionRegistry(options) {
 	// Arrays and numbers get distinct keys: [0.5] and 0.5 are different observer configurations
 	const key = `${options.rootMargin || "0px 0px 0px 0px"}|${Array.isArray(threshold) ? `[${threshold}]` : threshold}`;
 
-	let pool = intersectionPools.get(root);
-	if (!pool) {
-		pool = new Map();
-		intersectionPools.set(root, pool);
-	}
+	const pool = _get(intersectionPools, root, () => new Map());
 	let reg = pool.get(key);
 	if (!reg) {
 		let count = 0;
-		const observer = new IntersectionObserver(_entryDispatcher(() => reg), options);
+		const observer = new IntersectionObserver((entries) => _dispatchEntries(reg, entries), options);
 		reg = _registry(
 			(el) => {
 				count++;
@@ -273,7 +244,7 @@ function _intersectionRegistry(options) {
 					// Last element gone: release the observer and drop the pool entries
 					observer.disconnect();
 					pool.delete(key);
-					if (pool.size === 0) intersectionPools.delete(root);
+					if (!pool.size) intersectionPools.delete(root);
 				}
 			},
 			true,
@@ -284,19 +255,18 @@ function _intersectionRegistry(options) {
 	return reg;
 }
 
-export function observeIntersection(instance, element, callback, options = {}) {
+export function observeIntersection(instance, element, callback, options) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeIntersection");
-	if (typeof window === "undefined" || !window.IntersectionObserver) return;
+	if (!_win()?.IntersectionObserver) return;
 
-	const once = options && options.once;
+	const once = options?.once;
 	const reg = _intersectionRegistry(once ? { ...options, once: undefined } : options || {});
 
 	let actualCallback = callback;
 	if (once) {
 		// Observing the same callback again must not add a second wrapper (plain callbacks are
 		// deduplicated by identity; each once wrapper is a new function)
-		const perKey = instance._obs && instance._obs.get(reg);
-		const list = perKey && perKey.get(element);
+		const list = instance._obs?.get(reg)?.get(element);
 		if (list) {
 			for (let i = 0; i < list.length; i++) {
 				if (list[i]._wrapped === callback) return;
@@ -319,18 +289,19 @@ export function observeIntersection(instance, element, callback, options = {}) {
 
 const _toRemove = [];
 
-export function unobserveIntersection(instance, element, callback = null) {
+export function unobserveIntersection(instance, element, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	if (!instance || !instance._obs) return;
+	if (!instance?._obs) return;
 	// The element may be observed through several pooled observers (different options).
 	// Collect first: _unobserve deletes from instance._obs while we would be iterating it.
+	const start = _toRemove.length;
 	instance._obs.forEach((perKey, reg) => {
 		if (reg._intersection && perKey.has(element)) _toRemove.push(reg);
 	});
-	for (let i = 0; i < _toRemove.length; i++) {
+	for (let i = start; i < _toRemove.length; i++) {
 		_unobserve(instance, _toRemove[i], element, callback);
 	}
-	_toRemove.length = 0;
+	_toRemove.length = start;
 }
 
 // ─── Media queries ──────────────────────────────────────────────────────────
@@ -353,10 +324,9 @@ const mediaQueryRegistry = _registry(
 
 export function observeMediaQuery(instance, query, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) {
-		nanoUnsupported("observeMediaQuery");
-		return () => {};
+		return nanoUnsupported("observeMediaQuery", () => {});
 	}
-	if (typeof window === "undefined" || !window.matchMedia) return () => {};
+	if (instance?._isDestroyed || !_win()?.matchMedia) return () => {};
 
 	_observe(instance, mediaQueryRegistry, query, callback);
 
@@ -374,7 +344,7 @@ export function observeMediaQuery(instance, query, callback) {
 	};
 }
 
-export function unobserveMediaQuery(instance, query, callback = null) {
+export function unobserveMediaQuery(instance, query, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	_unobserve(instance, mediaQueryRegistry, query, callback);
 }

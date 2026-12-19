@@ -9,22 +9,21 @@ const state = globalThis.__gia_scheduler__ || (globalThis.__gia_scheduler__ = {
 	tempWrites: [],
 });
 
-if (!state.tempReads) {
-	state.tempReads = [];
-}
-if (!state.tempWrites) {
-	state.tempWrites = [];
-}
+state.tempReads ||= [];
+state.tempWrites ||= [];
 
-// Each context-bound task gets its own wrapper. Wrappers are deliberately NOT pooled: the
-// wrapper is the handle returned to the caller, and recycling it would let a stale clear(handle)
-// cancel an unrelated task that later reused the same object.
-function getWrapper(fn, ctx) {
-	const wrapper = function () {
-		fn.call(ctx);
-	};
-	wrapper.fn = fn;
-	return wrapper;
+function _run(list) {
+	for (let i = 0; i < list.length; i++) {
+		const task = list[i];
+		if (task) {
+			try {
+				task();
+			} catch (e) {
+				console.error(e);
+			}
+		}
+	}
+	list.length = 0;
 }
 
 function flush() {
@@ -34,19 +33,7 @@ function flush() {
 	const currentReads = state.reads;
 	state.currentReads = currentReads;
 	state.reads = state.tempReads;
-
-	for (let i = 0; i < currentReads.length; i++) {
-		const task = currentReads[i];
-		if (task) {
-			try {
-				task();
-			} catch (e) {
-				console.error(e);
-			}
-		}
-	}
-
-	currentReads.length = 0;
+	_run(currentReads);
 	state.tempReads = currentReads;
 	state.currentReads = null;
 
@@ -54,53 +41,44 @@ function flush() {
 	const currentWrites = state.writes;
 	state.currentWrites = currentWrites;
 	state.writes = state.tempWrites;
-
-	for (let i = 0; i < currentWrites.length; i++) {
-		const task = currentWrites[i];
-		if (task) {
-			try {
-				task();
-			} catch (e) {
-				console.error(e);
-			}
-		}
-	}
-
-	currentWrites.length = 0;
+	_run(currentWrites);
 	state.tempWrites = currentWrites;
 	state.currentWrites = null;
 
 	// If new tasks were scheduled during the flush, schedule another frame
-	if (state.reads.length > 0 || state.writes.length > 0) {
-		schedule();
-	}
+	if (state.reads.length || state.writes.length) schedule();
 }
 
 function schedule() {
-	if (typeof window !== "undefined") {
-		if (!state.scheduled) {
-			state.scheduled = true;
-			window.requestAnimationFrame(flush);
-		}
+	if (typeof window !== "undefined" && !state.scheduled) {
+		state.scheduled = true;
+		window.requestAnimationFrame(flush);
 	}
 }
 
-export function measure(fn, ctx) {
-	const task = ctx ? getWrapper(fn, ctx) : fn;
-	state.reads.push(task);
+// Each context-bound task gets its own wrapper (not pooled, so a stale clear() handle never
+// cancels a later unrelated task).
+function _enqueue(list, fn, ctx) {
+	let task = fn;
+	if (ctx) {
+		task = () => fn.call(ctx);
+		task.fn = fn;
+	}
+	list.push(task);
 	schedule();
 	return task;
+}
+
+export function measure(fn, ctx) {
+	return _enqueue(state.reads, fn, ctx);
 }
 
 export function mutate(fn, ctx) {
-	const task = ctx ? getWrapper(fn, ctx) : fn;
-	state.writes.push(task);
-	schedule();
-	return task;
+	return _enqueue(state.writes, fn, ctx);
 }
 
 function _clearFromList(list, task) {
-	if (!list || typeof task !== "function") return false;
+	if (!list || !list.length || typeof task !== "function") return false;
 	const index = list.indexOf(task);
 	if (index > -1) {
 		list[index] = null;

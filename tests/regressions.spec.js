@@ -5,6 +5,7 @@ import Component from '../src/Component.js';
 import createInstance from '../src/createInstance.js';
 import destroyInstance from '../src/destroyInstance.js';
 import loadComponents from '../src/loadComponents.js';
+import removeComponents from '../src/removeComponents.js';
 import eventbus from '../src/eventbus.js';
 import config from '../src/config.js';
 import { components } from '../src/store.js';
@@ -1021,6 +1022,26 @@ test.describe('Regression tests', () => {
             expect(calls).toBeLessThan(10);
             l._destroy();
         });
+
+        test('destroying a dirty component in the middle of a batch flushes remaining dirty components cleanly', async () => {
+            const a = mounted(S, mk('<div></div>'));
+            const b = mounted(S, mk('<div></div>'));
+            const c = mounted(S, mk('<div></div>'));
+
+            a.setState({ x: 1 });
+            b.setState({ x: 2 });
+            c.setState({ x: 3 });
+
+            b._destroy();
+            await tick();
+
+            expect(a.calls).toEqual([{ x: 1 }]);
+            expect(b.calls).toEqual([]);
+            expect(c.calls).toEqual([{ x: 3 }]);
+
+            a._destroy();
+            c._destroy();
+        });
     });
 
     test.describe('register()', () => {
@@ -1147,6 +1168,108 @@ test.describe('Regression tests', () => {
             expect(requires).toBe(1);
             expect(mounts).toBe(1);
             destroyInstance(el);
+        });
+    });
+
+    test.describe('hardening edge cases', () => {
+        test('multi-line and tab-separated data-action attributes bind cleanly', () => {
+            config.set('autoBindActions', true);
+            const calls = [];
+            class MultiLine extends BaseComponent {
+                onClick() { calls.push('click'); }
+                onFocus() { calls.push('focus'); }
+            }
+            const el = mk(`<div><button data-action="
+                click->onClick
+                \tfocus->onFocus
+            "></button></div>`);
+            const inst = new MultiLine(el);
+            const btn = el.querySelector('button');
+            btn.dispatchEvent(new window.Event('click'));
+            btn.dispatchEvent(new window.Event('focus'));
+            expect(calls).toEqual(['click', 'focus']);
+            inst._destroy();
+        });
+
+        test('capture data-action cleans up on destroy even without AbortController', () => {
+            config.set('autoBindActions', true);
+            const origAC = window.AbortController;
+            delete global.AbortController;
+            window.AbortController = undefined;
+            try {
+                let clicks = 0;
+                class Cap extends BaseComponent {
+                    onCap() { clicks++; }
+                }
+                const el = mk('<div data-action="click.capture->onCap"><button></button></div>');
+                const inst = new Cap(el);
+                el.querySelector('button').click();
+                expect(clicks).toBe(1);
+
+                inst._destroy();
+                el.querySelector('button').click();
+                expect(clicks).toBe(1);
+            } finally {
+                window.AbortController = origAC;
+            }
+        });
+
+        test('data-options JSON cannot pollute this.options prototype via __proto__', () => {
+            const el = mk(`<div data-options='{"__proto__":{"polluted":true},"ok":1}'></div>`);
+            class Opts extends BaseComponent {
+                constructor(e) {
+                    super(e);
+                    this.options = { ok: 0 };
+                }
+            }
+            const inst = new Opts(el);
+            expect(Object.getPrototypeOf(inst.options)).toBe(Object.prototype);
+            expect(inst.options.polluted).toBeUndefined();
+            expect(inst.options.ok).toBe(1);
+            inst._destroy();
+        });
+
+        test('loadComponents and removeComponents safely no-op on null context', () => {
+            class Box extends BaseComponent {}
+            expect(() => loadComponents({ Box }, null)).not.toThrow();
+            expect(() => removeComponents(null)).not.toThrow();
+        });
+
+        test('setState with repeated NaN does not trigger redundant stateChange calls', async () => {
+            let calls = 0;
+            class NanComp extends BaseComponent {
+                stateChange() { calls++; }
+            }
+            const el = mk('<div></div>');
+            const inst = new NanComp(el);
+            inst._load();
+            inst.setState({ val: NaN });
+            await tick();
+            expect(calls).toBe(1);
+
+            inst.setState({ val: NaN });
+            await tick();
+            expect(calls).toBe(1);
+            inst._destroy();
+        });
+
+        test('listen and observers called after destroy do not leak listeners', () => {
+            let clicks = 0;
+            let scrolls = 0;
+            class PostDestroy extends BaseComponent {}
+            const el = mk('<div></div>');
+            const inst = new PostDestroy(el);
+            inst._load();
+            inst._destroy();
+
+            const external = new window.AbortController();
+            inst.listen(el, 'click', () => clicks++, { signal: external.signal });
+            inst.observeScroll(() => scrolls++);
+
+            el.click();
+            window.dispatchEvent(new window.Event('scroll'));
+            expect(clicks).toBe(0);
+            expect(scrolls).toBe(0);
         });
     });
 });

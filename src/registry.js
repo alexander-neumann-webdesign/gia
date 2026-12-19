@@ -1,5 +1,11 @@
+function _gia() {
+	if (typeof window === "undefined") return null;
+	const g = window.gia || (window.gia = {});
+	g.components || (g.components = {});
+	return g;
+}
+
 export function register(ComponentClass, options = {}) {
-	// Safety check
 	if (typeof ComponentClass !== "function") {
 		console.error("Gia: Register failed. Expected a Class, got:", ComponentClass);
 		return;
@@ -8,7 +14,6 @@ export function register(ComponentClass, options = {}) {
 	// Explicit name, or the class name (e.g., "ProductComparison"). Minifiers rename classes in
 	// production builds, so pass { name } when the build does not keep class names.
 	const name = options.name || ComponentClass.name;
-
 	if (!name) {
 		console.warn("Gia: Cannot register an anonymous class. Pass { name } or use a named class.");
 		return;
@@ -24,20 +29,13 @@ export function register(ComponentClass, options = {}) {
 		ComponentClass._gia_priority = options.priority;
 	}
 
-	// Add to the global registry
-	if (typeof window !== "undefined") {
-		window.gia = window.gia || {};
-		window.gia.components = window.gia.components || {};
-		window.gia.components[name] = ComponentClass;
-	}
+	const g = _gia();
+	if (g) g.components[name] = ComponentClass;
 }
 
 export function initRegistry() {
-	if (typeof window !== "undefined") {
-		window.gia = window.gia || {};
-		window.gia.components = window.gia.components || {};
-		window.gia.register = register;
-	}
+	const g = _gia();
+	if (g) g.register = register;
 }
 
 initRegistry();

@@ -1,6 +1,5 @@
-import config from "./config.js";
+import { getAttrs } from "./config.js";
 import { constructInstance } from "./createInstance.js";
-import { queryAll } from "./utils.js";
 import { components as storeComponents } from "./store.js";
 import { isComponentClass } from "./brand.js";
 import { deferMount, hasDeferredMount, cancelDeferredMount } from "./deferredMount.js";
@@ -11,13 +10,8 @@ import { deferMount, hasDeferredMount, cancelDeferredMount } from "./deferredMou
  * @param context: DOM element
  */
 
-function _comparePriority(a, b) {
-	if (!a) return 1;
-	if (!b) return -1;
-	const pA = a.constructor._gia_priority ?? a.constructor.priority ?? 0;
-	const pB = b.constructor._gia_priority ?? b.constructor.priority ?? 0;
-	return pB - pA; // Descending order (highest priority first)
-}
+const _prio = (c) => c.constructor._gia_priority ?? c.constructor.priority ?? 0;
+const _comparePriority = (a, b) => _prio(b) - _prio(a);
 
 /**
  * Resolves a data-component name to a constructor or loader.
@@ -51,54 +45,51 @@ function _resolveComponent(components, name) {
 	return null;
 }
 
-function _instantiateOrLoad(element, componentName, ctor, components, initialisedComponents) {
+function _initInstance(element, componentName, cls, initialisedComponents) {
+	// constructInstance returns an existing instance for duplicates; never _load() it twice
+	if (storeComponents.has(element)) return null;
+	const instance = constructInstance(element, componentName, cls);
+	if (instance) {
+		if (initialisedComponents) {
+			initialisedComponents.push(instance);
+		} else {
+			instance._load();
+		}
+	}
+	return instance;
+}
+
+function _instantiateOrLoad(element, componentName, ctor, components, initialisedComponents, attrs) {
 	// Already mounted (possibly by another bundle) or a deferred mount is in flight.
 	// Repeated loadComponents() calls (manual, autoMount, Swup...) must not start a second one.
 	if (storeComponents.has(element) || hasDeferredMount(element)) return;
 
 	if (initialisedComponents) {
-		const mountAttr =
-			element.getAttribute(`${config.get("attrPrefix")}-mount`) ||
-			element.getAttribute("data-mount");
+		let mountAttr = element.getAttribute(attrs[6]);
+		if (mountAttr === null && !attrs[0]) {
+			mountAttr = element.getAttribute("data-mount");
+		}
 
 		if (mountAttr === "visible" || mountAttr === "idle") {
 			deferMount(element, mountAttr, () => {
 				if (element.isConnected) {
-					_instantiateOrLoad(element, componentName, ctor, components, null);
+					_instantiateOrLoad(element, componentName, ctor, components, null, attrs);
 				}
 			});
 			return;
 		}
 	}
 
-	function _initInstance(cls) {
-		// constructInstance returns an existing instance for duplicates; never _load() it twice
-		if (storeComponents.has(element)) return null;
-		const instance = constructInstance(element, componentName, cls);
-		if (instance) {
-			if (initialisedComponents) {
-				initialisedComponents.push(instance);
-			} else {
-				instance._load();
-			}
-		}
-		return instance;
-	}
-
-	let isClass = isComponentClass(ctor);
+	const proto = ctor.prototype;
 	if (
-		!isClass &&
-		ctor.prototype &&
-		(ctor.prototype.mount !== undefined ||
-			ctor.prototype._load !== undefined ||
-			ctor.prototype.stateChange !== undefined ||
-			Function.prototype.toString.call(ctor).startsWith("class "))
+		isComponentClass(ctor) ||
+		(proto &&
+			(proto.mount !== undefined ||
+				proto._load !== undefined ||
+				proto.stateChange !== undefined ||
+				Function.prototype.toString.call(ctor).startsWith("class ")))
 	) {
-		isClass = true;
-	}
-
-	if (isClass) {
-		_initInstance(ctor);
+		_initInstance(element, componentName, ctor, initialisedComponents);
 		return;
 	}
 
@@ -106,11 +97,11 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 	try {
 		result = ctor(element);
 	} catch (_err) {
-		_initInstance(ctor);
+		_initInstance(element, componentName, ctor, initialisedComponents);
 		return;
 	}
 
-	if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && result && typeof result.then === "function") {
+	if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && typeof result?.then === "function") {
 		let mod;
 		const mountLoaded = deferMount(element, null, () => {
 			if (!element.isConnected || storeComponents.has(element)) return;
@@ -136,7 +127,7 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 		);
 	} else if (typeof result === "function") {
 		components[componentName] = result;
-		_initInstance(result);
+		_initInstance(element, componentName, result, initialisedComponents);
 	}
 }
 
@@ -147,15 +138,15 @@ function _hasKeys(obj) {
 }
 
 /** Queues one [data-component] element for mounting. Returns 1 if its component resolved. */
-function _processElement(element, attrName, components, initialisedComponents) {
+function _processElement(element, attrs, components, initialisedComponents) {
 	if (storeComponents.has(element)) return 1;
-	const componentName = element.getAttribute(attrName);
+	const componentName = element.getAttribute(attrs[1]);
 	const ctor = _resolveComponent(components, componentName);
 	if (!ctor) {
 		console.warn(`Constructor "${componentName}" not found.`);
 		return 0;
 	}
-	_instantiateOrLoad(element, componentName, ctor, components, initialisedComponents);
+	_instantiateOrLoad(element, componentName, ctor, components, initialisedComponents, attrs);
 	return 1;
 }
 
@@ -182,11 +173,6 @@ export default function loadComponents(components = {}, context = document.docum
 		components = null;
 	}
 
-	// Fall back to the global registry if components was omitted or empty
-	if (!_hasKeys(components)) {
-		components = (typeof window !== "undefined" && window.gia && window.gia.components) || {};
-	}
-
 	_loadRoots(components, [context]);
 }
 
@@ -197,27 +183,30 @@ export default function loadComponents(components = {}, context = document.docum
  * @param {Element[]} roots - connected elements; nested or repeated roots are fine
  */
 export function loadComponentsIn(components, roots) {
-	if (!_hasKeys(components)) {
-		components = (typeof window !== "undefined" && window.gia && window.gia.components) || {};
-	}
 	_loadRoots(components, roots);
 }
 
 function _loadRoots(components, roots) {
+	if (!_hasKeys(components)) {
+		components = (typeof window !== "undefined" && window.gia?.components) || {};
+	}
 	const initialisedComponents = [];
-	const attrName = `${config.get("attrPrefix")}-component`;
+	const attrs = getAttrs();
+	const attrName = attrs[1];
+	const selector = attrs[2];
 	let resolved = 0;
 
 	for (let r = 0; r < roots.length; r++) {
 		const context = roots[r];
-		const elements = queryAll(`[${attrName}]`, context);
+		if (!context || typeof context.querySelectorAll !== "function") continue;
+		const elements = context.querySelectorAll(selector);
 		// ⚡ BOLT OPTIMIZATION: Plain loop over the NodeList, no per-call closure allocation
 		for (let i = 0; i < elements.length; i++) {
-			resolved += _processElement(elements[i], attrName, components, initialisedComponents);
+			resolved += _processElement(elements[i], attrs, components, initialisedComponents);
 		}
 		// The context element itself is mounted after its descendants
 		if (context && context.nodeType === 1 && context.hasAttribute(attrName)) {
-			resolved += _processElement(context, attrName, components, initialisedComponents);
+			resolved += _processElement(context, attrs, components, initialisedComponents);
 		}
 	}
 
@@ -230,8 +219,8 @@ function _loadRoots(components, roots) {
 	if (initialisedComponents.length > 1) {
 		let hasCustomPriority = false;
 		for (let i = 0; i < initialisedComponents.length; i++) {
-			const c = initialisedComponents[i];
-			if (c && (c.constructor._gia_priority !== undefined || c.constructor.priority !== undefined)) {
+			const ctor = initialisedComponents[i]?.constructor;
+			if (ctor && (ctor._gia_priority !== undefined || ctor.priority !== undefined)) {
 				hasCustomPriority = true;
 				break;
 			}
@@ -244,9 +233,6 @@ function _loadRoots(components, roots) {
 	// call _load/require/mount
 	// ⚡ BOLT OPTIMIZATION: Use standard for loop to avoid array iteration overhead
 	for (let i = 0; i < initialisedComponents.length; i++) {
-		const comp = initialisedComponents[i];
-		if (comp) {
-			comp._load();
-		}
+		initialisedComponents[i]._load();
 	}
 }

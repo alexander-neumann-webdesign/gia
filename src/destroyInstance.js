@@ -27,25 +27,17 @@ export default function destroyInstance(element) {
 	if (instance) {
 		const name = instance._name || "Unknown";
 
-		// If unmount() throws an error (e.g. user tries to remove a listener that doesn't exist),
-		// we still want to finish cleaning up the memory references below.
+		const hasDestroy = typeof instance._destroy === "function";
 		try {
-			if (typeof instance._destroy === "function") {
-				instance._destroy();
-			} else {
-				instance.unmount();
-			}
+			if (hasDestroy) instance._destroy();
+			else instance.unmount();
 		} catch (err) {
 			console.error(`Gia: Error unmounting component "${name}".`, err);
 		}
 
-		// DOM CLEANUP
-		// Remove the reference from the DOM element
-		components.delete(element);
-
-		// The instance holds a reference to the element ("this.element").
-		// We must break this link so the Garbage Collector can free both objects.
-		if (instance.element) {
+		// DOM CLEANUP: BaseComponent._destroy() already removes from store and nulls instance.element.
+		if (!hasDestroy || instance.element) {
+			components.delete(element);
 			instance.element = null;
 		}
 	}

@@ -349,5 +349,23 @@ test.describe('Auto-Mounting via MutationObserver (autoMount.js)', () => {
 
             expect(mounts).toBe(0);
         });
+
+        test('removing a wrapper whose single leaf child is a component destroys the child', async () => {
+            let unmounts = 0;
+            class Leaf extends BaseComponent { unmount() { unmounts++; } }
+            window.gia.components.Leaf = Leaf;
+            config.set('autoMountComponents', true);
+
+            const wrap = document.createElement('p');
+            wrap.innerHTML = '<span data-component="Leaf"></span>';
+            document.body.appendChild(wrap);
+            await tick();
+            expect(store.has(wrap.firstElementChild)).toBe(true);
+
+            wrap.remove();
+            await tick();
+            expect(unmounts).toBe(1);
+            expect(store.has(wrap.firstElementChild)).toBe(false);
+        });
     });
 });

@@ -1,6 +1,5 @@
-import config from "./config.js";
+import { getAttrs } from "./config.js";
 import destroyInstance from "./destroyInstance.js";
-import { queryAll } from "./utils.js";
 
 /**
  * Removes instances of components on elements within the context
@@ -18,16 +17,17 @@ export default function removeComponents(context = document.documentElement) {
 		context = arguments[1];
 	}
 
-	const attrName = `${config.get("attrPrefix")}-component`;
-	const components = queryAll(`[${attrName}]`, context);
+	if (!context || typeof context.querySelectorAll !== "function") return;
 
+	const attrs = getAttrs();
+	const components = context.querySelectorAll(attrs[2]);
 
 	// ⚡ BOLT OPTIMIZATION: Reverse traversal unmounts leaf/nested components before parents (bottom-up teardown)
 	for (let i = components.length - 1; i >= 0; i--) {
 		destroyInstance(components[i]);
 	}
 
-	if (context && context.nodeType === 1 && context.hasAttribute(attrName)) {
+	if (context && context.nodeType === 1 && context.hasAttribute(attrs[1])) {
 		destroyInstance(context);
 	}
 }

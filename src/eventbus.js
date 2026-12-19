@@ -28,12 +28,70 @@ function _target(list, event, handler) {
  */
 function _payload(eventObject, event) {
 	if (!eventObject || typeof eventObject !== "object") return { _name: event };
-	try {
-		eventObject._name = event;
-	} catch (_e) {
-		// not extensible / read-only _name
+	if (eventObject._name !== event) {
+		try {
+			eventObject._name = event;
+		} catch (_e) {
+			// not extensible / read-only _name
+		}
 	}
 	return eventObject;
+}
+
+// Tracks AbortSignal cleanups per listener array ([actual, cancel, ...]) so direct
+// off(event, handler) / off(event) detaches the abort listener and deactivates the unsub handle.
+const _signals = new WeakMap();
+let _inRemove = false;
+
+function _detachSignal(list, actual, cancel) {
+	const entries = _signals.get(list);
+	if (!entries) return;
+	for (let i = 0; i < entries.length; i += 2) {
+		if (cancel ? entries[i + 1] === cancel : entries[i] === actual) {
+			entries[i + 1]();
+			entries.splice(i, 2);
+			break;
+		}
+	}
+}
+
+function _runList(list, payload) {
+	for (let i = 0, len = list.length; i < len; i++) {
+		const cb = list[i];
+		if (cb) cb(payload);
+	}
+}
+
+export function createChannel(target, namespace, offBus = target) {
+	const prefix = namespace.endsWith(":") ? namespace : `${namespace}:`;
+	return {
+		emit: (e, d) => target.emit(prefix + e, d),
+		on: (e, fn, o) => target.on(prefix + e, fn, o),
+		once: (e, fn, o) => target.on(prefix + e, fn, o && typeof o === "object" ? { ...o, once: true } : true),
+		off: (e, fn) => offBus.off(prefix + e, fn),
+	};
+}
+
+function _syncWildcards(bus) {
+	let count = 0;
+	const prefixes = [];
+	const all = bus._listeners;
+	for (const event in all) {
+		const list = all[event];
+		if (list.length && event.includes("*")) {
+			count += list.length;
+			const l = event.length - 1;
+			if (l > 0 && event[l] === "*" && (event[l - 1] === ":" || event[l - 1] === ".")) {
+				const p = event.slice(0, l);
+				let pos = prefixes.length;
+				// Keep shorter prefixes first ("a:*" before "a:b:*")
+				while (pos > 0 && prefixes[pos - 2].length > l) pos -= 2;
+				prefixes.splice(pos, 0, p, list);
+			}
+		}
+	}
+	bus._hasWildcards = count;
+	bus._wildPrefixes = prefixes;
 }
 
 /**
@@ -52,38 +110,24 @@ class MiniEventBus {
 		this._dirty = [];
 	}
 
-	/** Calls the listeners of `list` that were registered when the dispatch started. */
-	_dispatch(list, eventObject) {
-		const len = list.length;
-		for (let i = 0; i < len; i++) {
-			const cb = list[i];
-			if (cb) cb(eventObject);
-		}
-	}
-
-	/** Runs `fn` as one emit, compacting the arrays that off() left holes in once it is the outermost. */
-	_emitting(fn, a, b, c) {
-		this._depth++;
-		try {
-			fn.call(this, a, b, c);
-		} finally {
-			if (--this._depth === 0 && this._dirty.length) {
-				const dirty = this._dirty;
-				for (let d = 0; d < dirty.length; d++) {
-					const list = dirty[d];
-					let w = 0;
-					for (let i = 0; i < list.length; i++) {
-						if (list[i]) list[w++] = list[i];
-					}
-					list.length = w;
-				}
-				dirty.length = 0;
+	/** Compacts arrays that received holes during a re-entrant off() once emitting finishes. */
+	_compact() {
+		const dirty = this._dirty;
+		for (let d = 0; d < dirty.length; d++) {
+			const list = dirty[d];
+			let w = 0;
+			for (let i = 0; i < list.length; i++) {
+				if (list[i]) list[w++] = list[i];
 			}
+			list.length = w;
 		}
+		dirty.length = 0;
 	}
 
 	/** Removes entry `idx` of `list`: in place now, or as a hole while an emit may be iterating it. */
 	_removeAt(list, idx) {
+		const entry = list[idx];
+		if (entry && !_inRemove) _detachSignal(list, entry);
 		if (this._depth > 0) {
 			list[idx] = null;
 			this._dirty.push(list);
@@ -94,28 +138,43 @@ class MiniEventBus {
 
 	emit(event, eventObject) {
 		const list = this._listeners[event];
-		if (list && list.length) {
-			this._emitting(this._dispatch, list, _payload(eventObject, event));
+		if (!list || !list.length) return;
+		this._depth++;
+		try {
+			_runList(list, _payload(eventObject, event));
+		} finally {
+			if (--this._depth === 0 && this._dirty.length) this._compact();
 		}
 	}
 
 	/** Adds a listener and returns a function that removes it. */
-	on(event, handler, options = false) {
+	on(event, handler, options) {
 		const isObj = options && typeof options === "object";
 		const once = isObj ? !!options.once : !!options;
 		const signal = isObj ? options.signal : null;
 		if (signal && signal.aborted) return () => {};
 
 		let actual = handler;
-		let remove = () => this.off(event, actual);
-		if (once) {
-			const wrapped = handler._wrappedHandlers || (handler._wrappedHandlers = Object.create(null));
-			// Removes the wrapper and forgets it, so a fired or aborted once() leaves no stale
-			// wrapper behind that would make a later off(event, handler) miss a plain listener
-			remove = () => {
+		let active = true;
+		const wrapped = once && (handler._wrappedHandlers || (handler._wrappedHandlers = Object.create(null)));
+		const list = this._listeners[event] || (this._listeners[event] = []);
+		const cancel = signal && (() => {
+			active = false;
+			signal.removeEventListener("abort", remove);
+		});
+		const remove = () => {
+			if (!active) return;
+			active = false;
+			if (cancel) _detachSignal(list, actual, cancel);
+			_inRemove = true;
+			try {
 				this.off(event, actual);
-				if (wrapped[event] === actual) delete wrapped[event];
-			};
+			} finally {
+				_inRemove = false;
+			}
+			if (wrapped && wrapped[event] === actual) delete wrapped[event];
+		};
+		if (once) {
 			actual = (d) => {
 				remove();
 				handler(d);
@@ -123,17 +182,19 @@ class MiniEventBus {
 			actual._onceHandler = handler;
 			wrapped[event] = actual;
 		}
-		(this._listeners[event] = this._listeners[event] || []).push(actual);
+		list.push(actual);
 		if (signal) {
 			signal.addEventListener("abort", remove, { once: true });
+			let entries = _signals.get(list);
+			if (!entries) _signals.set(list, (entries = []));
+			entries.push(actual, cancel);
 		}
 		// Calls the public off(), so it keeps working after a full bundle upgrades this bus
 		return remove;
 	}
 
-	once(event, handler, options = {}) {
-		const opts = typeof options === "object" && options !== null ? { ...options, once: true } : { once: true };
-		return this.on(event, handler, opts);
+	once(event, handler, options) {
+		return this.on(event, handler, options && typeof options === "object" ? { ...options, once: true } : true);
 	}
 
 	/** Removes one listener, or every listener of `event` when `handler` is omitted. Returns how many. */
@@ -157,13 +218,7 @@ class MiniEventBus {
 	}
 
 	channel(namespace) {
-		const prefix = namespace.endsWith(":") ? namespace : `${namespace}:`;
-		return {
-			emit: (e, d) => this.emit(`${prefix}${e}`, d),
-			on: (e, fn, o) => this.on(`${prefix}${e}`, fn, o),
-			once: (e, fn, o) => this.once(`${prefix}${e}`, fn, o),
-			off: (e, fn) => this.off(`${prefix}${e}`, fn),
-		};
+		return createChannel(this, namespace);
 	}
 }
 
@@ -175,62 +230,60 @@ class EventBus extends MiniEventBus {
 	constructor() {
 		super();
 		this._hasWildcards = 0;
+		this._wildPrefixes = [];
+	}
+
+	_compact() {
+		super._compact();
+		if (this._hasWildcards || this._wildPrefixes.length) _syncWildcards(this);
 	}
 
 	emit(event, eventObject) {
+		if (!this._hasWildcards) return super.emit(event, eventObject);
 		const handlers = this._listeners[event];
-		const wild = this._hasWildcards > 0;
-		const globalHandlers = wild ? this._listeners["*"] : null;
-		const sep = wild ? (event.indexOf(":") !== -1 ? ":" : event.indexOf(".") !== -1 ? "." : null) : null;
-
-		let hasAny = (handlers && handlers.length > 0) || (globalHandlers && globalHandlers.length > 0);
-		if (!hasAny && sep !== null) {
-			let idx = 0;
-			while ((idx = event.indexOf(sep, idx)) !== -1) {
-				const ph = this._listeners[event.substring(0, idx + 1) + "*"];
-				if (ph && ph.length > 0) {
-					hasAny = true;
-					break;
+		const prefixes = this._wildPrefixes;
+		const pLen = prefixes.length;
+		const globalHandlers = this._listeners["*"];
+		let payload;
+		this._depth++;
+		try {
+			if (handlers && handlers.length) {
+				_runList(handlers, (payload = _payload(eventObject, event)));
+			}
+			for (let i = 0; i < pLen; i += 2) {
+				if (event.startsWith(prefixes[i])) {
+					const ph = prefixes[i + 1];
+					if (ph.length) _runList(ph, payload || (payload = _payload(eventObject, event)));
 				}
-				idx++;
 			}
+			if (globalHandlers && globalHandlers.length) {
+				_runList(globalHandlers, payload || (payload = _payload(eventObject, event)));
+			}
+		} finally {
+			if (--this._depth === 0 && this._dirty.length) this._compact();
 		}
-		if (!hasAny) return;
-
-		// ⚡ BOLT OPTIMIZATION: Tag or create the payload lazily, only when listeners exist,
-		// to avoid GC allocation overhead on emissions with zero listeners.
-		this._emitting(this._emitAll, event, _payload(eventObject, event), sep);
 	}
 
-	_emitAll(event, eventObject, sep) {
-		const handlers = this._listeners[event];
-		if (handlers) this._dispatch(handlers, eventObject);
-
-		if (sep !== null) {
-			let idx = 0;
-			while ((idx = event.indexOf(sep, idx)) !== -1) {
-				const ph = this._listeners[event.substring(0, idx + 1) + "*"];
-				if (ph) this._dispatch(ph, eventObject);
-				idx++;
-			}
-		}
-
-		const globalHandlers = this._hasWildcards > 0 ? this._listeners["*"] : null;
-		if (globalHandlers) this._dispatch(globalHandlers, eventObject);
-	}
-
-	on(event, handler, options = false) {
+	on(event, handler, options) {
 		const signal = options && typeof options === "object" ? options.signal : null;
-		if (event.indexOf("*") !== -1 && !(signal && signal.aborted)) {
-			this._hasWildcards++;
+		const isWild = event.includes("*") && !(signal && signal.aborted);
+		const unsub = super.on(event, handler, options);
+		if (isWild) {
+			if (this._depth) {
+				this._hasWildcards++;
+				this._dirty.push(this._listeners[event]);
+			} else {
+				_syncWildcards(this);
+			}
 		}
-		return super.on(event, handler, options);
+		return unsub;
 	}
 
 	off(event, handler) {
 		const removed = super.off(event, handler);
-		if (removed && event.indexOf("*") !== -1) {
-			this._hasWildcards = Math.max(0, this._hasWildcards - removed);
+		if (removed && event.includes("*")) {
+			if (this._depth) this._hasWildcards = Math.max(0, this._hasWildcards - removed);
+			else _syncWildcards(this);
 		}
 		return removed;
 	}
@@ -258,13 +311,7 @@ if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) {
 		Object.setPrototypeOf(eventbusInstance, EventBus.prototype);
 		eventbusInstance._depth = 0;
 		eventbusInstance._dirty = [];
-		let wildcards = 0;
-		for (const event in eventbusInstance._listeners) {
-			if (event.indexOf("*") !== -1) {
-				wildcards += eventbusInstance._listeners[event].length;
-			}
-		}
-		eventbusInstance._hasWildcards = wildcards;
+		_syncWildcards(eventbusInstance);
 	}
 }
 

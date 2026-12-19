@@ -14,6 +14,7 @@ export default defineConfig({
 	esbuild: sharedEsbuildOptions,
 	plugins: [terserPlugin({ umdRank: UMD_RANK.mini })],
 	build: {
+		target: "es2020",
 		emptyOutDir: false, // Don't wipe the main build files
 		lib: {
 			entry: resolve(__dirname, "lib/mini.js"),

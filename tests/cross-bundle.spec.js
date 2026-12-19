@@ -304,3 +304,31 @@ test('two full bundles on one page share a single auto-mount observer', async ({
     expect(errors).toEqual([]);
     expect(result).toEqual({ whileOn: 1, mounts: 1, afterOff: 0 });
 });
+
+test('cross-bundle deferred mounts are shared and cancellable by another bundle', async ({ page }) => {
+    const errors = await loadPair(page, 'gia.full.umd.js', 'gia.mini.umd.js');
+    const result = await page.evaluate(async () => {
+        let mounts = 0;
+        class DeferredWidget extends window.__first.BaseComponent {
+            mount() { mounts++; }
+        }
+        const box = document.createElement('div');
+        box.innerHTML = '<div id="d1" data-component="DeferredWidget" data-mount="idle"></div><div id="d2" data-component="DeferredWidget" data-mount="idle"></div>';
+        document.body.appendChild(box);
+
+        // Bundle 1 schedules idle mounts; Bundle 2 calling loadComponents must not double-schedule
+        window.__first.loadComponents({ DeferredWidget }, box);
+        window.gia.loadComponents({ DeferredWidget }, box);
+
+        // Bundle 2 cancels d1 before idle fires
+        window.gia.destroyInstance(document.getElementById('d1'));
+
+        await new Promise((r) => setTimeout(r, 150));
+        const d1Mounted = !!window.gia.getComponentFromElement('d1');
+        const d2Mounted = !!window.gia.getComponentFromElement('d2');
+        window.gia.removeComponents(box);
+        return { mounts, d1Mounted, d2Mounted };
+    });
+    expect(errors).toEqual([]);
+    expect(result).toEqual({ mounts: 1, d1Mounted: false, d2Mounted: true });
+});

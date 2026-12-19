@@ -35,8 +35,7 @@ function _whenScriptAlreadyLoaded(el, onLoaded) {
 		// Every script in the document when the window load event fired has executed. A tag that
 		// other code inserted afterwards may still be in flight: treat it as loaded only once the
 		// browser has a finished resource-timing entry for it, otherwise wait for its load event.
-		const perf = typeof performance !== "undefined" ? performance : null;
-		if (perf && perf.getEntriesByName && perf.getEntriesByName(el.src).length) {
+		if (typeof performance !== "undefined" && performance.getEntriesByName?.(el.src).length) {
 			onLoaded();
 		}
 	} else {
@@ -53,13 +52,12 @@ function _whenScriptAlreadyLoaded(el, onLoaded) {
  * @param {string} [globalName] - Scripts only: global the script exposes (resolved value)
  */
 function _loadAsset(id, isScript, globalName) {
-	const tag = isScript ? "script" : "link";
-	const attr = isScript ? "src" : "href";
-	const label = isScript ? "Script" : "Link";
-	const Type = isScript ? HTMLScriptElement : HTMLLinkElement;
+	const [tag, attr, label, Type, suffix] = isScript
+		? ["script", "src", "Script", HTMLScriptElement, "-js"]
+		: ["link", "href", "Link", HTMLLinkElement, "-css"];
 
 	// DOM LOOKUP: Find the existing tag by ID, or by URL, or create it from the URL
-	let el = _findById(id, Type, isScript ? "-js" : "-css");
+	let el = _findById(id, Type, suffix);
 	let created = false;
 	if (!el) {
 		if (typeof id !== "string" || !URL_REGEX.test(id)) {
@@ -76,11 +74,8 @@ function _loadAsset(id, isScript, globalName) {
 		if (!el) {
 			el = document.createElement(tag);
 			created = true;
-			if (isScript) {
-				el.async = true;
-			} else {
-				el.rel = "stylesheet";
-			}
+			if (isScript) el.async = true;
+			else el.rel = "stylesheet";
 			el[attr] = id;
 			(document.head || document.documentElement).appendChild(el);
 		}
@@ -93,12 +88,14 @@ function _loadAsset(id, isScript, globalName) {
 	}
 
 	// CACHE CHECK: Did we (or another Gia bundle: _loadPromise is reserved from mangling) already start?
-	if (el._loadPromise) {
-		return el._loadPromise;
+	let promise = el._loadPromise;
+	if (promise) {
+		return globalName === promise.globalName
+			? promise
+			: promise.then(() => (globalName ? window[globalName] : true));
 	}
 
-	let promise = null;
-	let failedSync = false;
+	let failedSync;
 	promise = new Promise((resolve, reject) => {
 		const settle = (err) => {
 			el.removeEventListener("load", onLoad);
@@ -123,21 +120,21 @@ function _loadAsset(id, isScript, globalName) {
 
 		// TRIGGER: Move data-src/data-href to src/href if not already done
 		const dataAttr = `data-${attr}`;
-		if (!el[attr] && el.hasAttribute(dataAttr)) {
-			el[attr] = el.getAttribute(dataAttr);
+		const curUrl = el.getAttribute(attr);
+		const lazyUrl = !curUrl && el.getAttribute(dataAttr);
+		if (lazyUrl) {
+			el[attr] = lazyUrl;
 			el.removeAttribute(dataAttr);
-		} else if (!el[attr]) {
+		} else if (!curUrl) {
 			settle(new Error(`${label} tag '${id}' has no ${attr} or ${dataAttr}.`));
 		} else if (!created) {
 			// The tag already had a src/href: it may have finished loading before we were called
-			if (isScript) {
-				_whenScriptAlreadyLoaded(el, onLoad);
-			} else if (el.sheet) {
-				onLoad();
-			}
+			if (isScript) _whenScriptAlreadyLoaded(el, onLoad);
+			else if (el.sheet) onLoad();
 		}
 	});
 	if (!failedSync) {
+		promise.globalName = globalName;
 		el._loadPromise = promise;
 	}
 	return promise;
@@ -152,20 +149,14 @@ function _loadAsset(id, isScript, globalName) {
  */
 export function loadScript(scriptId, globalName) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) {
-		nanoUnsupported("loadScript");
-		return Promise.resolve();
+		return nanoUnsupported("loadScript", Promise.resolve());
 	}
 
 	// SAFETY CHECK: Is the library already active globally?
 	// Validate against DOM Clobbering false positives (Node, HTMLCollection, Window)
 	if (globalName) {
 		const existing = window[globalName];
-		if (
-			existing &&
-			!(existing instanceof Node) &&
-			!(existing instanceof HTMLCollection) &&
-			!(existing instanceof Window)
-		) {
+		if (existing && !(existing instanceof Node || existing instanceof HTMLCollection || existing instanceof Window)) {
 			return Promise.resolve(existing);
 		}
 	}
@@ -181,8 +172,7 @@ export function loadScript(scriptId, globalName) {
  */
 export function loadStyle(styleId) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) {
-		nanoUnsupported("loadStyle");
-		return Promise.resolve();
+		return nanoUnsupported("loadStyle", Promise.resolve());
 	}
 	return _loadAsset(styleId, false);
 }

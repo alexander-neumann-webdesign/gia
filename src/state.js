@@ -1,5 +1,6 @@
 import { mutate } from "./scheduler.js";
-import { kebab } from "./kebab.js";
+import { dataAttr } from "./kebab.js";
+import { hasOwn } from "./config.js";
 
 /**
  * Batched state updates and attribute syncing.
@@ -19,18 +20,17 @@ function flushGlobalStateChanges() {
 	// stateChange() starts a new batch, flushed in the next frame (a stateChange that always sets
 	// state then runs once per frame instead of looping forever inside this one).
 	const count = dirtyComponents.length;
-	// ⚡ BOLT OPTIMIZATION: Process all dirty components in a single mutate block
-	// ⚡ BOLT OPTIMIZATION: Use classic for loop over Array instead of Set.forEach to prevent iterator allocation
 	for (let i = 0; i < count; i++) {
 		const comp = dirtyComponents[i];
-		if (comp) {
-			comp._flushStateChanges();
-		}
+		if (comp) comp._flushStateChanges();
 	}
 	if (dirtyComponents.length === count) {
 		dirtyComponents.length = 0;
 	} else {
 		dirtyComponents.splice(0, count);
+		for (let i = 0; i < dirtyComponents.length; i++) {
+			if (dirtyComponents[i]) dirtyComponents[i]._dirtyIdx = i;
+		}
 	}
 }
 
@@ -42,7 +42,7 @@ const RESERVED_ATTR = /^data-(component|ref|options|action|mount)$/;
 function _attrName(key) {
 	let attrName = globalStateAttributeCache.get(key);
 	if (attrName === undefined) {
-		attrName = `data-${kebab(key)}`;
+		attrName = dataAttr(key);
 		if (RESERVED_ATTR.test(attrName)) {
 			console.warn(`Gia: state "${key}" is not mirrored to ${attrName}, which Gia reserves.`);
 			attrName = null;
@@ -58,8 +58,9 @@ function _isMirrored(value) {
 	return type === "boolean" || type === "string" || type === "number";
 }
 
-// ⚡ BOLT OPTIMIZATION: Add to global dirty array instead of queuing separate rAF per component
+// ⚡ BOLT OPTIMIZATION: Add to global dirty array with O(1) index tracking for teardown
 function _markDirty(instance) {
+	instance._dirtyIdx = dirtyComponents.length;
 	dirtyComponents.push(instance);
 	if (!isRafQueued) {
 		isRafQueued = true;
@@ -69,12 +70,11 @@ function _markDirty(instance) {
 
 /**
  * Starts a batch for `instance`, reporting `payload` to stateChange() when it is flushed.
- * ⚡ Fresh objects per batch: emptying and reusing them with `delete` costs far more than the
- * allocation it saves (deleting properties switches V8 objects to slow dictionary mode).
+ * ⚡ Fresh objects per batch: young-gen allocation avoids V8 old-gen write barriers and
+ * dictionary-mode transitions caused by reusing objects with `delete`.
  */
 function _startBatch(instance, payload) {
 	instance._pendingStateChanges = payload;
-	instance._pendingAttributeChanges = {}; // "data-*" keys: no clash with Object.prototype
 	// Value each key had when this batch started (null prototype: any key name is safe)
 	instance._stateOrigins = Object.create(null);
 	_markDirty(instance);
@@ -87,54 +87,38 @@ function _startBatch(instance, payload) {
  */
 export function enqueueSetState(instance, changes) {
 	if (!instance.element || instance._isDestroyed) return;
+	const state = instance._state || (instance._state = {});
 
 	if (typeof changes === "function") {
-		changes = changes(instance._state);
+		changes = changes(state);
 	}
 	if (!changes) return;
 
-	// ⚡ BOLT OPTIMIZATION: Build _pendingStateChanges and attribute changes inside the primary
-	// loop, without an intermediate object or Object.keys() array.
-	for (const key in changes) {
-		if (!Object.prototype.hasOwnProperty.call(changes, key)) continue;
-		const newValue = changes[key];
-		const prevValue = instance._state[key];
-		if (prevValue === newValue) continue;
-		instance._state[key] = newValue;
+	let pending = instance._pendingStateChanges;
+	let origins = instance._stateOrigins;
 
-		if (!instance._pendingStateChanges) {
+	for (const key in changes) {
+		if (!hasOwn.call(changes, key)) continue;
+		const newValue = changes[key];
+		const prevValue = state[key];
+		if (Object.is(prevValue, newValue)) continue;
+		state[key] = newValue;
+
+		if (!pending) {
 			// A fresh payload per batch: stateChange() receives it and may keep it
-			_startBatch(instance, {});
+			_startBatch(instance, (pending = {}));
+			origins = instance._stateOrigins;
 		}
 
-		const origins = instance._stateOrigins;
 		if (!(key in origins)) {
 			origins[key] = prevValue;
-		} else if (origins[key] === newValue) {
+		} else if (Object.is(origins[key], newValue)) {
 			// Changed and changed back within the same batch (A -> B -> A): nothing to report
-			delete instance._pendingStateChanges[key];
-			if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
-				delete instance._pendingAttributeChanges[_attrName(key)];
-			}
+			delete pending[key];
 			continue;
 		}
 
-		// Build batched state change payload
-		instance._pendingStateChanges[key] = newValue;
-
-		if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
-			// Primitive state values are mirrored to data-* attributes (reserved names: state only)
-			const attrName = _attrName(key);
-			if (attrName !== null) {
-				if (_isMirrored(newValue)) {
-					instance._pendingAttributeChanges[attrName] = String(newValue);
-				} else if (_isMirrored(prevValue)) {
-					// No longer a primitive (null, undefined, object...): the attribute mirrored the
-					// previous value, so remove it instead of leaving a stale one (null = remove)
-					instance._pendingAttributeChanges[attrName] = null;
-				}
-			}
-		}
+		pending[key] = newValue;
 	}
 }
 
@@ -143,34 +127,47 @@ export function enqueueSetState(instance, changes) {
  * @param {object} instance - Component instance
  */
 export function flushStateChanges(instance) {
-	if (!instance.element) return;
+	const el = instance.element;
 	const pending = instance._pendingStateChanges;
-	const attrs = instance._pendingAttributeChanges;
-	if (!pending) return;
+	if (!el || !pending) return;
 
-	if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
-		// ⚡ BOLT OPTIMIZATION: for...in, no Object.keys() allocation; nothing runs when empty
-		const el = instance.element;
-		for (const attrName in attrs) {
-			const value = attrs[attrName];
-			if (value === null) {
-				el.removeAttribute(attrName);
-			} else if (el.getAttribute(attrName) !== value) {
-				el.setAttribute(attrName, value);
+	const origins = instance._stateOrigins;
+	let hasChanges = false;
+
+	for (const key in pending) {
+		hasChanges = true;
+		if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
+			if (origins && key in origins) {
+				const attrName = _attrName(key);
+				if (attrName !== null) {
+					const value = pending[key];
+					const origin = origins[key];
+					if (_isMirrored(value)) {
+						const str = typeof value === "string" ? value : String(value);
+						// Same non-NaN primitive type with origin !== value guarantees a changed string:
+						// skip the redundant getAttribute() DOM call.
+						if (
+							(origin !== undefined && typeof origin === typeof value && value === value) ||
+							el.getAttribute(attrName) !== str
+						) {
+							el.setAttribute(attrName, str);
+						}
+					} else if (_isMirrored(origin)) {
+						// No longer a primitive (null, undefined, object...): remove the mirrored attribute
+						el.removeAttribute(attrName);
+					}
+				}
 			}
+		} else {
+			break;
 		}
 	}
 
 	// Release the batch before calling user code, so setState() inside stateChange() starts a new one
 	instance._pendingStateChanges = null;
-	instance._pendingAttributeChanges = null;
 	instance._stateOrigins = null;
+	instance._dirtyIdx = -1;
 
-	let hasChanges = false;
-	for (const _k in pending) {
-		hasChanges = true;
-		break;
-	}
 	// Every change in the batch was reverted: do not call stateChange() with an empty payload
 	if (!hasChanges) return;
 
@@ -202,16 +199,16 @@ export function releaseHeldStateChanges(instance) {
 }
 
 /**
- * Resets any pending state objects on unmount
+ * Resets any pending state objects on unmount in O(1) time.
  * @param {object} instance - Component instance
  */
 export function cleanupComponentState(instance) {
-	const idx = dirtyComponents.indexOf(instance);
-	if (idx !== -1) {
+	const idx = instance._dirtyIdx;
+	if (idx >= 0) {
 		dirtyComponents[idx] = null;
+		instance._dirtyIdx = -1;
 	}
 	instance._pendingStateChanges = null;
-	instance._pendingAttributeChanges = null;
 	instance._stateOrigins = null;
 	instance._heldStateChanges = null;
 }

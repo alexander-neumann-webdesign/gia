@@ -1,11 +1,11 @@
-import config from "./config.js";
-import { kebab } from "./kebab.js";
-import { queryAll, toggleClass, addClass, removeClass } from "./utils.js";
+import config, { getAttrs, hasOwn, isInsideNested } from "./config.js";
+import { dataAttr } from "./kebab.js";
+import { toggleClass, addClass, removeClass } from "./utils.js";
 import { components } from "./store.js";
 import { enqueueSetState, flushStateChanges, cleanupComponentState, releaseHeldStateChanges } from "./state.js";
 import { loadScript, loadStyle } from "./loaders.js";
 import { autoBindActions } from "./actions.js";
-import eventbus from "./eventbus.js";
+import eventbus, { createChannel } from "./eventbus.js";
 import { GIA_COMPONENT } from "./brand.js";
 import {
 	observeScroll,
@@ -21,13 +21,15 @@ import {
 	cleanupComponentObservers,
 } from "./observers.js";
 
-const globalExcludedMethods = {
-	has(name) {
-		return name in BaseComponent.prototype || name === "require";
-	},
-};
-
+const isExcludedMethod = (name) => name in BaseComponent.prototype || name === "require";
+const noop = () => {};
 const protoMethodsCache = new WeakMap();
+
+function _withSignal(opts, signal, boolKey) {
+	if (!signal) return opts;
+	if (opts && typeof opts === "object") return opts.signal ? opts : { ...opts, signal };
+	return opts === undefined ? { signal } : { [boolKey]: !!opts, signal };
+}
 
 /**
  * Base Component class providing core lifecycle, refs, options, observers, and state.
@@ -38,21 +40,14 @@ export default class BaseComponent {
 		components.set(this.element, this);
 		// The name this instance is mounted as (its data-component value), so "Name:ref" prefixes and
 		// error messages match the markup even when a minifier renamed the class
-		this._name =
-			(element && element.getAttribute && element.getAttribute(`${config.get("attrPrefix")}-component`)) ||
-			this.constructor.name;
-		this._ref = {};
-		this._options = options || {};
-		this._state = {};
+		this._name = element?.getAttribute?.(getAttrs()[1]) || this.constructor.name;
+		this._options = options || null;
 		this._isMounted = false;
-		this._isDestroyed = false;
-		this._abortController = null;
-		this._mountCleanup = null;
 		this._activeListeners = null;
 		this._autoBindFunctions();
 
 		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && config.get("autoBindActions")) {
-			autoBindActions(this, globalExcludedMethods);
+			autoBindActions(this, isExcludedMethod);
 		}
 	}
 
@@ -62,184 +57,136 @@ export default class BaseComponent {
 
 	get signal() {
 		if (!this._abortController) {
-			const ControllerClass =
+			const AC =
 				(typeof window !== "undefined" && window.AbortController) ||
-				(typeof AbortController !== "undefined" ? AbortController : null);
-			if (ControllerClass) {
-				this._abortController = new ControllerClass();
-				if (this._isDestroyed) {
-					this._abortController.abort();
-				}
+				(typeof AbortController !== "undefined" && AbortController);
+			if (AC) {
+				this._abortController = new AC();
+				if (this._isDestroyed) this._abortController.abort();
 			}
 		}
 		return this._abortController ? this._abortController.signal : null;
 	}
 
 	get ref() {
-		return this._ref;
+		return this._ref || (this._isDestroyed ? null : (this._ref = {}));
 	}
 
 	set ref(items) {
 		this._refSchema = items;
-		const attrPrefix = config.get("attrPrefix");
-		const attrName = `${attrPrefix}-ref`;
-		const componentAttrName = `${attrPrefix}-component`;
-		const allRefs = queryAll(`[${attrName}]`, this.element);
+		const root = this.element;
+		const [, compAttr, , refAttr, refSel] = getAttrs();
+		const out = (this._ref = {});
+		let hasSchema;
+		for (const k in items) {
+			if (hasOwn.call(items, k)) {
+				hasSchema = true;
+				const v = items[k];
+				out[k] = Array.isArray(v) ? (v.length ? v : []) : null;
+			}
+		}
+		const allRefs = root?.firstElementChild && root.querySelectorAll(refSel);
+		if (!allRefs?.length) return;
 
-		// 🛡️ SECURITY: Prevent DOM DoS / Prototype Pollution by using Object.create(null)
-		const refsByName = Object.create(null);
-
-		// Fast-check if there are any nested components inside this element
-		const hasNestedComponents = this.element.querySelector(`[${componentAttrName}]`) !== null;
-		// ⚡ Most markup has no "Name:ref" prefixes: then no prefixed lookups (and their string
-		// building) are needed per ref key below
-		let hasPrefixed = false;
-
-		// ⚡ BOLT OPTIMIZATION: Avoid double lookup by caching the array reference
+		let priorities;
 		for (let i = 0; i < allRefs.length; i++) {
-			const element = allRefs[i];
-			const refName = element.getAttribute(attrName);
-			if (!refName) continue;
+			const el = allRefs[i];
+			const raw = el.getAttribute(refAttr);
+			if (!raw) continue;
 
-			if (hasNestedComponents) {
-				// ⚡ BOLT OPTIMIZATION: Fast path pointer check bypasses closest() DOM traversal
-				if (element.parentElement !== this.element) {
-					const closest = element.closest(`[${componentAttrName}]`);
-					// If the ref is inside a descendant component, ignore it unless explicitly prefixed for this component
-					if (closest !== this.element) {
-						const colon = refName.indexOf(":");
-						if (colon === -1 || !this._isOwnName(refName.substring(0, colon))) continue;
-					}
+			const colon = raw.indexOf(":");
+			let key = raw;
+			let prio = 0;
+			if (colon !== -1) {
+				const p = raw.slice(0, colon);
+				if ((prio = p === this._name ? 2 : p === this.constructor.name ? 1 : 0)) {
+					key = raw.slice(colon + 1);
 				}
 			}
+			if (!prio && (isInsideNested(el, root, compAttr) || (!hasSchema && colon !== -1))) continue;
 
-			let list = refsByName[refName];
-			if (list === undefined) {
-				list = [];
-				refsByName[refName] = list;
-				if (!hasPrefixed && refName.indexOf(":") !== -1) hasPrefixed = true;
-			}
-			list.push(element);
-		}
-
-		// ⚡ BOLT OPTIMIZATION: Check if object is empty using a fast-failing for...in loop
-		// This avoids allocating an array with Object.keys() every time set ref is called
-		let itemsEmpty = true;
-		for (const _k in items) {
-			itemsEmpty = false;
-			break;
-		}
-
-		if (itemsEmpty) {
-			// Rebuild from scratch so updateRefs() picks up added/removed elements.
-			// "Name:ref" (prefixed for this component) wins over a plain "ref" of the same name,
-			// matching the precedence used when a ref schema is declared.
-			const refs = {};
-			for (const refName in refsByName) {
-				const colonIndex = refName.indexOf(":");
-				let name = null;
-				if (colonIndex !== -1) {
-					if (this._isOwnName(refName.substring(0, colonIndex))) {
-						name = refName.substring(colonIndex + 1);
-					}
-				} else if (!(hasPrefixed && this._prefixedRefs(refsByName, refName))) {
-					name = refName;
-				}
+			let isArr = true;
+			if (hasSchema) {
+				if (!hasOwn.call(items, key)) continue;
+				const v = items[key];
+				isArr = Array.isArray(v);
+				if (isArr && v.length) continue;
+			} else if (key === "__proto__") {
 				// 🛡️ SECURITY: a markup ref named "__proto__" would replace the prototype of this.ref
-				if (name !== null && name !== "__proto__") {
-					refs[name] = refsByName[refName];
-				}
+				continue;
 			}
-			this._ref = refs;
-		} else {
-			this._ref = {};
-			// ⚡ BOLT OPTIMIZATION: Use for...in to avoid allocating an array with Object.keys()
-			for (const key in items) {
-				if (!Object.prototype.hasOwnProperty.call(items, key)) continue;
-				const isArray = Array.isArray(items[key]);
 
-				if (items[key] !== null && isArray && items[key].length > 0) {
-					this._ref[key] = items[key];
-					continue;
-				}
-
-				const refs = (hasPrefixed && this._prefixedRefs(refsByName, key)) || refsByName[key] || [];
-
-				this._ref[key] = isArray ? refs : (refs[0] ?? null);
+			const prev = priorities?.[key] || 0;
+			if (prio < prev) continue;
+			if (prio > prev) {
+				(priorities || (priorities = Object.create(null)))[key] = prio;
+				out[key] = isArr ? [el] : el;
+			} else if (isArr) {
+				hasOwn.call(out, key) ? out[key].push(el) : (out[key] = [el]);
+			} else if (out[key] === null) {
+				out[key] = el;
 			}
 		}
-	}
-
-	/**
-	 * True when a "Name:" ref prefix addresses this instance: its mounted name, or its class name
-	 * (accepted as well, so markup written against the class name keeps working)
-	 */
-	_isOwnName(name) {
-		return name === this._name || name === this.constructor.name;
-	}
-
-	/** Elements of "Name:key" refs prefixed for this instance (mounted name first), or undefined */
-	_prefixedRefs(refsByName, key) {
-		return refsByName[`${this._name}:${key}`] || refsByName[`${this.constructor.name}:${key}`];
 	}
 
 	get options() {
-		return this._options;
+		return this._options || (this._options = {});
 	}
 
 	set options(defaults) {
-		const optionsFromAttribute = this.element.getAttribute(`${config.get("attrPrefix")}-options`);
-		let options = {};
+		const el = this.element;
+		const attrs = getAttrs();
+		const base = this._options;
+		const res = base ? Object.assign({}, base, defaults) : Object.assign({}, defaults);
+
+		// Inspect matching data-[key] or g-[key] HTML attributes
+		if (defaults && typeof defaults === "object") {
+			const isDefault = attrs[0];
+			const prefix = isDefault ? "" : config.get("attrPrefix");
+			for (const key in defaults) {
+				if (!hasOwn.call(defaults, key)) continue;
+				const da = dataAttr(key);
+				let attrVal = el.getAttribute(isDefault ? da : prefix + da.slice(4));
+				if (attrVal === null && !isDefault) attrVal = el.getAttribute(da);
+				if (attrVal !== null) {
+					const defVal = defaults[key];
+					res[key] =
+						typeof defVal === "string"
+							? attrVal
+							: attrVal === "true" || (attrVal === "" && typeof defVal === "boolean")
+							? true
+							: attrVal === "false"
+							? false
+							: attrVal !== "" && !isNaN(Number(attrVal))
+							? Number(attrVal)
+							: attrVal;
+				}
+			}
+		}
+
+		const optionsFromAttribute = el.getAttribute(attrs[5]);
 		if (optionsFromAttribute) {
 			// ⚡ BOLT OPTIMIZATION: Avoid JSON.parse in try/catch if it's clearly not JSON
 			const trimmedStr = optionsFromAttribute.trim();
-			if (trimmedStr.startsWith("{") || trimmedStr.startsWith("[")) {
+			const first = trimmedStr[0];
+			if (first === "{" || first === "[") {
 				try {
-					options = JSON.parse(trimmedStr);
+					const parsed = JSON.parse(trimmedStr);
+					if (parsed && typeof parsed === "object") {
+						if (hasOwn.call(parsed, "__proto__")) delete parsed.__proto__;
+						Object.assign(res, parsed);
+					}
 				} catch (e) {
 					console.error(`Failed to parse options for component "${this._name}": ${e.message}`);
 				}
 			}
 		}
 
-		// Inspect matching data-[key] or g-[key] HTML attributes
-		const attrOptions = {};
-		if (defaults && typeof defaults === "object") {
-			const attrPrefix = config.get("attrPrefix");
-			for (const key in defaults) {
-				if (!Object.prototype.hasOwnProperty.call(defaults, key)) continue;
-				const kebabKey = kebab(key);
-				let attrVal = this.element.getAttribute(`${attrPrefix}-${kebabKey}`);
-				if (attrVal === null && attrPrefix !== "data") {
-					attrVal = this.element.getAttribute(`data-${kebabKey}`);
-				}
-				if (attrVal !== null) {
-					if (typeof defaults[key] === "string") {
-						// A string default keeps the attribute verbatim ("007" stays "007", "true" stays "true")
-						attrOptions[key] = attrVal;
-					} else if (attrVal === "true" || (attrVal === "" && typeof defaults[key] === "boolean")) {
-						attrOptions[key] = true;
-					} else if (attrVal === "false") {
-						attrOptions[key] = false;
-					} else if (attrVal !== "" && !isNaN(Number(attrVal))) {
-						attrOptions[key] = Number(attrVal);
-					} else {
-						attrOptions[key] = attrVal;
-					}
-				}
-			}
-		}
-
-		this._options = {
-			...this._options,
-			...defaults,
-			...attrOptions,
-			...options,
-		};
+		this._options = res;
 	}
 
 	get state() {
-		return this._state;
+		return this._state || (this._state = {});
 	}
 
 	set state(state) {
@@ -247,15 +194,19 @@ export default class BaseComponent {
 		this._state = state;
 	}
 
+	_callHook(fn, label) {
+		try {
+			return fn.call(this);
+		} catch (err) {
+			console.error(`Gia: Error in ${label} for "${this._name}".`, err);
+		}
+	}
+
 	_load() {
 		// Idempotent: createInstance() mounts, and code written before it did calls _load() again
 		if (this.element && !this._isDestroyed && !this._isMounted) {
 			this._isMounted = true;
-			try {
-				this._mountCleanup = this.mount();
-			} catch (err) {
-				console.error(`Gia: Error in mount for "${this._name}".`, err);
-			}
+			this._mountCleanup = this._callHook(this.mount, "mount");
 			// stateChange() never runs before mount(): report changes that were held back
 			releaseHeldStateChanges(this);
 		}
@@ -273,57 +224,39 @@ export default class BaseComponent {
 		this._isMounted = false;
 		this._isDestroyed = true;
 
-		if (this._abortController) {
-			this._abortController.abort();
-		}
+		this._abortController?.abort();
 
-		if (this._activeListeners) {
-			for (let i = 0; i < this._activeListeners.length; i += 4) {
-				const target = this._activeListeners[i];
-				const event = this._activeListeners[i + 1];
-				const handler = this._activeListeners[i + 2];
-				const opts = this._activeListeners[i + 3];
-				if (target && typeof target.removeEventListener === "function") {
-					target.removeEventListener(event, handler, opts);
-				}
+		const listeners = this._activeListeners;
+		if (listeners) {
+			for (let i = 0; i < listeners.length; i += 4) {
+				listeners[i]?.removeEventListener?.(listeners[i + 1], listeners[i + 2], listeners[i + 3]);
 			}
 			this._activeListeners = null;
 		}
 
 		if (typeof this._mountCleanup === "function") {
-			try {
-				this._mountCleanup();
-			} catch (err) {
-				console.error(`Gia: Error in mount cleanup for "${this._name}".`, err);
-			}
+			this._callHook(this._mountCleanup, "mount cleanup");
 			this._mountCleanup = null;
 		}
 
 		if (wasMounted && !skipUnmount) {
-			try {
-				this.unmount();
-			} catch (err) {
-				console.error(`Gia: Error in unmount for "${this._name}".`, err);
-			}
+			this._callHook(this.unmount, "unmount");
 		}
 
-		cleanupComponentState(this);
-		cleanupComponentObservers(this);
+		if (this._dirtyIdx >= 0 || this._pendingStateChanges || this._heldStateChanges) {
+			cleanupComponentState(this);
+		}
+		if ((typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) && this._obs) {
+			cleanupComponentObservers(this);
+		}
 
-		if (this._boundActions) {
-			for (let i = 0; i < this._boundActions.length; i += 3) {
-				const handler =
-					typeof this._boundActions[i + 2] === "function"
-						? this._boundActions[i + 2]
-						: this[this._boundActions[i + 2]];
-				this._boundActions[i].removeEventListener(
-					this._boundActions[i + 1],
-					handler,
-				);
+		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && this._boundActions) {
+			const actions = this._boundActions;
+			for (let i = 0; i < actions.length; i += 4) {
+				const handler = actions[i + 2];
+				actions[i].removeEventListener(actions[i + 1], handler, actions[i + 3]);
 				// Drop pending .debounce/.throttle invocations so they never fire on a destroyed instance
-				if (handler && typeof handler.cancel === "function") {
-					handler.cancel();
-				}
+				handler.cancel?.();
 			}
 			this._boundActions = null;
 		}
@@ -346,7 +279,7 @@ export default class BaseComponent {
 	}
 
 	getRef(ref, prefixed = false) {
-		return `[${config.get("attrPrefix")}-ref="${prefixed ? `${this._name}:` : ""}${ref}"]`;
+		return `[${getAttrs()[3]}="${prefixed ? `${this._name}:` : ""}${ref}"]`;
 	}
 
 	setState(changes) {
@@ -381,15 +314,15 @@ export default class BaseComponent {
 		observeResize(this, element, callback);
 	}
 
-	unobserveResize(element, callback = null) {
+	unobserveResize(element, callback) {
 		unobserveResize(this, element, callback);
 	}
 
-	observeIntersection(element, callback, options = {}) {
+	observeIntersection(element, callback, options) {
 		observeIntersection(this, element, callback, options);
 	}
 
-	unobserveIntersection(element, callback = null) {
+	unobserveIntersection(element, callback) {
 		unobserveIntersection(this, element, callback);
 	}
 
@@ -397,7 +330,7 @@ export default class BaseComponent {
 		return observeMediaQuery(this, query, callback);
 	}
 
-	unobserveMediaQuery(query, callback = null) {
+	unobserveMediaQuery(query, callback) {
 		unobserveMediaQuery(this, query, callback);
 	}
 
@@ -410,51 +343,35 @@ export default class BaseComponent {
 	}
 
 	listen(target, event, handler, options) {
-		let el = target;
-		let evt = event;
-		let fn = handler;
-		let opts = options;
-
+		if (this._isDestroyed) return noop;
 		if (typeof target === "string" && typeof event === "function") {
-			el = this.element;
-			evt = target;
-			fn = event;
-			opts = handler;
+			options = handler;
+			handler = event;
+			event = target;
+			target = this.element;
 		}
 
 		// Like delegate(): always return a cleanup function, so callers can call it unconditionally
-		if (!el || typeof el.addEventListener !== "function" || typeof fn !== "function") {
-			return () => {};
-		}
+		if (!target?.addEventListener || typeof handler !== "function") return noop;
 
 		const signal = this.signal;
-		let finalOpts;
-		if (opts && typeof opts === "object") {
-			finalOpts = opts.signal || !signal ? opts : { ...opts, signal };
-		} else if (typeof opts === "boolean") {
-			finalOpts = signal ? { capture: opts, signal } : opts;
-		} else {
-			finalOpts = signal ? { signal } : undefined;
-		}
+		const finalOpts = _withSignal(options, signal, "capture");
 
-		el.addEventListener(evt, fn, finalOpts);
+		target.addEventListener(event, handler, finalOpts);
 
 		// The component signal removes the listener on destroy. Only listeners it does not cover
 		// (no AbortController, or a caller-supplied signal) need manual bookkeeping.
 		const tracked = !signal || !finalOpts || finalOpts.signal !== signal;
 		if (tracked) {
-			if (!this._activeListeners) {
-				this._activeListeners = [];
-			}
-			this._activeListeners.push(el, evt, fn, finalOpts);
+			(this._activeListeners || (this._activeListeners = [])).push(target, event, handler, finalOpts);
 		}
 
 		return () => {
-			el.removeEventListener(evt, fn, finalOpts);
+			target.removeEventListener(event, handler, finalOpts);
 			const list = this._activeListeners;
 			if (tracked && list) {
 				for (let i = 0; i < list.length; i += 4) {
-					if (list[i] === el && list[i + 1] === evt && list[i + 2] === fn && list[i + 3] === finalOpts) {
+					if (list[i] === target && list[i + 1] === event && list[i + 2] === handler && list[i + 3] === finalOpts) {
 						list.splice(i, 4);
 						break;
 					}
@@ -464,38 +381,35 @@ export default class BaseComponent {
 	}
 
 	delegate(selector, event, handler, options) {
-		if (!this.element || !selector) return () => {};
+		if (!this.element || !selector) return noop;
 		const method = typeof handler === "function" ? handler : this[handler];
-		if (typeof method !== "function") return () => {};
+		if (typeof method !== "function") return noop;
 
-		const isOnce = options && typeof options === "object" ? !!options.once : false;
-		let delegatedOpts = options;
-		if (isOnce) {
-			delegatedOpts = { ...options, once: false };
-		}
+		const isOnce = options && typeof options === "object" && !!options.once;
+		const delegatedOpts = isOnce ? { ...options, once: false } : options;
 
-		let remove = null;
-		const delegatedHandler = (e) => {
-			const target = e.target && e.target.closest ? e.target.closest(selector) : null;
-			if (target && this.element && this.element.contains(target)) {
-				if (isOnce && remove) {
-					remove();
+		let remove;
+		return (remove = this.listen(
+			this.element,
+			event,
+			(e) => {
+				const target = e.target?.closest?.(selector);
+				if (target && this.element?.contains(target)) {
+					if (isOnce && remove) remove();
+					e.delegateTarget = target;
+					method.call(this, e, target);
 				}
-				e.delegateTarget = target;
-				method.call(this, e, target);
-			}
-		};
-
-		remove = this.listen(this.element, event, delegatedHandler, delegatedOpts);
-		return remove;
+			},
+			delegatedOpts,
+		));
 	}
 
 	find(selector) {
-		return this.element ? this.element.querySelector(selector) : null;
+		return this.element?.querySelector(selector) ?? null;
 	}
 
 	findAll(selector) {
-		return this.element ? Array.from(this.element.querySelectorAll(selector)) : [];
+		return this.element ? [...this.element.querySelectorAll(selector)] : [];
 	}
 
 	updateRefs() {
@@ -506,59 +420,21 @@ export default class BaseComponent {
 		eventbus.emit(event, data);
 	}
 
-	on(event, handler, options = false) {
-		const signal = this.signal;
-		let opts = options;
-		if (signal) {
-			if (typeof options === "object" && options !== null) {
-				opts = options.signal ? options : { ...options, signal };
-			} else {
-				// Boolean shorthand: on(event, handler, true) means "once"
-				opts = { once: !!options, signal };
-			}
-		}
-		const off = eventbus.on(event, handler, opts);
+	on(event, handler, options) {
+		const off = eventbus.on(event, handler, _withSignal(options, this.signal, "once"));
 		// A bus created by an older Gia bundle returns nothing
 		return typeof off === "function" ? off : () => eventbus.off(event, handler);
 	}
 
 	channel(namespace) {
-		const prefix = namespace.endsWith(":") ? namespace : `${namespace}:`;
-		return {
-			emit: (event, data) => {
-				this.emit(`${prefix}${event}`, data);
-			},
-			on: (event, handler, options = false) => this.on(`${prefix}${event}`, handler, options),
-			once: (event, handler, options = {}) => {
-				const opts = typeof options === "object" && options !== null ? { ...options, once: true } : { once: true };
-				return this.on(`${prefix}${event}`, handler, opts);
-			},
-			off: (event, handler) => {
-				eventbus.off(`${prefix}${event}`, handler);
-			},
-		};
+		return createChannel(this, namespace, eventbus);
 	}
 
 	toggleClass(target, className, condition = null) {
-		let el = target;
-		let cls = className;
-		let cond = condition;
-
-		if (
-			typeof target === "string" &&
-			(typeof className === "boolean" || className === null || className === undefined)
-		) {
-			el = this.element;
-			cls = target;
-			cond = className ?? null;
-		} else if (typeof target === "string" && typeof className === "string") {
-			el = this.find(target);
+		if (typeof target === "string" && typeof className !== "string") {
+			return this._classAction(this.element, target, toggleClass, className ?? null);
 		}
-
-		if (el) {
-			toggleClass(el, cls, cond);
-		}
-		return el;
+		return this._classAction(target, className, toggleClass, condition);
 	}
 
 	addClass(target, className) {
@@ -570,19 +446,15 @@ export default class BaseComponent {
 	}
 
 	// (className) targets the root element; (selector, className) a descendant; (node, className) a node
-	_classAction(target, className, fn) {
-		let el = target;
-		let cls = className;
-		if (cls === undefined) {
-			el = this.element;
-			cls = target;
+	_classAction(target, className, fn, cond) {
+		if (className === undefined) {
+			className = target;
+			target = this.element;
 		} else if (typeof target === "string") {
-			el = this.find(target);
+			target = this.find(target);
 		}
-		if (el) {
-			fn(el, cls);
-		}
-		return el;
+		if (target) fn(target, className, cond);
+		return target;
 	}
 
 	_autoBindFunctions() {
@@ -603,12 +475,11 @@ export default class BaseComponent {
 					const method = names[i];
 					if (seen.has(method)) continue;
 					seen.add(method);
-					if (
-						!globalExcludedMethods.has(method) &&
-						!method.startsWith("_") &&
-						typeof Object.getOwnPropertyDescriptor(current, method)?.value === "function"
-					) {
-						methods.push(method);
+					if (!isExcludedMethod(method) && !method.startsWith("_")) {
+						const fn = Object.getOwnPropertyDescriptor(current, method)?.value;
+						if (typeof fn === "function") {
+							methods.push(method, fn);
+						}
 					}
 				}
 				current = Object.getPrototypeOf(current);
@@ -616,10 +487,9 @@ export default class BaseComponent {
 			protoMethodsCache.set(proto, methods);
 		}
 
-		// Bind the cached methods to the instance
-		for (let i = 0; i < methods.length; i++) {
-			const method = methods[i];
-			this[method] = this[method].bind(this);
+		// Bind the cached methods directly without prototype lookup per iteration
+		for (let i = 0; i < methods.length; i += 2) {
+			this[methods[i]] = methods[i + 1].bind(this);
 		}
 	}
 }

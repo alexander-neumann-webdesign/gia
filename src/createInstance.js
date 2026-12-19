@@ -9,11 +9,9 @@ import { components } from "./store.js";
  * @param options: options object passed into a component
  */
 export default function createInstance(element, componentName, component, options) {
-	if (components.has(element)) {
-		return constructInstance(element, componentName, component, options); // warns, returns it
-	}
+	const had = components.has(element);
 	const instance = constructInstance(element, componentName, component, options);
-	if (instance) instance._load();
+	if (!had && instance) instance._load();
 	return instance;
 }
 

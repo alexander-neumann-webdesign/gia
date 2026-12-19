@@ -194,6 +194,21 @@ test.describe('DOM and Functional Utilities (utils.js)', () => {
         expect(receivedDetail).toEqual({ count: 42 });
     });
 
+    test('triggerEvent should not mutate caller options and should work with frozen options', () => {
+        const el = document.createElement('div');
+        document.body.appendChild(el);
+        const received = [];
+        el.addEventListener('evt', (e) => received.push(e.detail));
+
+        const frozenOpts = Object.freeze({ bubbles: false, cancelable: true });
+        expect(() => triggerEvent(el, 'evt', { ok: true }, frozenOpts)).not.toThrow();
+        expect('detail' in frozenOpts).toBe(false);
+
+        const optsWithDetail = Object.freeze({ bubbles: false, detail: 'kept' });
+        triggerEvent(el, 'evt', null, optsWithDetail);
+        expect(received).toEqual([{ ok: true }, 'kept']);
+    });
+
     test('debounce should debounce calls, pass latest arguments, preserve context, and support cancel()', async () => {
         let callCount = 0;
         let lastValue = null;

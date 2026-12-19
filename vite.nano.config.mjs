@@ -14,6 +14,7 @@ export default defineConfig({
 	esbuild: sharedEsbuildOptions,
 	plugins: [terserPlugin({ umdRank: UMD_RANK.nano })],
 	build: {
+		target: "es2020",
 		emptyOutDir: false, // Don't wipe the main/minimal build files
 		lib: {
 			entry: resolve(__dirname, "lib/nano.js"),

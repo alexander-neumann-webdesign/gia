@@ -333,4 +333,94 @@ test.describe('EventBus', () => {
         controller.abort();
         expect(typeof eventbus.on('unsub', () => {}, { signal: controller.signal })).toBe('function');
     });
+
+    test('nested wildcard prefixes fire shortest-prefix-first regardless of registration order', async () => {
+        const calls = [];
+        const offDeep = eventbus.on('app:cart:*', () => calls.push('app:cart:*'));
+        const offShallow = eventbus.on('app:*', () => calls.push('app:*'));
+        const offExact = eventbus.on('app:cart:add', () => calls.push('exact'));
+        const offAll = eventbus.on('*', () => calls.push('*'));
+
+        eventbus.emit('app:cart:add');
+        expect(calls).toEqual(['exact', 'app:*', 'app:cart:*', '*']);
+
+        offDeep();
+        offShallow();
+        offExact();
+        offAll();
+    });
+
+    test('manual unsubscribe detaches the abort listener from AbortSignal', async () => {
+        const controller = new AbortController();
+        let added = 0;
+        let removed = 0;
+        const origAdd = controller.signal.addEventListener.bind(controller.signal);
+        const origRemove = controller.signal.removeEventListener.bind(controller.signal);
+        controller.signal.addEventListener = (...args) => { added++; return origAdd(...args); };
+        controller.signal.removeEventListener = (...args) => { removed++; return origRemove(...args); };
+
+        const off = eventbus.on('sig-clean', () => {}, { signal: controller.signal });
+        expect(added).toBe(1);
+        off();
+        expect(removed).toBe(1);
+    });
+
+    test('direct off() detaches AbortSignal so a stale abort cannot remove a re-registered listener', async () => {
+        const ac = new AbortController();
+        let calls = 0;
+        const fn = () => { calls++; };
+
+        const off = eventbus.on('re-reg', fn, { signal: ac.signal });
+        eventbus.off('re-reg', fn);
+        eventbus.on('re-reg', fn);
+        ac.abort();
+        off(); // stale unsub handle must also be a no-op
+
+        eventbus.emit('re-reg');
+        expect(calls).toBe(1);
+        eventbus.off('re-reg', fn);
+    });
+
+    test('calling an unsubscribe function twice does not remove a second identical registration', async () => {
+        let calls = 0;
+        const fn = () => { calls++; };
+        const off1 = eventbus.on('dup-unsub', fn);
+        const off2 = eventbus.on('dup-unsub', fn);
+
+        off1();
+        off1();
+        eventbus.emit('dup-unsub');
+        expect(calls).toBe(1);
+
+        off2();
+        eventbus.emit('dup-unsub');
+        expect(calls).toBe(1);
+    });
+
+    test('two registrations of the same handler with different signals abort independently', async () => {
+        const ac1 = new AbortController();
+        const ac2 = new AbortController();
+        let calls = 0;
+        const fn = () => { calls++; };
+
+        eventbus.on('two-sig', fn, { signal: ac1.signal });
+        eventbus.on('two-sig', fn, { signal: ac2.signal });
+
+        ac2.abort();
+        eventbus.emit('two-sig');
+        expect(calls).toBe(1);
+
+        ac1.abort();
+        eventbus.emit('two-sig');
+        expect(calls).toBe(1);
+    });
+
+    test('removing the last wildcard during emit clears internal prefix tracking cleanly', async () => {
+        let calls = 0;
+        eventbus.once('lastwild:*', () => { calls++; });
+        eventbus.emit('lastwild:a');
+        eventbus.emit('lastwild:b');
+        expect(calls).toBe(1);
+        expect(eventbus._wildPrefixes).toEqual([]);
+    });
 });

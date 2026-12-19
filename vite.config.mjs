@@ -14,6 +14,7 @@ export default defineConfig({
 	esbuild: sharedEsbuildOptions,
 	plugins: [terserPlugin({ umdRank: UMD_RANK.full })],
 	build: {
+		target: "es2020",
 		lib: {
 			entry: resolve(__dirname, "lib/main.js"),
 			name: UMD_STAGING_GLOBAL,
