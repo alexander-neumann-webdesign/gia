@@ -14,6 +14,18 @@ const matterStub = `
 	window.Matter.Runner = { create: () => ({}), start: () => (window.physicsRuns = true), stop: () => (window.physicsRuns = false) };
 `;
 
+// Like the real file, this only parses as an ES module and exposes a global
+const multipleSelectStub = `
+	const multipleSelect = (el, options) => {
+		window.enhanced = [el.id, options.placeholder];
+		el.style.display = "none";
+		return { destroy: () => delete window.enhanced };
+	};
+	window.multipleSelect = multipleSelect;
+	export { multipleSelect };
+`;
+const cdnStubs = { "matter-js": matterStub, "browser/multiple-select.js": multipleSelectStub };
+
 // Records every live listener, including those bound to an AbortSignal
 const listenerLedger = () => {
 	const live = (window.liveListeners = new Set());
@@ -51,9 +63,15 @@ const standalone = [
 const openDemo = async (page, tier, name) => {
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
-	await page.route(/^https?:/, (route) =>
-		route.request().url().includes("matter-js") ? route.fulfill({ contentType: "text/javascript", body: matterStub }) : route.abort(),
-	);
+	await page.route(/^https?:/, (route) => {
+		const url = route.request().url();
+		const stub = Object.keys(cdnStubs).find((part) => url.includes(part));
+		if (stub) {
+			const headers = { "access-control-allow-origin": "*" };
+			return route.fulfill({ contentType: "text/javascript", headers, body: cdnStubs[stub] });
+		}
+		return url.endsWith(".css") ? route.fulfill({ contentType: "text/css", body: "" }) : route.abort();
+	});
 	await page.route("**/gia.full.umd.js", (route) =>
 		route.fulfill({ contentType: "text/javascript", path: path.join(root, `dist/gia.${tier}.umd.js`) }),
 	);
@@ -111,6 +129,16 @@ for (const tier of ["full", "mini"]) {
 			await page.evaluate(() => (gia.getComponentFromElement(document.querySelector("#main-menu")).options.closeOnOutsideClick = false));
 			await menu.getByRole("button", { name: "Close menu" }).click();
 			await expect(menu).not.toHaveClass(/is-open/);
+			expect(errors).toEqual([]);
+		});
+
+		test("MultipleSelect loads its library and enhances the select", async ({ page }) => {
+			const errors = await openDemo(page, tier, "MultipleSelect");
+			expect(await page.evaluate(() => window.enhanced)).toEqual(["fruits", "Choose some fruits"]);
+
+			await page.evaluate(() => gia.destroyInstance(document.querySelector("#fruits")));
+			expect(await page.evaluate(() => window.enhanced)).toBeUndefined();
+			await expect(page.locator("#fruits")).toBeVisible();
 			expect(errors).toEqual([]);
 		});
 

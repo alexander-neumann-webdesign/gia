@@ -4,6 +4,8 @@
   <title>MultipleSelect - Gia Components Demo</title>
   
   <!-- Component Dependencies -->
+  <script type="module" id="multiple-select-js" data-src="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/browser/multiple-select.js"></script>
+  <link id="multiple-select-css" rel="stylesheet" data-href="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/styles/css/multiple-select.css">
   <link rel="stylesheet" href="../assets/css/demo.css">
   
 </head>
@@ -17,7 +19,10 @@
   <p>Demo showcasing all configuration options for <strong>MultipleSelect</strong>.</p>
   
   <h2>Available Options</h2>
-  <pre class="options-pre"><code>No default options found.</code></pre>
+  <pre class="options-pre"><code>{
+	placeholder: "",
+	filter: false,
+}</code></pre>
   
   <section id="MultipleSelect">
     <h2>Interactive Demo</h2>
@@ -31,15 +36,23 @@
         <div class="tab-panels">
           <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
             <div>
-              <div data-component="MultipleSelect">
-         <p>Placeholder for MultipleSelect component markup.</p>
-      </div>
+              <label for="fruits">Favourite fruits</label>
+      <select id="fruits" multiple data-component="MultipleSelect" data-options='{"placeholder": "Choose some fruits", "filter": true, "width": 240}'>
+        <option value="apple" selected>Apple</option>
+        <option value="banana">Banana</option>
+        <option value="cherry">Cherry</option>
+        <option value="mango">Mango</option>
+      </select>
             </div>
           </div>
           <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;div data-component="MultipleSelect"&gt;
-         &lt;p&gt;Placeholder for MultipleSelect component markup.&lt;/p&gt;
-      &lt;/div&gt;</code></pre>
+            <pre class="options-pre"><code>&lt;label for="fruits"&gt;Favourite fruits&lt;/label&gt;
+      &lt;select id="fruits" multiple data-component="MultipleSelect" data-options='{"placeholder": "Choose some fruits", "filter": true, "width": 240}'&gt;
+        &lt;option value="apple" selected&gt;Apple&lt;/option&gt;
+        &lt;option value="banana"&gt;Banana&lt;/option&gt;
+        &lt;option value="cherry"&gt;Cherry&lt;/option&gt;
+        &lt;option value="mango"&gt;Mango&lt;/option&gt;
+      &lt;/select&gt;</code></pre>
           </div>
           <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
             <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
