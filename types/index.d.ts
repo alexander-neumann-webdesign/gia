@@ -210,6 +210,10 @@ export class BaseComponent<
 	addClass<T extends Element = HTMLElement>(target: string | Element, className?: string): T | null;
 	removeClass<T extends Element = HTMLElement>(target: string | Element, className?: string): T | null;
 
+	/**
+	 * Re-scans this.ref after the component's markup changed. With autoBindActions enabled, also
+	 * binds new data-action elements and releases removed ones.
+	 */
 	updateRefs(): void;
 	emit(event: string, eventObject?: Record<string, any>): void;
 	/** Subscribes on the global event bus until unmount. Returns a function that unsubscribes earlier. */

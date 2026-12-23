@@ -55,10 +55,16 @@ function _detachSignal(list, actual, cancel) {
 	}
 }
 
-function _runList(list, payload) {
+// Like DOM events: a throwing listener is reported and does not stop the others or the emitter
+function _runList(list, payload, event) {
 	for (let i = 0, len = list.length; i < len; i++) {
 		const cb = list[i];
-		if (cb) cb(payload);
+		if (!cb) continue;
+		try {
+			cb(payload);
+		} catch (err) {
+			console.error(`Gia: Error in "${event}" listener.`, err);
+		}
 	}
 }
 
@@ -141,7 +147,7 @@ class MiniEventBus {
 		if (!list || !list.length) return;
 		this._depth++;
 		try {
-			_runList(list, _payload(eventObject, event));
+			_runList(list, _payload(eventObject, event), event);
 		} finally {
 			if (--this._depth === 0 && this._dirty.length) this._compact();
 		}
@@ -248,16 +254,16 @@ class EventBus extends MiniEventBus {
 		this._depth++;
 		try {
 			if (handlers && handlers.length) {
-				_runList(handlers, (payload = _payload(eventObject, event)));
+				_runList(handlers, (payload = _payload(eventObject, event)), event);
 			}
 			for (let i = 0; i < pLen; i += 2) {
 				if (event.startsWith(prefixes[i])) {
 					const ph = prefixes[i + 1];
-					if (ph.length) _runList(ph, payload || (payload = _payload(eventObject, event)));
+					if (ph.length) _runList(ph, payload || (payload = _payload(eventObject, event)), event);
 				}
 			}
 			if (globalHandlers && globalHandlers.length) {
-				_runList(globalHandlers, payload || (payload = _payload(eventObject, event)));
+				_runList(globalHandlers, payload || (payload = _payload(eventObject, event)), event);
 			}
 		} finally {
 			if (--this._depth === 0 && this._dirty.length) this._compact();

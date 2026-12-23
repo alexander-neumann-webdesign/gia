@@ -4,7 +4,7 @@ import { toggleClass, addClass, removeClass } from "./utils.js";
 import { components } from "./store.js";
 import { enqueueSetState, flushStateChanges, cleanupComponentState, releaseHeldStateChanges } from "./state.js";
 import { loadScript, loadStyle } from "./loaders.js";
-import { autoBindActions } from "./actions.js";
+import { autoBindActions, unbindActions } from "./actions.js";
 import eventbus, { createChannel } from "./eventbus.js";
 import { GIA_COMPONENT } from "./brand.js";
 import {
@@ -46,9 +46,7 @@ export default class BaseComponent {
 		this._activeListeners = null;
 		this._autoBindFunctions();
 
-		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && config.get("autoBindActions")) {
-			autoBindActions(this, isExcludedMethod);
-		}
+		this._gia_bindActions();
 	}
 
 	get isMounted() {
@@ -258,14 +256,7 @@ export default class BaseComponent {
 		}
 
 		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && this._boundActions) {
-			const actions = this._boundActions;
-			for (let i = 0; i < actions.length; i += 4) {
-				const handler = actions[i + 2];
-				actions[i].removeEventListener(actions[i + 1], handler, actions[i + 3]);
-				// Drop pending .debounce/.throttle invocations so they never fire on a destroyed instance
-				handler.cancel?.();
-			}
-			this._boundActions = null;
+			unbindActions(this);
 		}
 
 		// ⚡ BOLT OPTIMIZATION: Aggressively clear refs and element to assist GC
@@ -421,6 +412,16 @@ export default class BaseComponent {
 
 	updateRefs() {
 		this.ref = this._refSchema || {};
+		this._gia_bindActions();
+	}
+
+	/**
+	 * Binds data-action elements that are not bound yet and releases removed ones. Part of the
+	 * cross-bundle protocol (name is reserved from mangling): autoMount calls it on the components
+	 * whose markup changed, whichever bundle they come from.
+	 */
+	_gia_bindActions() {
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) autoBindActions(this, isExcludedMethod);
 	}
 
 	emit(event, data) {

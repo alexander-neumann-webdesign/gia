@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.4KB to ~10.7KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.4KB to ~10.9KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.4kb_to_10.7kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.4kb_to_10.9kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -61,9 +61,9 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.7 KB (29.3 KB) | ~10.6 KB (28.9 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, and `() => import(...)` loaders. Includes lightweight emitter and retains full observers & scroll physics. | ~8.7 KB (23.5 KB) | ~8.5 KB (23.1 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: drops the `eventbus` export, global observers, and async script loading (the observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning; components keep `this.emit()`/`this.on()` via the lightweight emitter). Just the core class and ref engine. | ~6.5 KB (17.6 KB) | ~6.4 KB (17.1 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.9 KB (30.0 KB) | ~10.8 KB (29.6 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, and `() => import(...)` loaders. Includes lightweight emitter and retains full observers & scroll physics. | ~8.7 KB (23.6 KB) | ~8.5 KB (23.2 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: drops the `eventbus` export, global observers, and async script loading (the observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning; components keep `this.emit()`/`this.on()` via the lightweight emitter). Just the core class and ref engine. | ~6.6 KB (17.7 KB) | ~6.4 KB (17.3 KB) |
 
 ```javascript
 // Full build with modern ESM
@@ -541,6 +541,8 @@ eventbus.on("*", (event) => {
 
 Handlers receive the object you emit, tagged with the event name as `_name` (a missing or primitive payload becomes `{ _name }`). A frozen or sealed payload can't be tagged, so it is delivered unchanged without `_name`.
 
+A handler that throws doesn't affect anyone else: the error is logged, the remaining handlers still run, and `emit()` never throws because of a handler.
+
 #### Namespaced Channels (`this.channel` & `eventbus.channel`)
 
 For feature-driven architectures, create lightweight scoped channels to avoid writing repetitive prefix strings:
@@ -779,11 +781,18 @@ By setting `config.set("autoBindActions", true)`, Gia parses `data-action` attri
 </div>
 ```
 
+#### Actions in Dynamic Markup
+
+- With [auto-mounting](#auto-mounting) enabled, `data-action` elements added to, moved between, or removed from mounted components are bound and released automatically.
+- Without it, call `this.updateRefs()` after changing the component's markup. It binds new `data-action` elements and releases removed ones; elements that are already bound are left alone.
+- Changing the `data-action` attribute of an element that is already bound has no effect.
+- A `data-action` on a child component's root element belongs to the child, not to the component around it.
+
 #### Supported Action Modifiers
 
 - `.prevent`: Automatically invokes `e.preventDefault()`.
 - `.stop`: Automatically invokes `e.stopPropagation()`.
-- `.once`: Automatically removes the listener after the first trigger.
+- `.once`: Automatically removes the listener after the first trigger. Events rejected by `.self`, `.outside`, or a keyboard modifier don't count.
 - `.self`: Only invokes handler if `e.target` is the element itself (perfect for modal backdrops).
 - `.outside`: Invokes handler when a click/event occurs **outside** the element on the document (perfect for dropdowns, popovers, drawers, and menus).
 - `.debounce` / `.debounce.300`: Automatically debounces rapid event calls (defaults to 200ms, or specify milliseconds like `.debounce.300` or `.debounce-500`).
@@ -1007,7 +1016,7 @@ config.set("autoBindActions", true);
 - **`element`**: The root DOM element that this component instance is attached to.
 - **`ref`**: Automatically mapped child DOM references matching `data-ref="name"` (single element) or `data-ref="name[]"` (array of elements).
 - **`getRef(refName, [all])`**: Dynamically queries refs scoped strictly to this component element (without querying into nested child components).
-- **`updateRefs()`**: Re-scans and refreshes `this.ref` targets inside `this.element` (useful after dynamic DOM / innerHTML updates). Works with a declared ref schema and with auto-discovered refs (`this.ref = {}`); elements that were removed from the DOM are dropped.
+- **`updateRefs()`**: Re-scans and refreshes `this.ref` targets inside `this.element` (useful after dynamic DOM / innerHTML updates). With `autoBindActions` enabled, it also binds new `data-action` elements and releases removed ones. Works with a declared ref schema and with auto-discovered refs (`this.ref = {}`); elements that were removed from the DOM are dropped.
 - **`options`**: Parsed configuration options passed via `data-options='{...}'` or individual `data-[key]` HTML attributes, automatically merged with constructor defaults.
 - **`signal`**: Lazily instantiated native `AbortSignal` that automatically aborts on component destruction. Pass to `addEventListener(..., { signal: this.signal })` or `fetch()` for zero-leak cleanup.
 - **`isMounted`**: Read-only boolean property indicating whether the component is currently mounted in the DOM.
