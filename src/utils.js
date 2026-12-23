@@ -8,73 +8,63 @@ export function queryAll(selector, context = document) {
 
 export function toggleClass(element, className, condition = null) {
 	if (element && className) {
-		_applyClassAction(element, className, "toggle", condition === null ? undefined : !!condition);
+		_setClass(element, className, condition === null ? undefined : !!condition);
 	}
 }
 
-function _applyClassAction(node, className, action, force) {
+// force: true adds, false removes, undefined toggles (like classList.toggle)
+function _setClass(node, className, force) {
 	const list = node?.classList;
 	if (!list) return;
-	if (typeof className === "string" && className.indexOf(" ") !== -1) {
-		const classes = className.trim().split(/\s+/);
+	if (typeof className === "string" && className.includes(" ")) {
+		const classes = className.split(/\s+/);
 		for (let i = 0; i < classes.length; i++) {
-			if (classes[i]) force === undefined ? list[action](classes[i]) : list.toggle(classes[i], force);
+			if (classes[i]) list.toggle(classes[i], force);
 		}
 	} else {
-		force === undefined ? list[action](className) : list.toggle(className, force);
+		list.toggle(className, force);
 	}
 }
 
-function modifyClass(nodes, className, action) {
+function modifyClass(nodes, className, force) {
 	if (!nodes || !className) return nodes;
 	// Check nodeType so elements with a length property (like <form> or <select>) stay single nodes
 	if (nodes.length !== undefined && nodes.nodeType === undefined) {
-		for (let i = 0; i < nodes.length; i++) _applyClassAction(nodes[i], className, action);
+		for (let i = 0; i < nodes.length; i++) _setClass(nodes[i], className, force);
 	} else {
-		_applyClassAction(nodes, className, action);
+		_setClass(nodes, className, force);
 	}
 	return nodes;
 }
 
 export function removeClass(nodes, className) {
-	return modifyClass(nodes, className, "remove");
+	return modifyClass(nodes, className, false);
 }
 
 export function addClass(nodes, className) {
-	return modifyClass(nodes, className, "add");
+	return modifyClass(nodes, className, true);
 }
 
-const defaultTriggerOptions = { bubbles: true, cancelable: true, detail: null };
-
 export function triggerEvent(element, eventType, params = null, options = null) {
-	const init = options
-		? params !== null
-			? { ...options, detail: params }
-			: options
-		: params === null
-		? defaultTriggerOptions
-		: { bubbles: true, cancelable: true, detail: params };
-	element.dispatchEvent(new CustomEvent(eventType, init));
+	const init = options || { bubbles: true, cancelable: true };
+	element.dispatchEvent(new CustomEvent(eventType, params === null ? init : { ...init, detail: params }));
 }
 
 export function debounce(func, wait) {
 	let timeout;
 	let lastArgs = null;
 	let lastThis = null;
-	const later = () => {
-		clearTimeout(timeout);
-		if (lastArgs) {
-			const ctx = lastThis;
-			const args = lastArgs;
-			lastThis = lastArgs = null;
-			func.apply(ctx, args);
-		}
+	const run = () => {
+		const ctx = lastThis;
+		const args = lastArgs;
+		lastThis = lastArgs = null;
+		func.apply(ctx, args);
 	};
 	const fn = function () {
 		lastArgs = arguments;
 		lastThis = this;
 		clearTimeout(timeout);
-		timeout = setTimeout(later, wait);
+		timeout = setTimeout(run, wait);
 	};
 	fn.cancel = () => {
 		clearTimeout(timeout);
@@ -100,10 +90,8 @@ export function throttle(func, wait) {
 		lastArgs = arguments;
 		lastThis = this;
 		if (remaining <= 0 || remaining > wait) {
-			if (timeout) {
-				clearTimeout(timeout);
-				timeout = null;
-			}
+			clearTimeout(timeout);
+			timeout = null;
 			lastCallTime = now;
 			run();
 		} else if (!timeout) {
@@ -115,11 +103,8 @@ export function throttle(func, wait) {
 		}
 	};
 	fn.cancel = () => {
-		if (timeout) {
-			clearTimeout(timeout);
-			timeout = null;
-		}
-		lastArgs = lastThis = null;
+		clearTimeout(timeout);
+		timeout = lastArgs = lastThis = null;
 		lastCallTime = 0;
 	};
 	return fn;

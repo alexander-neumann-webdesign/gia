@@ -68,12 +68,15 @@ function _runList(list, payload, event) {
 	}
 }
 
+// once() options as on() takes them
+const _once = (options) => (options && typeof options === "object" ? { ...options, once: true } : true);
+
 export function createChannel(target, namespace, offBus = target) {
 	const prefix = namespace.endsWith(":") ? namespace : `${namespace}:`;
 	return {
 		emit: (e, d) => target.emit(prefix + e, d),
 		on: (e, fn, o) => target.on(prefix + e, fn, o),
-		once: (e, fn, o) => target.on(prefix + e, fn, o && typeof o === "object" ? { ...o, once: true } : true),
+		once: (e, fn, o) => target.on(prefix + e, fn, _once(o)),
 		off: (e, fn) => offBus.off(prefix + e, fn),
 	};
 }
@@ -200,7 +203,7 @@ class MiniEventBus {
 	}
 
 	once(event, handler, options) {
-		return this.on(event, handler, options && typeof options === "object" ? { ...options, once: true } : true);
+		return this.on(event, handler, _once(options));
 	}
 
 	/** Removes one listener, or every listener of `event` when `handler` is omitted. Returns how many. */

@@ -20,11 +20,9 @@ export default function destroyInstance(element) {
 	}
 
 	// Not mounted yet: a pending data-mount="visible"/"idle" or lazy import() must not mount later
-	if (!instance && element && typeof element === "object") {
+	if (!instance) {
 		cancelDeferredMount(element);
-	}
-
-	if (instance) {
+	} else {
 		const name = instance._name || "Unknown";
 
 		const hasDestroy = typeof instance._destroy === "function";

@@ -96,19 +96,13 @@ function _unobserve(instance, reg, key, cb) {
 	if (!list) return;
 	const cbs = reg._cbs.get(key);
 
-	if (cb) {
-		for (let i = 0; i < list.length; i++) {
-			// _wrapped: an internal wrapper (observeIntersection once) registered for `cb`
-			if (list[i] === cb || list[i]._wrapped === cb) {
-				_removeCallback(cbs, list[i], instance);
-				list[i] = list[list.length - 1];
-				list.pop();
-				break;
-			}
-		}
-	} else {
-		for (let i = 0; i < list.length; i++) _removeCallback(cbs, list[i], instance);
-		list.length = 0;
+	for (let i = 0; i < list.length; ) {
+		// _wrapped: an internal wrapper (observeIntersection once) registered for `cb`
+		if (!cb || list[i] === cb || list[i]._wrapped === cb) {
+			_removeCallback(cbs, list[i], instance);
+			list.splice(i, 1);
+			if (cb) break;
+		} else i++;
 	}
 
 	if (!list.length) {
@@ -269,19 +263,9 @@ export function observeIntersection(instance, element, callback, options) {
 	if (once) {
 		// Observing the same callback again must not add a second wrapper (plain callbacks are
 		// deduplicated by identity; each once wrapper is a new function)
-		const list = instance._obs?.get(reg)?.get(element);
-		if (list) {
-			for (let i = 0; i < list.length; i++) {
-				if (list[i]._wrapped === callback) return;
-			}
-		}
+		if (instance._obs?.get(reg)?.get(element)?.some((cb) => cb._wrapped === callback)) return;
 		actualCallback = (entries) => {
-			for (let i = 0; i < entries.length; i++) {
-				if (entries[i].isIntersecting) {
-					unobserveIntersection(instance, element, actualCallback);
-					break;
-				}
-			}
+			if (entries.some((entry) => entry.isIntersecting)) unobserveIntersection(instance, element, actualCallback);
 			callback(entries);
 		};
 		actualCallback._wrapped = callback;
@@ -290,21 +274,13 @@ export function observeIntersection(instance, element, callback, options) {
 	_observe(instance, reg, element, actualCallback);
 }
 
-const _toRemove = [];
-
 export function unobserveIntersection(instance, element, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	if (!instance?._obs) return;
-	// The element may be observed through several pooled observers (different options).
-	// Collect first: _unobserve deletes from instance._obs while we would be iterating it.
-	const start = _toRemove.length;
-	instance._obs.forEach((perKey, reg) => {
-		if (reg._intersection && perKey.has(element)) _toRemove.push(reg);
+	// The element may be observed through several pooled observers (different options). _unobserve
+	// deletes from this Map while it is iterated, which Map.forEach allows.
+	instance?._obs?.forEach((_perKey, reg) => {
+		if (reg._intersection) _unobserve(instance, reg, element, callback);
 	});
-	for (let i = start; i < _toRemove.length; i++) {
-		_unobserve(instance, _toRemove[i], element, callback);
-	}
-	_toRemove.length = start;
 }
 
 // ─── Media queries ──────────────────────────────────────────────────────────
@@ -360,16 +336,9 @@ export function unobserveMediaQuery(instance, query, callback) {
  */
 export function cleanupComponentObservers(instance) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	const mine = instance._obs;
-	if (!mine) return;
-	// Snapshot (registry, key) pairs first, since _unobserve mutates instance._obs
-	const start = _toRemove.length;
-	mine.forEach((perKey, reg) => {
-		perKey.forEach((list, key) => _toRemove.push(reg, key));
+	// _unobserve deletes from both Maps while they are iterated, which Map.forEach allows
+	instance._obs?.forEach((perKey, reg) => {
+		perKey.forEach((_list, key) => _unobserve(instance, reg, key));
 	});
-	for (let i = start; i < _toRemove.length; i += 2) {
-		_unobserve(instance, _toRemove[i], _toRemove[i + 1], null);
-	}
-	_toRemove.length = start;
 	instance._obs = null;
 }

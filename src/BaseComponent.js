@@ -55,9 +55,7 @@ export default class BaseComponent {
 
 	get signal() {
 		if (!this._abortController) {
-			const AC =
-				(typeof window !== "undefined" && window.AbortController) ||
-				(typeof AbortController !== "undefined" && AbortController);
+			const AC = globalThis.AbortController;
 			if (AC) {
 				this._abortController = new AC();
 				if (this._isDestroyed) this._abortController.abort();
@@ -135,8 +133,7 @@ export default class BaseComponent {
 	set options(defaults) {
 		const el = this.element;
 		const attrs = getAttrs();
-		const base = this._options;
-		const res = base ? Object.assign({}, base, defaults) : Object.assign({}, defaults);
+		const res = { ...this._options, ...defaults };
 
 		// Options passed to createInstance() / the constructor win over the component's defaults
 		const passed = this._passedOptions;
@@ -248,16 +245,9 @@ export default class BaseComponent {
 			this._callHook(this.unmount, "unmount");
 		}
 
-		if (this._dirtyIdx >= 0 || this._pendingStateChanges || this._heldStateChanges) {
-			cleanupComponentState(this);
-		}
-		if ((typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) && this._obs) {
-			cleanupComponentObservers(this);
-		}
-
-		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && this._boundActions) {
-			unbindActions(this);
-		}
+		cleanupComponentState(this);
+		cleanupComponentObservers(this);
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) unbindActions(this);
 
 		// ⚡ BOLT OPTIMIZATION: Aggressively clear refs and element to assist GC
 		this._ref = null;
@@ -383,23 +373,23 @@ export default class BaseComponent {
 		const method = typeof handler === "function" ? handler : this[handler];
 		if (typeof method !== "function") return noop;
 
-		const isOnce = options && typeof options === "object" && !!options.once;
+		const isOnce = options?.once;
 		const delegatedOpts = isOnce ? { ...options, once: false } : options;
 
-		let remove;
-		return (remove = this.listen(
+		const remove = this.listen(
 			this.element,
 			event,
 			(e) => {
 				const target = e.target?.closest?.(selector);
 				if (target && this.element?.contains(target)) {
-					if (isOnce && remove) remove();
+					if (isOnce) remove();
 					e.delegateTarget = target;
 					method.call(this, e, target);
 				}
 			},
 			delegatedOpts,
-		));
+		);
+		return remove;
 	}
 
 	find(selector) {

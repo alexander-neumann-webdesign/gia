@@ -11,22 +11,13 @@ import { components } from "./store.js";
  */
 const shared = globalThis.__gia_automount__ || (globalThis.__gia_automount__ = { observer: null, hooked: false });
 
-// Roots to mount for the current batch, in order; the Set keeps them unique.
+// Roots to mount for the current batch, in order.
 // ⚡ BOLT OPTIMIZATION: module-scoped and cleared per batch, no per-callback allocation
-const _roots = [];
-const _rootSet = new Set();
+const _roots = new Set();
 // element -> its component attribute value before this batch (first attribute record wins)
 const _attrChanges = new Map();
-let _currentAttrName = null;
 // Mounted components whose data-action elements changed in this batch
 const _actionOwners = new Set();
-
-function _queueRoot(el) {
-    if (!_rootSet.has(el)) {
-        _rootSet.add(el);
-        _roots.push(el);
-    }
-}
 
 // Queues the component `parent` belongs to when `node` (added to or removed from it) has actions
 function _queueActions(node, parent, attrs) {
@@ -37,24 +28,18 @@ function _queueActions(node, parent, attrs) {
     }
 }
 
-// An instance built on an older Gia bundle has no _gia_bindActions()
-function _rebindActions(owner) {
-    owner._gia_bindActions?.();
-}
-
 // The component attribute of an element already in the DOM was added, removed or changed
 function _processAttributeChange(oldValue, el) {
     if (!el.isConnected) return; // removed in this batch: handled as a removed node
-    const value = el.getAttribute(_currentAttrName);
+    const attrs = getAttrs();
+    const value = el.getAttribute(attrs[1]);
     if (value === oldValue) return; // changed and changed back within the batch
     if (oldValue !== null) {
         destroyInstance(el); // no longer this component (also cancels a deferred mount)
     }
-    if (value !== null) {
-        _queueRoot(el);
-    }
+    if (value !== null) _roots.add(el);
     // Actions inside `el` change hands between it and the component around it
-    if (config.get("autoBindActions")) _queueActions(el, el.parentElement, getAttrs());
+    if (config.get("autoBindActions")) _queueActions(el, el.parentElement, attrs);
 }
 
 function handleMutations(mutations) {
@@ -77,11 +62,12 @@ function handleMutations(mutations) {
         const removed = mutation.removedNodes;
         for (let i = 0, rLen = removed.length; i < rLen; i++) {
             const node = removed[i];
-            if (bindsActions && node.nodeType === 1) _queueActions(node, mutation.target, attrs);
+            if (node.nodeType !== 1) continue;
+            if (bindsActions) _queueActions(node, mutation.target, attrs);
             // A node that is connected again by the time this callback runs was moved (e.g. a
             // list re-sorted with appendChild), not removed: keep its components and their state.
             // Its addedNodes record finds them already mounted and leaves them alone.
-            if (node.nodeType === 1 && !node.isConnected) {
+            if (!node.isConnected) {
                 // ⚡ BOLT OPTIMIZATION: Destroy nested child components first in reverse DOM order
                 // (bottom-up teardown). Leaf elements and single-leaf-child wrappers skip querySelectorAll.
                 const child = node.firstElementChild;
@@ -105,41 +91,29 @@ function handleMutations(mutations) {
         const added = mutation.addedNodes;
         for (let j = 0, aLen = added.length; j < aLen; j++) {
             const node = added[j];
-            if (bindsActions && node.nodeType === 1) _queueActions(node, mutation.target, attrs);
+            if (node.nodeType !== 1) continue;
+            if (bindsActions) _queueActions(node, mutation.target, attrs);
             // ⚡ BOLT OPTIMIZATION: Filter synchronously; leaf elements skip querySelector completely
-            if (
-                node.nodeType === 1 &&
-                (node.hasAttribute(attrName) || (node.firstElementChild !== null && node.querySelector(selector) !== null))
-            ) {
-                _queueRoot(node);
+            if (node.hasAttribute(attrName) || (node.firstElementChild !== null && node.querySelector(selector) !== null)) {
+                _roots.add(node);
             }
         }
     }
 
-    if (_attrChanges.size > 0) {
-        _currentAttrName = attrName;
-        _attrChanges.forEach(_processAttributeChange);
-        _attrChanges.clear(); // release the element references
-        _currentAttrName = null;
-    }
+    _attrChanges.forEach(_processAttributeChange);
+    _attrChanges.clear(); // release the element references
 
-    // Before mounting: components created below bind their own actions
-    if (_actionOwners.size > 0) {
-        _actionOwners.forEach(_rebindActions);
-        _actionOwners.clear();
-    }
+    // Before mounting: components created below bind their own actions.
+    // An instance built on an older Gia bundle has no _gia_bindActions().
+    _actionOwners.forEach((owner) => owner._gia_bindActions?.());
+    _actionOwners.clear();
 
-    if (_roots.length > 0) {
-        // Drop roots that were added and removed again within the batch
-        let keep = 0;
-        for (let i = 0; i < _roots.length; i++) {
-            if (_roots[i].isConnected) _roots[keep++] = _roots[i];
-        }
-        _roots.length = keep;
-        // One batch for every root, so mounting priority applies across all of them
-        if (keep > 0) loadComponentsIn(null, _roots);
-        _roots.length = 0;
-        _rootSet.clear();
+    if (_roots.size > 0) {
+        // Drop roots that were added and removed again within the batch, and mount the others as
+        // one batch, so mounting priority applies across all of them
+        const connected = [..._roots].filter((el) => el.isConnected);
+        _roots.clear();
+        if (connected.length > 0) loadComponentsIn(null, connected);
     }
 }
 

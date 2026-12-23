@@ -149,13 +149,13 @@ export function flushStateChanges(instance) {
 	for (const key in pending) {
 		hasChanges = true;
 		if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
-			if (origins && key in origins) {
+			if (key in origins) {
 				const attrName = _attrName(key);
 				if (attrName !== null) {
 					const value = pending[key];
 					const origin = origins[key];
 					if (_isMirrored(value)) {
-						const str = typeof value === "string" ? value : String(value);
+						const str = String(value);
 						// Same non-NaN primitive type with origin !== value guarantees a changed string:
 						// skip the redundant getAttribute() DOM call.
 						if (

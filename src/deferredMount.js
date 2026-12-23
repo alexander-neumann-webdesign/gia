@@ -24,9 +24,7 @@ function _onIntersect(entries) {
 }
 
 function _scheduleIdle(fn) {
-	const idle =
-		(typeof window !== "undefined" && window.requestIdleCallback) ||
-		(typeof requestIdleCallback === "function" && requestIdleCallback);
+	const idle = globalThis.requestIdleCallback;
 	idle ? idle(fn) : setTimeout(fn, 50);
 }
 
