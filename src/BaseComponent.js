@@ -45,8 +45,6 @@ export default class BaseComponent {
 		this._isMounted = false;
 		this._activeListeners = null;
 		this._autoBindFunctions();
-
-		this._gia_bindActions();
 	}
 
 	get isMounted() {
@@ -208,6 +206,9 @@ export default class BaseComponent {
 		// Idempotent: createInstance() mounts, and code written before it did calls _load() again
 		if (this.element && !this._isDestroyed && !this._isMounted) {
 			this._isMounted = true;
+			// Not in the constructor: subclass fields do not exist yet there, and a handler must not run
+			// while require() is still pending
+			if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) this._callHook(this._gia_bindActions, "data-action binding");
 			this._mountCleanup = this._callHook(this.mount, "mount");
 			// stateChange() never runs before mount(): report changes that were held back
 			releaseHeldStateChanges(this);
@@ -408,10 +409,13 @@ export default class BaseComponent {
 	/**
 	 * Binds data-action elements that are not bound yet and releases removed ones. Part of the
 	 * cross-bundle protocol (name is reserved from mangling): autoMount calls it on the components
-	 * whose markup changed, whichever bundle they come from.
+	 * whose markup changed, whichever bundle they come from. Does nothing before mount: _load()
+	 * binds everything that is in the markup by then.
 	 */
 	_gia_bindActions() {
-		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) autoBindActions(this, isExcludedMethod);
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) {
+			if (this._isMounted) autoBindActions(this, isExcludedMethod);
+		}
 	}
 
 	emit(event, data) {

@@ -192,7 +192,7 @@ test.describe('Regression tests', () => {
             class Derived extends Base {}
 
             const el = mk('<div><button data-action="click->handle"></button></div>');
-            const instance = new Derived(el);
+            const instance = createInstance(el, 'Derived', Derived);
             el.querySelector('button').click();
             expect(seen).toBe(instance);
             instance._destroy();
@@ -239,7 +239,7 @@ test.describe('Regression tests', () => {
             }
 
             const el = mk('<div><button data-action="click.debounce.20->go"></button></div>');
-            new D(el);
+            createInstance(el, 'D', D);
             el.querySelector('button').click();
             destroyInstance(el);
 
@@ -257,7 +257,7 @@ test.describe('Regression tests', () => {
             }
 
             const el = mk('<div><button data-action="click.throttle.20->go"></button></div>');
-            new T(el);
+            createInstance(el, 'T', T);
             const btn = el.querySelector('button');
             btn.click(); // leading call runs immediately
             btn.click(); // schedules the trailing call
@@ -278,7 +278,7 @@ test.describe('Regression tests', () => {
             }
 
             const el = mk('<div><button data-action="click.debounce.10->go"></button></div>');
-            new D(el);
+            createInstance(el, 'D', D);
             el.querySelector('button').click();
             await tick(40);
             expect(fired).toBe(1);
@@ -1183,7 +1183,7 @@ test.describe('Regression tests', () => {
                 click->onClick
                 \tfocus->onFocus
             "></button></div>`);
-            const inst = new MultiLine(el);
+            const inst = createInstance(el, 'MultiLine', MultiLine);
             const btn = el.querySelector('button');
             btn.dispatchEvent(new window.Event('click'));
             btn.dispatchEvent(new window.Event('focus'));
@@ -1202,7 +1202,7 @@ test.describe('Regression tests', () => {
                     onCap() { clicks++; }
                 }
                 const el = mk('<div data-action="click.capture->onCap"><button></button></div>');
-                const inst = new Cap(el);
+                const inst = createInstance(el, 'Cap', Cap);
                 el.querySelector('button').click();
                 expect(clicks).toBe(1);
 
