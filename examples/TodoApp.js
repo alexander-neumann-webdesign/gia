@@ -8,6 +8,7 @@ class TodoApp extends gia.Component {
 		};
 
 		this.ref = {
+			form: null,
 			input: null,
 			list: null,
 			announcer: null, // aria-live region for accessibility announcements
@@ -19,13 +20,12 @@ class TodoApp extends gia.Component {
 	}
 
 	mount() {
-		// Event delegation for the task list since `autoBindActions`
-		// only binds to existing elements when the component is created.
-		// We use `this.getRef` conceptually, though for dynamic children we check attributes.
-		if (this.ref.list) {
-			this.ref.list.addEventListener('click', this.handleListClick);
-			this.ref.list.addEventListener('change', this.handleListChange);
-		}
+		// this.listen() ignores missing refs and removes every listener when the component is destroyed
+		this.listen(this.ref.form, 'submit', this.handleFormSubmit);
+
+		// The tasks are rendered dynamically, so their events are delegated to the component element
+		this.delegate('.todo-delete-btn', 'click', this.handleDeleteClick);
+		this.delegate('.todo-checkbox', 'change', this.handleToggleChange);
 
 		// Load initial state from localStorage
 		try {
@@ -38,13 +38,6 @@ class TodoApp extends gia.Component {
 			}
 		} catch (err) {
 			console.warn("TodoApp: Failed to parse tasks from localStorage.", err);
-		}
-	}
-
-	unmount() {
-		if (this.ref.list) {
-			this.ref.list.removeEventListener('click', this.handleListClick);
-			this.ref.list.removeEventListener('change', this.handleListChange);
 		}
 	}
 
@@ -73,22 +66,12 @@ class TodoApp extends gia.Component {
 		});
 	}
 
-	handleListClick(event) {
-		const target = event.target;
-		const deleteBtn = target.closest('[data-action="delete"]');
-
-		if (deleteBtn) {
-			const id = deleteBtn.getAttribute('data-id');
-			this.deleteTask(id);
-		}
+	handleDeleteClick(event, deleteBtn) {
+		this.deleteTask(deleteBtn.getAttribute('data-id'));
 	}
 
-	handleListChange(event) {
-		const target = event.target;
-		if (target.matches('[data-action="toggle"]')) {
-			const id = target.getAttribute('data-id');
-			this.toggleTask(id, target.checked);
-		}
+	handleToggleChange(event, checkbox) {
+		this.toggleTask(checkbox.getAttribute('data-id'), checkbox.checked);
 	}
 
 	deleteTask(id) {
@@ -147,7 +130,7 @@ class TodoApp extends gia.Component {
 						// Apply view transition names to current items
 						const currentItems = this.ref.list.querySelectorAll('li');
 						for (let i = 0; i < currentItems.length; i++) {
-							const deleteBtn = currentItems[i].querySelector('[data-action="delete"]');
+							const deleteBtn = currentItems[i].querySelector('.todo-delete-btn');
 							if (deleteBtn) {
 								const id = deleteBtn.getAttribute('data-id');
 								currentItems[i].style.viewTransitionName = `todo-${id}`;
@@ -161,7 +144,7 @@ class TodoApp extends gia.Component {
 								// Apply view transition names to the newly created items
 								const newItems = this.ref.list.querySelectorAll('li');
 								for (let i = 0; i < newItems.length; i++) {
-									const deleteBtn = newItems[i].querySelector('[data-action="delete"]');
+									const deleteBtn = newItems[i].querySelector('.todo-delete-btn');
 									if (deleteBtn) {
 										const id = deleteBtn.getAttribute('data-id');
 										newItems[i].style.viewTransitionName = `todo-${id}`;
@@ -219,7 +202,6 @@ class TodoApp extends gia.Component {
 			checkbox.type = 'checkbox';
 			checkbox.className = 'todo-checkbox';
 			checkbox.checked = task.completed;
-			checkbox.setAttribute('data-action', 'toggle');
 			checkbox.setAttribute('data-id', task.id);
 			// For accessibility, label wraps checkbox, but aria-label is good too
 			checkbox.setAttribute('aria-label', `Toggle completion for ${task.text}`);
@@ -233,7 +215,6 @@ class TodoApp extends gia.Component {
 
 			const deleteBtn = document.createElement('button');
 			deleteBtn.className = 'todo-delete-btn';
-			deleteBtn.setAttribute('data-action', 'delete');
 			deleteBtn.setAttribute('data-id', task.id);
 			deleteBtn.setAttribute('aria-label', `Delete task: ${task.text}`);
 			deleteBtn.textContent = this.options.deleteText;
@@ -257,12 +238,11 @@ gia.register(TodoApp);
 EXPECTED HTML
 ========================================
 
-<!-- Note: Ensure `gia.config.set('autoBindActions', true);` is called to enable `data-action` binding. -->
 <div data-component="TodoApp" class="todo-app">
   <!-- Screen reader announcer for accessibility -->
   <div class="sr-only" aria-live="polite" data-ref="announcer"></div>
 
-  <form data-action="submit->handleFormSubmit" class="todo-form">
+  <form data-ref="form" class="todo-form">
     <label for="new-todo" class="sr-only">Add new task</label>
     <input type="text" id="new-todo" data-ref="input" placeholder="What needs to be done?" class="todo-input" required />
     <button type="submit" class="todo-submit-btn">Add Task</button>

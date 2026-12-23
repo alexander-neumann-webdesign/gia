@@ -4,6 +4,7 @@ class MatterPhysicsBackground extends gia.Component {
 
 		this.ref = {
 			canvas: null,
+			pauseToggle: null,
 		};
 
 		this.options = {
@@ -146,16 +147,19 @@ class MatterPhysicsBackground extends gia.Component {
 		// keep the mouse in sync with rendering
 		this.render.mouse = mouse;
 
+		// this.listen() removes these listeners again when the component is destroyed
+		this.listen(this.ref.pauseToggle, "click", this.togglePause);
+
 		// Add click to create shapes
-		this.ref.canvas.addEventListener("mousedown", this.handlePointerDown);
-		this.ref.canvas.addEventListener("touchstart", this.handlePointerDown, { passive: true });
+		this.listen(this.ref.canvas, "mousedown", this.handlePointerDown);
+		this.listen(this.ref.canvas, "touchstart", this.handlePointerDown, { passive: true });
 
 		// Add hover to repel shapes
-		this.ref.canvas.addEventListener("mousemove", this.handlePointerMove);
-		this.ref.canvas.addEventListener("touchmove", this.handlePointerMove, { passive: true });
-		this.ref.canvas.addEventListener("mouseleave", this.handlePointerLeave);
-		this.ref.canvas.addEventListener("touchend", this.handlePointerLeave);
-		this.ref.canvas.addEventListener("touchcancel", this.handlePointerLeave);
+		this.listen(this.ref.canvas, "mousemove", this.handlePointerMove);
+		this.listen(this.ref.canvas, "touchmove", this.handlePointerMove, { passive: true });
+		this.listen(this.ref.canvas, "mouseleave", this.handlePointerLeave);
+		this.listen(this.ref.canvas, "touchend", this.handlePointerLeave);
+		this.listen(this.ref.canvas, "touchcancel", this.handlePointerLeave);
 
 		// Observers
 		this.observeResize(this.element, this.handleResize);
@@ -166,16 +170,6 @@ class MatterPhysicsBackground extends gia.Component {
 	}
 
 	unmount() {
-		if (this.ref.canvas) {
-			this.ref.canvas.removeEventListener("mousedown", this.handlePointerDown);
-			this.ref.canvas.removeEventListener("touchstart", this.handlePointerDown);
-			this.ref.canvas.removeEventListener("mousemove", this.handlePointerMove);
-			this.ref.canvas.removeEventListener("touchmove", this.handlePointerMove);
-			this.ref.canvas.removeEventListener("mouseleave", this.handlePointerLeave);
-			this.ref.canvas.removeEventListener("touchend", this.handlePointerLeave);
-			this.ref.canvas.removeEventListener("touchcancel", this.handlePointerLeave);
-		}
-
 		if (this.render) {
 			window.Matter.Render.stop(this.render);
 			this.render.canvas.remove();
@@ -354,10 +348,9 @@ class MatterPhysicsBackground extends gia.Component {
 			this.updateRunnerState();
 
 			// Allow external pause button to control state if it exists
-			const pauseToggle = this.element.querySelector('[data-action="click->togglePause"]');
-			if (pauseToggle) {
+			if (this.ref.pauseToggle) {
 				gia.mutate(() => {
-					pauseToggle.setAttribute("aria-expanded", this.state.isPaused);
+					this.ref.pauseToggle.setAttribute("aria-expanded", this.state.isPaused);
 				});
 			}
 		}
@@ -396,7 +389,7 @@ EXPECTED HTML
         <h2>Physics Background</h2>
         <p>Powered by Matter.js. Click anywhere to drop shapes!</p>
 
-        <button type="button" class="btn" data-action="click->togglePause">
+        <button type="button" class="btn" data-ref="pauseToggle">
             Toggle Physics
         </button>
     </div>
