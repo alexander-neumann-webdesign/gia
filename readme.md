@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.3KB to ~10.6KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.2KB to ~10.4KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.3kb_to_10.6kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.2kb_to_10.4kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -11,7 +11,7 @@ _Note: This is an optimized fork of the original Gia framework. It contains nume
 
 ### Why Gia?
 
-1. **Ultra-Lightweight & Fast**: Practically invisible on the network. Built using native Web APIs (like `EventTarget` for the global event bus) and optimized to minimize memory allocations.
+1. **Ultra-Lightweight & Fast**: Practically invisible on the network. Built on native Web APIs (`AbortSignal`, `IntersectionObserver`, `MutationObserver`) and optimized to minimize memory allocations.
 2. **Solves "Vanilla JS Spaghetti"**: Traditional multi-page sites struggle with messy event listeners and memory leaks. Gia's strict lifecycle (`mount`, `require`, `unmount`) ensures automatic cleanup when elements leave the DOM.
 3. **Zero-GC Hot Paths**: Hand-optimized to avoid garbage collection spikes and layout thrashing. Perfect for high-frequency events (scrolling, resizing, drag-and-drop, and interactive canvases).
 4. **Built-in DX Features**: Comes with pre-indexed references (`data-ref`), declarative event mapping (`data-action`), unified observers, and asynchronous script/style loading out-of-the-box.
@@ -61,15 +61,15 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.6 KB (29.1 KB) | ~10.5 KB (28.6 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, and `() => import(...)` loaders. Includes lightweight emitter and retains full observers & scroll physics. | ~8.6 KB (23.3 KB) | ~8.4 KB (22.9 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: drops the `eventbus` export, global observers, and async script loading (the observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning; components keep `this.emit()`/`this.on()` via the lightweight emitter). Just the core class and ref engine. | ~6.5 KB (17.4 KB) | ~6.3 KB (17.0 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.4 KB (27.9 KB) | ~10.2 KB (27.5 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders, and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.3 KB (22.1 KB) | ~8.2 KB (21.8 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.3 KB (16.7 KB) | ~6.2 KB (16.3 KB) |
 
 ```javascript
 // Full build with modern ESM
 import { Component, loadComponents, register, eventbus } from "gia";
 
-// Or target the tiny Nano build (~6.3 KB gzipped)
+// Or target the tiny Nano build (~6.2 KB gzipped)
 import { BaseComponent, loadComponents, register } from "gia/nano";
 ```
 
@@ -232,7 +232,8 @@ class Gallery extends Component {
 
 > [!TIP]
 > **Nested Component Isolation & Namespacing**:
-> By default, Gia isolates references: an element with `data-ref="btn"` is strictly bound to its closest ancestor component. A parent component will **never** accidentally capture child component refs or actions.
+> By default, Gia isolates references: an element with `data-ref="btn"` is strictly bound to its closest ancestor component. A parent component will **never** accidentally capture refs or actions from inside a child component.
+> The child's root element itself is part of the parent's markup, so `<div data-component="Child" data-ref="child">` is a ref of the parent, at any depth. Use it to reach a child: `getComponentFromElement(this.ref.child)`.
 > If a parent component needs to deliberately target an element nested inside a child component, prefix the ref with the parent component's name as written in its `data-component` attribute: `<div data-ref="ParentComponent:nestedItem">`. Because the prefix comes from the markup, it keeps working when a minifier renames your classes. The class name is accepted as a prefix too, so markup written against it keeps working when a component is registered under a different name.
 
 ---
@@ -258,6 +259,8 @@ Gia automatically serializes primitive state properties (`boolean`, `string`, an
 - `status: null` (or `undefined`, or an object) after a primitive ➔ `data-status` is removed
 
 State keys that would map to attributes Gia reads itself (`component`, `ref`, `options`, `action`, `mount`) are never mirrored, so state can't turn the element into another component or rebind its actions. They remain normal state and are still passed to `stateChange()`.
+
+The Nano build does not mirror state: set the attributes you need in `stateChange()` there.
 
 This allows you to control component styling entirely through CSS, removing the need for verbose class-toggling code:
 
@@ -367,7 +370,7 @@ Monitors changes to an element's dimensions using a single, globally shared `Res
 
 #### 3. Global Scroll (`observeScroll`)
 
-Attaches to a single centralized window scroll listener. Instead of forcing the browser to synchronously recalculate layout by reading `window.scrollY` inside your callback, Gia passes a pre-calculated `payload` containing the current scroll position and velocity.
+Attaches to a single centralized window scroll listener. Instead of forcing the browser to synchronously recalculate layout by reading `window.scrollY` inside your callback, Gia passes a pre-calculated `payload` containing the current scroll position and velocity. The velocity comes from [Lenis](#integration-with-lenis); without it, `payload.velocity` is always `0`.
 
 - **Usage**: `this.observeScroll((payload) => console.log(payload.scroll, payload.velocity))`
 - **Bonus**: If the popular [Lenis](https://lenis.studiofreight.com/) smooth scroll library is detected globally (`window.lenis`), Gia automatically hooks into its optimized `requestAnimationFrame` scroll tick instead of the native DOM scroll event.
@@ -448,7 +451,7 @@ class Tooltip extends Component {
 }
 ```
 
-By forcing components to use `gia.measure()` for reading dimensions and `gia.mutate()` for applying styles, it is mathematically impossible for components to accidentally trigger Write-then-Read layout thrashing. The scheduler guarantees that all Reads across the entire page execute before any Writes on the next frame.
+As long as components read the DOM only in `gia.measure()` and write to it only in `gia.mutate()`, they can't trigger write-then-read layout thrashing: in each frame, all scheduled reads across the entire page run before any scheduled write.
 
 ---
 
@@ -520,7 +523,7 @@ class CartPreview extends Component {
 
 #### Wildcard Subscriptions (`*` and `prefix:*`)
 
-EventBus supports wildcard patterns without sacrificing zero-GC performance on standard emissions:
+The Full build's event bus supports wildcard patterns without sacrificing zero-GC performance on standard emissions (Mini and Nano match exact event names only):
 
 - **Namespace / Prefix Wildcards**: `eventbus.on("cart:*", handler)` or `eventbus.on("cart.*", handler)` receives any event starting with `cart:` or `cart.`, such as `cart:add`, `cart:remove`, `cart:checkout`.
 - **Global Wildcards**: `eventbus.on("*", handler)` catches every event emitted across the entire application (useful for telemetry, analytics, and debugging).
@@ -539,6 +542,8 @@ eventbus.on("*", (event) => {
 ```
 
 Handlers receive the object you emit, tagged with the event name as `_name` (a missing or primitive payload becomes `{ _name }`). A frozen or sealed payload can't be tagged, so it is delivered unchanged without `_name`.
+
+A handler that throws doesn't affect anyone else: the error is logged, the remaining handlers still run, and `emit()` never throws because of a handler.
 
 #### Namespaced Channels (`this.channel` & `eventbus.channel`)
 
@@ -756,7 +761,7 @@ For complex or nested configurations, you can pass a JSON string via `data-optio
 ```
 
 > [!NOTE]
-> **Options Precedence**: Defaults < Individual `data-[key]` attributes < JSON `data-options`. This allows individual HTML attributes to set general behavior while `data-options` can provide explicit overrides.
+> **Options Precedence**: Defaults < options passed to `createInstance()` < Individual `data-[key]` attributes < JSON `data-options`. This allows individual HTML attributes to set general behavior while `data-options` can provide explicit overrides.
 
 ---
 
@@ -778,15 +783,23 @@ By setting `config.set("autoBindActions", true)`, Gia parses `data-action` attri
 </div>
 ```
 
+#### Actions in Dynamic Markup
+
+- With [auto-mounting](#auto-mounting) enabled, `data-action` elements added to, moved between, or removed from mounted components are bound and released automatically.
+- Without it, call `this.updateRefs()` after changing the component's markup. It binds new `data-action` elements and releases removed ones; elements that are already bound are left alone.
+- Changing the `data-action` attribute of an element that is already bound has no effect.
+- A `data-action` on a child component's root element belongs to the child, not to the component around it.
+
 #### Supported Action Modifiers
 
 - `.prevent`: Automatically invokes `e.preventDefault()`.
 - `.stop`: Automatically invokes `e.stopPropagation()`.
-- `.once`: Automatically removes the listener after the first trigger.
+- `.once`: Automatically removes the listener after the first trigger. Events rejected by `.self`, `.outside`, or a keyboard modifier don't count.
 - `.self`: Only invokes handler if `e.target` is the element itself (perfect for modal backdrops).
 - `.outside`: Invokes handler when a click/event occurs **outside** the element on the document (perfect for dropdowns, popovers, drawers, and menus).
 - `.debounce` / `.debounce.300`: Automatically debounces rapid event calls (defaults to 200ms, or specify milliseconds like `.debounce.300` or `.debounce-500`).
 - `.throttle` / `.throttle.100`: Automatically throttles rapid scroll, touch, or drag events (defaults to 100ms, or specify milliseconds like `.throttle.150`).
+- Other modifiers apply to every event before `.debounce`/`.throttle`: `submit.prevent.debounce` prevents each submit right away, and with `keydown.enter.debounce` other keys never replace a pending Enter.
 - `.passive`: Attaches listener with `{ passive: true }` to avoid blocking the main scrolling thread on touch devices.
 - `.capture`: Attaches listener in the capture phase.
 - **Keyboard Modifiers**: Filter keyboard events so handlers fire only when specific keys are pressed:
@@ -977,7 +990,7 @@ config.set("autoBindActions", true);
   - `loadComponents(components, [context])` — mounts an explicit dictionary of components scoped to `context` (defaults to `document.documentElement`).
 - **`register(ComponentClass, [options])`**: Registers a component class globally in `window.gia.components`. Options: `{ priority?: number, name?: string }`; `name` defaults to the class name (pass it explicitly for minified builds).
 - **`removeComponents([components], [context])`**: Destroys and cleans up all component instances inside the target context. Accepts `removeComponents(container)` or `removeComponents(components, context)` interchangeably.
-- **`createInstance(element, componentName, ComponentClass, [options])`**: Manually attaches and mounts a component instance on a DOM element (for a `Component`, `mount()` runs once `require()` resolves). Returns the instance, or the existing one if the element already has a component.
+- **`createInstance(element, componentName, ComponentClass, [options])`**: Manually attaches and mounts a component instance on a DOM element (for a `Component`, `mount()` runs once `require()` resolves). Returns the instance, or the existing one if the element already has a component. `options` override the component's defaults; a component with its own constructor must forward them: `constructor(element, options) { super(element, options); … }`.
 - **`destroyInstance(element)`**: Dismantles a component instance, triggering its `unmount()` lifecycle, aborting `this.signal`, and cleaning memory references.
 - **`getComponentFromElement(element)`**: Retrieves the active component instance associated with a DOM node or an element ID string.
 - **`eventbus`**: Unified zero-allocation event emitter supporting wildcards (`*`, `prefix:*`) and channels. Methods:
@@ -991,8 +1004,8 @@ config.set("autoBindActions", true);
 - **`clear(task)`**: Cancels a scheduled measure or mutate task.
 - **`config`**: Global configuration manager. Methods: `config.get(key)`, `config.set(key, value)`.
 - **`utils`**: High-performance DOM and function utilities:
-  - `utils.debounce(fn, wait)`: Zero-allocation debounce with `.cancel()` and context preservation.
-  - `utils.throttle(fn, wait)`: Zero-allocation throttle with `.cancel()`, leading/trailing execution, and context preservation.
+  - `utils.debounce(fn, wait)`: Debounce with `.cancel()` and context preservation.
+  - `utils.throttle(fn, wait)`: Throttle with `.cancel()`, leading/trailing execution, and context preservation.
   - `utils.toggleClass(element, className, [condition])`: Toggles single or space-separated classes on an element.
   - `utils.addClass(element, className)`: Adds class(es) to an element or collection.
   - `utils.removeClass(element, className)`: Removes class(es) from an element or collection.
@@ -1003,13 +1016,13 @@ config.set("autoBindActions", true);
 ### BaseComponent API
 
 - **`element`**: The root DOM element that this component instance is attached to.
-- **`ref`**: Automatically mapped child DOM references matching `data-ref="name"` (single element) or `data-ref="name[]"` (array of elements).
-- **`getRef(refName, [all])`**: Dynamically queries refs scoped strictly to this component element (without querying into nested child components).
-- **`updateRefs()`**: Re-scans and refreshes `this.ref` targets inside `this.element` (useful after dynamic DOM / innerHTML updates). Works with a declared ref schema and with auto-discovered refs (`this.ref = {}`); elements that were removed from the DOM are dropped.
+- **`ref`**: Child DOM references matching `data-ref="name"`. The declared schema decides the shape: `this.ref = { name: null }` gives a single element, `{ name: [] }` an array, and `{}` collects every ref as an array.
+- **`getRef(refName, [prefixed])`**: Returns the CSS selector for a ref, not an element: `getRef("item")` is `[data-ref="item"]`, and `getRef("item", true)` is `[data-ref="ComponentName:item"]`. Use it with `this.find()`, `this.findAll()`, or `this.delegate()`. The selector itself also matches refs inside nested components; `this.ref` doesn't.
+- **`updateRefs()`**: Re-scans and refreshes `this.ref` targets inside `this.element` (useful after dynamic DOM / innerHTML updates). With `autoBindActions` enabled, it also binds new `data-action` elements and releases removed ones. Works with a declared ref schema and with auto-discovered refs (`this.ref = {}`); elements that were removed from the DOM are dropped.
 - **`options`**: Parsed configuration options passed via `data-options='{...}'` or individual `data-[key]` HTML attributes, automatically merged with constructor defaults.
 - **`signal`**: Lazily instantiated native `AbortSignal` that automatically aborts on component destruction. Pass to `addEventListener(..., { signal: this.signal })` or `fetch()` for zero-leak cleanup.
 - **`isMounted`**: Read-only boolean property indicating whether the component is currently mounted in the DOM.
-- **`state`**: Read-only snapshot of component state.
+- **`state`**: The current state object. Treat it as read-only and change it with `setState()`; mutating it directly triggers no update.
 - **`setState(changes)`**: Batches state modifications and queues a DOM re-render in the next animation frame. Accepts an object or functional updater `(prevState) => ({ ... })`.
 - **`stateChange(stateChanges)`**: Lifecycle hook called automatically after a batched `setState()` re-render, receiving an object with the changed properties.
 - **`mount()`**: Lifecycle hook invoked after DOM refs, options, and actions are bound. Can optionally return a teardown/cleanup function.
@@ -1038,7 +1051,7 @@ config.set("autoBindActions", true);
 
 To run smooth animations at 60fps, even on low-end mobile devices, this fork implements several optimizations designed to eliminate garbage collection (GC) pauses and prevent layout thrashing:
 
-- **Closure Avoidance**: Observer callbacks are hoisted and context-bound with `thisArg` or properties instead of allocating new anonymous functions on the fly.
+- **Closure Avoidance**: Dispatching scroll, resize, intersection, and event bus callbacks creates no functions; the shared handlers are set up once.
 - **Reused Payloads**: High-frequency event payloads (like window scroll position and resize dimensions) are allocated once and updated in-place.
 - **Iterator Suppression**: Replaced `.forEach()`, `.map()`, `.filter()`, and `for...of` iterators with classic `for` loops in hot code paths, avoiding short-lived iterator objects.
 - **Empty Object Checks**: Uses fast-failing `for...in` loops instead of instantiating temporary arrays via `Object.keys()`.
@@ -1148,7 +1161,7 @@ swup.hooks.on("content:replace", mount);
 
 ## Integration with Lenis
 
-Gia automatically detects and hooks into [Lenis](https://lenis.studiofreight.com/) if it is available globally (`window.lenis`).
+Gia automatically detects and hooks into [Lenis](https://lenis.studiofreight.com/) if it is available globally. Assign your instance to `window.lenis` before the first component calls `observeScroll()`: Gia checks for it only when the first scroll callback is registered.
 
 By default, calling `this.observeScroll(callback)` in your components attaches a passive event listener to the native `window` scroll event. However, native scroll events can trigger out of sync with the browser's paint cycle, causing jittery parallax or animation effects.
 

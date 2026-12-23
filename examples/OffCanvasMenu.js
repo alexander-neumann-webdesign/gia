@@ -20,16 +20,18 @@ class OffCanvasMenu extends gia.Component {
 		};
 
 		this.menuId = this.element.id;
+		// Remove functions of the listeners that are only needed while the menu is open
+		this.openListeners = [];
 		this.triggers = this.menuId ? document.querySelectorAll(`[data-offcanvas-target="${this.menuId}"]`) : [];
 	}
 
 	mount() {
 		for (let i = 0; i < this.triggers.length; i++) {
-			this.triggers[i].addEventListener("click", this.handleTriggerClick);
+			this.listen(this.triggers[i], "click", this.handleTriggerClick);
 		}
 
 		for (let i = 0; i < this.ref.closeButtons.length; i++) {
-			this.ref.closeButtons[i].addEventListener("click", this.handleCloseClick);
+			this.listen(this.ref.closeButtons[i], "click", this.handleCloseClick);
 			if (!this.ref.closeButtons[i].hasAttribute("aria-label")) {
 				this.ref.closeButtons[i].setAttribute("aria-label", "Close menu");
 			}
@@ -71,24 +73,11 @@ class OffCanvasMenu extends gia.Component {
 	}
 
 	unmount() {
-
-
 		if (window.swup) {
 			window.swup.hooks.off("animation:out:start", this.handleSwupOut);
 			window.swup.hooks.off("visit:start", this.handleSwupVisitStart);
 			window.swup.hooks.off("content:replace", this.handleSwupContentReplace);
 		}
-
-		for (let i = 0; i < this.triggers.length; i++) {
-			this.triggers[i].removeEventListener("click", this.handleTriggerClick);
-		}
-
-		for (let i = 0; i < this.ref.closeButtons.length; i++) {
-			this.ref.closeButtons[i].removeEventListener("click", this.handleCloseClick);
-		}
-
-		document.removeEventListener("click", this.handleDocumentClick);
-		document.removeEventListener("keydown", this.handleKeyDown);
 
 		if (this.state.isOpen) {
 			gia.mutate(() => {
@@ -178,8 +167,14 @@ class OffCanvasMenu extends gia.Component {
 		}
 	}
 
-	_openMenu() {
+	_getMainContent() {
 		const mainContent = document.querySelector(this.options.mainContentSelector);
+		// `inert` also applies to everything inside, so a menu placed inside the main content would disable itself
+		return mainContent && !mainContent.contains(this.element) ? mainContent : null;
+	}
+
+	_openMenu() {
+		const mainContent = this._getMainContent();
 
 		gia.mutate(() => {
 			this.element.classList.add("is-open");
@@ -194,8 +189,11 @@ class OffCanvasMenu extends gia.Component {
 		});
 
 		setTimeout(() => {
-			document.addEventListener("click", this.handleDocumentClick);
-			document.addEventListener("keydown", this.handleKeyDown);
+			if (!this.state.isOpen) return;
+			this.openListeners.push(
+				this.listen(document, "click", this.handleDocumentClick),
+				this.listen(document, "keydown", this.handleKeyDown),
+			);
 		}, 0);
 
 		if (this.options.preventScroll && window.lenis) {
@@ -204,14 +202,14 @@ class OffCanvasMenu extends gia.Component {
 
 		if (this.options.trapBackButton) {
 			history.pushState({ giaOffCanvasMenuOpen: true }, "");
-			window.addEventListener("popstate", this.handlePopState);
+			this.openListeners.push(this.listen(window, "popstate", this.handlePopState));
 		}
 	}
 
 	_closeMenu() {
 		const isActiveInside = this.element.contains(document.activeElement);
 		const activeEl = document.activeElement;
-		const mainContent = document.querySelector(this.options.mainContentSelector);
+		const mainContent = this._getMainContent();
 
 		gia.mutate(() => {
 			if (isActiveInside) {
@@ -229,15 +227,14 @@ class OffCanvasMenu extends gia.Component {
 			}
 		});
 
-		document.removeEventListener("click", this.handleDocumentClick);
-		document.removeEventListener("keydown", this.handleKeyDown);
+		this.openListeners.forEach((remove) => remove());
+		this.openListeners = [];
 
 		if (this.options.preventScroll && window.lenis) {
 			window.lenis.start();
 		}
 
 		if (this.options.trapBackButton) {
-			window.removeEventListener("popstate", this.handlePopState);
 			if (history.state && history.state.giaOffCanvasMenuOpen) {
 				history.back();
 			}

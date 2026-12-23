@@ -8,16 +8,11 @@ import destroyInstance from "./destroyInstance.js";
 
 export default function removeComponents(context = document.documentElement) {
 	// Defensive handling if called as removeComponents(components, context)
-	if (
-		context &&
-		typeof context.querySelectorAll !== "function" &&
-		arguments[1] &&
-		typeof arguments[1].querySelectorAll === "function"
-	) {
+	if (context && typeof context.querySelectorAll !== "function" && typeof arguments[1]?.querySelectorAll === "function") {
 		context = arguments[1];
 	}
 
-	if (!context || typeof context.querySelectorAll !== "function") return;
+	if (typeof context?.querySelectorAll !== "function") return;
 
 	const attrs = getAttrs();
 	const components = context.querySelectorAll(attrs[2]);
@@ -27,7 +22,7 @@ export default function removeComponents(context = document.documentElement) {
 		destroyInstance(components[i]);
 	}
 
-	if (context && context.nodeType === 1 && context.hasAttribute(attrs[1])) {
+	if (context.nodeType === 1 && context.hasAttribute(attrs[1])) {
 		destroyInstance(context);
 	}
 }

@@ -84,12 +84,8 @@ class Slider extends gia.Component {
 		);
 
 		// Setup Buttons
-		if (this.ref.prevBtn) {
-			this.ref.prevBtn.addEventListener("click", this.scrollPrev);
-		}
-		if (this.ref.nextBtn) {
-			this.ref.nextBtn.addEventListener("click", this.scrollNext);
-		}
+		this.listen(this.ref.prevBtn, "click", this.scrollPrev);
+		this.listen(this.ref.nextBtn, "click", this.scrollNext);
 
 		// Listen to embla events to update button states
 		this.emblaApi.on("select", this.onSelect);
@@ -233,7 +229,7 @@ class Slider extends gia.Component {
 			dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
 			dot.setAttribute("data-index", index);
 			dot.tabIndex = 0;
-			dot.addEventListener("click", this.handleDotClick);
+			this.listen(dot, "click", this.handleDotClick);
 			this.ref.dotsContainer.appendChild(dot);
 			return dot;
 		});
@@ -285,13 +281,6 @@ class Slider extends gia.Component {
 	unmount() {
 		if (this.emblaApi) {
 			this.emblaApi.destroy();
-		}
-
-		if (this.ref.prevBtn) {
-			this.ref.prevBtn.removeEventListener("click", this.scrollPrev);
-		}
-		if (this.ref.nextBtn) {
-			this.ref.nextBtn.removeEventListener("click", this.scrollNext);
 		}
 
 		if (this.ref.dotsContainer && this.ref.dot) {

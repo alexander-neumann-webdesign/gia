@@ -55,19 +55,28 @@ function _detachSignal(list, actual, cancel) {
 	}
 }
 
-function _runList(list, payload) {
+// Like DOM events: a throwing listener is reported and does not stop the others or the emitter
+function _runList(list, payload, event) {
 	for (let i = 0, len = list.length; i < len; i++) {
 		const cb = list[i];
-		if (cb) cb(payload);
+		if (!cb) continue;
+		try {
+			cb(payload);
+		} catch (err) {
+			console.error(`Gia: Error in "${event}" listener.`, err);
+		}
 	}
 }
+
+// once() options as on() takes them
+const _once = (options) => (options && typeof options === "object" ? { ...options, once: true } : true);
 
 export function createChannel(target, namespace, offBus = target) {
 	const prefix = namespace.endsWith(":") ? namespace : `${namespace}:`;
 	return {
 		emit: (e, d) => target.emit(prefix + e, d),
 		on: (e, fn, o) => target.on(prefix + e, fn, o),
-		once: (e, fn, o) => target.on(prefix + e, fn, o && typeof o === "object" ? { ...o, once: true } : true),
+		once: (e, fn, o) => target.on(prefix + e, fn, _once(o)),
 		off: (e, fn) => offBus.off(prefix + e, fn),
 	};
 }
@@ -141,7 +150,7 @@ class MiniEventBus {
 		if (!list || !list.length) return;
 		this._depth++;
 		try {
-			_runList(list, _payload(eventObject, event));
+			_runList(list, _payload(eventObject, event), event);
 		} finally {
 			if (--this._depth === 0 && this._dirty.length) this._compact();
 		}
@@ -194,7 +203,7 @@ class MiniEventBus {
 	}
 
 	once(event, handler, options) {
-		return this.on(event, handler, options && typeof options === "object" ? { ...options, once: true } : true);
+		return this.on(event, handler, _once(options));
 	}
 
 	/** Removes one listener, or every listener of `event` when `handler` is omitted. Returns how many. */
@@ -248,16 +257,16 @@ class EventBus extends MiniEventBus {
 		this._depth++;
 		try {
 			if (handlers && handlers.length) {
-				_runList(handlers, (payload = _payload(eventObject, event)));
+				_runList(handlers, (payload = _payload(eventObject, event)), event);
 			}
 			for (let i = 0; i < pLen; i += 2) {
 				if (event.startsWith(prefixes[i])) {
 					const ph = prefixes[i + 1];
-					if (ph.length) _runList(ph, payload || (payload = _payload(eventObject, event)));
+					if (ph.length) _runList(ph, payload || (payload = _payload(eventObject, event)), event);
 				}
 			}
 			if (globalHandlers && globalHandlers.length) {
-				_runList(globalHandlers, payload || (payload = _payload(eventObject, event)));
+				_runList(globalHandlers, payload || (payload = _payload(eventObject, event)), event);
 			}
 		} finally {
 			if (--this._depth === 0 && this._dirty.length) this._compact();

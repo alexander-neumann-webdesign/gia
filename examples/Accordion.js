@@ -65,21 +65,16 @@ class Accordion extends gia.Component {
 			}
 		}
 
-		// Bind methods explicitly just in case BaseComponent binding is bypassed
-		this.handleToggle = this.handleToggle.bind(this);
-		this.handleClick = this.handleClick.bind(this);
-		this.handleAccordionOpen = this.handleAccordionOpen.bind(this);
-
-		// Event Listeners
-		this.element.addEventListener("toggle", this.handleToggle);
+		// Event listeners (methods are bound automatically, and the listeners are removed on destroy)
+		this.listen("toggle", this.handleToggle);
 
 		// If no native support, intercept clicks to use WAAPI
 		if (!this.supportsNativeAnimation && this._summaryEl) {
-			this._summaryEl.addEventListener("click", this.handleClick);
+			this.listen(this._summaryEl, "click", this.handleClick);
 		}
 
 		if (this.options.closeOthers) {
-			window.addEventListener("accordion:open", this.handleAccordionOpen);
+			this.listen(window, "accordion:open", this.handleAccordionOpen);
 		}
 
 		// Initial state based on URL hash or DOM
@@ -125,18 +120,6 @@ class Accordion extends gia.Component {
 			try {
 				window.swup.hooks.off("page:view", this.maybeStartOpened);
 			} catch (err) {}
-		}
-
-		if (this.isDetails) {
-			this.element.removeEventListener("toggle", this.handleToggle);
-		}
-
-		if (!this.supportsNativeAnimation && this._summaryEl) {
-			this._summaryEl.removeEventListener("click", this.handleClick);
-		}
-
-		if (this.options.closeOthers) {
-			window.removeEventListener("accordion:open", this.handleAccordionOpen);
 		}
 
 		if (this.animation) {

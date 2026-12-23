@@ -61,22 +61,15 @@ class PongGame extends gia.Component {
 		// Use IntersectionObserver to pause when off-screen
 		this.observeIntersection(this.element, this.handleIntersection, { threshold: 0 });
 
-		// Event listeners (autoBindFunctions ensures 'this' context)
-		this.element.addEventListener("pointermove", this.handlePointerMove);
-
-		if (this.ref.pauseToggle) {
-			this.ref.pauseToggle.addEventListener("click", this.togglePause);
-		}
+		// Event listeners (methods are bound automatically, and the listeners are removed on destroy)
+		this.listen("pointermove", this.handlePointerMove);
+		this.listen(this.ref.pauseToggle, "click", this.togglePause);
 
 		// Initialize state
 		this.resetBall();
 	}
 
 	unmount() {
-		this.element.removeEventListener("pointermove", this.handlePointerMove);
-		if (this.ref.pauseToggle) {
-			this.ref.pauseToggle.removeEventListener("click", this.togglePause);
-		}
 		this.stopGameLoop();
 	}
 

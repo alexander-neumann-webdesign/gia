@@ -37,11 +37,9 @@ export function constructInstance(element, componentName, component, options) {
 		// unmount() is skipped because mount() never ran.
 		const partial = components.get(element);
 		if (partial) {
-			if (typeof partial._destroy === "function") {
-				try {
-					partial._destroy(true);
-				} catch (_e) {}
-			}
+			try {
+				partial._destroy(true);
+			} catch (_e) {}
 			components.delete(element);
 		}
 		return null;

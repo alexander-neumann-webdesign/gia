@@ -3,8 +3,8 @@ import { nanoUnsupported } from "./nanoUnsupported.js";
  * Centralized observers: Scroll, Window Resize, ResizeObserver, IntersectionObserver and
  * matchMedia. Eliminates duplicate listener overhead and layout thrashing across components.
  *
- * Every feature is a "registry": a shared map of key -> callbacks (key is window, an element,
- * or a media query), with `start(key)` run when the first callback for a key arrives and
+ * Every feature is a "registry": a shared map of key -> [callback, instance, ...] (key is window,
+ * an element, or a media query), with `start(key)` run when the first callback for a key arrives and
  * `stop(key)` when the last one leaves. Each component instance records what it registered in
  * instance._obs (Map registry -> Map key -> callbacks), so a single generic routine handles
  * per-component unobserving and teardown for all features.
@@ -16,10 +16,6 @@ import { nanoUnsupported } from "./nanoUnsupported.js";
 const _scrollPayload = { scroll: 0, velocity: 0 };
 const _resizePayload = { width: 0, height: 0 };
 const _entryArr = [null];
-
-function _addOnce(arr, item) {
-	if (arr.indexOf(item) === -1) arr.push(item);
-}
 
 const _win = () => typeof window !== "undefined" && window;
 const _get = (map, key, make) => {
@@ -33,8 +29,8 @@ const _get = (map, key, make) => {
 const _active = [];
 
 /**
- * Calls every callback in `cbs` in registration order. Matches DOM event semantics when
- * callbacks change the list during dispatch: a callback removed before its turn is skipped, one
+ * Calls every callback in `cbs` ([callback, instance, ...]) in registration order. Matches DOM
+ * event semantics when callbacks change the list during dispatch: a callback removed before its turn is skipped, one
  * added during dispatch first runs on the next one, and every other callback runs exactly once.
  * A throwing callback is reported and does not stop the others.
  */
@@ -43,8 +39,10 @@ function _dispatch(cbs, arg, arg2) {
 	const slot = _active.length;
 	_active.push(cbs, 0, cbs.length);
 	while (_active[slot + 1] < _active[slot + 2]) {
+		const i = _active[slot + 1];
+		_active[slot + 1] += 2;
 		try {
-			cbs[_active[slot + 1]++](arg, arg2);
+			(0, cbs[i])(arg, arg2);
 		} catch (e) {
 			console.error(e);
 		}
@@ -52,16 +50,17 @@ function _dispatch(cbs, arg, arg2) {
 	_active.length = slot;
 }
 
-/** Removes `cb` from a registry's callbacks, keeping any dispatch running over them in step. */
-function _removeCallback(cbs, cb) {
+/** Removes `instance`'s `cb` from a registry's callbacks, keeping any dispatch over them in step. */
+function _removeCallback(cbs, cb, instance) {
 	if (!cbs) return;
-	const idx = cbs.indexOf(cb);
-	if (idx === -1) return;
-	cbs.splice(idx, 1);
+	let idx = 0;
+	while (idx < cbs.length && (cbs[idx] !== cb || cbs[idx + 1] !== instance)) idx += 2;
+	if (idx >= cbs.length) return;
+	cbs.splice(idx, 2);
 	for (let i = 0; i < _active.length; i += 3) {
 		if (_active[i] !== cbs) continue;
-		if (idx < _active[i + 1]) _active[i + 1]--; // already called: later callbacks shift down
-		if (idx < _active[i + 2]) _active[i + 2]--; // was due in this dispatch
+		if (idx < _active[i + 1]) _active[i + 1] -= 2; // already called: later callbacks shift down
+		if (idx < _active[i + 2]) _active[i + 2] -= 2; // was due in this dispatch
 	}
 }
 
@@ -81,9 +80,13 @@ function _observe(instance, reg, key, cb) {
 		reg._cbs.set(key, (cbs = []));
 		reg._start(key);
 	}
-	_addOnce(cbs, cb);
 	const perKey = _get(instance._obs || (instance._obs = new Map()), reg, () => new Map());
-	_addOnce(_get(perKey, key, () => []), cb);
+	const list = _get(perKey, key, () => []);
+	// Deduplicated per instance only: several components may share one callback function
+	if (list.indexOf(cb) === -1) {
+		list.push(cb);
+		cbs.push(cb, instance);
+	}
 }
 
 /** Removes `cb` (or, when omitted, all of this instance's callbacks) for `key` in `reg`. */
@@ -93,19 +96,13 @@ function _unobserve(instance, reg, key, cb) {
 	if (!list) return;
 	const cbs = reg._cbs.get(key);
 
-	if (cb) {
-		for (let i = 0; i < list.length; i++) {
-			// _wrapped: an internal wrapper (observeIntersection once) registered for `cb`
-			if (list[i] === cb || list[i]._wrapped === cb) {
-				_removeCallback(cbs, list[i]);
-				list[i] = list[list.length - 1];
-				list.pop();
-				break;
-			}
-		}
-	} else {
-		for (let i = 0; i < list.length; i++) _removeCallback(cbs, list[i]);
-		list.length = 0;
+	for (let i = 0; i < list.length; ) {
+		// _wrapped: an internal wrapper (observeIntersection once) registered for `cb`
+		if (!cb || list[i] === cb || list[i]._wrapped === cb) {
+			_removeCallback(cbs, list[i], instance);
+			list.splice(i, 1);
+			if (cb) break;
+		} else i++;
 	}
 
 	if (!list.length) {
@@ -266,19 +263,9 @@ export function observeIntersection(instance, element, callback, options) {
 	if (once) {
 		// Observing the same callback again must not add a second wrapper (plain callbacks are
 		// deduplicated by identity; each once wrapper is a new function)
-		const list = instance._obs?.get(reg)?.get(element);
-		if (list) {
-			for (let i = 0; i < list.length; i++) {
-				if (list[i]._wrapped === callback) return;
-			}
-		}
+		if (instance._obs?.get(reg)?.get(element)?.some((cb) => cb._wrapped === callback)) return;
 		actualCallback = (entries) => {
-			for (let i = 0; i < entries.length; i++) {
-				if (entries[i].isIntersecting) {
-					unobserveIntersection(instance, element, actualCallback);
-					break;
-				}
-			}
+			if (entries.some((entry) => entry.isIntersecting)) unobserveIntersection(instance, element, actualCallback);
 			callback(entries);
 		};
 		actualCallback._wrapped = callback;
@@ -287,21 +274,13 @@ export function observeIntersection(instance, element, callback, options) {
 	_observe(instance, reg, element, actualCallback);
 }
 
-const _toRemove = [];
-
 export function unobserveIntersection(instance, element, callback) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	if (!instance?._obs) return;
-	// The element may be observed through several pooled observers (different options).
-	// Collect first: _unobserve deletes from instance._obs while we would be iterating it.
-	const start = _toRemove.length;
-	instance._obs.forEach((perKey, reg) => {
-		if (reg._intersection && perKey.has(element)) _toRemove.push(reg);
+	// The element may be observed through several pooled observers (different options). _unobserve
+	// deletes from this Map while it is iterated, which Map.forEach allows.
+	instance?._obs?.forEach((_perKey, reg) => {
+		if (reg._intersection) _unobserve(instance, reg, element, callback);
 	});
-	for (let i = start; i < _toRemove.length; i++) {
-		_unobserve(instance, _toRemove[i], element, callback);
-	}
-	_toRemove.length = start;
 }
 
 // ─── Media queries ──────────────────────────────────────────────────────────
@@ -357,16 +336,9 @@ export function unobserveMediaQuery(instance, query, callback) {
  */
 export function cleanupComponentObservers(instance) {
 	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
-	const mine = instance._obs;
-	if (!mine) return;
-	// Snapshot (registry, key) pairs first, since _unobserve mutates instance._obs
-	const start = _toRemove.length;
-	mine.forEach((perKey, reg) => {
-		perKey.forEach((list, key) => _toRemove.push(reg, key));
+	// _unobserve deletes from both Maps while they are iterated, which Map.forEach allows
+	instance._obs?.forEach((perKey, reg) => {
+		perKey.forEach((_list, key) => _unobserve(instance, reg, key));
 	});
-	for (let i = start; i < _toRemove.length; i += 2) {
-		_unobserve(instance, _toRemove[i], _toRemove[i + 1], null);
-	}
-	_toRemove.length = start;
 	instance._obs = null;
 }

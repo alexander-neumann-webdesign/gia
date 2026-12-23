@@ -31,8 +31,8 @@ class VideoHolder extends gia.Component {
 		}
 
 		if (this.ref.playPauseButton) {
-			this.element.addEventListener("keydown", this.handleKeyDown);
-			this.ref.playPauseButton.addEventListener("click", this.togglePlay);
+			this.listen("keydown", this.handleKeyDown);
+			this.listen(this.ref.playPauseButton, "click", this.togglePlay);
 		}
 
 		this.observeIntersection(this.element, this.handleIntersect, {
@@ -40,15 +40,15 @@ class VideoHolder extends gia.Component {
 			threshold: 0.01,
 		});
 
-		this.ref.video.addEventListener("play", this.handleNativePlay);
-		this.ref.video.addEventListener("pause", this.handleNativePause);
+		this.listen(this.ref.video, "play", this.handleNativePlay);
+		this.listen(this.ref.video, "pause", this.handleNativePause);
 		this.setState({ isPlaying: !this.ref.video.paused });
 
 		if (this.options.playOnHover) {
-			this.element.addEventListener("mouseenter", this.handleMouseEnter);
-			this.element.addEventListener("mouseleave", this.handleMouseLeave);
-			this.element.addEventListener("focusin", this.handleFocusIn);
-			this.element.addEventListener("focusout", this.handleFocusOut);
+			this.listen("mouseenter", this.handleMouseEnter);
+			this.listen("mouseleave", this.handleMouseLeave);
+			this.listen("focusin", this.handleFocusIn);
+			this.listen("focusout", this.handleFocusOut);
 		}
 
 		if (window.swup) {
@@ -57,21 +57,6 @@ class VideoHolder extends gia.Component {
 	}
 
 	unmount() {
-		if (this.ref.playPauseButton) {
-			this.element.removeEventListener("keydown", this.handleKeyDown);
-			this.ref.playPauseButton.removeEventListener("click", this.togglePlay);
-		}
-
-		this.ref.video.removeEventListener("play", this.handleNativePlay);
-		this.ref.video.removeEventListener("pause", this.handleNativePause);
-
-		if (this.options.playOnHover) {
-			this.element.removeEventListener("mouseenter", this.handleMouseEnter);
-			this.element.removeEventListener("mouseleave", this.handleMouseLeave);
-			this.element.removeEventListener("focusin", this.handleFocusIn);
-			this.element.removeEventListener("focusout", this.handleFocusOut);
-		}
-
 		if (window.swup && this.handleSwupOut) {
 			window.swup.hooks.off("animation:out:start", this.handleSwupOut);
 		}

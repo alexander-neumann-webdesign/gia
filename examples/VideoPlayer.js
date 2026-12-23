@@ -51,7 +51,7 @@ class VideoPlayer extends gia.Component {
 			this.element.setAttribute("aria-label", "Video player");
 		}
 
-		this.element.addEventListener("keydown", this.handleKeyDown);
+		this.listen("keydown", this.handleKeyDown);
 
 		// Setup Intersection Observer to play/pause video when entering/leaving viewport
 		this.observeIntersection(this.element, this.handleIntersect, {
@@ -60,20 +60,18 @@ class VideoPlayer extends gia.Component {
 		});
 
 		if (this.ref.playPauseButton) {
-			this.ref.playPauseButton.addEventListener("click", this.togglePlay);
-			this.ref.video.addEventListener("play", this.handleNativePlay);
-			this.ref.video.addEventListener("pause", this.handleNativePause);
+			this.listen(this.ref.playPauseButton, "click", this.togglePlay);
+			this.listen(this.ref.video, "play", this.handleNativePlay);
+			this.listen(this.ref.video, "pause", this.handleNativePause);
 
 			// Initialize state from DOM
 			this.setState({ isPlaying: !this.ref.video.paused });
 		}
 
-		if (this.ref.bigPlayButton) {
-			this.ref.bigPlayButton.addEventListener("click", this.handleBigPlayClick);
-		}
+		this.listen(this.ref.bigPlayButton, "click", this.handleBigPlayClick);
 
 		if (this.ref.subtitleButton) {
-			this.ref.subtitleButton.addEventListener("click", this.toggleSubtitles);
+			this.listen(this.ref.subtitleButton, "click", this.toggleSubtitles);
 
 			// Initialize state from DOM (check if any track is showing)
 			let hasSubtitlesShowing = false;
@@ -88,8 +86,8 @@ class VideoPlayer extends gia.Component {
 		}
 
 		if (this.ref.muteButton) {
-			this.ref.muteButton.addEventListener("click", this.toggleMute);
-			this.ref.video.addEventListener("volumechange", this.handleVolumeChange);
+			this.listen(this.ref.muteButton, "click", this.toggleMute);
+			this.listen(this.ref.video, "volumechange", this.handleVolumeChange);
 
 			// Initialize state from DOM
 			this.setState({
@@ -99,29 +97,29 @@ class VideoPlayer extends gia.Component {
 		}
 
 		if (this.ref.volumeSlider) {
-			this.ref.volumeSlider.addEventListener("input", this.handleVolumeInput);
+			this.listen(this.ref.volumeSlider, "input", this.handleVolumeInput);
 			const initialVolume = this.ref.video.muted ? 0 : this.ref.video.volume;
 			this.ref.volumeSlider.value = initialVolume;
 			this.ref.volumeSlider.style.setProperty("--volume-progress", initialVolume);
 		}
 
 		if (this.ref.timelineSlider) {
-			this.ref.timelineSlider.addEventListener("input", this.handleTimelineInput);
-			this.ref.timelineSlider.addEventListener("mousedown", this.handleTimelineDragStart);
-			this.ref.timelineSlider.addEventListener("touchstart", this.handleTimelineDragStart, { passive: true });
-			this.ref.timelineSlider.addEventListener("change", this.handleTimelineChange);
-			this.ref.video.addEventListener("timeupdate", this.handleTimeUpdate);
-			this.ref.video.addEventListener("loadedmetadata", this.handleLoadedMetadata);
+			this.listen(this.ref.timelineSlider, "input", this.handleTimelineInput);
+			this.listen(this.ref.timelineSlider, "mousedown", this.handleTimelineDragStart);
+			this.listen(this.ref.timelineSlider, "touchstart", this.handleTimelineDragStart, { passive: true });
+			this.listen(this.ref.timelineSlider, "change", this.handleTimelineChange);
+			this.listen(this.ref.video, "timeupdate", this.handleTimeUpdate);
+			this.listen(this.ref.video, "loadedmetadata", this.handleLoadedMetadata);
 
 			if (this.ref.video.readyState >= 1) {
 				this.setState({ duration: this.ref.video.duration });
 			}
 		}
 
-		this.element.addEventListener("mouseenter", this.handleMouseEnter);
-		this.element.addEventListener("mouseleave", this.handleMouseLeave);
-		this.element.addEventListener("focusin", this.handleFocusIn);
-		this.element.addEventListener("focusout", this.handleFocusOut);
+		this.listen("mouseenter", this.handleMouseEnter);
+		this.listen("mouseleave", this.handleMouseLeave);
+		this.listen("focusin", this.handleFocusIn);
+		this.listen("focusout", this.handleFocusOut);
 
 		// Swup integration: Stop video playback on page transition
 		if (window.swup) {
@@ -130,48 +128,9 @@ class VideoPlayer extends gia.Component {
 	}
 
 	unmount() {
-		this.element.removeEventListener("keydown", this.handleKeyDown);
-
 		if (window.swup && this.handleSwupOut) {
 			window.swup.hooks.off("animation:out:start", this.handleSwupOut);
 		}
-
-		if (this.ref.playPauseButton) {
-			this.ref.playPauseButton.removeEventListener("click", this.togglePlay);
-			this.ref.video.removeEventListener("play", this.handleNativePlay);
-			this.ref.video.removeEventListener("pause", this.handleNativePause);
-		}
-
-		if (this.ref.bigPlayButton) {
-			this.ref.bigPlayButton.removeEventListener("click", this.handleBigPlayClick);
-		}
-
-		if (this.ref.subtitleButton) {
-			this.ref.subtitleButton.removeEventListener("click", this.toggleSubtitles);
-		}
-
-		if (this.ref.muteButton) {
-			this.ref.muteButton.removeEventListener("click", this.toggleMute);
-			this.ref.video.removeEventListener("volumechange", this.handleVolumeChange);
-		}
-
-		if (this.ref.volumeSlider) {
-			this.ref.volumeSlider.removeEventListener("input", this.handleVolumeInput);
-		}
-
-		if (this.ref.timelineSlider) {
-			this.ref.timelineSlider.removeEventListener("input", this.handleTimelineInput);
-			this.ref.timelineSlider.removeEventListener("mousedown", this.handleTimelineDragStart);
-			this.ref.timelineSlider.removeEventListener("touchstart", this.handleTimelineDragStart);
-			this.ref.timelineSlider.removeEventListener("change", this.handleTimelineChange);
-			this.ref.video.removeEventListener("timeupdate", this.handleTimeUpdate);
-			this.ref.video.removeEventListener("loadedmetadata", this.handleLoadedMetadata);
-		}
-
-		this.element.removeEventListener("mouseenter", this.handleMouseEnter);
-		this.element.removeEventListener("mouseleave", this.handleMouseLeave);
-		this.element.removeEventListener("focusin", this.handleFocusIn);
-		this.element.removeEventListener("focusout", this.handleFocusOut);
 
 		this._stopRenderLoop();
 	}

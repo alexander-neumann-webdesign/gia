@@ -26,6 +26,7 @@ class Toaster extends gia.Component {
 		this.activeSwipeToast = null;
 		this.pointerStart = null;
 		this.swipeDirection = null;
+		this.swipeListeners = [];
 		this.collapseTimeout = null;
 		this.isDismissing = false;
 		this.dismissResetTimeout = null;
@@ -35,46 +36,28 @@ class Toaster extends gia.Component {
 
 	mount() {
 		// Listen to global toast events
-		gia.eventbus.on("toast", this.handleToastEvent);
+		this.on("toast", this.handleToastEvent);
 
 		// Set up gesture and interaction listeners
-		this.element.addEventListener("pointerdown", this.handlePointerDown);
-		this.element.addEventListener("click", this.handleClick);
+		this.listen("pointerdown", this.handlePointerDown);
+		this.listen("click", this.handleClick);
 
 		if (this.options.expandOnHover) {
-			this.element.addEventListener("mouseenter", this.handleMouseEnter);
-			this.element.addEventListener("mouseleave", this.handleMouseLeave);
+			this.listen("mouseenter", this.handleMouseEnter);
+			this.listen("mouseleave", this.handleMouseLeave);
 			// Accessibility for keyboard navigation
-			this.element.addEventListener("focusin", this.handleMouseEnter);
-			this.element.addEventListener("focusout", this.handleMouseLeave);
+			this.listen("focusin", this.handleMouseEnter);
+			this.listen("focusout", this.handleMouseLeave);
 		}
 
 		// WCAG: allow dismissing via Escape key
-		document.addEventListener("keydown", this.handleKeyDown);
+		this.listen(document, "keydown", this.handleKeyDown);
 
 		// Handle window resize for dynamic heights
 		this.observeWindowResize(this.handleResize);
 	}
 
 	unmount() {
-		gia.eventbus.off("toast", this.handleToastEvent);
-
-		this.element.removeEventListener("pointerdown", this.handlePointerDown);
-		this.element.removeEventListener("click", this.handleClick);
-
-		// Remove global pointer events just in case unmount happens mid-swipe
-		window.removeEventListener("pointermove", this.handlePointerMove);
-		window.removeEventListener("pointerup", this.handlePointerUp);
-
-		if (this.options.expandOnHover) {
-			this.element.removeEventListener("mouseenter", this.handleMouseEnter);
-			this.element.removeEventListener("mouseleave", this.handleMouseLeave);
-			this.element.removeEventListener("focusin", this.handleMouseEnter);
-			this.element.removeEventListener("focusout", this.handleMouseLeave);
-		}
-
-		document.removeEventListener("keydown", this.handleKeyDown);
-
 		// Cleanup timeouts
 		for (let i = 0; i < this.toasts.length; i++) {
 			clearTimeout(this.toasts[i].timeout);
@@ -328,8 +311,10 @@ class Toaster extends gia.Component {
 			this.swipeDirection = null;
 
 			// Attach global listeners only during active swipe
-			window.addEventListener("pointermove", this.handlePointerMove);
-			window.addEventListener("pointerup", this.handlePointerUp);
+			this.swipeListeners = [
+				this.listen(window, "pointermove", this.handlePointerMove),
+				this.listen(window, "pointerup", this.handlePointerUp),
+			];
 
 			gia.mutate(() => {
 				toastEl.style.transition = "none"; // Disable transition for 1:1 drag
@@ -402,8 +387,7 @@ class Toaster extends gia.Component {
 		}
 
 		// Clean up global listeners
-		window.removeEventListener("pointermove", this.handlePointerMove);
-		window.removeEventListener("pointerup", this.handlePointerUp);
+		this.swipeListeners.forEach((remove) => remove());
 
 		this.activeSwipeToast = null;
 		this.pointerStart = null;

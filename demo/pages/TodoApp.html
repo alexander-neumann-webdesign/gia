@@ -34,12 +34,11 @@
         <div class="tab-panels">
           <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
             <div>
-              <!-- Note: Ensure `gia.config.set('autoBindActions', true);` is called to enable `data-action` binding. -->
-      <div data-component="TodoApp" class="todo-app">
+              <div data-component="TodoApp" class="todo-app">
         <!-- Screen reader announcer for accessibility -->
         <div class="sr-only" aria-live="polite" data-ref="announcer"></div>
 
-        <form data-action="submit->handleFormSubmit" class="todo-form">
+        <form data-ref="form" class="todo-form">
           <label for="new-todo" class="sr-only">Add new task</label>
           <input type="text" id="new-todo" data-ref="input" placeholder="What needs to be done?" class="todo-input" required="">
           <button type="submit" class="todo-submit-btn">Add Task</button>
@@ -52,12 +51,11 @@
             </div>
           </div>
           <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;!-- Note: Ensure `gia.config.set('autoBindActions', true);` is called to enable `data-action` binding. --&gt;
-      &lt;div data-component="TodoApp" class="todo-app"&gt;
+            <pre class="options-pre"><code>&lt;div data-component="TodoApp" class="todo-app"&gt;
         &lt;!-- Screen reader announcer for accessibility --&gt;
         &lt;div class="sr-only" aria-live="polite" data-ref="announcer"&gt;&lt;/div&gt;
 
-        &lt;form data-action="submit-&gt;handleFormSubmit" class="todo-form"&gt;
+        &lt;form data-ref="form" class="todo-form"&gt;
           &lt;label for="new-todo" class="sr-only"&gt;Add new task&lt;/label&gt;
           &lt;input type="text" id="new-todo" data-ref="input" placeholder="What needs to be done?" class="todo-input" required=""&gt;
           &lt;button type="submit" class="todo-submit-btn"&gt;Add Task&lt;/button&gt;

@@ -47,7 +47,7 @@ function _resolveComponent(components, name) {
 
 function _initInstance(element, componentName, cls, initialisedComponents) {
 	// constructInstance returns an existing instance for duplicates; never _load() it twice
-	if (storeComponents.has(element)) return null;
+	if (storeComponents.has(element)) return;
 	const instance = constructInstance(element, componentName, cls);
 	if (instance) {
 		if (initialisedComponents) {
@@ -56,7 +56,6 @@ function _initInstance(element, componentName, cls, initialisedComponents) {
 			instance._load();
 		}
 	}
-	return instance;
 }
 
 function _instantiateOrLoad(element, componentName, ctor, components, initialisedComponents, attrs) {
@@ -65,11 +64,8 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 	if (storeComponents.has(element) || hasDeferredMount(element)) return;
 
 	if (initialisedComponents) {
-		let mountAttr = element.getAttribute(attrs[6]);
-		if (mountAttr === null && !attrs[0]) {
-			mountAttr = element.getAttribute("data-mount");
-		}
-
+		// data-mount keeps working with a custom attrPrefix
+		const mountAttr = element.getAttribute(attrs[6]) ?? (attrs[0] || element.getAttribute("data-mount"));
 		if (mountAttr === "visible" || mountAttr === "idle") {
 			deferMount(element, mountAttr, () => {
 				if (element.isConnected) {
@@ -105,14 +101,10 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 		let mod;
 		const mountLoaded = deferMount(element, null, () => {
 			if (!element.isConnected || storeComponents.has(element)) return;
-			const Resolved =
-				(mod && mod.__esModule && mod.default) || mod?.default || mod?.[componentName] || mod;
+			const Resolved = mod?.default || mod?.[componentName] || mod;
 			if (typeof Resolved === "function") {
 				components[componentName] = Resolved;
-				const inst = constructInstance(element, componentName, Resolved);
-				if (inst) {
-					inst._load();
-				}
+				_initInstance(element, componentName, Resolved);
 			}
 		});
 		result.then(
@@ -205,7 +197,7 @@ function _loadRoots(components, roots) {
 			resolved += _processElement(elements[i], attrs, components, initialisedComponents);
 		}
 		// The context element itself is mounted after its descendants
-		if (context && context.nodeType === 1 && context.hasAttribute(attrName)) {
+		if (context.nodeType === 1 && context.hasAttribute(attrName)) {
 			resolved += _processElement(context, attrs, components, initialisedComponents);
 		}
 	}
@@ -214,24 +206,9 @@ function _loadRoots(components, roots) {
 		console.warn("App has no components");
 	}
 
-	// ⚡ BOLT OPTIMIZATION: Only sort if at least one component defines custom priority.
-	// This skips Array.sort() and preserves native DOM order with zero allocation in the common case.
-	if (initialisedComponents.length > 1) {
-		let hasCustomPriority = false;
-		for (let i = 0; i < initialisedComponents.length; i++) {
-			const ctor = initialisedComponents[i]?.constructor;
-			if (ctor && (ctor._gia_priority !== undefined || ctor.priority !== undefined)) {
-				hasCustomPriority = true;
-				break;
-			}
-		}
-		if (hasCustomPriority) {
-			initialisedComponents.sort(_comparePriority);
-		}
-	}
+	// Stable sort: components with equal priorities (usually all of them) keep document order
+	initialisedComponents.sort(_comparePriority);
 
-	// call _load/require/mount
-	// ⚡ BOLT OPTIMIZATION: Use standard for loop to avoid array iteration overhead
 	for (let i = 0; i < initialisedComponents.length; i++) {
 		initialisedComponents[i]._load();
 	}

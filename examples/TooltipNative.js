@@ -105,18 +105,13 @@ class TooltipNative extends gia.Component {
 		this.element.setAttribute("aria-describedby", this.groupData.popup.id);
 
 		// Bind interaction events
-		this.element.addEventListener("mouseenter", this.handleShow);
-		this.element.addEventListener("focus", this.handleShow);
-		this.element.addEventListener("mouseleave", this.handleHide);
-		this.element.addEventListener("blur", this.handleHide);
+		this.listen("mouseenter", this.handleShow);
+		this.listen("focus", this.handleShow);
+		this.listen("mouseleave", this.handleHide);
+		this.listen("blur", this.handleHide);
 	}
 
 	unmount() {
-		this.element.removeEventListener("mouseenter", this.handleShow);
-		this.element.removeEventListener("focus", this.handleShow);
-		this.element.removeEventListener("mouseleave", this.handleHide);
-		this.element.removeEventListener("blur", this.handleHide);
-
 		// Note: We don't automatically destroy the group singleton here because
 		// other instances in the same group might still be using it.
 	}

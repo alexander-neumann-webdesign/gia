@@ -39,18 +39,6 @@
       <header>
         <button data-offcanvas-target="main-menu" aria-label="Open menu">☰</button>
       </header>
-
-      <div data-component="OffCanvasMenu" id="main-menu" role="dialog" aria-modal="true" aria-label="Main Navigation" aria-hidden="true">
-        <div class="offcanvas-content">
-          <button data-action="click->handleCloseClick" data-offcanvas-close="" aria-label="Close menu">✕</button>
-          <nav>
-            <ul>
-              <li><a href="/">Home</a></li>
-              <li><a href="/about">About</a></li>
-            </ul>
-          </nav>
-        </div>
-      </div>
             </div>
           </div>
           <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
@@ -59,9 +47,10 @@
         &lt;button data-offcanvas-target="main-menu" aria-label="Open menu"&gt;☰&lt;/button&gt;
       &lt;/header&gt;
 
+      &lt;!-- Place the menu outside of &lt;main&gt;: the main content becomes inert while the menu is open --&gt;
       &lt;div data-component="OffCanvasMenu" id="main-menu" role="dialog" aria-modal="true" aria-label="Main Navigation" aria-hidden="true"&gt;
         &lt;div class="offcanvas-content"&gt;
-          &lt;button data-action="click-&gt;handleCloseClick" data-offcanvas-close="" aria-label="Close menu"&gt;✕&lt;/button&gt;
+          &lt;button data-ref="closeButtons" aria-label="Close menu"&gt;✕&lt;/button&gt;
           &lt;nav&gt;
             &lt;ul&gt;
               &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
@@ -95,5 +84,18 @@
     });
   </script>
 </main>
+
+  <!-- Place the menu outside of <main>: the main content becomes inert while the menu is open -->
+  <div data-component="OffCanvasMenu" id="main-menu" role="dialog" aria-modal="true" aria-label="Main Navigation" aria-hidden="true">
+    <div class="offcanvas-content">
+      <button data-ref="closeButtons" aria-label="Close menu">✕</button>
+      <nav>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
 
 </body></html>

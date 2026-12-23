@@ -191,31 +191,6 @@ class FilterableList extends gia.Component {
 	}
 
 	unmount() {
-		// Cleanup event listeners
-		for (let i = 0; i < this.ref.filter.length; i++) {
-			const el = this.ref.filter[i];
-			el.removeEventListener('change', this.handleFilterChange);
-			el.removeEventListener('input', this.handleFilterChange);
-			el.removeEventListener('click', this.handleFilterClick);
-		}
-
-		for (let i = 0; i < this.ref.sorter.length; i++) {
-			const el = this.ref.sorter[i];
-			el.removeEventListener('change', this.handleSorterChange);
-			el.removeEventListener('click', this.handleSorterClick);
-		}
-
-		// Remove popstate listener
-		for (let i = 0; i < this.ref.resetBtn.length; i++) {
-			this.ref.resetBtn[i].removeEventListener('click', this.handleResetClick);
-		}
-
-		if (this.ref.showMoreBtn) {
-			this.ref.showMoreBtn.removeEventListener('click', this.handleShowMoreClick);
-		}
-
-		window.removeEventListener('popstate', this.handlePopState);
-
 		if (this._outputRafId) {
 			cancelAnimationFrame(this._outputRafId);
 			this._outputRafId = null;
@@ -226,38 +201,36 @@ class FilterableList extends gia.Component {
 		for (let i = 0; i < this.ref.filter.length; i++) {
 			const el = this.ref.filter[i];
 			if (el instanceof HTMLSelectElement) {
-				el.addEventListener('change', this.handleFilterChange);
+				this.listen(el, 'change', this.handleFilterChange);
 			} else if (el instanceof HTMLInputElement) {
 				if (el.type === 'checkbox' || el.type === 'radio') {
-					el.addEventListener('change', this.handleFilterChange);
+					this.listen(el, 'change', this.handleFilterChange);
 				} else {
 					// Use input event for real-time updates on text and range inputs
-					el.addEventListener('input', this.handleFilterChange);
-					el.addEventListener('change', this.handleFilterChange);
+					this.listen(el, 'input', this.handleFilterChange);
+					this.listen(el, 'change', this.handleFilterChange);
 				}
 			} else {
-				el.addEventListener('click', this.handleFilterClick);
+				this.listen(el, 'click', this.handleFilterClick);
 			}
 		}
 
 		for (let i = 0; i < this.ref.sorter.length; i++) {
 			const el = this.ref.sorter[i];
 			if (el instanceof HTMLSelectElement) {
-				el.addEventListener('change', this.handleSorterChange);
+				this.listen(el, 'change', this.handleSorterChange);
 			} else {
-				el.addEventListener('click', this.handleSorterClick);
+				this.listen(el, 'click', this.handleSorterClick);
 			}
 		}
 
 		for (let i = 0; i < this.ref.resetBtn.length; i++) {
-			this.ref.resetBtn[i].addEventListener('click', this.handleResetClick);
+			this.listen(this.ref.resetBtn[i], 'click', this.handleResetClick);
 		}
 
-		if (this.ref.showMoreBtn) {
-			this.ref.showMoreBtn.addEventListener('click', this.handleShowMoreClick);
-		}
+		this.listen(this.ref.showMoreBtn, 'click', this.handleShowMoreClick);
 
-		window.addEventListener('popstate', this.handlePopState);
+		this.listen(window, 'popstate', this.handlePopState);
 	}
 
 	handlePopState(e) {

@@ -368,6 +368,7 @@ test.describe('Component Features & Configuration (BaseComponent, config, action
             el.setAttribute('data-component', 'MissingActionComponent');
             el.innerHTML = `
                 <button data-action="click->nonExistentMethod" id="btn-missing">Missing</button>
+                <button data-action="click_noArrow">No arrow</button>
             `;
             document.body.appendChild(el);
 
@@ -383,6 +384,8 @@ test.describe('Component Features & Configuration (BaseComponent, config, action
 
             expect(warnings.length).toBeGreaterThan(0);
             expect(warnings[0]).toContain('Method "nonExistentMethod" not found');
+            // Without "->" or ":" there is no method name: the warning names the whole action
+            expect(warnings[1]).toContain('Method "click_noArrow" not found');
 
             console.warn = originalWarn;
             removeComponents(document.body);

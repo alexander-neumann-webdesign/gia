@@ -1,6 +1,14 @@
 class MultipleSelect extends gia.Component {
 	constructor(element) {
 		super(element);
+
+		// Declaring defaults is what makes Gia read data-options.
+		// Every option of multiple-select-vanilla can be set there, not only these.
+		this.options = {
+			placeholder: "",
+			filter: false,
+		};
+
 		this.ms = null;
 		this.multipleSelectFn = null;
 	}
@@ -38,6 +46,8 @@ class MultipleSelect extends gia.Component {
 	unmount() {
 		if (this.ms) {
 			this.ms.destroy();
+			// The library leaves the original select hidden
+			this.element.style.display = "";
 			this.ms = null;
 		}
 	}
@@ -50,12 +60,16 @@ gia.register(MultipleSelect);
 EXPECTED HTML
 ========================================
 
-<!-- Add the vendor script/styles at the bottom of the body: -->
-<!-- <link rel="stylesheet" id="multiple-select-css" data-href="https://unpkg.com/multiple-select-vanilla@5.2.0/dist/styles/css/multiple-select.css"> -->
-<!-- <script id="multiple-select-js" data-src="https://unpkg.com/multiple-select-vanilla@5.2.0/dist/multiple-select.js"></script> -->
+<!-- Add the vendor script/styles to the page. The script is an ES module, so it needs type="module".
+     Version 5 no longer sets the window.multipleSelect global that this component uses. -->
+<link rel="stylesheet" id="multiple-select-css" data-href="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/styles/css/multiple-select.css">
+<script type="module" id="multiple-select-js" data-src="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/browser/multiple-select.js"></script>
 
-<select class="multiple-select" data-component="MultipleSelect">
-  <option value="1">First</option>
-  <option value="2">Second</option>
+<label for="fruits">Favourite fruits</label>
+<select id="fruits" multiple data-component="MultipleSelect" data-options='{"placeholder": "Choose some fruits", "filter": true, "width": 240}'>
+  <option value="apple" selected>Apple</option>
+  <option value="banana">Banana</option>
+  <option value="cherry">Cherry</option>
+  <option value="mango">Mango</option>
 </select>
 */

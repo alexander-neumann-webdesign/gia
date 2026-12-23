@@ -4,7 +4,7 @@ import { toggleClass, addClass, removeClass } from "./utils.js";
 import { components } from "./store.js";
 import { enqueueSetState, flushStateChanges, cleanupComponentState, releaseHeldStateChanges } from "./state.js";
 import { loadScript, loadStyle } from "./loaders.js";
-import { autoBindActions } from "./actions.js";
+import { autoBindActions, unbindActions } from "./actions.js";
 import eventbus, { createChannel } from "./eventbus.js";
 import { GIA_COMPONENT } from "./brand.js";
 import {
@@ -41,14 +41,12 @@ export default class BaseComponent {
 		// The name this instance is mounted as (its data-component value), so "Name:ref" prefixes and
 		// error messages match the markup even when a minifier renamed the class
 		this._name = element?.getAttribute?.(getAttrs()[1]) || this.constructor.name;
-		this._options = options || null;
+		this._options = this._passedOptions = options || null;
 		this._isMounted = false;
 		this._activeListeners = null;
 		this._autoBindFunctions();
 
-		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && config.get("autoBindActions")) {
-			autoBindActions(this, isExcludedMethod);
-		}
+		this._gia_bindActions();
 	}
 
 	get isMounted() {
@@ -57,9 +55,7 @@ export default class BaseComponent {
 
 	get signal() {
 		if (!this._abortController) {
-			const AC =
-				(typeof window !== "undefined" && window.AbortController) ||
-				(typeof AbortController !== "undefined" && AbortController);
+			const AC = globalThis.AbortController;
 			if (AC) {
 				this._abortController = new AC();
 				if (this._isDestroyed) this._abortController.abort();
@@ -103,7 +99,8 @@ export default class BaseComponent {
 					key = raw.slice(colon + 1);
 				}
 			}
-			if (!prio && (isInsideNested(el, root, compAttr) || (!hasSchema && colon !== -1))) continue;
+			// Checked from the parent up: a ref on a child component's own root belongs to this component
+			if (!prio && (isInsideNested(el.parentElement, root, compAttr) || (!hasSchema && colon !== -1))) continue;
 
 			let isArr = true;
 			if (hasSchema) {
@@ -136,8 +133,13 @@ export default class BaseComponent {
 	set options(defaults) {
 		const el = this.element;
 		const attrs = getAttrs();
-		const base = this._options;
-		const res = base ? Object.assign({}, base, defaults) : Object.assign({}, defaults);
+		const res = { ...this._options, ...defaults };
+
+		// Options passed to createInstance() / the constructor win over the component's defaults
+		const passed = this._passedOptions;
+		for (const key in passed) {
+			if (passed[key] !== undefined) res[key] = passed[key];
+		}
 
 		// Inspect matching data-[key] or g-[key] HTML attributes
 		if (defaults && typeof defaults === "object") {
@@ -243,23 +245,9 @@ export default class BaseComponent {
 			this._callHook(this.unmount, "unmount");
 		}
 
-		if (this._dirtyIdx >= 0 || this._pendingStateChanges || this._heldStateChanges) {
-			cleanupComponentState(this);
-		}
-		if ((typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) && this._obs) {
-			cleanupComponentObservers(this);
-		}
-
-		if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && this._boundActions) {
-			const actions = this._boundActions;
-			for (let i = 0; i < actions.length; i += 4) {
-				const handler = actions[i + 2];
-				actions[i].removeEventListener(actions[i + 1], handler, actions[i + 3]);
-				// Drop pending .debounce/.throttle invocations so they never fire on a destroyed instance
-				handler.cancel?.();
-			}
-			this._boundActions = null;
-		}
+		cleanupComponentState(this);
+		cleanupComponentObservers(this);
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) unbindActions(this);
 
 		// ⚡ BOLT OPTIMIZATION: Aggressively clear refs and element to assist GC
 		this._ref = null;
@@ -385,23 +373,23 @@ export default class BaseComponent {
 		const method = typeof handler === "function" ? handler : this[handler];
 		if (typeof method !== "function") return noop;
 
-		const isOnce = options && typeof options === "object" && !!options.once;
+		const isOnce = options?.once;
 		const delegatedOpts = isOnce ? { ...options, once: false } : options;
 
-		let remove;
-		return (remove = this.listen(
+		const remove = this.listen(
 			this.element,
 			event,
 			(e) => {
 				const target = e.target?.closest?.(selector);
 				if (target && this.element?.contains(target)) {
-					if (isOnce && remove) remove();
+					if (isOnce) remove();
 					e.delegateTarget = target;
 					method.call(this, e, target);
 				}
 			},
 			delegatedOpts,
-		));
+		);
+		return remove;
 	}
 
 	find(selector) {
@@ -414,6 +402,16 @@ export default class BaseComponent {
 
 	updateRefs() {
 		this.ref = this._refSchema || {};
+		this._gia_bindActions();
+	}
+
+	/**
+	 * Binds data-action elements that are not bound yet and releases removed ones. Part of the
+	 * cross-bundle protocol (name is reserved from mangling): autoMount calls it on the components
+	 * whose markup changed, whichever bundle they come from.
+	 */
+	_gia_bindActions() {
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) autoBindActions(this, isExcludedMethod);
 	}
 
 	emit(event, data) {

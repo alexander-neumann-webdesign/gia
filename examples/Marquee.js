@@ -104,9 +104,6 @@ class Marquee extends gia.Component {
 			window.cancelAnimationFrame(this.renderFrameId);
 		}
 		this.unbindScroll();
-		this.destroyHover();
-		this.destroyDrag();
-		this.destroyMouseReact();
 		clearTimeout(this._resizeTimer);
 		this.unobserveResize(this.element, this.handleResize);
 	}
@@ -145,15 +142,8 @@ class Marquee extends gia.Component {
 
 	initHover() {
 		if (this.options.pauseOnHover) {
-			this.element.addEventListener("mouseenter", this.onMouseEnter);
-			this.element.addEventListener("mouseleave", this.onMouseLeave);
-		}
-	}
-
-	destroyHover() {
-		if (this.options.pauseOnHover) {
-			this.element.removeEventListener("mouseenter", this.onMouseEnter);
-			this.element.removeEventListener("mouseleave", this.onMouseLeave);
+			this.listen("mouseenter", this.onMouseEnter);
+			this.listen("mouseleave", this.onMouseLeave);
 		}
 	}
 
@@ -167,16 +157,10 @@ class Marquee extends gia.Component {
 
 	initMouseReact() {
 		if (this.options.reactToMouse) {
-			window.addEventListener("mousemove", this.onMouseMove, { passive: true });
+			this.listen(window, "mousemove", this.onMouseMove, { passive: true });
 			if (!this.prefersReducedMotion && !this.ticking) {
 				this.play();
 			}
-		}
-	}
-
-	destroyMouseReact() {
-		if (this.options.reactToMouse) {
-			window.removeEventListener("mousemove", this.onMouseMove);
 		}
 	}
 
@@ -204,21 +188,10 @@ class Marquee extends gia.Component {
 	}
 
 	initDrag() {
-		this.element.addEventListener("pointerdown", this.onPointerDown);
+		this.listen("pointerdown", this.onPointerDown);
 
 		// Prevent default drag behaviors on images and links within track
-		this.ref.track.addEventListener("dragstart", this.preventDrag);
-	}
-
-	destroyDrag() {
-		this.element.removeEventListener("pointerdown", this.onPointerDown);
-		window.removeEventListener("pointermove", this.onPointerMove);
-		window.removeEventListener("pointerup", this.onPointerUp);
-		window.removeEventListener("pointercancel", this.onPointerUp);
-
-		if (this.ref.track) {
-			this.ref.track.removeEventListener("dragstart", this.preventDrag);
-		}
+		this.listen(this.ref.track, "dragstart", this.preventDrag);
 	}
 
 	preventDrag(e) {
@@ -237,9 +210,11 @@ class Marquee extends gia.Component {
 		this.lastDragTime = performance.now();
 		this.dragVelocity = 0;
 
-		window.addEventListener("pointermove", this.onPointerMove, { passive: true });
-		window.addEventListener("pointerup", this.onPointerUp);
-		window.addEventListener("pointercancel", this.onPointerUp);
+		this.dragListeners = [
+			this.listen(window, "pointermove", this.onPointerMove, { passive: true }),
+			this.listen(window, "pointerup", this.onPointerUp),
+			this.listen(window, "pointercancel", this.onPointerUp),
+		];
 
 		// Optional: add a grabbing cursor class
 		this.element.style.cursor = "grabbing";
@@ -274,9 +249,7 @@ class Marquee extends gia.Component {
 		this.setState({ isDragging: false });
 		this.element.style.cursor = "";
 
-		window.removeEventListener("pointermove", this.onPointerMove);
-		window.removeEventListener("pointerup", this.onPointerUp);
-		window.removeEventListener("pointercancel", this.onPointerUp);
+		this.dragListeners.forEach((remove) => remove());
 
 		const timeSinceLastMove = performance.now() - this.lastDragTime;
 		if (timeSinceLastMove < 50) {

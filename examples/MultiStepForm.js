@@ -34,22 +34,21 @@ class MultiStepForm extends gia.Component {
 		}
 
 		if (this.formElement) {
-			this.formElement.addEventListener('submit', this.handleSubmit);
-
+			this.listen(this.formElement, 'submit', this.handleSubmit);
 
 			const nextBtns = this.ref.nextBtn;
 			for (let i = 0; i < nextBtns.length; i++) {
-				nextBtns[i].addEventListener('click', this.handleNextStep);
+				this.listen(nextBtns[i], 'click', this.handleNextStep);
 			}
 
 			const prevBtns = this.ref.prevBtn;
 			for (let i = 0; i < prevBtns.length; i++) {
-				prevBtns[i].addEventListener('click', this.handlePrevStep);
+				this.listen(prevBtns[i], 'click', this.handlePrevStep);
 			}
 
 			const stepIndicators = this.ref.stepIndicator;
 			for (let i = 0; i < stepIndicators.length; i++) {
-				stepIndicators[i].addEventListener('click', this.handleStepIndicatorClick);
+				this.listen(stepIndicators[i], 'click', this.handleStepIndicatorClick);
 			}
 
 			if (this.ref.step.length > 0) {
@@ -59,35 +58,12 @@ class MultiStepForm extends gia.Component {
 			}
 
 			// Re-evaluate validity when inputs change
-			this.formElement.addEventListener('change', this._updateIndicatorsState);
-			this.formElement.addEventListener('input', this._updateIndicatorsState);
+			this.listen(this.formElement, 'change', this._updateIndicatorsState);
+			this.listen(this.formElement, 'input', this._updateIndicatorsState);
 
 			this._updateIndicatorsState();
 		} else {
 			console.warn("MultiStepForm component: No form element found.");
-		}
-	}
-
-	unmount() {
-		if (this.formElement) {
-			this.formElement.removeEventListener('submit', this.handleSubmit);
-			this.formElement.removeEventListener('change', this._updateIndicatorsState);
-			this.formElement.removeEventListener('input', this._updateIndicatorsState);
-		}
-
-		const nextBtns = this.ref.nextBtn;
-		for (let i = 0; i < nextBtns.length; i++) {
-			nextBtns[i].removeEventListener('click', this.handleNextStep);
-		}
-
-		const prevBtns = this.ref.prevBtn;
-		for (let i = 0; i < prevBtns.length; i++) {
-			prevBtns[i].removeEventListener('click', this.handlePrevStep);
-		}
-
-		const stepIndicators = this.ref.stepIndicator;
-		for (let i = 0; i < stepIndicators.length; i++) {
-			stepIndicators[i].removeEventListener('click', this.handleStepIndicatorClick);
 		}
 	}
 

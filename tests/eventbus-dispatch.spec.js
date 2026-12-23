@@ -90,6 +90,7 @@ for (const bundle of ['gia.full.umd.js', 'gia.mini.umd.js']) {
                 });
                 bus.on('evt', b);
                 let threw = false;
+                console.error = () => {};
                 try { bus.emit('evt'); } catch (_e) { threw = true; }
                 // Removal must now be immediate (no emit in progress) and the hole compacted
                 const c = () => calls.push('c');
@@ -99,7 +100,33 @@ for (const bundle of ['gia.full.umd.js', 'gia.mini.umd.js']) {
                 bus.off('evt');
                 return { threw, calls };
             });
-            expect(result).toEqual({ threw: true, calls: [] });
+            expect(result).toEqual({ threw: false, calls: [] });
+        });
+
+        test('a throwing listener is reported and the remaining listeners still run', async ({ page }) => {
+            const result = await page.evaluate(() => {
+                const bus = window.gia.eventbus;
+                const calls = [];
+                const errors = [];
+                console.error = (...args) => errors.push(args.map(String).join(' '));
+                bus.once('evt', () => { throw new Error('boom'); });
+                bus.on('evt', () => {
+                    calls.push('outer');
+                    bus.emit('nested');
+                });
+                bus.on('nested', () => { throw new Error('nested boom'); });
+                bus.on('nested', () => calls.push('nested'));
+                bus.on('evt', () => calls.push('last'));
+                bus.emit('evt');
+                bus.emit('evt');
+                ['evt', 'nested'].forEach((e) => bus.off(e));
+                return { calls, errors };
+            });
+            expect(result.calls).toEqual(['outer', 'nested', 'last', 'outer', 'nested', 'last']);
+            expect(result.errors.length).toBe(3);
+            expect(result.errors[0]).toContain('evt');
+            expect(result.errors[0]).toContain('boom');
+            expect(result.errors[1]).toContain('nested boom');
         });
     });
 }
@@ -118,4 +145,21 @@ test('gia.full.umd.js: a once() wildcard listener fires once and plain emits kee
         return calls;
     });
     expect(calls).toEqual(['cart:add', 'wild:cart:add', 'cart:add']);
+});
+
+test('gia.full.umd.js: a throwing listener does not stop wildcard listeners', async ({ page }) => {
+    await page.setContent('<!doctype html><html><body></body></html>');
+    await page.addScriptTag({ path: dist('gia.full.umd.js') });
+    const calls = await page.evaluate(() => {
+        const bus = window.gia.eventbus;
+        const calls = [];
+        console.error = () => {};
+        bus.on('a:b', () => { throw new Error('exact'); });
+        bus.on('a:*', () => { throw new Error('prefix'); });
+        bus.on('a:*', () => calls.push('prefix'));
+        bus.on('*', () => calls.push('global'));
+        bus.emit('a:b');
+        return calls;
+    });
+    expect(calls).toEqual(['prefix', 'global']);
 });
