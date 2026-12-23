@@ -86,6 +86,19 @@ function _startBatch(instance, payload) {
 	_markDirty(instance);
 }
 
+/** Sets an attribute, or removes it when `value` is null. */
+function _setAttr(el, attrName, value) {
+	if (value === null) el.removeAttribute(attrName);
+	else el.setAttribute(attrName, value);
+}
+
+/** Like _setAttr(), but first keeps the value from the markup for cleanupComponentState(). */
+function _mirror(instance, el, attrName, value) {
+	const originals = instance._originalAttrs || (instance._originalAttrs = new Map());
+	if (!originals.has(attrName)) originals.set(attrName, el.getAttribute(attrName));
+	_setAttr(el, attrName, value);
+}
+
 /**
  * Batches state changes and queues a render task via the scheduler.
  * @param {object} instance - Component instance
@@ -162,11 +175,11 @@ export function flushStateChanges(instance) {
 							(origin !== undefined && typeof origin === typeof value && value === value) ||
 							el.getAttribute(attrName) !== str
 						) {
-							el.setAttribute(attrName, str);
+							_mirror(instance, el, attrName, str);
 						}
 					} else if (_isMirrored(origin)) {
 						// No longer a primitive (null, undefined, object...): remove the mirrored attribute
-						el.removeAttribute(attrName);
+						_mirror(instance, el, attrName, null);
 					}
 				}
 			}
@@ -206,7 +219,8 @@ export function releaseHeldStateChanges(instance) {
 }
 
 /**
- * Resets any pending state objects on unmount in O(1) time.
+ * Drops any pending state on unmount and gives mirrored attributes back the value they had in the
+ * markup, so an instance mounted on the element later does not read old state as its options.
  * @param {object} instance - Component instance
  */
 export function cleanupComponentState(instance) {
@@ -218,4 +232,8 @@ export function cleanupComponentState(instance) {
 	instance._pendingStateChanges = null;
 	instance._stateOrigins = null;
 	instance._heldStateChanges = null;
+	if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
+		instance._originalAttrs?.forEach((value, attrName) => _setAttr(instance.element, attrName, value));
+		instance._originalAttrs = null;
+	}
 }
