@@ -20,7 +20,7 @@ class ClipboardCopy extends gia.Component {
 	}
 
 	mount() {
-		this.element.addEventListener("click", this.handleClick);
+		this.listen("click", this.handleClick);
 
 		if (this.ref.buttonText) {
 			this.originalText = this.ref.buttonText.textContent;
@@ -30,8 +30,6 @@ class ClipboardCopy extends gia.Component {
 	}
 
 	unmount() {
-		this.element.removeEventListener("click", this.handleClick);
-
 		if (this.copyTimeout) {
 			clearTimeout(this.copyTimeout);
 		}

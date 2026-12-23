@@ -47,18 +47,18 @@ class Form extends gia.Component {
 		});
 
 		if (this.formElement) {
-			this.formElement.addEventListener('submit', this.handleSubmit);
+			this.listen(this.formElement, 'submit', this.handleSubmit);
 
 			this.ref.requiredInputs = this.formElement.querySelectorAll('[required]');
 			for (let i = 0; i < this.ref.requiredInputs.length; i++) {
-				this.ref.requiredInputs[i].addEventListener('change', this.handleInputChange);
-				this.ref.requiredInputs[i].addEventListener('input', this.handleInputChange);
+				this.listen(this.ref.requiredInputs[i], 'change', this.handleInputChange);
+				this.listen(this.ref.requiredInputs[i], 'input', this.handleInputChange);
 			}
 
 			this.ref.conditions = this.formElement.querySelectorAll('[data-condition]');
 			if (this.ref.conditions.length > 0) {
-				this.formElement.addEventListener('change', this.evaluateConditions);
-				this.formElement.addEventListener('input', this.evaluateConditions);
+				this.listen(this.formElement, 'change', this.evaluateConditions);
+				this.listen(this.formElement, 'input', this.evaluateConditions);
 				this.evaluateConditions();
 			}
 
@@ -70,20 +70,6 @@ class Form extends gia.Component {
 		gia.mutate(() => {
 			this.element.classList.add('initialized');
 		});
-	}
-
-	unmount() {
-		if (this.formElement) {
-			this.formElement.removeEventListener('submit', this.handleSubmit);
-			if (this.evaluateConditions) {
-				this.formElement.removeEventListener('change', this.evaluateConditions);
-				this.formElement.removeEventListener('input', this.evaluateConditions);
-			}
-		}
-		for (let i = 0; i < this.ref.requiredInputs.length; i++) {
-			this.ref.requiredInputs[i].removeEventListener('change', this.handleInputChange);
-			this.ref.requiredInputs[i].removeEventListener('input', this.handleInputChange);
-		}
 	}
 
 	evaluateConditions() {

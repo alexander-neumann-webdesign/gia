@@ -42,19 +42,15 @@ class Magnetic extends gia.Component {
 		// Use pointer events for mouse and touch unification
 		// We attach listeners to `this.element` (the wrapper) which acts as the stable bounding area.
 		// If we attached to this.ref.element, the bounding rect would drift as the element moves!
-		this.element.addEventListener("pointerenter", this.handlePointerEnter);
-		this.element.addEventListener("pointermove", this.handlePointerMove);
-		this.element.addEventListener("pointerleave", this.handlePointerLeave);
+		this.listen("pointerenter", this.handlePointerEnter);
+		this.listen("pointermove", this.handlePointerMove);
+		this.listen("pointerleave", this.handlePointerLeave);
 
 		// Update bounds if the window resizes
 		this.observeResize(this.element, this.updateBounds);
 	}
 
 	unmount() {
-		this.element.removeEventListener("pointerenter", this.handlePointerEnter);
-		this.element.removeEventListener("pointermove", this.handlePointerMove);
-		this.element.removeEventListener("pointerleave", this.handlePointerLeave);
-
 		this.isTicking = false;
 		gia.clear(this.tickUpdate);
 	}

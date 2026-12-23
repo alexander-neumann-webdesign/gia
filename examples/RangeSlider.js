@@ -63,7 +63,7 @@ class RangeSlider extends gia.Component {
 
             // Sync input changes to slider
             for (let i = 0; i < this.ref.inputs.length; i++) {
-                this.ref.inputs[i].addEventListener('change', this.handleInputChange);
+                this.listen(this.ref.inputs[i], 'change', this.handleInputChange);
             }
         }
     }
@@ -84,12 +84,6 @@ class RangeSlider extends gia.Component {
     }
 
     unmount() {
-        if (this.ref.inputs && this.ref.inputs.length > 0) {
-            for (let i = 0; i < this.ref.inputs.length; i++) {
-                this.ref.inputs[i].removeEventListener('change', this.handleInputChange);
-            }
-        }
-
         if (this.sliderInstance) {
             this.sliderInstance.destroy();
             this.sliderInstance = null;

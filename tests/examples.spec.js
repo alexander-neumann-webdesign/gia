@@ -14,6 +14,40 @@ const matterStub = `
 	window.Matter.Runner = { create: () => ({}), start: () => (window.physicsRuns = true), stop: () => (window.physicsRuns = false) };
 `;
 
+// Records every live listener, including those bound to an AbortSignal
+const listenerLedger = () => {
+	const live = (window.liveListeners = new Set());
+	const entries = [];
+	const { addEventListener: add, removeEventListener: remove } = EventTarget.prototype;
+	const useCapture = (options) => !!(typeof options === "object" ? options?.capture : options);
+	const find = (target, type, handler, capture) =>
+		entries.find((e) => live.has(e) && e.target === target && e.type === type && e.handler === handler && e.capture === capture);
+	EventTarget.prototype.addEventListener = function (type, handler, options) {
+		const target = this ?? window;
+		const capture = useCapture(options);
+		const signal = typeof options === "object" ? options?.signal : null;
+		if (!(target instanceof AbortSignal) && !signal?.aborted && !find(target, type, handler, capture)) {
+			const entry = { target, type, handler, capture };
+			entries.push(entry);
+			live.add(entry);
+			if (signal) add.call(signal, "abort", () => live.delete(entry));
+		}
+		return add.call(target, type, handler, options);
+	};
+	EventTarget.prototype.removeEventListener = function (type, handler, options) {
+		const target = this ?? window;
+		live.delete(find(target, type, handler, useCapture(options)));
+		return remove.call(target, type, handler, options);
+	};
+};
+
+// Examples that need no CDN library, except TooltipNative: its shared popover deliberately outlives the instances
+const standalone = [
+	"Accordion", "BottomSheet", "ClipboardCopy", "CountUp", "CustomCursor", "Header", "ImageComparison", "ImageHolder",
+	"Magnetic", "Marquee", "Modal", "MultiStepForm", "OffCanvasMenu", "PongGame", "Reveal", "ScrollEffect", "SplitText",
+	"Tabs", "ThemeToggle", "Toaster", "TodoApp", "UploadField", "VideoHolder", "VideoPlayer",
+];
+
 const openDemo = async (page, tier, name) => {
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
@@ -25,7 +59,7 @@ const openDemo = async (page, tier, name) => {
 	);
 	await page.goto("file://" + path.join(root, `demo/pages/${name}.html`));
 	// Some examples wait until they are near the viewport
-	await page.locator(`[data-component="${name}"]`).evaluate((el) => el.scrollIntoView({ block: "center" }));
+	await page.locator(`[data-component="${name}"]`).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
 	await page.waitForFunction((n) => {
 		const el = document.querySelector(`[data-component="${n}"]`);
 		return window.gia?.getComponentFromElement(el)?.isMounted;
@@ -78,6 +112,32 @@ for (const tier of ["full", "mini"]) {
 			await menu.getByRole("button", { name: "Close menu" }).click();
 			await expect(menu).not.toHaveClass(/is-open/);
 			expect(errors).toEqual([]);
+		});
+
+		test("the examples leave no listeners behind when destroyed", async ({ page }) => {
+			await page.addInitScript(listenerLedger);
+			const leaks = {};
+			for (const name of standalone) {
+				await openDemo(page, tier, name);
+				const left = await page.evaluate((n) => {
+					const root = document.querySelector(`[data-component="${n}"]`);
+					const press = { bubbles: true, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 };
+					// Open and start dragging, so the listeners added on demand are covered as well
+					document.querySelector("[data-bottom-sheet-target], [data-offcanvas-target], [data-modal-target]")?.click();
+					HTMLElement.prototype.setPointerCapture = () => {};
+					for (const el of [root, ...root.querySelectorAll("[data-ref]")]) el.dispatchEvent(new PointerEvent("pointerdown", press));
+					return new Promise((resolve) =>
+						setTimeout(() => {
+							document.querySelectorAll("[data-component]").forEach((el) => gia.destroyInstance(el));
+							// Playwright adds its own capturing listeners to the window
+							const own = [...liveListeners].filter((l) => l.type !== "DOMContentLoaded" && !(l.target === window && (l.capture || l.type.startsWith("__playwright"))));
+							resolve(own.map((l) => `${l.target.constructor.name} ${l.type}`));
+						}, 50),
+					);
+				}, name);
+				if (left.length) leaks[name] = left;
+			}
+			expect(leaks).toEqual({});
 		});
 	});
 }

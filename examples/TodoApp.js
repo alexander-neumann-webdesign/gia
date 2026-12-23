@@ -123,12 +123,14 @@ class TodoApp extends gia.Component {
 	stateChange(stateChanges) {
 		if ('tasks' in stateChanges) {
 			const newTasks = stateChanges.tasks;
-			
-			if (this.ref.list) {
+			// Kept locally: the component may be destroyed (and lose its refs) while a transition still runs
+			const list = this.ref.list;
+
+			if (list) {
 				if (document.startViewTransition) {
 					gia.mutate(() => {
 						// Apply view transition names to current items
-						const currentItems = this.ref.list.querySelectorAll('li');
+						const currentItems = list.querySelectorAll('li');
 						for (let i = 0; i < currentItems.length; i++) {
 							const deleteBtn = currentItems[i].querySelector('.todo-delete-btn');
 							if (deleteBtn) {
@@ -142,7 +144,7 @@ class TodoApp extends gia.Component {
 								this.renderTasks(newTasks);
 
 								// Apply view transition names to the newly created items
-								const newItems = this.ref.list.querySelectorAll('li');
+								const newItems = list.querySelectorAll('li');
 								for (let i = 0; i < newItems.length; i++) {
 									const deleteBtn = newItems[i].querySelector('.todo-delete-btn');
 									if (deleteBtn) {
@@ -157,11 +159,9 @@ class TodoApp extends gia.Component {
 								// Ignore AbortError when transition is skipped
 							}).finally(() => {
 								gia.mutate(() => {
-									if (this.ref.list) {
-										const items = this.ref.list.querySelectorAll('li');
-										for (let i = 0; i < items.length; i++) {
-											items[i].style.viewTransitionName = '';
-										}
+									const items = list.querySelectorAll('li');
+									for (let i = 0; i < items.length; i++) {
+										items[i].style.viewTransitionName = '';
 									}
 								});
 							});
@@ -181,7 +181,7 @@ class TodoApp extends gia.Component {
 	}
 
 	renderTasks(tasks) {
-		if (!this.ref.list) return;
+		if (!this.ref || !this.ref.list) return;
 
 		// Using a document fragment for efficient DOM manipulation
 		const fragment = document.createDocumentFragment();

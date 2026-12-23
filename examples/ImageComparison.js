@@ -15,11 +15,11 @@ class ImageComparison extends gia.Component {
 
     mount() {
         if (this.ref.slider) {
-            this.ref.slider.addEventListener('input', this.handleInput);
-            this.ref.slider.addEventListener('pointerdown', this.handlePointerDown);
-            this.ref.slider.addEventListener('pointerup', this.handlePointerUp);
-            this.ref.slider.addEventListener('pointercancel', this.handlePointerUp);
-            this.ref.slider.addEventListener('pointermove', this.handlePointerMove);
+            this.listen(this.ref.slider, 'input', this.handleInput);
+            this.listen(this.ref.slider, 'pointerdown', this.handlePointerDown);
+            this.listen(this.ref.slider, 'pointerup', this.handlePointerUp);
+            this.listen(this.ref.slider, 'pointercancel', this.handlePointerUp);
+            this.listen(this.ref.slider, 'pointermove', this.handlePointerMove);
 
             if (!this.ref.slider.hasAttribute('aria-label') && !this.ref.slider.hasAttribute('aria-labelledby')) {
                 this.ref.slider.setAttribute('aria-label', 'Image comparison slider');
@@ -31,13 +31,6 @@ class ImageComparison extends gia.Component {
     }
 
     unmount() {
-        if (this.ref.slider) {
-            this.ref.slider.removeEventListener('input', this.handleInput);
-            this.ref.slider.removeEventListener('pointerdown', this.handlePointerDown);
-            this.ref.slider.removeEventListener('pointerup', this.handlePointerUp);
-            this.ref.slider.removeEventListener('pointercancel', this.handlePointerUp);
-            this.ref.slider.removeEventListener('pointermove', this.handlePointerMove);
-        }
         if (this.rafId) {
             cancelAnimationFrame(this.rafId);
         }

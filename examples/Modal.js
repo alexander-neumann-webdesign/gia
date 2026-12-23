@@ -33,7 +33,7 @@ class Modal extends gia.Component {
 		// Attach events to triggers
 		for (let i = 0; i < this.triggers.length; i++) {
 			const trigger = this.triggers[i];
-			trigger.addEventListener("click", this.handleTriggerClick);
+			this.listen(trigger, "click", this.handleTriggerClick);
 
 			// Accessibility: set aria-controls and initial aria-expanded state
 			if (this.modalId) {
@@ -47,18 +47,18 @@ class Modal extends gia.Component {
 		// Attach events to close buttons from refs
 		const buttons = this.ref.closeButton;
 		for (let i = 0; i < buttons.length; i++) {
-			buttons[i].addEventListener("click", this.handleCloseClick);
+			this.listen(buttons[i], "click", this.handleCloseClick);
 			if (!buttons[i].hasAttribute("aria-label")) {
 				buttons[i].setAttribute("aria-label", "Close modal");
 			}
 		}
 
 		// Attach backdrop click
-		this.element.addEventListener("click", this.handleBackdropClick);
+		this.listen("click", this.handleBackdropClick);
 
 		// Listen for native close event
-		this.element.addEventListener("close", this.handleNativeClose);
-		this.element.addEventListener("cancel", this.handleNativeCancel);
+		this.listen("close", this.handleNativeClose);
+		this.listen("cancel", this.handleNativeCancel);
 
 		// Swup integration: Force close on page transition to avoid dangling modals
 		if (window.swup) {
@@ -66,7 +66,7 @@ class Modal extends gia.Component {
 		}
 
 		if (this.options.trapBackButton) {
-			window.addEventListener("popstate", this.handlePopState);
+			this.listen(window, "popstate", this.handlePopState);
 		}
 
 		// Initial state based on URL hash or DOM
@@ -83,26 +83,9 @@ class Modal extends gia.Component {
 	}
 
 	unmount() {
-		if (this.options.trapBackButton) {
-			window.removeEventListener("popstate", this.handlePopState);
-		}
-
 		if (window.swup && this.handleSwupOut) {
 			window.swup.hooks.off("animation:out:start", this.handleSwupOut);
 		}
-
-		for (let i = 0; i < this.triggers.length; i++) {
-			this.triggers[i].removeEventListener("click", this.handleTriggerClick);
-		}
-
-		const buttons = this.ref.closeButton;
-		for (let i = 0; i < buttons.length; i++) {
-			buttons[i].removeEventListener("click", this.handleCloseClick);
-		}
-
-		this.element.removeEventListener("click", this.handleBackdropClick);
-		this.element.removeEventListener("close", this.handleNativeClose);
-		this.element.removeEventListener("cancel", this.handleNativeCancel);
 
 		if (this.options.preventScroll && this.element.open) {
 			document.body.style.overflow = "";
@@ -190,16 +173,18 @@ class Modal extends gia.Component {
 							this.element.close();
 						} else {
 							this.element.setAttribute("data-is-closing", "true");
+							// Assigned below, before either the event or the timeout can fire
+							let removeTransitionEnd;
 							const handleTransitionEnd = () => {
 								gia.mutate(() => {
 									this.element.removeAttribute("data-is-closing");
 									this.element.close();
 								});
-								this.element.removeEventListener("transitionend", handleTransitionEnd);
+								removeTransitionEnd();
 								clearTimeout(timeout);
 							};
 							const timeout = setTimeout(handleTransitionEnd, 500);
-							this.element.addEventListener("transitionend", handleTransitionEnd);
+							removeTransitionEnd = this.listen("transitionend", handleTransitionEnd);
 						}
 					}
 

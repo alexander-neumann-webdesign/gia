@@ -12,17 +12,17 @@ class UploadField extends gia.Component {
 
 	mount() {
 		this.element.setAttribute('tabindex', '0');
-		this.element.addEventListener('keydown', this.handleKeyDown);
-		this.element.addEventListener('click', this.handleClick);
-		this.element.addEventListener('dragover', this.handleDragOver);
-		this.element.addEventListener('dragleave', this.handleDragLeave);
-		this.element.addEventListener('drop', this.handleDrop);
+		this.listen('keydown', this.handleKeyDown);
+		this.listen('click', this.handleClick);
+		this.listen('dragover', this.handleDragOver);
+		this.listen('dragleave', this.handleDragLeave);
+		this.listen('drop', this.handleDrop);
 
 		const fileInput = this.element.querySelector('input[type="file"]');
 		if (fileInput) {
-			fileInput.addEventListener('change', this.handleFileChange);
-			fileInput.addEventListener('focus', this.handleFocus);
-			fileInput.addEventListener('blur', this.handleBlur);
+			this.listen(fileInput, 'change', this.handleFileChange);
+			this.listen(fileInput, 'focus', this.handleFocus);
+			this.listen(fileInput, 'blur', this.handleBlur);
 		}
 
 		const label = this.element.querySelector('.form-dropzone-label');
@@ -32,29 +32,9 @@ class UploadField extends gia.Component {
 
 		this.formElement = this.element.closest('form');
 		if (this.formElement) {
-			this.formElement.addEventListener('reset', this.handleFormReset);
+			this.listen(this.formElement, 'reset', this.handleFormReset);
 		}
 	}
-
-	unmount() {
-		this.element.removeEventListener('keydown', this.handleKeyDown);
-		this.element.removeEventListener('click', this.handleClick);
-		this.element.removeEventListener('dragover', this.handleDragOver);
-		this.element.removeEventListener('dragleave', this.handleDragLeave);
-		this.element.removeEventListener('drop', this.handleDrop);
-
-		const fileInput = this.element.querySelector('input[type="file"]');
-		if (fileInput) {
-			fileInput.removeEventListener('change', this.handleFileChange);
-			fileInput.removeEventListener('focus', this.handleFocus);
-			fileInput.removeEventListener('blur', this.handleBlur);
-		}
-
-		if (this.formElement) {
-			this.formElement.removeEventListener('reset', this.handleFormReset);
-		}
-	}
-
 
 	handleKeyDown(event) {
 		if (event.key === 'Enter' || event.key === ' ') {

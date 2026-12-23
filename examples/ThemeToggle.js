@@ -15,7 +15,7 @@ class ThemeToggle extends gia.Component {
 	}
 
 	mount() {
-		this.element.addEventListener("click", this.handleToggleClick);
+		this.listen("click", this.handleToggleClick);
 
 		// 1. Check local storage
 		const storedTheme = localStorage.getItem(this.options.storageKey);
@@ -32,22 +32,12 @@ class ThemeToggle extends gia.Component {
 			}
 
 			// Optional: listen to system preference changes dynamically
-			this.mediaQueryListener = (e) => {
+			this.listen(prefersDark, "change", (e) => {
 				// Only auto-switch if the user hasn't explicitly set a preference
 				if (!localStorage.getItem(this.options.storageKey)) {
 					this.setState({ theme: e.matches ? this.options.darkThemeName : this.options.lightThemeName });
 				}
-			};
-			prefersDark.addEventListener("change", this.mediaQueryListener);
-		}
-	}
-
-	unmount() {
-		this.element.removeEventListener("click", this.handleToggleClick);
-
-		if (this.mediaQueryListener) {
-			const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-			prefersDark.removeEventListener("change", this.mediaQueryListener);
+			});
 		}
 	}
 

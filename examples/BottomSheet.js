@@ -40,6 +40,7 @@ class BottomSheet extends gia.Component {
 			velocity: 0,
 			activePointerId: null,
 		};
+		this.dragListeners = []; // Remove functions of the listeners that are only needed during a drag
 
 		this.activeElementBeforeOpen = null;
 
@@ -55,62 +56,36 @@ class BottomSheet extends gia.Component {
 
 	mount() {
 		for (let i = 0; i < this.triggers.length; i++) {
-			this.triggers[i].addEventListener("click", this.handleTriggerClick);
+			this.listen(this.triggers[i], "click", this.handleTriggerClick);
 		}
 
 		for (let i = 0; i < this.ref.closeBtn.length; i++) {
-			this.ref.closeBtn[i].addEventListener("click", this.close);
+			this.listen(this.ref.closeBtn[i], "click", this.close);
 			if (!this.ref.closeBtn[i].hasAttribute("aria-label")) {
 				this.ref.closeBtn[i].setAttribute("aria-label", "Close modal");
 			}
 		}
 
-		if (this.ref.overlay) {
-			this.ref.overlay.addEventListener("click", this.handleOverlayClick);
-		}
+		this.listen(this.ref.overlay, "click", this.handleOverlayClick);
 
 		// Make fully compatible with Lenis smooth scrolling
 		this.element.setAttribute("data-lenis-prevent", "true");
 
 		if (this.ref.drawer) {
 			this.observeResize(this.ref.drawer, this.handleDrawerResize);
-			this.ref.drawer.addEventListener("pointerdown", this.handlePointerDown);
+			this.listen(this.ref.drawer, "pointerdown", this.handlePointerDown);
 		}
 
 		this.wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
 
-		document.addEventListener("keydown", this.handleKeyDown);
+		this.listen(document, "keydown", this.handleKeyDown);
 		if (this.options.trapBackButton) {
-			window.addEventListener("popstate", this.handlePopState);
+			this.listen(window, "popstate", this.handlePopState);
 		}
 
 		const hash = window.location.hash;
 		if (hash && this.bottomSheetId && hash === `#${this.bottomSheetId}`) {
 			this.setState({ isOpen: true });
-		}
-	}
-
-	unmount() {
-		for (let i = 0; i < this.triggers.length; i++) {
-			this.triggers[i].removeEventListener("click", this.handleTriggerClick);
-		}
-
-		for (let i = 0; i < this.ref.closeBtn.length; i++) {
-			this.ref.closeBtn[i].removeEventListener("click", this.close);
-		}
-
-		if (this.ref.overlay) {
-			this.ref.overlay.removeEventListener("click", this.handleOverlayClick);
-		}
-
-		if (this.ref.drawer) {
-			this.unobserveResize(this.ref.drawer, this.handleDrawerResize);
-			this.ref.drawer.removeEventListener("pointerdown", this.handlePointerDown);
-		}
-
-		document.removeEventListener("keydown", this.handleKeyDown);
-		if (this.options.trapBackButton) {
-			window.removeEventListener("popstate", this.handlePopState);
 		}
 	}
 
@@ -230,9 +205,11 @@ class BottomSheet extends gia.Component {
 		});
 
 		this.ref.drawer.setPointerCapture(e.pointerId);
-		this.ref.drawer.addEventListener("pointermove", this.handlePointerMove);
-		this.ref.drawer.addEventListener("pointerup", this.handlePointerUp);
-		this.ref.drawer.addEventListener("pointercancel", this.handlePointerUp);
+		this.dragListeners = [
+			this.listen(this.ref.drawer, "pointermove", this.handlePointerMove),
+			this.listen(this.ref.drawer, "pointerup", this.handlePointerUp),
+			this.listen(this.ref.drawer, "pointercancel", this.handlePointerUp),
+		];
 	}
 
 	handlePointerMove(e) {
@@ -288,9 +265,7 @@ class BottomSheet extends gia.Component {
 		this.dragState.activePointerId = null;
 
 		this.ref.drawer.releasePointerCapture(e.pointerId);
-		this.ref.drawer.removeEventListener("pointermove", this.handlePointerMove);
-		this.ref.drawer.removeEventListener("pointerup", this.handlePointerUp);
-		this.ref.drawer.removeEventListener("pointercancel", this.handlePointerUp);
+		this.dragListeners.forEach((remove) => remove());
 
 		this.setState({ isDragging: false });
 

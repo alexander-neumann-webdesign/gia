@@ -77,15 +77,15 @@ class Tooltip extends gia.Component {
 		document.body.appendChild(this.popoverElement);
 
 		// Trigger events
-		this.element.addEventListener("mouseenter", this.handleShow);
-		this.element.addEventListener("focus", this.handleShow);
+		this.listen("mouseenter", this.handleShow);
+		this.listen("focus", this.handleShow);
 
-		this.element.addEventListener("mouseleave", this.handleHide);
-		this.element.addEventListener("blur", this.handleHide);
+		this.listen("mouseleave", this.handleHide);
+		this.listen("blur", this.handleHide);
 
 		// WCAG 1.4.13: Hoverable (keep open when moving over the tooltip itself)
-		this.popoverElement.addEventListener("mouseenter", this.handleTooltipEnter);
-		this.popoverElement.addEventListener("mouseleave", this.handleTooltipLeave);
+		this.listen(this.popoverElement, "mouseenter", this.handleTooltipEnter);
+		this.listen(this.popoverElement, "mouseleave", this.handleTooltipLeave);
 
 		// Compatibility: Swup page transitions
 		if (window.swup) {
@@ -94,16 +94,6 @@ class Tooltip extends gia.Component {
 	}
 
 	unmount() {
-		this.element.removeEventListener("mouseenter", this.handleShow);
-		this.element.removeEventListener("focus", this.handleShow);
-		this.element.removeEventListener("mouseleave", this.handleHide);
-		this.element.removeEventListener("blur", this.handleHide);
-
-		if (this.popoverElement) {
-			this.popoverElement.removeEventListener("mouseenter", this.handleTooltipEnter);
-			this.popoverElement.removeEventListener("mouseleave", this.handleTooltipLeave);
-		}
-
 		if (window.swup) {
 			window.swup.hooks.off("animation:out:start", this.closeTooltip);
 		}
@@ -147,7 +137,7 @@ class Tooltip extends gia.Component {
 		this.cleanupAutoUpdate = this.autoUpdate(this.element, this.popoverElement, () => this.updatePosition(), { animationFrame: true });
 
 		// Add global listeners when open (for Escape key)
-		window.addEventListener("keydown", this.handleEscape);
+		this.removeEscapeListener = this.listen(window, "keydown", this.handleEscape);
 
 		// Compatibility: Lenis smooth scrolling (requires manual position updates because standard scroll events are virtualized)
 		if (window.lenis) {
@@ -194,7 +184,10 @@ class Tooltip extends gia.Component {
 	}
 
 	removeGlobalListeners() {
-		window.removeEventListener("keydown", this.handleEscape);
+		if (this.removeEscapeListener) {
+			this.removeEscapeListener();
+			this.removeEscapeListener = null;
+		}
 
 		if (window.lenis) {
 			this.unobserveScroll(this.updatePosition);

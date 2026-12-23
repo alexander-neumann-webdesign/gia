@@ -70,13 +70,15 @@ class LightboxGallery extends gia.Component {
 			});
 		}
 
+		// The history entry only needs watching while the lightbox is open
+		let removePopState = () => {};
 		this.photoswipe.on("beforeOpen", () => {
 			history.pushState({ pswpOpen: true }, "");
-			window.addEventListener("popstate", this.handlePopState);
+			removePopState = this.listen(window, "popstate", this.handlePopState);
 		});
 
 		this.photoswipe.on("close", () => {
-			window.removeEventListener("popstate", this.handlePopState);
+			removePopState();
 			if (history.state && history.state.pswpOpen) {
 				history.back();
 			}
@@ -102,8 +104,6 @@ class LightboxGallery extends gia.Component {
 	}
 
 	unmount() {
-		window.removeEventListener("popstate", this.handlePopState);
-		
 		if (typeof window.swup !== "undefined" && window.swup.hooks) {
 			// Try to remove the hook listener (swup handles off with same args)
 			window.swup.hooks.off("animation:out:start", this.handleSwupOut);

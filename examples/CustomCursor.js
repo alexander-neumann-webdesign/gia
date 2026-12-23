@@ -74,7 +74,7 @@ class CustomCursor extends gia.Component {
             this.options.friction = 1;
         }
 
-        window.addEventListener('mousemove', this.handleMouseMove, { passive: true });
+        this.listen(window, 'mousemove', this.handleMouseMove, { passive: true });
         this.observeScroll(this.handleScroll);
         this.observeWindowResize(this.handleResize);
 
@@ -111,10 +111,6 @@ class CustomCursor extends gia.Component {
     }
 
     unmount() {
-        window.removeEventListener('mousemove', this.handleMouseMove);
-        this.unobserveScroll(this.handleScroll);
-        this.unobserveWindowResize(this.handleResize);
-
         if (this.mutationObserver) {
             this.mutationObserver.disconnect();
         }

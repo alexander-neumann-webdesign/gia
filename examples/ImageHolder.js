@@ -46,9 +46,9 @@ class ImageHolder extends gia.Component {
 		if (this.ref.img.complete) {
 			this.triggerLoad();
 		} else {
-			// gia automatically binds component methods, so .bind(this) is unnecessary
-			// and avoiding it here prevents memory leaks since we can properly remove the listener later
-			this.ref.img.addEventListener("load", this.handleLoad);
+			// gia binds component methods, so .bind(this) is unnecessary, and this.listen()
+			// removes the listener when the component is destroyed
+			this.listen(this.ref.img, "load", this.handleLoad);
 		}
 
 		this.initObservers();
@@ -118,7 +118,7 @@ class ImageHolder extends gia.Component {
 		this.observeResize(document.body, this.handleBodyResize);
 
 		// Also listen to global programmatic resize events (e.g., from Accordion.js)
-		window.addEventListener("resize", this.handleBodyResize);
+		this.listen(window, "resize", this.handleBodyResize);
 
 		if (!this.ticking) {
 			gia.mutate(this.tickUpdate);
@@ -152,16 +152,10 @@ class ImageHolder extends gia.Component {
 	}
 
 	unmount() {
-		// Manually clean up native listeners to prevent memory leaks when components are destroyed
-		if (this.ref.img) {
-			this.ref.img.removeEventListener("load", this.handleLoad);
-		}
-
 		gia.clear(this.tickUpdate);
 		clearTimeout(this._resizeTimer);
 
 		if (this.options.parallaxSpeed !== 0) {
-			window.removeEventListener("resize", this.handleBodyResize);
 			this.destroyParallax();
 		}
 	}

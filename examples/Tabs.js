@@ -39,21 +39,13 @@ class Tabs extends gia.Component {
 		let initialIndex = 0;
 		let foundHashMatch = false;
 
-		// Store bound functions for cleanup
-		this.tabClickHandlers = [];
-		this.tabKeydownHandlers = [];
-
 		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations
 		for (let index = 0; index < this.ref.tab.length; index++) {
 			const tab = this.ref.tab[index];
-			const clickHandler = (e) => this.handleClick(e, index);
-			const keydownHandler = (e) => this.handleKeydown(e, index);
 
-			this.tabClickHandlers.push(clickHandler);
-			this.tabKeydownHandlers.push(keydownHandler);
-
-			tab.addEventListener('click', clickHandler);
-			tab.addEventListener('keydown', keydownHandler);
+			// this.listen() removes the listeners on destroy, so the inline handlers need no bookkeeping
+			this.listen(tab, 'click', (e) => this.handleClick(e, index));
+			this.listen(tab, 'keydown', (e) => this.handleKeydown(e, index));
 
 			// Check if URL hash matches the tab's ID or its controlled panel's ID
 			const controlsId = tab.getAttribute('aria-controls');
@@ -82,22 +74,6 @@ class Tabs extends gia.Component {
 				this.updateIndicator();
 			});
 		}
-	}
-
-	unmount() {
-		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations
-		for (let index = 0; index < this.ref.tab.length; index++) {
-			const tab = this.ref.tab[index];
-			if (this.tabClickHandlers[index]) {
-				tab.removeEventListener('click', this.tabClickHandlers[index]);
-			}
-			if (this.tabKeydownHandlers[index]) {
-				tab.removeEventListener('keydown', this.tabKeydownHandlers[index]);
-			}
-		}
-
-		this.tabClickHandlers = [];
-		this.tabKeydownHandlers = [];
 	}
 
 	handleClick(event, index) {
