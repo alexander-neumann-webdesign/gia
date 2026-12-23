@@ -25,12 +25,10 @@ const configInstance = globalThis.__gia_config__ || (globalThis.__gia_config__ =
 export const hasOwn = Object.prototype.hasOwnProperty;
 
 /**
- * True when `el` is inside a nested component beneath `root`.
- * Direct children of `root` return false immediately; deeper nodes walk `parentElement`
+ * True when `el` is, or is inside, a nested component beneath `root`. Walks `parentElement`
  * instead of running a full-subtree querySelector("[data-component]") or closest().
  */
 export function isInsideNested(el, root, compAttr) {
-	if (el.parentElement === root) return false;
 	for (let p = el; p && p !== root; p = p.parentElement) {
 		if (p.hasAttribute(compAttr)) return true;
 	}

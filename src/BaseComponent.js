@@ -41,7 +41,7 @@ export default class BaseComponent {
 		// The name this instance is mounted as (its data-component value), so "Name:ref" prefixes and
 		// error messages match the markup even when a minifier renamed the class
 		this._name = element?.getAttribute?.(getAttrs()[1]) || this.constructor.name;
-		this._options = options || null;
+		this._options = this._passedOptions = options || null;
 		this._isMounted = false;
 		this._activeListeners = null;
 		this._autoBindFunctions();
@@ -103,7 +103,8 @@ export default class BaseComponent {
 					key = raw.slice(colon + 1);
 				}
 			}
-			if (!prio && (isInsideNested(el, root, compAttr) || (!hasSchema && colon !== -1))) continue;
+			// Checked from the parent up: a ref on a child component's own root belongs to this component
+			if (!prio && (isInsideNested(el.parentElement, root, compAttr) || (!hasSchema && colon !== -1))) continue;
 
 			let isArr = true;
 			if (hasSchema) {
@@ -138,6 +139,12 @@ export default class BaseComponent {
 		const attrs = getAttrs();
 		const base = this._options;
 		const res = base ? Object.assign({}, base, defaults) : Object.assign({}, defaults);
+
+		// Options passed to createInstance() / the constructor win over the component's defaults
+		const passed = this._passedOptions;
+		for (const key in passed) {
+			if (passed[key] !== undefined) res[key] = passed[key];
+		}
 
 		// Inspect matching data-[key] or g-[key] HTML attributes
 		if (defaults && typeof defaults === "object") {

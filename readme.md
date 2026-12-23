@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.3KB to ~10.6KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.4KB to ~10.7KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.3kb_to_10.6kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.4kb_to_10.7kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -61,15 +61,15 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.6 KB (29.1 KB) | ~10.5 KB (28.6 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, and `() => import(...)` loaders. Includes lightweight emitter and retains full observers & scroll physics. | ~8.6 KB (23.3 KB) | ~8.4 KB (22.9 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: drops the `eventbus` export, global observers, and async script loading (the observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning; components keep `this.emit()`/`this.on()` via the lightweight emitter). Just the core class and ref engine. | ~6.5 KB (17.4 KB) | ~6.3 KB (17.0 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.7 KB (29.3 KB) | ~10.6 KB (28.9 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, and `() => import(...)` loaders. Includes lightweight emitter and retains full observers & scroll physics. | ~8.7 KB (23.5 KB) | ~8.5 KB (23.1 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: drops the `eventbus` export, global observers, and async script loading (the observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning; components keep `this.emit()`/`this.on()` via the lightweight emitter). Just the core class and ref engine. | ~6.5 KB (17.6 KB) | ~6.4 KB (17.1 KB) |
 
 ```javascript
 // Full build with modern ESM
 import { Component, loadComponents, register, eventbus } from "gia";
 
-// Or target the tiny Nano build (~6.3 KB gzipped)
+// Or target the tiny Nano build (~6.4 KB gzipped)
 import { BaseComponent, loadComponents, register } from "gia/nano";
 ```
 
@@ -232,7 +232,8 @@ class Gallery extends Component {
 
 > [!TIP]
 > **Nested Component Isolation & Namespacing**:
-> By default, Gia isolates references: an element with `data-ref="btn"` is strictly bound to its closest ancestor component. A parent component will **never** accidentally capture child component refs or actions.
+> By default, Gia isolates references: an element with `data-ref="btn"` is strictly bound to its closest ancestor component. A parent component will **never** accidentally capture refs or actions from inside a child component.
+> The child's root element itself is part of the parent's markup, so `<div data-component="Child" data-ref="child">` is a ref of the parent, at any depth. Use it to reach a child: `getComponentFromElement(this.ref.child)`.
 > If a parent component needs to deliberately target an element nested inside a child component, prefix the ref with the parent component's name as written in its `data-component` attribute: `<div data-ref="ParentComponent:nestedItem">`. Because the prefix comes from the markup, it keeps working when a minifier renames your classes. The class name is accepted as a prefix too, so markup written against it keeps working when a component is registered under a different name.
 
 ---
@@ -756,7 +757,7 @@ For complex or nested configurations, you can pass a JSON string via `data-optio
 ```
 
 > [!NOTE]
-> **Options Precedence**: Defaults < Individual `data-[key]` attributes < JSON `data-options`. This allows individual HTML attributes to set general behavior while `data-options` can provide explicit overrides.
+> **Options Precedence**: Defaults < options passed to `createInstance()` < Individual `data-[key]` attributes < JSON `data-options`. This allows individual HTML attributes to set general behavior while `data-options` can provide explicit overrides.
 
 ---
 
@@ -787,6 +788,7 @@ By setting `config.set("autoBindActions", true)`, Gia parses `data-action` attri
 - `.outside`: Invokes handler when a click/event occurs **outside** the element on the document (perfect for dropdowns, popovers, drawers, and menus).
 - `.debounce` / `.debounce.300`: Automatically debounces rapid event calls (defaults to 200ms, or specify milliseconds like `.debounce.300` or `.debounce-500`).
 - `.throttle` / `.throttle.100`: Automatically throttles rapid scroll, touch, or drag events (defaults to 100ms, or specify milliseconds like `.throttle.150`).
+- Other modifiers apply to every event before `.debounce`/`.throttle`: `submit.prevent.debounce` prevents each submit right away, and with `keydown.enter.debounce` other keys never replace a pending Enter.
 - `.passive`: Attaches listener with `{ passive: true }` to avoid blocking the main scrolling thread on touch devices.
 - `.capture`: Attaches listener in the capture phase.
 - **Keyboard Modifiers**: Filter keyboard events so handlers fire only when specific keys are pressed:
@@ -977,7 +979,7 @@ config.set("autoBindActions", true);
   - `loadComponents(components, [context])` — mounts an explicit dictionary of components scoped to `context` (defaults to `document.documentElement`).
 - **`register(ComponentClass, [options])`**: Registers a component class globally in `window.gia.components`. Options: `{ priority?: number, name?: string }`; `name` defaults to the class name (pass it explicitly for minified builds).
 - **`removeComponents([components], [context])`**: Destroys and cleans up all component instances inside the target context. Accepts `removeComponents(container)` or `removeComponents(components, context)` interchangeably.
-- **`createInstance(element, componentName, ComponentClass, [options])`**: Manually attaches and mounts a component instance on a DOM element (for a `Component`, `mount()` runs once `require()` resolves). Returns the instance, or the existing one if the element already has a component.
+- **`createInstance(element, componentName, ComponentClass, [options])`**: Manually attaches and mounts a component instance on a DOM element (for a `Component`, `mount()` runs once `require()` resolves). Returns the instance, or the existing one if the element already has a component. `options` override the component's defaults; a component with its own constructor must forward them: `constructor(element, options) { super(element, options); … }`.
 - **`destroyInstance(element)`**: Dismantles a component instance, triggering its `unmount()` lifecycle, aborting `this.signal`, and cleaning memory references.
 - **`getComponentFromElement(element)`**: Retrieves the active component instance associated with a DOM node or an element ID string.
 - **`eventbus`**: Unified zero-allocation event emitter supporting wildcards (`*`, `prefix:*`) and channels. Methods:

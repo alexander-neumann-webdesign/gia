@@ -267,6 +267,8 @@ export function register(
 /**
  * Instantiates and mounts a component on a DOM element (a Component mounts once require() resolves).
  * Returns the existing instance if the element already has one, or null if construction failed.
+ * `options` override the component's defaults (data-* attributes and data-options override both).
+ * A component with its own constructor must forward them: `super(element, options)`.
  */
 export function createInstance<T extends BaseComponent = BaseComponent>(
 	element: Element,

@@ -14,7 +14,7 @@ const KEY_MODS = {
 };
 
 function _bindElement(el, isRoot, instance, excludedMethods, compAttr, actionAttr, isDefault) {
-	if (!isRoot && isInsideNested(el, instance.element, compAttr)) {
+	if (!isRoot && el.parentElement !== instance.element && isInsideNested(el, instance.element, compAttr)) {
 		return; // Action belongs to a nested child component
 	}
 
@@ -73,10 +73,17 @@ function _bindElement(el, isRoot, instance, excludedMethods, compAttr, actionAtt
 				}
 
 				const targetEl = m.outside && typeof document !== "undefined" ? document : el;
-				let handler = instance[method];
+				const guarded = m.prevent || m.stop || m.self || m.outside || keyFilter;
+				let run = guarded ? (e) => instance[method](e) : instance[method];
+				if (debounceWait !== null) run = debounce(run, debounceWait);
+				else if (throttleWait !== null) run = throttle(run, throttleWait);
+
+				let handler = run;
 				let opts;
 
-				if (m.prevent || m.stop || m.self || m.outside || keyFilter) {
+				if (guarded) {
+					// Runs for every event, outside debounce/throttle: preventDefault() only works during
+					// dispatch, and filtered events must not replace or delay a pending call
 					handler = (e) => {
 						if (m.self && e && e.target !== el) return;
 						if (m.outside && e?.target && el.contains(e.target)) return;
@@ -87,12 +94,10 @@ function _bindElement(el, isRoot, instance, excludedMethods, compAttr, actionAtt
 						if (m.prevent) e?.preventDefault?.();
 						if (m.stop) e?.stopPropagation?.();
 						if (m.outside && m.once) targetEl.removeEventListener(eventName, handler, opts);
-						return instance[method](e);
+						run(e);
 					};
+					handler.cancel = run.cancel;
 				}
-
-				if (debounceWait !== null) handler = debounce(handler, debounceWait);
-				else if (throttleWait !== null) handler = throttle(handler, throttleWait);
 
 				const sig = instance.signal;
 				const onceOpt = m.once && !m.outside;

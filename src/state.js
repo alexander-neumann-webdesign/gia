@@ -22,7 +22,13 @@ function flushGlobalStateChanges() {
 	const count = dirtyComponents.length;
 	for (let i = 0; i < count; i++) {
 		const comp = dirtyComponents[i];
-		if (comp) comp._flushStateChanges();
+		if (!comp) continue;
+		// One failing component must not keep the others from updating
+		try {
+			comp._flushStateChanges();
+		} catch (err) {
+			console.error(`Gia: Error in stateChange for "${comp._name}".`, err);
+		}
 	}
 	if (dirtyComponents.length === count) {
 		dirtyComponents.length = 0;
@@ -134,6 +140,12 @@ export function flushStateChanges(instance) {
 	const origins = instance._stateOrigins;
 	let hasChanges = false;
 
+	// Release the batch first: setState() inside stateChange() starts a new one, and an error below
+	// cannot leave the instance stuck with a batch that is never flushed again
+	instance._pendingStateChanges = null;
+	instance._stateOrigins = null;
+	instance._dirtyIdx = -1;
+
 	for (const key in pending) {
 		hasChanges = true;
 		if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
@@ -162,11 +174,6 @@ export function flushStateChanges(instance) {
 			break;
 		}
 	}
-
-	// Release the batch before calling user code, so setState() inside stateChange() starts a new one
-	instance._pendingStateChanges = null;
-	instance._stateOrigins = null;
-	instance._dirtyIdx = -1;
 
 	// Every change in the batch was reverted: do not call stateChange() with an empty payload
 	if (!hasChanges) return;
