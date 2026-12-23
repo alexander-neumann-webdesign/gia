@@ -73,6 +73,21 @@ function _registry(start, stop, weak) {
 	return { _cbs: weak ? new WeakMap() : new Map(), _start: start, _stop: stop };
 }
 
+/**
+ * A native observer reports an element's current state only once, after observe(). A callback that
+ * joins an element the shared observer has already reported gets that first call from a one-shot
+ * observer of its own, so it behaves as if it had its own observer and its entry is up to date.
+ */
+function _late(Observer, options) {
+	return (el, run) => {
+		const observer = new Observer((entries) => {
+			observer.disconnect();
+			run(entries);
+		}, options);
+		observer.observe(el);
+	};
+}
+
 function _observe(instance, reg, key, cb) {
 	if (instance?._isDestroyed) return;
 	let cbs = reg._cbs.get(key);
@@ -86,6 +101,8 @@ function _observe(instance, reg, key, cb) {
 	if (list.indexOf(cb) === -1) {
 		list.push(cb);
 		cbs.push(cb, instance);
+		// Skipped when the callback was removed before the entry arrived
+		if (cbs._reported) reg._late(key, (entries) => list.includes(cb) && _dispatch([cb, instance], entries));
 	}
 }
 
@@ -128,7 +145,8 @@ function handleGlobalScroll(e) {
 
 const scrollRegistry = _registry(
 	() => {
-		if (window.lenis) {
+		// Not any truthy value: an element with id="lenis" is a window property as well
+		if (typeof window.lenis?.on === "function") {
 			globalLenisInstance = window.lenis;
 			globalLenisInstance.on("scroll", handleGlobalScroll);
 		} else {
@@ -188,6 +206,10 @@ function _dispatchEntries(reg, entries) {
 		const entry = entries[i];
 		const cbs = reg._cbs.get(entry.target);
 		if (cbs) {
+			// A ResizeObserver reports nothing for an element without a size until it gets one, and
+			// then the shared observer reports it to every callback
+			const box = entry.contentRect;
+			cbs._reported = !box || box.width > 0 || box.height > 0;
 			_entryArr[0] = entry;
 			_dispatch(cbs, _entryArr);
 		}
@@ -207,6 +229,7 @@ export function observeResize(instance, element, callback) {
 	if (!_win()?.ResizeObserver) return;
 	if (!globalResizeObserver) {
 		globalResizeObserver = new ResizeObserver((entries) => _dispatchEntries(resizeRegistry, entries));
+		resizeRegistry._late = _late(ResizeObserver);
 	}
 	_observe(instance, resizeRegistry, element, callback);
 }
@@ -216,14 +239,18 @@ export function unobserveResize(instance, element, callback) {
 	_unobserve(instance, resizeRegistry, element, callback);
 }
 
-// IntersectionObservers are pooled per root + rootMargin + threshold: root -> key -> registry
+// IntersectionObservers are pooled per root + all other observer options: root -> key -> registry
 const intersectionPools = new Map();
 
 function _intersectionRegistry(options) {
 	const root = options.root || null;
-	const threshold = options.threshold || 0;
-	// Arrays and numbers get distinct keys: [0.5] and 0.5 are different observer configurations
-	const key = `${options.rootMargin || "0px 0px 0px 0px"}|${Array.isArray(threshold) ? `[${threshold}]` : threshold}`;
+	const key = JSON.stringify([
+		options.rootMargin || "0px 0px 0px 0px",
+		options.threshold || 0,
+		options.scrollMargin,
+		options.delay,
+		options.trackVisibility,
+	]);
 
 	const pool = _get(intersectionPools, root, () => new Map());
 	let reg = pool.get(key);
@@ -247,6 +274,7 @@ function _intersectionRegistry(options) {
 			true,
 		);
 		reg._intersection = true;
+		reg._late = _late(IntersectionObserver, options);
 		pool.set(key, reg);
 	}
 	return reg;
