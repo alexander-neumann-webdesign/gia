@@ -370,7 +370,7 @@ Monitors changes to an element's dimensions using a single, globally shared `Res
 
 #### 3. Global Scroll (`observeScroll`)
 
-Attaches to a single centralized window scroll listener. Instead of forcing the browser to synchronously recalculate layout by reading `window.scrollY` inside your callback, Gia passes a pre-calculated `payload` containing the current scroll position and velocity.
+Attaches to a single centralized window scroll listener. Instead of forcing the browser to synchronously recalculate layout by reading `window.scrollY` inside your callback, Gia passes a pre-calculated `payload` containing the current scroll position and velocity. The velocity comes from [Lenis](#integration-with-lenis); without it, `payload.velocity` is always `0`.
 
 - **Usage**: `this.observeScroll((payload) => console.log(payload.scroll, payload.velocity))`
 - **Bonus**: If the popular [Lenis](https://lenis.studiofreight.com/) smooth scroll library is detected globally (`window.lenis`), Gia automatically hooks into its optimized `requestAnimationFrame` scroll tick instead of the native DOM scroll event.
@@ -1004,8 +1004,8 @@ config.set("autoBindActions", true);
 - **`clear(task)`**: Cancels a scheduled measure or mutate task.
 - **`config`**: Global configuration manager. Methods: `config.get(key)`, `config.set(key, value)`.
 - **`utils`**: High-performance DOM and function utilities:
-  - `utils.debounce(fn, wait)`: Zero-allocation debounce with `.cancel()` and context preservation.
-  - `utils.throttle(fn, wait)`: Zero-allocation throttle with `.cancel()`, leading/trailing execution, and context preservation.
+  - `utils.debounce(fn, wait)`: Debounce with `.cancel()` and context preservation.
+  - `utils.throttle(fn, wait)`: Throttle with `.cancel()`, leading/trailing execution, and context preservation.
   - `utils.toggleClass(element, className, [condition])`: Toggles single or space-separated classes on an element.
   - `utils.addClass(element, className)`: Adds class(es) to an element or collection.
   - `utils.removeClass(element, className)`: Removes class(es) from an element or collection.
@@ -1051,7 +1051,7 @@ config.set("autoBindActions", true);
 
 To run smooth animations at 60fps, even on low-end mobile devices, this fork implements several optimizations designed to eliminate garbage collection (GC) pauses and prevent layout thrashing:
 
-- **Closure Avoidance**: Observer callbacks are hoisted and context-bound with `thisArg` or properties instead of allocating new anonymous functions on the fly.
+- **Closure Avoidance**: Dispatching scroll, resize, intersection, and event bus callbacks creates no functions; the shared handlers are set up once.
 - **Reused Payloads**: High-frequency event payloads (like window scroll position and resize dimensions) are allocated once and updated in-place.
 - **Iterator Suppression**: Replaced `.forEach()`, `.map()`, `.filter()`, and `for...of` iterators with classic `for` loops in hot code paths, avoiding short-lived iterator objects.
 - **Empty Object Checks**: Uses fast-failing `for...in` loops instead of instantiating temporary arrays via `Object.keys()`.
