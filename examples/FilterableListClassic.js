@@ -37,7 +37,7 @@ class FilterableListClassic extends gia.Component {
 	}
 
 	_syncOutputs() {
-		gia.mutate(() => {
+		this.mutate(() => {
 			// ⚡ BOLT OPTIMIZATION: Avoid using Map.entries() and for...of loops in RAF hot paths
 			// to prevent Iterator allocation and GC churn. Iterate sequentially over a flat array instead.
 			for (let i = 0; i < this._pendingOutputs.length; i += 2) {
@@ -436,7 +436,7 @@ class FilterableListClassic extends gia.Component {
 		this.options.maxItemCount = -1;
 
 		if (this.ref.showMoreBtn) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.ref.showMoreBtn.style.display = "none";
 				this.ref.showMoreBtn.tabIndex = -1;
 			});
@@ -565,7 +565,7 @@ class FilterableListClassic extends gia.Component {
 
 	_updateShowMoreVisibility(hiddenBehindMoreCount) {
 		if (this.ref.showMoreBtn) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.options.maxItemCount === -1) {
 					this.ref.showMoreBtn.classList.remove("visible");
 				} else if (hiddenBehindMoreCount > 0) {
@@ -607,7 +607,7 @@ class FilterableListClassic extends gia.Component {
 
 
 	_applyFLIPAnimation(visibleItems, hiddenItems) {
-		gia.measure(() => {
+		this.measure(() => {
 			const firstRects = new Map();
 			const containerRect = this.ref.container.getBoundingClientRect();
 			
@@ -618,7 +618,7 @@ class FilterableListClassic extends gia.Component {
 				}
 			}
 
-			gia.mutate(() => {
+			this.mutate(() => {
 				for (let i = 0; i < hiddenItems.length; i++) {
 					const item = hiddenItems[i];
 					const rect = firstRects.get(item);
@@ -764,7 +764,7 @@ class FilterableListClassic extends gia.Component {
 		if (animate && typeof Element.prototype.animate === 'function') {
 			this._applyFLIPAnimation(visibleItems, hiddenItems);
 		} else {
-			gia.mutate(() => {
+			this.mutate(() => {
 				for (let i = 0; i < visibleItems.length; i++) {
 					const anims = visibleItems[i].getAnimations();
 					for (let j = 0; j < anims.length; j++) anims[j].cancel();
@@ -942,7 +942,7 @@ class FilterableListClassic extends gia.Component {
 
 	stateChange(stateChanges) {
 		if ('filtersUpdated' in stateChanges) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this._updateFilterElements();
 				this._updateSorterElements();
 			});

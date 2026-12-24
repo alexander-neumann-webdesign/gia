@@ -315,7 +315,7 @@ class MatterPhysicsBackground extends gia.Component {
 		this.offsetLeft = rect.left + window.scrollX;
 		this.offsetTop = rect.top + window.scrollY;
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (this.render) {
 				this.render.canvas.width = this.width * window.devicePixelRatio;
 				this.render.canvas.height = this.height * window.devicePixelRatio;
@@ -349,7 +349,7 @@ class MatterPhysicsBackground extends gia.Component {
 
 			// Allow external pause button to control state if it exists
 			if (this.ref.pauseToggle) {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.ref.pauseToggle.setAttribute("aria-expanded", this.state.isPaused);
 				});
 			}

@@ -289,11 +289,11 @@ class Marquee extends gia.Component {
 	updateBounds() {
 		if (!this.originalWrapper) return;
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			// Clear inline width before measuring to allow natural flex sizing
 			this.originalWrapper.style.width = "";
 
-			gia.measure(() => {
+			this.measure(() => {
 				this.contentWidth = Math.ceil(this.originalWrapper.getBoundingClientRect().width);
 
 				if (this.contentWidth === 0) return;
@@ -301,7 +301,7 @@ class Marquee extends gia.Component {
 				// We only need enough copies so that contentWidth * numCopies >= containerWidth + contentWidth
 				const requiredCopies = Math.min(50, Math.ceil(this.containerWidth / this.contentWidth) + 1);
 
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.originalWrapper.style.width = this.contentWidth + "px";
 
 					// Ensure existing clones also update their width

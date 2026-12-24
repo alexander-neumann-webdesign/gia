@@ -43,7 +43,7 @@ class ImageComparison extends gia.Component {
         if (this.ref.slider) {
             this.dragStartX = e.clientX;
             
-            gia.measure(() => {
+            this.measure(() => {
                 const currentValStr = this.element.style.getPropertyValue('--exposure');
                 const currentVal = currentValStr ? parseFloat(currentValStr) : 50;
                 const rect = this.ref.slider.getBoundingClientRect();
@@ -51,7 +51,7 @@ class ImageComparison extends gia.Component {
                 const isCurrentlyTransitioning = this.element.classList.contains('image-comparison--transitioning');
 
                 if (Math.abs(clickPct - currentVal) > 3 || isCurrentlyTransitioning) {
-                    gia.mutate(() => {
+                    this.mutate(() => {
                         this.element.classList.add('image-comparison--transitioning');
                         if (this.transitionTimeout) {
                             clearTimeout(this.transitionTimeout);

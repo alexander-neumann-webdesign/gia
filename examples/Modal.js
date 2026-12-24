@@ -143,12 +143,15 @@ class Modal extends gia.Component {
 		if ("isOpen" in stateChanges) {
 			const { isOpen } = stateChanges;
 
+			// Accessibility: update aria-expanded on triggers. They are outside of this element, so update
+			// them even if it is destroyed by then
 			gia.mutate(() => {
-				// Accessibility: update aria-expanded on triggers
 				for (let i = 0; i < this.triggers.length; i++) {
 					this.triggers[i].setAttribute("aria-expanded", isOpen ? "true" : "false");
 				}
+			});
 
+			this.mutate(() => {
 				if (isOpen) {
 					if (!this.element.open) {
 						this.element.showModal();
@@ -176,7 +179,7 @@ class Modal extends gia.Component {
 							// Assigned below, before either the event or the timeout can fire
 							let removeTransitionEnd;
 							const handleTransitionEnd = () => {
-								gia.mutate(() => {
+								this.mutate(() => {
 									this.element.removeAttribute("data-is-closing");
 									this.element.close();
 								});

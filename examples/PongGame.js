@@ -80,7 +80,7 @@ class PongGame extends gia.Component {
 		this.height = entry.contentRect.height;
 		this.offsetTop = this.element.getBoundingClientRect().top + window.scrollY;
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			// Update canvas size
 			this.ref.canvas.width = this.width;
 			this.ref.canvas.height = this.height;
@@ -133,7 +133,7 @@ class PongGame extends gia.Component {
 				const pauseD = "M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z";
 				const d = this.state.isPaused ? playD : pauseD;
 
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.ref.pauseToggle.setAttribute("aria-label", label);
 					this.ref.pauseToggle.setAttribute("title", label);
 					if (svgPath) {
@@ -144,13 +144,13 @@ class PongGame extends gia.Component {
 		}
 
 		if ("playerScore" in stateChanges && this.ref.playerScoreDisplay) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.ref.playerScoreDisplay.textContent = stateChanges.playerScore;
 			});
 		}
 
 		if ("aiScore" in stateChanges && this.ref.aiScoreDisplay) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.ref.aiScoreDisplay.textContent = stateChanges.aiScore;
 			});
 		}

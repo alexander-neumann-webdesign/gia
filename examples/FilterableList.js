@@ -37,7 +37,7 @@ class FilterableList extends gia.Component {
 	}
 
 	_syncOutputs() {
-		gia.mutate(() => {
+		this.mutate(() => {
 			// ⚡ BOLT OPTIMIZATION: Avoid using Map.entries() and for...of loops in RAF hot paths
 			// to prevent Iterator allocation and GC churn. Iterate sequentially over a flat array instead.
 			for (let i = 0; i < this._pendingOutputs.length; i += 2) {
@@ -433,7 +433,7 @@ class FilterableList extends gia.Component {
 		this.options.maxItemCount = -1;
 
 		if (this.ref.showMoreBtn) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.ref.showMoreBtn.style.display = "none";
 				this.ref.showMoreBtn.tabIndex = -1;
 			});
@@ -562,7 +562,7 @@ class FilterableList extends gia.Component {
 
 	_updateShowMoreVisibility(hiddenBehindMoreCount) {
 		if (this.ref.showMoreBtn) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.options.maxItemCount === -1) {
 					this.ref.showMoreBtn.classList.remove("visible");
 				} else if (hiddenBehindMoreCount > 0) {
@@ -615,14 +615,20 @@ class FilterableList extends gia.Component {
 	_applyViewTransition(visibleItems, hiddenItems) {
 		const componentId = (this._name || this.constructor.name || 'FilterableList') + '_' + Math.random().toString(36).substring(2, 9);
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			const styleEl = this._setupViewTransitionNames(visibleItems, hiddenItems, componentId);
 			// Temporarily disable CSS transitions and apply DOM changes to measure target height
 			this.ref.container.style.transition = 'none';
 			// Disable full page transitions so pointer events continue to work for controls outside the container
 			document.documentElement.style.viewTransitionName = 'none';
 
+			// From here on the global scheduler: the changes to <html> are undone even after a destroy
 			gia.measure(() => {
+				if (!this.isMounted) {
+					this._cleanupViewTransition(this._currentTransition, null, styleEl, visibleItems);
+					return;
+				}
+
 				const initialHeight = this.ref.container.offsetHeight;
 
 				const transition = document.startViewTransition(() => {
@@ -729,7 +735,8 @@ class FilterableList extends gia.Component {
 	}
 
 	_cleanupViewTransition(transition, heightAnimation, styleEl, visibleItems) {
-		if (this._currentTransition === transition) {
+		// this.ref is null when the list was destroyed in the meantime
+		if (this._currentTransition === transition && this.ref) {
 			this.ref.container.style.transition = '';
 		}
 
@@ -746,7 +753,7 @@ class FilterableList extends gia.Component {
 			for (let i = 0; i < visibleItems.length; i++) {
 				visibleItems[i].style.viewTransitionName = '';
 			}
-			if (this.ref.announcer) {
+			if (this.ref?.announcer) {
 				this.ref.announcer.style.viewTransitionName = '';
 			}
 			document.documentElement.style.viewTransitionName = '';
@@ -767,7 +774,7 @@ class FilterableList extends gia.Component {
 		if (animate && document.startViewTransition) {
 			this._applyViewTransition(visibleItems, hiddenItems);
 		} else {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.applyDOMChangesSynchronously(visibleItems, hiddenItems);
 			});
 		}
@@ -937,7 +944,7 @@ class FilterableList extends gia.Component {
 
 	stateChange(stateChanges) {
 		if ('filtersUpdated' in stateChanges) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this._updateFilterElements();
 				this._updateSorterElements();
 			});

@@ -43,7 +43,7 @@ class FilterableListGSAP extends gia.Component {
 	}
 
 	_syncOutputs() {
-		gia.mutate(() => {
+		this.mutate(() => {
 			// ⚡ BOLT OPTIMIZATION: Avoid using Map.entries() and for...of loops in RAF hot paths
 			// to prevent Iterator allocation and GC churn. Iterate sequentially over a flat array instead.
 			for (let i = 0; i < this._pendingOutputs.length; i += 2) {
@@ -439,7 +439,7 @@ class FilterableListGSAP extends gia.Component {
 		this.options.maxItemCount = -1;
 
 		if (this.ref.showMoreBtn) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.ref.showMoreBtn.style.display = "none";
 				this.ref.showMoreBtn.tabIndex = -1;
 			});
@@ -568,7 +568,7 @@ class FilterableListGSAP extends gia.Component {
 
 	_updateShowMoreVisibility(hiddenBehindMoreCount) {
 		if (this.ref.showMoreBtn) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.options.maxItemCount === -1) {
 					this.ref.showMoreBtn.classList.remove("visible");
 				} else if (hiddenBehindMoreCount > 0) {
@@ -626,7 +626,7 @@ class FilterableListGSAP extends gia.Component {
 
 		// Perform DOM update
 		if (animate && window.gsap && window.Flip) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				const state = window.Flip.getState([this.ref.container, ...this.ref.item]);
 
 				this.applyDOMChangesSynchronously(visibleItems, hiddenItems);
@@ -655,7 +655,7 @@ class FilterableListGSAP extends gia.Component {
 				});
 			});
 		} else {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.applyDOMChangesSynchronously(visibleItems, hiddenItems);
 			});
 		}

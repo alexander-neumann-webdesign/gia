@@ -50,7 +50,7 @@ class RangeSlider extends gia.Component {
             this.sliderInstance.on('update', (values, handle) => {
                 if (this.ref.inputs[handle]) {
                     if (parseFloat(this.ref.inputs[handle].value) !== parseFloat(values[handle])) {
-                        gia.mutate(() => {
+                        this.mutate(() => {
                             this.ref.inputs[handle].value = values[handle];
 
                             // Dispatch events so other components (like Form) can react

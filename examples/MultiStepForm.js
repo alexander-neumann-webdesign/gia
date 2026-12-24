@@ -52,7 +52,7 @@ class MultiStepForm extends gia.Component {
 			}
 
 			if (this.ref.step.length > 0) {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this._updateStepUI(this.state.currentStep);
 				});
 			}
@@ -120,7 +120,7 @@ class MultiStepForm extends gia.Component {
 			}
 		}
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let index = 0; index < indicators.length; index++) {
 				const indicator = indicators[index];
 				if (indicatorStates[index]) {
@@ -178,19 +178,23 @@ class MultiStepForm extends gia.Component {
 		if (this.state.currentStep === nextStep) return;
 
 		if (document.startViewTransition) {
-			gia.mutate(() => {
-				this.element.style.viewTransitionName = 'multi-step-form';
+			const { element } = this;
+			this.mutate(() => {
+				element.style.viewTransitionName = 'multi-step-form';
 				
-				gia.measure(() => {
+				this.measure(() => {
 					const transition = document.startViewTransition(() => {
 						this._isViewTransitioning = true;
 						this.setState({ currentStep: nextStep });
 						this._isViewTransitioning = false;
 					});
 
-					transition.finally(() => {
+					transition.ready.catch(() => {});
+					transition.finished.catch(() => {
+						// Ignore AbortError when transition is skipped
+					}).finally(() => {
 						gia.mutate(() => {
-							this.element.style.viewTransitionName = '';
+							element.style.viewTransitionName = '';
 						});
 					});
 				});
@@ -226,7 +230,7 @@ class MultiStepForm extends gia.Component {
 
 		if (this.options.scrollToTopOnStep && currentStep > 0) {
 			window.setTimeout(() => {
-				gia.mutate(() => {
+				this.mutate(() => {
 					if (this.formElement) {
 						this.formElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
 					}
@@ -240,7 +244,7 @@ class MultiStepForm extends gia.Component {
 			if (this._isViewTransitioning) {
 				this._updateStepUI(stateChanges.currentStep);
 			} else {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this._updateStepUI(stateChanges.currentStep);
 				});
 			}

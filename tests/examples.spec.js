@@ -167,6 +167,119 @@ for (const tier of ["full", "mini"]) {
 			}
 			expect(leaks).toEqual({});
 		});
+
+		test("the examples report no errors when they are destroyed while tasks are scheduled", async ({ page }) => {
+			test.slow(); // loads every demo page
+			const failed = {};
+			for (const name of standalone) {
+				await openDemo(page, tier, name);
+				const errors = await page.evaluate(async (n) => {
+					const errors = [];
+					console.error = (...args) => errors.push(args.map((a) => a?.message ?? a).join(" "));
+					window.addEventListener("error", (e) => errors.push(e.message));
+					const frames = async (count) => {
+						for (let i = 0; i < count; i++) await new Promise((r) => requestAnimationFrame(r));
+					};
+					HTMLElement.prototype.setPointerCapture = () => {};
+					const root = document.querySelector(`[data-component="${n}"]`);
+					// Destroyed in the same frame as the interaction, and one or two frames into its follow-up tasks
+					for (const delay of [0, 1, 2]) {
+						document.querySelector("[data-bottom-sheet-target], [data-offcanvas-target], [data-modal-target]")?.click();
+						for (const el of [root, ...root.querySelectorAll("[data-ref], button, summary, input")]) {
+							if (el.matches("a, form, [type=submit], [type=file]")) continue;
+							el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 }));
+							el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+							el.dispatchEvent(new Event("input", { bubbles: true }));
+						}
+						await frames(delay);
+						document.querySelectorAll("[data-component]").forEach((el) => gia.destroyInstance(el));
+						await frames(4);
+						if (!root.isConnected) break;
+						gia.loadComponents();
+						await frames(4);
+					}
+					// Some pages also show a Tooltip, whose CDN library is not available here
+					return [...new Set(errors)].filter((message) => !message.startsWith("Tooltip:"));
+				}, name);
+				if (errors.length) failed[name] = errors;
+			}
+			expect(failed).toEqual({});
+		});
+
+		// The examples also change things around their element: those are undone even after a destroy
+		const frames = (page, count) =>
+			page.evaluate(async (n) => {
+				for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+			}, count);
+
+		test("OffCanvasMenu unlocks the page when it is destroyed right after closing", async ({ page }) => {
+			await openDemo(page, tier, "OffCanvasMenu");
+			await page.click('[data-offcanvas-target="main-menu"]');
+			await expect(page.locator("html")).toHaveClass(/off-canvas-menu-open/);
+			await page.evaluate(async () => {
+				const menu = document.querySelector("#main-menu");
+				const component = gia.getComponentFromElement(menu);
+				await new Promise((r) => {
+					const { stateChange } = component;
+					component.stateChange = (changes) => {
+						stateChange.call(component, changes);
+						gia.destroyInstance(menu); // its tasks run in the next frame
+						r();
+					};
+					component.setState({ isOpen: false });
+				});
+			});
+			await frames(page, 3);
+			await expect(page.locator("html")).not.toHaveClass(/off-canvas-menu-open/);
+			await expect(page.locator("#main-menu")).toHaveAttribute("aria-hidden", "true");
+			await expect(page.locator('[data-offcanvas-target="main-menu"]').first()).toHaveAttribute("aria-expanded", "false");
+		});
+
+		for (const wait of [1, 2, 4]) {
+			test(`FilterableList cleans up <html> when destroyed ${wait} frame(s) into a transition`, async ({ page }) => {
+				await openDemo(page, tier, "FilterableList");
+				const styles = () => page.evaluate(() => document.head.querySelectorAll("style").length);
+				const before = await styles();
+				await page.evaluate(async (n) => {
+					const list = document.querySelector('[data-component="FilterableList"]');
+					gia.getComponentFromElement(list).updateList(true);
+					for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+					gia.destroyInstance(list);
+				}, wait);
+				await expect.poll(() => page.evaluate(() => document.documentElement.style.viewTransitionName)).toBe("");
+				await expect.poll(styles).toBe(before);
+			});
+		}
+
+		test("MultiStepForm changes the step without errors and clears its transition name", async ({ page }) => {
+			const errors = await openDemo(page, tier, "MultiStepForm");
+			page.on("console", (m) => m.type() === "error" && /TypeError/.test(m.text()) && errors.push(m.text()));
+			await page.evaluate(() => gia.getComponentFromElement(document.querySelector('[data-component="MultiStepForm"]')).setStep(1));
+			const form = page.locator('[data-component="MultiStepForm"]');
+			await expect(form).toHaveAttribute("data-current-step", "1");
+			await expect.poll(() => form.evaluate((el) => el.style.viewTransitionName)).toBe("");
+			expect(errors).toEqual([]);
+		});
+
+		test("ThemeToggle applies a new theme even if it is destroyed right after the click", async ({ page }) => {
+			await openDemo(page, tier, "ThemeToggle");
+			const [expected, attribute] = await page.evaluate(async () => {
+				const el = document.querySelector('[data-component="ThemeToggle"]');
+				const component = gia.getComponentFromElement(el);
+				const { themeAttribute } = component.options;
+				return new Promise((resolve) => {
+					const { stateChange } = component;
+					component.stateChange = (changes) => {
+						stateChange.call(component, changes);
+						gia.destroyInstance(el);
+						resolve([changes.theme, themeAttribute]);
+					};
+					el.click();
+				});
+			});
+			await frames(page, 3);
+			await expect(page.locator("html")).toHaveAttribute(attribute, expected);
+		});
 	});
 }
 

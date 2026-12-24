@@ -37,7 +37,7 @@ class Form extends gia.Component {
 		}
 
 		// Accessibility: Enhance form feedback with live region roles
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (this.ref.successMessage && !this.ref.successMessage.hasAttribute('role')) {
 				this.ref.successMessage.setAttribute('role', 'status');
 			}
@@ -67,7 +67,7 @@ class Form extends gia.Component {
 			console.warn("Form component: No form element found.");
 		}
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.classList.add('initialized');
 		});
 	}
@@ -94,7 +94,7 @@ class Form extends gia.Component {
 			}
 		}
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let i = 0; i < toShow.length; i++) {
 				this._showConditionElement(toShow[i]);
 			}
@@ -167,7 +167,7 @@ class Form extends gia.Component {
 			}
 		}
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let i = 0; i < updates.length; i++) {
 				const { input, missing } = updates[i];
 				if (missing) {
@@ -211,7 +211,7 @@ class Form extends gia.Component {
 			await this._submitRequest(url, data);
 
 			this.setState({ isSubmitting: false, isSuccess: true });
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.formElement.reset();
 			});
 
@@ -328,7 +328,7 @@ class Form extends gia.Component {
 	}
 
 	_updateSubmittingUI(isSubmitting) {
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (this.ref.submitBtn) {
 				this.ref.submitBtn.disabled = isSubmitting;
 				if (isSubmitting) {
@@ -393,12 +393,12 @@ class Form extends gia.Component {
 
 	_showMessage(element, isVisible) {
 		if (element) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				element.hidden = !isVisible;
 			});
 			if (isVisible) {
 				window.setTimeout(() => {
-					gia.mutate(() => {
+					this.mutate(() => {
 						element.scrollIntoView({ behavior: "smooth", block: "center" });
 					});
 				}, 300);

@@ -60,7 +60,7 @@ class TodoApp extends gia.Component {
 		this.saveToStorage(newTasks);
 		this.announce(`Task added: ${text}`);
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.ref.input.value = "";
 			this.ref.input.focus();
 		});
@@ -114,7 +114,7 @@ class TodoApp extends gia.Component {
 
 	announce(message) {
 		if (this.ref.announcer) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.ref.announcer.textContent = message;
 			});
 		}
@@ -128,7 +128,7 @@ class TodoApp extends gia.Component {
 
 			if (list) {
 				if (document.startViewTransition) {
-					gia.mutate(() => {
+					this.mutate(() => {
 						// Apply view transition names to current items
 						const currentItems = list.querySelectorAll('li');
 						for (let i = 0; i < currentItems.length; i++) {
@@ -139,7 +139,7 @@ class TodoApp extends gia.Component {
 							}
 						}
 
-						gia.measure(() => {
+						this.measure(() => {
 							const transition = document.startViewTransition(() => {
 								this.renderTasks(newTasks);
 
@@ -168,7 +168,7 @@ class TodoApp extends gia.Component {
 						});
 					});
 				} else {
-					gia.mutate(() => {
+					this.mutate(() => {
 						this.renderTasks(newTasks);
 					});
 				}

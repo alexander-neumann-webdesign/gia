@@ -175,7 +175,7 @@ class TooltipNative extends gia.Component {
 		if (this.groupData.isOpen) {
 			// Determine direction based on trigger positions
 			let slideDir = 1; // 1 = moving right, -1 = moving left
-			if (previousTrigger) {
+			if (previousTrigger?.element) {
 				const oldRect = previousTrigger.element.getBoundingClientRect();
 				const newRect = this.element.getBoundingClientRect();
 				if (newRect.left > oldRect.left) {
@@ -193,10 +193,11 @@ class TooltipNative extends gia.Component {
 			const exitX = -10 * slideDir;
 
 			// FLIP animation to morph width and height smoothly
-			gia.measure(() => {
+			this.measure(() => {
 				const oldWidth = popup.offsetWidth;
 				const oldHeight = popup.offsetHeight;
 
+				// The popup is shared by the group: once started, finish the morph even if this trigger is destroyed
 				gia.mutate(() => {
 					// Temporarily remove transitions to snap to intrinsic size for measurement
 					popup.style.transition = 'none';
@@ -267,7 +268,7 @@ class TooltipNative extends gia.Component {
 			});
 		} else {
 			// Initial opening
-			gia.mutate(() => {
+			this.mutate(() => {
 				const newSpan = document.createElement("span");
 				newSpan.textContent = this.text;
 				newSpan.style.display = 'block';

@@ -262,7 +262,7 @@ class Slider extends gia.Component {
 		if (this._lastSelectedDot === selected) return;
 		this._lastSelectedDot = selected;
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let index = 0; index < this.ref.dot.length; index++) {
 				const dot = this.ref.dot[index];
 				if (index === selected) {
@@ -311,7 +311,7 @@ class Slider extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		gia.mutate(() => {
+		this.mutate(() => {
 			if ("canScrollPrev" in stateChanges && this.ref.prevBtn) {
 				if (this.state.canScrollPrev) {
 					this.ref.prevBtn.removeAttribute("disabled");

@@ -51,7 +51,7 @@ class OffCanvasMenu extends gia.Component {
 
 		let shouldBeOpen = this.element.classList.contains("is-open");
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let i = 0; i < this.triggers.length; i++) {
 				const trigger = this.triggers[i];
 				if (this.menuId) {
@@ -80,6 +80,7 @@ class OffCanvasMenu extends gia.Component {
 		}
 
 		if (this.state.isOpen) {
+			// Not this.mutate(): that would be skipped, as the component is destroyed by then
 			gia.mutate(() => {
 				document.documentElement.classList.remove("off-canvas-menu-open");
 			});
@@ -153,6 +154,7 @@ class OffCanvasMenu extends gia.Component {
 		if ("isOpen" in stateChanges) {
 			const { isOpen } = stateChanges;
 
+			// The triggers are outside of this element: update them even if it is destroyed by then
 			gia.mutate(() => {
 				for (let i = 0; i < this.triggers.length; i++) {
 					this.triggers[i].setAttribute("aria-expanded", isOpen ? "true" : "false");
@@ -176,7 +178,7 @@ class OffCanvasMenu extends gia.Component {
 	_openMenu() {
 		const mainContent = this._getMainContent();
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.classList.add("is-open");
 			this.element.setAttribute("aria-hidden", "false");
 			this.element.inert = false;
@@ -210,15 +212,17 @@ class OffCanvasMenu extends gia.Component {
 		const isActiveInside = this.element.contains(document.activeElement);
 		const activeEl = document.activeElement;
 		const mainContent = this._getMainContent();
+		const { element } = this;
 
+		// Not this.mutate(): the page must be unlocked even if the menu is destroyed right after closing
 		gia.mutate(() => {
 			if (isActiveInside) {
 				activeEl.blur();
 			}
 
-			this.element.classList.remove("is-open");
-			this.element.setAttribute("aria-hidden", "true");
-			this.element.inert = true;
+			element.classList.remove("is-open");
+			element.setAttribute("aria-hidden", "true");
+			element.inert = true;
 
 			document.documentElement.classList.remove("off-canvas-menu-open");
 

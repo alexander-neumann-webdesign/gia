@@ -124,7 +124,7 @@ class BottomSheet extends gia.Component {
 		this.dragState.drawerHeight = entry.borderBoxSize ? entry.borderBoxSize[0].blockSize : entry.contentRect.height;
 
 		// Extract CSS variables during resize/mount so physics adapt to media queries off the hot path
-		gia.measure(() => {
+		this.measure(() => {
 			if (this.options.scaleBackground && this.wrapper) {
 				const style = window.getComputedStyle(this.wrapper);
 				const scale = parseFloat(style.getPropertyValue("--bs-scale"));
@@ -169,7 +169,7 @@ class BottomSheet extends gia.Component {
 		}
 
 		// Queue DOM read in next animation frame to prevent forced layout
-		gia.measure(() => {
+		this.measure(() => {
 			const currentY = this._getComputedTranslateY(this.ref.drawer);
 
 			this.dragState.isDragging = true;
@@ -183,7 +183,7 @@ class BottomSheet extends gia.Component {
 			this.setState({ isDragging: true });
 
 			// Freeze the drawer exactly where it is mid-animation
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.ref.drawer) {
 					this.ref.drawer.style.transform = `translateY(${currentY}px)`;
 				}
@@ -232,8 +232,8 @@ class BottomSheet extends gia.Component {
 		this.dragState.lastTime = now;
 		this.dragState.currentY = deltaY;
 
-		// We use gia.mutate to schedule DOM writes safely in the next animation frame
-		gia.mutate(() => {
+		// We use this.mutate to schedule DOM writes safely in the next animation frame
+		this.mutate(() => {
 			if (this.ref.drawer) {
 				// We apply transform directly instead of CSS variables for maximum performance
 				this.ref.drawer.style.transform = `translateY(${Math.max(deltaY, -this.dragState.drawerHeight * 0.2)}px)`;
@@ -278,7 +278,7 @@ class BottomSheet extends gia.Component {
 			this.setState({ isOpen: false });
 		} else {
 			// Snap back to open state
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.ref.drawer) this.ref.drawer.style.transform = "";
 				if (this.ref.overlay) {
 					this.ref.overlay.style.opacity = "";
@@ -308,7 +308,7 @@ class BottomSheet extends gia.Component {
 					document.body.style.overflow = "hidden";
 				}
 
-				gia.mutate(() => {
+				this.mutate(() => {
 					if (this.ref.drawer) this.ref.drawer.focus();
 				});
 			} else {
@@ -326,7 +326,10 @@ class BottomSheet extends gia.Component {
 				}
 			}
 
-			gia.mutate(() => {
+			const { drawer, overlay } = this.ref;
+			// Closing also unlocks the page around the sheet: do that even if it is destroyed by then
+			const scheduler = isOpen ? this : gia;
+			scheduler.mutate(() => {
 				for (let i = 0; i < this.triggers.length; i++) {
 					this.triggers[i].setAttribute("aria-expanded", isOpen ? "true" : "false");
 				}
@@ -363,10 +366,10 @@ class BottomSheet extends gia.Component {
 						}
 					}
 
-					if (this.ref.drawer) this.ref.drawer.style.transform = "";
-					if (this.ref.overlay) this.ref.overlay.style.opacity = "";
+					if (drawer) drawer.style.transform = "";
+					if (overlay) overlay.style.opacity = "";
 
-					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash === `#${this.bottomSheetId}`) {
+					if (this.isMounted && this.options.trapBackButton && this.bottomSheetId && window.location.hash === `#${this.bottomSheetId}`) {
 						if (history.state && history.state.giaBottomSheetOpen === this.bottomSheetId) {
 							history.back();
 						} else {
@@ -379,7 +382,7 @@ class BottomSheet extends gia.Component {
 		}
 
 		if ("isDragging" in changes) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (changes.isDragging) {
 					if (this.ref.drawer) this.ref.drawer.style.transition = "none";
 					if (this.ref.overlay) this.ref.overlay.style.transition = "none";
