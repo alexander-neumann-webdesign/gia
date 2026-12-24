@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.0KB to ~10.2KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.0KB to ~10.1KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.0kb_to_10.2kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.0kb_to_10.1kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -61,9 +61,9 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.2 KB (27.2 KB) | ~10.0 KB (26.8 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.2 KB (21.8 KB) | ~8.0 KB (21.3 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.2 KB (16.4 KB) | ~6.0 KB (16.0 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.1 KB (27.0 KB) | ~10.0 KB (26.6 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.2 KB (21.6 KB) | ~8.0 KB (21.2 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.2 KB (16.2 KB) | ~6.0 KB (15.8 KB) |
 
 ```javascript
 // Full build with modern ESM
@@ -83,6 +83,8 @@ import { BaseComponent, loadComponents, register } from "gia/nano";
 <!-- The same works for a module tag that loads a Gia ESM file itself -->
 <script type="module" src="./dist/gia.full.mjs" data-auto-mount></script>
 ```
+
+With `data-auto-mount`, Gia mounts on `DOMContentLoaded`, so the scripts after its tag can still register components, with `defer` and `type="module"` as well. Only an `async` tag may run later than that; it then mounts right away.
 
 `data-auto-mount` only counts on the tag that loads that Gia bundle. When Gia is bundled into your own code (`import { … } from "gia"`), call `loadComponents()` (and `config.set("autoMountComponents", true)`) yourself; a `data-auto-mount` attribute on any other script is ignored.
 
