@@ -150,7 +150,11 @@ function _processElement(element, attrs, components, initialisedComponents) {
 	return 1;
 }
 
-export default function loadComponents(components = {}, context = document.documentElement) {
+/**
+ * @param {boolean} [wait] - internal, for data-auto-mount: DOMContentLoaded is still to come, even
+ *   if the document is parsed already (deferred and module scripts run in between)
+ */
+export default function loadComponents(components = {}, context = document.documentElement, wait) {
 	// loadComponents(document.querySelector("#missing")) must not mount the whole page instead
 	if (components === null && arguments.length < 2) {
 		console.warn("Gia: loadComponents(null) ignored, container not found.");
@@ -160,7 +164,7 @@ export default function loadComponents(components = {}, context = document.docum
 	// If invoked in <head> while DOM is still loading, automatically defer to DOMContentLoaded
 	if (
 		typeof document !== "undefined" &&
-		document.readyState === "loading" &&
+		(document.readyState === "loading" || (wait && document.readyState !== "complete")) &&
 		context === document.documentElement
 	) {
 		document.addEventListener(
