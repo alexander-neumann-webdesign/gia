@@ -461,6 +461,52 @@ test.describe('Regression tests', () => {
         });
     });
 
+    test.describe('this.on() with a signal of the caller', () => {
+        class S extends BaseComponent {}
+
+        test('the remover, the signal and destroy each remove the listener', () => {
+            const instance = new S(mk('<div></div>'));
+            const first = new window.AbortController();
+            const second = new window.AbortController();
+            const calls = [];
+            const emitted = () => {
+                calls.length = 0;
+                eventbus.emit('own:signal');
+                return [...calls];
+            };
+
+            const offA = instance.on('own:signal', () => calls.push('a'), { signal: first.signal });
+            instance.on('own:signal', () => calls.push('b'), { signal: first.signal });
+            instance.on('own:signal', () => calls.push('c'), { signal: second.signal });
+            instance.channel('own').on('signal', () => calls.push('d'), { signal: second.signal });
+            instance.on('own:signal', () => calls.push('e'));
+            expect(emitted()).toEqual(['a', 'b', 'c', 'd', 'e']);
+            offA();
+            expect(emitted()).toEqual(['b', 'c', 'd', 'e']);
+            first.abort();
+            expect(emitted()).toEqual(['c', 'd', 'e']);
+            instance._destroy();
+            expect(emitted()).toEqual([]);
+        });
+
+        test('once still fires only once, and a destroyed component never subscribes', () => {
+            const instance = new S(mk('<div></div>'));
+            const { signal } = new window.AbortController();
+            let calls = 0;
+            instance.on('own:once', () => calls++, { signal, once: true });
+            instance.on('own:once', () => calls++, true);
+            eventbus.emit('own:once');
+            eventbus.emit('own:once');
+            expect(calls).toBe(2);
+
+            instance._destroy();
+            instance.on('own:once', () => calls++, { signal })();
+            instance.on('own:once', () => calls++, { signal });
+            eventbus.emit('own:once');
+            expect(calls).toBe(2);
+        });
+    });
+
     test.describe('destroyInstance', () => {
         test('unmount() may replace the component on its element', () => {
             const el = mk('<div></div>');
