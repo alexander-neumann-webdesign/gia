@@ -37,14 +37,14 @@
         <div data-component="Form" data-options="{&quot;ajaxUrl&quot;: &quot;https://httpbin.org/post&quot;, &quot;action&quot;: &quot;test_action_multistep&quot;}">
 
           <div class="step-indicators">
-            <button type="button" data-ref="stepIndicator" class="step-indicator">Step 1: Personal</button>
-            <button type="button" data-ref="stepIndicator" class="step-indicator">Step 2: Details</button>
-            <button type="button" data-ref="stepIndicator" class="step-indicator">Step 3: Submit</button>
+            <button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator">Step 1: Personal</button>
+            <button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator">Step 2: Details</button>
+            <button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator">Step 3: Submit</button>
           </div>
 
           <form data-ref="form" method="POST">
 
-            <div data-ref="step">
+            <div data-ref="MultiStepForm:step">
               <h3 style="margin-bottom: 1rem;">Personal Information</h3>
               <div style="margin-bottom: 1rem;">
                 <label for="ms_name" style="display: block; margin-bottom: 0.5rem;">Name *</label>
@@ -55,12 +55,12 @@
                 <input type="email" id="ms_email" name="ms_email" required="" style="width: 100%; padding: 0.5rem;">
               </div>
               <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                <button type="button" data-ref="nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Next
+                <button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Next
                   Step</button>
               </div>
             </div>
 
-            <div data-ref="step" hidden="">
+            <div data-ref="MultiStepForm:step" hidden="">
               <h3 style="margin-bottom: 1rem;">Additional Details</h3>
               <div style="margin-bottom: 1rem;">
                 <label for="ms_age" style="display: block; margin-bottom: 0.5rem;">Age</label>
@@ -71,14 +71,14 @@
                 <input type="text" id="ms_city" name="ms_city" style="width: 100%; padding: 0.5rem;">
               </div>
               <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
-                <button type="button" data-ref="prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Previous
+                <button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Previous
                   Step</button>
-                <button type="button" data-ref="nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Next
+                <button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Next
                   Step</button>
               </div>
             </div>
 
-            <div data-ref="step" hidden="">
+            <div data-ref="MultiStepForm:step" hidden="">
               <h3 style="margin-bottom: 1rem;">Review &amp; Submit</h3>
               <p style="margin-bottom: 1rem;">Please confirm your details and submit the form.</p>
               <div style="margin-bottom: 1rem;">
@@ -87,7 +87,7 @@
                 </label>
               </div>
               <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
-                <button type="button" data-ref="prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Previous
+                <button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Previous
                   Step</button>
                 <button type="submit" data-ref="submitBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Submit
                   Form</button>
@@ -111,14 +111,14 @@
         &lt;div data-component="Form" data-options="{"ajaxUrl": "https://httpbin.org/post", "action": "test_action_multistep"}"&gt;
 
           &lt;div class="step-indicators"&gt;
-            &lt;button type="button" data-ref="stepIndicator" class="step-indicator"&gt;Step 1: Personal&lt;/button&gt;
-            &lt;button type="button" data-ref="stepIndicator" class="step-indicator"&gt;Step 2: Details&lt;/button&gt;
-            &lt;button type="button" data-ref="stepIndicator" class="step-indicator"&gt;Step 3: Submit&lt;/button&gt;
+            &lt;button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator"&gt;Step 1: Personal&lt;/button&gt;
+            &lt;button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator"&gt;Step 2: Details&lt;/button&gt;
+            &lt;button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator"&gt;Step 3: Submit&lt;/button&gt;
           &lt;/div&gt;
 
           &lt;form data-ref="form" method="POST"&gt;
 
-            &lt;div data-ref="step"&gt;
+            &lt;div data-ref="MultiStepForm:step"&gt;
               &lt;h3 style="margin-bottom: 1rem;"&gt;Personal Information&lt;/h3&gt;
               &lt;div style="margin-bottom: 1rem;"&gt;
                 &lt;label for="ms_name" style="display: block; margin-bottom: 0.5rem;"&gt;Name *&lt;/label&gt;
@@ -129,12 +129,12 @@
                 &lt;input type="email" id="ms_email" name="ms_email" required="" style="width: 100%; padding: 0.5rem;"&gt;
               &lt;/div&gt;
               &lt;div style="margin-top: 2rem; display: flex; justify-content: flex-end;"&gt;
-                &lt;button type="button" data-ref="nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Next
+                &lt;button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Next
                   Step&lt;/button&gt;
               &lt;/div&gt;
             &lt;/div&gt;
 
-            &lt;div data-ref="step" hidden=""&gt;
+            &lt;div data-ref="MultiStepForm:step" hidden=""&gt;
               &lt;h3 style="margin-bottom: 1rem;"&gt;Additional Details&lt;/h3&gt;
               &lt;div style="margin-bottom: 1rem;"&gt;
                 &lt;label for="ms_age" style="display: block; margin-bottom: 0.5rem;"&gt;Age&lt;/label&gt;
@@ -145,14 +145,14 @@
                 &lt;input type="text" id="ms_city" name="ms_city" style="width: 100%; padding: 0.5rem;"&gt;
               &lt;/div&gt;
               &lt;div style="margin-top: 2rem; display: flex; justify-content: space-between;"&gt;
-                &lt;button type="button" data-ref="prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Previous
+                &lt;button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Previous
                   Step&lt;/button&gt;
-                &lt;button type="button" data-ref="nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Next
+                &lt;button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Next
                   Step&lt;/button&gt;
               &lt;/div&gt;
             &lt;/div&gt;
 
-            &lt;div data-ref="step" hidden=""&gt;
+            &lt;div data-ref="MultiStepForm:step" hidden=""&gt;
               &lt;h3 style="margin-bottom: 1rem;"&gt;Review &amp; Submit&lt;/h3&gt;
               &lt;p style="margin-bottom: 1rem;"&gt;Please confirm your details and submit the form.&lt;/p&gt;
               &lt;div style="margin-bottom: 1rem;"&gt;
@@ -161,7 +161,7 @@
                 &lt;/label&gt;
               &lt;/div&gt;
               &lt;div style="margin-top: 2rem; display: flex; justify-content: space-between;"&gt;
-                &lt;button type="button" data-ref="prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Previous
+                &lt;button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Previous
                   Step&lt;/button&gt;
                 &lt;button type="submit" data-ref="submitBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Submit
                   Form&lt;/button&gt;

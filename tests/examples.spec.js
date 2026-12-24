@@ -251,13 +251,104 @@ for (const tier of ["full", "mini"]) {
 			});
 		}
 
-		test("MultiStepForm changes the step without errors and clears its transition name", async ({ page }) => {
+		// Destroyed while open, or in the same frame as opening or closing
+		const overlays = {
+			BottomSheet: "[data-bottom-sheet-target]",
+			Modal: "[data-modal-target]",
+			OffCanvasMenu: "[data-offcanvas-target]",
+		};
+		for (const [name, trigger] of Object.entries(overlays)) {
+			for (const moment of ["while open", "while opening", "while closing"]) {
+				test(`${name} unlocks the page when it is destroyed ${moment}`, async ({ page }) => {
+					const errors = await openDemo(page, tier, name);
+					const result = await page.evaluate(
+						async ([name, trigger, moment]) => {
+							const frames = async (count) => {
+								for (let i = 0; i < count; i++) await new Promise((r) => requestAnimationFrame(r));
+							};
+							const inert = () => [...document.querySelectorAll("[inert]")].filter((el) => !el.matches("[data-component]")).length;
+							let lenisRuns = true;
+							window.lenis = { stop: () => (lenisRuns = false), start: () => (lenisRuns = true) };
+							const element = document.querySelector(`[data-component="${name}"]`);
+							const component = gia.getComponentFromElement(element);
+							const button = document.querySelector(trigger);
+
+							button.click();
+							if (moment !== "while opening") await frames(4);
+							const wasLocked = !lenisRuns && button.getAttribute("aria-expanded") === "true";
+							if (moment === "while closing") component.setState({ isOpen: false });
+							else if (moment === "while opening") await frames(1);
+							gia.destroyInstance(element);
+							await frames(4);
+
+							return {
+								wasLocked: moment === "while opening" || wasLocked,
+								lenisRuns,
+								inert: inert(),
+								html: document.documentElement.className,
+								overflow: document.body.style.overflow,
+								expanded: button.getAttribute("aria-expanded"),
+								visible: element.matches(":modal, .is-open, [data-is-open=true]"),
+								scaled: !!document.querySelector("[data-bottom-sheet-scaled]"),
+							};
+						},
+						[name, trigger, moment],
+					);
+					expect(result).toEqual({
+						wasLocked: true, lenisRuns: true, inert: 0, html: "", overflow: "", expanded: "false", visible: false, scaled: false,
+					});
+
+					// The page can be used again, and a new instance opens and closes as usual
+					await page.evaluate(() => {
+						history.replaceState(null, "", location.pathname);
+						gia.loadComponents();
+					});
+					const button = page.locator(trigger).first();
+					await button.click();
+					await expect(button).toHaveAttribute("aria-expanded", "true");
+					await page.keyboard.press("Escape");
+					await expect(button).toHaveAttribute("aria-expanded", "false");
+					expect(errors).toEqual([]);
+				});
+			}
+		}
+
+		test("MultiStepForm goes through its steps and submits the nested Form", async ({ page }) => {
 			const errors = await openDemo(page, tier, "MultiStepForm");
-			page.on("console", (m) => m.type() === "error" && /TypeError/.test(m.text()) && errors.push(m.text()));
-			await page.evaluate(() => gia.getComponentFromElement(document.querySelector('[data-component="MultiStepForm"]')).setStep(1));
+			page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+			await page.route("https://httpbin.org/**", (route) =>
+				route.fulfill({ json: { success: true }, headers: { "access-control-allow-origin": "*" } }),
+			);
 			const form = page.locator('[data-component="MultiStepForm"]');
-			await expect(form).toHaveAttribute("data-current-step", "1");
-			await expect.poll(() => form.evaluate((el) => el.style.viewTransitionName)).toBe("");
+			const steps = form.locator('[data-ref="MultiStepForm:step"]');
+			const submit = form.locator('[data-ref="submitBtn"]');
+			const next = form.getByRole("button", { name: /Next/ });
+			const shown = async (index) => {
+				for (let i = 0; i < 3; i++) await expect(steps.nth(i)).toBeVisible({ visible: i === index });
+				await expect(form.locator('[data-ref="MultiStepForm:stepIndicator"]').nth(index)).toHaveAttribute("aria-current", "step");
+				// Set for the transition only
+				await expect.poll(() => form.evaluate((el) => el.style.viewTransitionName)).toBe("");
+			};
+			await shown(0);
+			await next.click(); // the required fields are empty
+			await shown(0);
+			await page.fill("#ms_name", "Ada");
+			await page.fill("#ms_email", "ada@example.com");
+			await next.click();
+			await shown(1);
+			await form.getByRole("button", { name: /Previous/ }).click();
+			await shown(0);
+			await next.click();
+			await shown(1);
+			await next.click();
+			await shown(2);
+			await expect(submit).toBeDisabled();
+			await page.check('[name="ms_terms"]');
+			await submit.click();
+			await expect(form.locator('[data-ref="successMessage"]')).toBeVisible();
+			// The form was reset: start again with the first step
+			await shown(0);
+			await expect(form.locator('[data-ref="MultiStepForm:stepIndicator"]').nth(1)).toBeDisabled();
 			expect(errors).toEqual([]);
 		});
 

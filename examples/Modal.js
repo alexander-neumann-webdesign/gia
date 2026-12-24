@@ -87,8 +87,46 @@ class Modal extends gia.Component {
 			window.swup.hooks.off("animation:out:start", this.handleSwupOut);
 		}
 
-		if (this.options.preventScroll && this.element.open) {
-			document.body.style.overflow = "";
+		if (!this.isDialog) return;
+
+		// Destroyed while open, e.g. because the page content was swapped: an open modal dialog blocks the
+		// page, and nothing could close it anymore. Not this.mutate(): that is skipped after a destroy.
+		const { element } = this;
+		gia.mutate(() => {
+			if (element.open) {
+				element.removeAttribute("data-is-closing");
+				element.close();
+			}
+			this._setExpanded(false);
+			this._unlockScroll();
+		});
+	}
+
+	_setExpanded(isExpanded) {
+		for (let i = 0; i < this.triggers.length; i++) {
+			this.triggers[i].setAttribute("aria-expanded", isExpanded ? "true" : "false");
+		}
+	}
+
+	_lockScroll() {
+		if (!this.options.preventScroll) return;
+		this.isScrollLocked = true;
+		document.body.style.overflow = "hidden";
+
+		// Lenis integration: Stop smooth scrolling
+		if (window.lenis) {
+			window.lenis.stop();
+		}
+	}
+
+	_unlockScroll() {
+		if (!this.isScrollLocked) return;
+		this.isScrollLocked = false;
+		document.body.style.overflow = "";
+
+		// Lenis integration: Resume smooth scrolling
+		if (window.lenis) {
+			window.lenis.start();
 		}
 	}
 
@@ -143,28 +181,16 @@ class Modal extends gia.Component {
 		if ("isOpen" in stateChanges) {
 			const { isOpen } = stateChanges;
 
-			// Accessibility: update aria-expanded on triggers. They are outside of this element, so update
-			// them even if it is destroyed by then
-			gia.mutate(() => {
-				for (let i = 0; i < this.triggers.length; i++) {
-					this.triggers[i].setAttribute("aria-expanded", isOpen ? "true" : "false");
-				}
-			});
-
 			this.mutate(() => {
+				// Accessibility: update aria-expanded on triggers
+				this._setExpanded(isOpen);
+
 				if (isOpen) {
 					if (!this.element.open) {
 						this.element.showModal();
 					}
 
-					if (this.options.preventScroll) {
-						document.body.style.overflow = "hidden";
-
-						// Lenis integration: Stop smooth scrolling
-						if (window.lenis) {
-							window.lenis.stop();
-						}
-					}
+					this._lockScroll();
 
 					// Write modal ID to URL
 					if (this.options.trapBackButton && this.modalId && window.location.hash !== `#${this.modalId}`) {
@@ -191,14 +217,7 @@ class Modal extends gia.Component {
 						}
 					}
 
-					if (this.options.preventScroll) {
-						document.body.style.overflow = "";
-
-						// Lenis integration: Resume smooth scrolling
-						if (window.lenis) {
-							window.lenis.start();
-						}
-					}
+					this._unlockScroll();
 
 					// Remove modal ID from URL
 					if (this.options.trapBackButton && this.modalId && window.location.hash === `#${this.modalId}`) {

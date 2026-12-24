@@ -2294,8 +2294,6 @@ button[data-component="ClipboardCopy"] {
 
 /* --- MultiStepForm --- */
 #MultiStepForm {
-  view-transition-name: multi-step-form;
-
   .step-indicators {
     display: flex;
     gap: 1rem;

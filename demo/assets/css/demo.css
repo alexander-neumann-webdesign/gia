@@ -2019,9 +2019,6 @@ button[data-component=ClipboardCopy][data-status=error] {
 }
 
 /* --- MultiStepForm --- */
-#MultiStepForm {
-  view-transition-name: multi-step-form;
-}
 #MultiStepForm .step-indicators {
   display: flex;
   gap: 1rem;
