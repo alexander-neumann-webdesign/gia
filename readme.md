@@ -61,9 +61,9 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.7 KB (28.8 KB) | ~10.5 KB (28.4 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.6 KB (23.0 KB) | ~8.5 KB (22.6 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.5 KB (17.1 KB) | ~6.3 KB (16.7 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.7 KB (28.9 KB) | ~10.6 KB (28.5 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.7 KB (23.2 KB) | ~8.5 KB (22.8 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.5 KB (17.2 KB) | ~6.3 KB (16.8 KB) |
 
 ```javascript
 // Full build with modern ESM
@@ -1037,6 +1037,8 @@ config.set("autoBindActions", true);
   - `utils.triggerEvent(element, eventName, [detail], [options])`: Dispatches a custom DOM event.
 
 ### BaseComponent API
+
+Names that start with an underscore are Gia's own. Every other name that is not listed here is free for your fields and methods, including short ones like `this.w`.
 
 - **`element`**: The root DOM element that this component instance is attached to.
 - **`ref`**: Child DOM references matching `data-ref="name"`. The declared schema decides the shape: `this.ref = { name: null }` gives a single element, `{ name: [] }` an array, and `{}` collects every ref as an array.

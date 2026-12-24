@@ -118,6 +118,38 @@ export function terserPlugin(customOptions = {}) {
 }
 
 /**
+ * Private properties of component instances and BaseComponent.prototype, in rough order of use.
+ * They share the object with the fields and methods of the component's author, so they must not
+ * become a plain letter: `this.w = width` in a component would overwrite Gia's own `w`. They are
+ * named _0, _1, ... instead. tests/private-names.spec.js fails when a new one is missing here.
+ */
+const INSTANCE_PROPS = [
+	"_isMounted",
+	"_isDestroyed",
+	"_options",
+	"_state",
+	"_ref",
+	"_obs",
+	"_abortController",
+	"_pendingStateChanges",
+	"_stateOrigins",
+	"_heldStateChanges",
+	"_dirtyIdx",
+	"_activeListeners",
+	"_callHook",
+	"_classAction",
+	"_schedule",
+	"_refSchema",
+	"_mountCleanup",
+	"_boundActions",
+	"_originalAttrs",
+	"_passedOptions",
+	"_flushStateChanges",
+	"_autoBindFunctions",
+	"_requireStarted",
+];
+
+/**
  * Shared esbuild options for fast AST-level property mangling.
  *
  * Mangled names differ between build tiers and versions, so every property that one bundle
@@ -133,6 +165,7 @@ export function terserPlugin(customOptions = {}) {
 export const sharedEsbuildOptions = {
 	mangleProps: /^_/,
 	reserveProps: /^(__gia_umd__|__gia_component__|_gia_component|__gia_scheduler__|__gia_store__|__gia_eventbus__|__gia_config__|__gia_automount__|__gia_deferred__|_gia_priority|_name|_load|_destroy|_gia_bindActions|_listeners|_wrappedHandlers|_onceHandler|_loadPromise)$/,
+	mangleCache: Object.fromEntries(INSTANCE_PROPS.map((name, i) => [name, `_${i.toString(36)}`])),
 	mangleQuoted: false,
 	legalComments: "none",
 };
