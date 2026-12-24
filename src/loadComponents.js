@@ -179,7 +179,7 @@ export default function loadComponents(components = {}, context = document.docum
 		components = null;
 	}
 
-	_loadRoots(components, [context]);
+	loadComponentsIn(components, [context]);
 }
 
 /**
@@ -189,10 +189,6 @@ export default function loadComponents(components = {}, context = document.docum
  * @param {Element[]} roots - connected elements; nested or repeated roots are fine
  */
 export function loadComponentsIn(components, roots) {
-	_loadRoots(components, roots);
-}
-
-function _loadRoots(components, roots) {
 	if (!_hasKeys(components)) {
 		components = (typeof window !== "undefined" && window.gia?.components) || {};
 	}

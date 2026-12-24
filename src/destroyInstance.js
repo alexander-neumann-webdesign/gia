@@ -23,18 +23,16 @@ export default function destroyInstance(element) {
 	if (!instance) {
 		cancelDeferredMount(element);
 	} else {
-		const name = instance._name || "Unknown";
+		const name = instance._name; // read first: unmount() may change anything
 
-		const hasDestroy = typeof instance._destroy === "function";
 		try {
-			if (hasDestroy) instance._destroy();
-			else instance.unmount();
+			instance._destroy();
 		} catch (err) {
 			console.error(`Gia: Error unmounting component "${name}".`, err);
 		}
 
-		// DOM CLEANUP: BaseComponent._destroy() already removes from store and nulls instance.element.
-		if (!hasDestroy || instance.element) {
+		// _destroy() releases the element itself, unless it failed halfway
+		if (instance.element) {
 			components.delete(element);
 			instance.element = null;
 		}

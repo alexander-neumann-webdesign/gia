@@ -50,30 +50,11 @@ export function triggerEvent(element, eventType, params = null, options = null) 
 	element.dispatchEvent(new CustomEvent(eventType, params === null ? init : { ...init, detail: params }));
 }
 
-export function debounce(func, wait) {
-	let timeout;
-	let lastArgs = null;
-	let lastThis = null;
-	const run = () => {
-		const ctx = lastThis;
-		const args = lastArgs;
-		lastThis = lastArgs = null;
-		func.apply(ctx, args);
-	};
-	const fn = function () {
-		lastArgs = arguments;
-		lastThis = this;
-		clearTimeout(timeout);
-		timeout = setTimeout(run, wait);
-	};
-	fn.cancel = () => {
-		clearTimeout(timeout);
-		lastArgs = lastThis = null;
-	};
-	return fn;
-}
-
-export function throttle(func, wait) {
+/**
+ * Shared by debounce() and throttle(): runs `func` with the latest arguments and `this`, either
+ * once calls have stopped for `wait` ms, or (throttled) at most once every `wait` ms.
+ */
+function _limit(func, wait, throttled) {
 	let timeout = null;
 	let lastArgs = null;
 	let lastThis = null;
@@ -81,26 +62,26 @@ export function throttle(func, wait) {
 	const run = () => {
 		const ctx = lastThis;
 		const args = lastArgs;
-		lastThis = lastArgs = null;
+		timeout = lastThis = lastArgs = null;
+		lastCallTime = Date.now();
 		func.apply(ctx, args);
 	};
 	const fn = function () {
-		const now = Date.now();
-		const remaining = wait - (now - lastCallTime);
 		lastArgs = arguments;
 		lastThis = this;
-		if (remaining <= 0 || remaining > wait) {
-			clearTimeout(timeout);
-			timeout = null;
-			lastCallTime = now;
-			run();
-		} else if (!timeout) {
-			timeout = setTimeout(() => {
-				lastCallTime = Date.now();
-				timeout = null;
+		let delay = wait;
+		if (throttled) {
+			delay -= Date.now() - lastCallTime;
+			// More than `wait` left: the clock was set back
+			if (delay <= 0 || delay > wait) {
+				clearTimeout(timeout);
 				run();
-			}, remaining);
+				return;
+			}
+			if (timeout) return;
 		}
+		clearTimeout(timeout);
+		timeout = setTimeout(run, delay);
 	};
 	fn.cancel = () => {
 		clearTimeout(timeout);
@@ -108,4 +89,12 @@ export function throttle(func, wait) {
 		lastCallTime = 0;
 	};
 	return fn;
+}
+
+export function debounce(func, wait) {
+	return _limit(func, wait);
+}
+
+export function throttle(func, wait) {
+	return _limit(func, wait, true);
 }

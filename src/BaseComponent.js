@@ -30,7 +30,6 @@ const noop = () => {};
 const protoMethodsCache = new WeakMap();
 
 function _withSignal(opts, signal, boolKey) {
-	if (!signal) return opts;
 	if (opts && typeof opts === "object") return opts.signal ? opts : { ...opts, signal };
 	return opts === undefined ? { signal } : { [boolKey]: !!opts, signal };
 }
@@ -47,7 +46,6 @@ export default class BaseComponent {
 		this._name = element?.getAttribute?.(getAttrs()[1]) || this.constructor.name;
 		this._options = this._passedOptions = options || null;
 		this._isMounted = false;
-		this._activeListeners = null;
 		this._autoBindFunctions();
 	}
 
@@ -57,13 +55,10 @@ export default class BaseComponent {
 
 	get signal() {
 		if (!this._abortController) {
-			const AC = globalThis.AbortController;
-			if (AC) {
-				this._abortController = new AC();
-				if (this._isDestroyed) this._abortController.abort();
-			}
+			this._abortController = new AbortController();
+			if (this._isDestroyed) this._abortController.abort();
 		}
-		return this._abortController ? this._abortController.signal : null;
+		return this._abortController.signal;
 	}
 
 	get ref() {
@@ -233,14 +228,6 @@ export default class BaseComponent {
 
 		this._abortController?.abort();
 
-		const listeners = this._activeListeners;
-		if (listeners) {
-			for (let i = 0; i < listeners.length; i += 4) {
-				listeners[i]?.removeEventListener?.(listeners[i + 1], listeners[i + 2], listeners[i + 3]);
-			}
-			this._activeListeners = null;
-		}
-
 		if (typeof this._mountCleanup === "function") {
 			this._callHook(this._mountCleanup, "mount cleanup");
 			this._mountCleanup = null;
@@ -370,25 +357,14 @@ export default class BaseComponent {
 
 		target.addEventListener(event, handler, finalOpts);
 
-		// The component signal removes the listener on destroy. Only listeners it does not cover
-		// (no AbortController, or a caller-supplied signal) need manual bookkeeping.
-		const tracked = !signal || !finalOpts || finalOpts.signal !== signal;
-		if (tracked) {
-			(this._activeListeners || (this._activeListeners = [])).push(target, event, handler, finalOpts);
-		}
-
-		return () => {
+		const remove = () => {
 			target.removeEventListener(event, handler, finalOpts);
-			const list = this._activeListeners;
-			if (tracked && list) {
-				for (let i = 0; i < list.length; i += 4) {
-					if (list[i] === target && list[i + 1] === event && list[i + 2] === handler && list[i + 3] === finalOpts) {
-						list.splice(i, 4);
-						break;
-					}
-				}
-			}
+			signal.removeEventListener("abort", remove);
 		};
+		// The caller's own signal took the place of the component's: destroy must still remove the
+		// listener. Once the caller's signal aborts, there is nothing left to remove.
+		if (finalOpts.signal !== signal) signal.addEventListener("abort", remove, { signal: finalOpts.signal });
+		return remove;
 	}
 
 	delegate(selector, event, handler, options) {

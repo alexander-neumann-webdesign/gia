@@ -1,3 +1,5 @@
+import { observeIntersection, cleanupComponentObservers } from "./observers.js";
+
 /**
  * Deferred mounts: data-mount="visible" / "idle" and lazy import() loaders that are in flight.
  *
@@ -9,8 +11,11 @@
 const _shared = globalThis.__gia_deferred__ || (globalThis.__gia_deferred__ = { tokens: new WeakMap(), count: 0 });
 const _tokens = _shared.tokens;
 
-// ⚡ BOLT OPTIMIZATION: one IntersectionObserver for every data-mount="visible" element, released
-// when nothing is waiting any more (instead of one observer per element)
+// Start mounting shortly before an element scrolls into view
+const VISIBLE_OPTIONS = { rootMargin: "200px" };
+
+// Nano build only: it has no shared observers (observers.js), so it brings its own
+// IntersectionObserver for every data-mount="visible" element, released when nothing is waiting
 let _visibleObserver = null;
 let _visibleCount = 0;
 
@@ -55,10 +60,20 @@ export function deferMount(element, mode, fn) {
 	if (mode === "visible") {
 		if (typeof IntersectionObserver === "undefined") {
 			token();
+		} else if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
+			// The token subscribes like a component does
+			observeIntersection(
+				token,
+				element,
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) token();
+				},
+				VISIBLE_OPTIONS,
+			);
 		} else {
 			token._visible = true;
 			if (!_visibleObserver) {
-				_visibleObserver = new IntersectionObserver(_onIntersect, { rootMargin: "200px" });
+				_visibleObserver = new IntersectionObserver(_onIntersect, VISIBLE_OPTIONS);
 			}
 			_visibleCount++;
 			_visibleObserver.observe(element);
@@ -71,7 +86,9 @@ export function deferMount(element, mode, fn) {
 
 function _release(element, token) {
 	if (_tokens.delete(element)) _shared.count--;
-	if (token._visible) {
+	if (typeof __GIA_NANO__ === "undefined" || !__GIA_NANO__) {
+		cleanupComponentObservers(token);
+	} else if (token._visible) {
 		token._visible = false;
 		_visibleObserver.unobserve(element);
 		if (--_visibleCount === 0) {

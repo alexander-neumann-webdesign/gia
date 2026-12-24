@@ -38,7 +38,7 @@ class Counter extends BaseComponent<CounterState, CounterOptions, CounterRef> {
 	mount() {
 		// Validating types
 		const isMounted: boolean = this.isMounted;
-		const signal: AbortSignal | null = this.signal;
+		const signal: AbortSignal = this.signal;
 		const options: CounterOptions = this.options;
 		const state: CounterState = this.state;
 

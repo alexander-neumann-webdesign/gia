@@ -134,8 +134,6 @@ const INSTANCE_PROPS = [
 	"_pendingStateChanges",
 	"_stateOrigins",
 	"_heldStateChanges",
-	"_dirtyIdx",
-	"_activeListeners",
 	"_callHook",
 	"_classAction",
 	"_schedule",
@@ -158,13 +156,13 @@ const INSTANCE_PROPS = [
  * - the instance lifecycle protocol used by loadComponents/destroyInstance/createInstance
  *   (_load, _destroy), the one autoMount calls when markup changes (_gia_bindActions), plus _name and the static _gia_priority
  * - shared event bus state that a full bundle adopts from a mini bus (_listeners), the
- *   once-wrapper lookup on user handlers (_wrappedHandlers) and the wrapper's back-reference to
- *   its handler (_onceHandler)
+ *   once-wrapper lookup on user handlers (_wrappedHandlers), and what a listener's wrapper carries:
+ *   its handler (_onceHandler, or _gia_handler) and how to let go of its signal (_gia_detach)
  * - the in-flight promise cached on <script>/<link> tags by loadScript/loadStyle (_loadPromise)
  */
 export const sharedEsbuildOptions = {
 	mangleProps: /^_/,
-	reserveProps: /^(__gia_umd__|__gia_component__|_gia_component|__gia_scheduler__|__gia_store__|__gia_eventbus__|__gia_config__|__gia_automount__|__gia_deferred__|_gia_priority|_name|_load|_destroy|_gia_bindActions|_listeners|_wrappedHandlers|_onceHandler|_loadPromise)$/,
+	reserveProps: /^(__gia_umd__|__gia_component__|_gia_component|__gia_scheduler__|__gia_store__|__gia_eventbus__|__gia_config__|__gia_automount__|__gia_deferred__|_gia_priority|_name|_load|_destroy|_gia_bindActions|_listeners|_wrappedHandlers|_onceHandler|_gia_handler|_gia_detach|_loadPromise)$/,
 	mangleCache: Object.fromEntries(INSTANCE_PROPS.map((name, i) => [name, `_${i.toString(36)}`])),
 	mangleQuoted: false,
 	legalComments: "none",

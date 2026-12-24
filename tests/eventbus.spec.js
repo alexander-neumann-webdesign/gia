@@ -415,6 +415,60 @@ test.describe('EventBus', () => {
         expect(calls).toBe(1);
     });
 
+    test('off(event, handler) takes registrations in order, with or without a signal', async () => {
+        const ac = new AbortController();
+        let calls = 0;
+        const fn = () => { calls++; };
+
+        eventbus.on('mixed-off', fn);
+        eventbus.on('mixed-off', fn, { signal: ac.signal });
+        expect(eventbus.off('mixed-off', fn)).toBe(1); // the first one, without a signal
+        eventbus.emit('mixed-off');
+        expect(calls).toBe(1);
+
+        ac.abort();
+        eventbus.emit('mixed-off');
+        expect(calls).toBe(1);
+        expect(eventbus.off('mixed-off', fn)).toBe(0);
+    });
+
+    test('off(event, handler) prefers once() registrations over permanent ones', async () => {
+        const ac = new AbortController();
+        const log = [];
+        const fn = () => log.push('call');
+
+        eventbus.on('once-first', fn, { signal: ac.signal });
+        eventbus.once('once-first', fn, { signal: ac.signal });
+        eventbus.once('once-first', fn);
+        eventbus.off('once-first', fn);
+        eventbus.off('once-first', fn);
+        eventbus.emit('once-first');
+        eventbus.emit('once-first');
+        expect(log).toEqual(['call', 'call']); // the permanent one is left
+        ac.abort();
+        eventbus.emit('once-first');
+        expect(log.length).toBe(2);
+    });
+
+    test('a removed listener leaves nothing behind on its signal', async () => {
+        const active = new Set();
+        const signal = {
+            aborted: false,
+            addEventListener: (_type, fn) => active.add(fn),
+            removeEventListener: (_type, fn) => active.delete(fn),
+        };
+        const fn = () => {};
+        eventbus.on('sig-clean', fn, { signal })();
+        eventbus.on('sig-clean', fn, { signal });
+        eventbus.off('sig-clean', fn);
+        eventbus.on('sig-clean', fn, { signal });
+        eventbus.on('sig-clean', () => {}, { signal });
+        eventbus.off('sig-clean');
+        eventbus.on('sig-clean', fn, { signal, once: true });
+        eventbus.emit('sig-clean');
+        expect(active.size).toBe(0);
+    });
+
     test('removing the last wildcard during emit clears internal prefix tracking cleanly', async () => {
         let calls = 0;
         eventbus.once('lastwild:*', () => { calls++; });

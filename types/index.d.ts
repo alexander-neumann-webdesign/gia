@@ -165,7 +165,7 @@ export class BaseComponent<
 
 	element: Element | null;
 	readonly isMounted: boolean;
-	readonly signal: AbortSignal | null;
+	readonly signal: AbortSignal;
 	ref: TRef;
 	options: TOptions;
 	/** Current state. Read-only: change it with setState(), which batches updates and calls stateChange(). */

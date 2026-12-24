@@ -10,32 +10,21 @@ import { hasOwn } from "./config.js";
  * once with every key that changed during the batch.
  */
 
-let isRafQueued = false;
-const dirtyComponents = [];
+// Components with a pending batch, flushed in the next frame
+let dirtyComponents = [];
 const globalStateAttributeCache = new Map();
 
 function flushGlobalStateChanges() {
-	isRafQueued = false;
-	// Only flush components that were dirty when this frame started. setState() called from a
-	// stateChange() starts a new batch, flushed in the next frame (a stateChange that always sets
-	// state then runs once per frame instead of looping forever inside this one).
-	const count = dirtyComponents.length;
-	for (let i = 0; i < count; i++) {
-		const comp = dirtyComponents[i];
-		if (!comp) continue;
+	// setState() called from a stateChange() starts a new batch, flushed in the next frame (a
+	// stateChange that always sets state then runs once per frame instead of looping forever here)
+	const batch = dirtyComponents;
+	dirtyComponents = [];
+	for (let i = 0; i < batch.length; i++) {
 		// One failing component must not keep the others from updating
 		try {
-			comp._flushStateChanges();
+			batch[i]._flushStateChanges(); // does nothing for a component destroyed meanwhile
 		} catch (err) {
-			console.error(`Gia: Error in stateChange for "${comp._name}".`, err);
-		}
-	}
-	if (dirtyComponents.length === count) {
-		dirtyComponents.length = 0;
-	} else {
-		dirtyComponents.splice(0, count);
-		for (let i = 0; i < dirtyComponents.length; i++) {
-			if (dirtyComponents[i]) dirtyComponents[i]._dirtyIdx = i;
+			console.error(`Gia: Error in stateChange for "${batch[i]._name}".`, err);
 		}
 	}
 }
@@ -64,16 +53,6 @@ function _isMirrored(value) {
 	return type === "boolean" || type === "string" || type === "number";
 }
 
-// ⚡ BOLT OPTIMIZATION: Add to global dirty array with O(1) index tracking for teardown
-function _markDirty(instance) {
-	instance._dirtyIdx = dirtyComponents.length;
-	dirtyComponents.push(instance);
-	if (!isRafQueued) {
-		isRafQueued = true;
-		mutate(flushGlobalStateChanges);
-	}
-}
-
 /**
  * Starts a batch for `instance`, reporting `payload` to stateChange() when it is flushed.
  * ⚡ Fresh objects per batch: young-gen allocation avoids V8 old-gen write barriers and
@@ -83,7 +62,7 @@ function _startBatch(instance, payload) {
 	instance._pendingStateChanges = payload;
 	// Value each key had when this batch started (null prototype: any key name is safe)
 	instance._stateOrigins = Object.create(null);
-	_markDirty(instance);
+	if (dirtyComponents.push(instance) === 1) mutate(flushGlobalStateChanges);
 }
 
 /** Sets an attribute, or removes it when `value` is null. */
@@ -157,7 +136,6 @@ export function flushStateChanges(instance) {
 	// cannot leave the instance stuck with a batch that is never flushed again
 	instance._pendingStateChanges = null;
 	instance._stateOrigins = null;
-	instance._dirtyIdx = -1;
 
 	for (const key in pending) {
 		hasChanges = true;
@@ -224,11 +202,6 @@ export function releaseHeldStateChanges(instance) {
  * @param {object} instance - Component instance
  */
 export function cleanupComponentState(instance) {
-	const idx = instance._dirtyIdx;
-	if (idx >= 0) {
-		dirtyComponents[idx] = null;
-		instance._dirtyIdx = -1;
-	}
 	instance._pendingStateChanges = null;
 	instance._stateOrigins = null;
 	instance._heldStateChanges = null;

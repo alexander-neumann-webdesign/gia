@@ -70,10 +70,13 @@ function _bindElement(el, instance, excludedMethods, compAttr, actionAttr) {
 		let run = guarded ? (e) => instance[method](e) : instance[method];
 		if (wrap) run = wrap(run, wait);
 
-		const sig = instance.signal;
 		// With a filter, native once would be used up by the first event the filter rejects
-		const opts = { once: !!m.once && !filtered, passive: !!m.passive, capture: !!m.capture };
-		if (sig) opts.signal = sig;
+		const opts = {
+			once: !!m.once && !filtered,
+			passive: !!m.passive,
+			capture: !!m.capture,
+			signal: instance.signal,
+		};
 
 		let handler = run;
 		if (guarded) {
@@ -105,7 +108,7 @@ function _unbind(bound) {
 		const handler = bound[i + 2];
 		const opts = bound[i + 3];
 		// On destroy the component signal has already removed the listener
-		if (!opts?.signal?.aborted) bound[i].removeEventListener(bound[i + 1], handler, opts);
+		if (!opts.signal.aborted) bound[i].removeEventListener(bound[i + 1], handler, opts);
 		// Drop pending .debounce/.throttle invocations so they never fire afterwards
 		handler.cancel?.();
 	}
