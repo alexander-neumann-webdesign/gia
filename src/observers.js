@@ -236,8 +236,7 @@ function _intersectionRegistry(options) {
 		options.trackVisibility,
 	]);
 
-	let pool = intersectionPools.get(root);
-	if (!pool) intersectionPools.set(root, (pool = new Map()));
+	const pool = intersectionPools.get(root) || new Map();
 	let reg = pool.get(key);
 	if (!reg) {
 		let count = 0;
@@ -245,7 +244,10 @@ function _intersectionRegistry(options) {
 		reg = _registry(
 			(el) => {
 				count++;
+				// Pooled here and not below: a destroyed component never subscribes, so a registry
+				// created for it would stay in the pool forever
 				observer.observe(el);
+				intersectionPools.set(root, pool.set(key, reg));
 			},
 			(el) => {
 				observer.unobserve(el);
@@ -259,7 +261,6 @@ function _intersectionRegistry(options) {
 			true,
 		);
 		reg._late = _late(IntersectionObserver, options);
-		pool.set(key, reg);
 	}
 	return reg;
 }

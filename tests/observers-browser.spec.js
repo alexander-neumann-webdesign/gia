@@ -115,6 +115,19 @@ for (const tier of ['full', 'mini']) {
             expect(above).toEqual([true]);
         });
 
+        test('observeIntersection on a destroyed component does not keep its root alive', async ({ page }) => {
+            await page.evaluate(() => {
+                const root = document.createElement('div');
+                const component = make('#a');
+                gia.destroyInstance($('#a'));
+                component.observeIntersection($('#box'), () => log.push('called'), { root });
+                window.root = new WeakRef(root);
+            });
+            await page.evaluate(() => wait()); // a WeakRef keeps its target until the task has ended
+            await page.requestGC();
+            expect(await page.evaluate(() => [window.root.deref() === undefined, log])).toEqual([true, []]);
+        });
+
         test('observeIntersection: observers with a different scrollMargin are not shared', async ({ page }) => {
             const margins = await page.evaluate(() => {
                 const margins = [];
