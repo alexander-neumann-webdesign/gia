@@ -92,12 +92,18 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 	let result;
 	try {
 		result = ctor(element);
-	} catch (_err) {
-		_initInstance(element, componentName, ctor, initialisedComponents);
+	} catch (err) {
+		// Without a prototype (arrow function) it is no class but a loader that failed: report its error
+		if (proto) _initInstance(element, componentName, ctor, initialisedComponents);
+		else console.error(`Failed to create component "${componentName}".`, err);
 		return;
 	}
 
-	if ((typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) && typeof result?.then === "function") {
+	if (typeof result?.then === "function") {
+		if (typeof __GIA_MINI__ !== "undefined" && __GIA_MINI__) {
+			console.warn(`Gia: "${componentName}" is a lazy loader, which needs the full build.`);
+			return;
+		}
 		let mod;
 		const mountLoaded = deferMount(element, null, () => {
 			if (!element.isConnected || storeComponents.has(element)) return;
@@ -105,6 +111,8 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 			if (typeof Resolved === "function") {
 				components[componentName] = Resolved;
 				_initInstance(element, componentName, Resolved);
+			} else {
+				console.warn(`Gia: Lazy loader "${componentName}" returned no component.`);
 			}
 		});
 		result.then(
@@ -143,6 +151,12 @@ function _processElement(element, attrs, components, initialisedComponents) {
 }
 
 export default function loadComponents(components = {}, context = document.documentElement) {
+	// loadComponents(document.querySelector("#missing")) must not mount the whole page instead
+	if (components === null && arguments.length < 2) {
+		console.warn("Gia: loadComponents(null) ignored, container not found.");
+		return;
+	}
+
 	// If invoked in <head> while DOM is still loading, automatically defer to DOMContentLoaded
 	if (
 		typeof document !== "undefined" &&
@@ -165,7 +179,7 @@ export default function loadComponents(components = {}, context = document.docum
 		components = null;
 	}
 
-	_loadRoots(components, [context]);
+	loadComponentsIn(components, [context]);
 }
 
 /**
@@ -175,10 +189,6 @@ export default function loadComponents(components = {}, context = document.docum
  * @param {Element[]} roots - connected elements; nested or repeated roots are fine
  */
 export function loadComponentsIn(components, roots) {
-	_loadRoots(components, roots);
-}
-
-function _loadRoots(components, roots) {
 	if (!_hasKeys(components)) {
 		components = (typeof window !== "undefined" && window.gia?.components) || {};
 	}

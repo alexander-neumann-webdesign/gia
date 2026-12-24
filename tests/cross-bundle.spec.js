@@ -164,6 +164,34 @@ test.describe('shared event bus', () => {
         expect(calls).toEqual({ plain: 2, once: 1, wildcard: 1, removable: 0 });
     });
 
+    test('listeners with a signal registered on the mini bus can be removed after the upgrade', async ({ page }) => {
+        await page.setContent('<div id="a"></div><div id="b"></div>');
+        await page.addScriptTag({ path: dist('gia.mini.umd.js') });
+        await page.evaluate(() => {
+            window.__calls = [];
+            window.__first = window.gia.eventbus;
+            class Listener extends window.gia.BaseComponent {
+                mount() {
+                    this.heard = () => window.__calls.push(this.element.id);
+                    this.on('evt', this.heard);
+                }
+            }
+            window.__a = window.gia.createInstance(document.getElementById('a'), 'Listener', Listener);
+            window.gia.createInstance(document.getElementById('b'), 'Listener', Listener);
+        });
+        await page.addScriptTag({ path: dist('gia.full.umd.js') });
+        const result = await page.evaluate(() => {
+            const bus = window.gia.eventbus;
+            bus.emit('evt');
+            const removed = bus.off('evt', window.__a.heard); // by handler
+            bus.emit('evt');
+            window.gia.destroyInstance(document.getElementById('b')); // by the component's signal
+            bus.emit('evt');
+            return { upgraded: bus === window.__first, removed, calls: window.__calls, left: bus.off('evt') };
+        });
+        expect(result).toEqual({ upgraded: true, removed: 1, calls: ['a', 'b', 'b'], left: 0 });
+    });
+
     test('mini loaded after full reuses the full bus', async ({ page }) => {
         await loadPair(page, 'gia.full.umd.js', 'gia.mini.umd.js');
         const hits = await page.evaluate(() => {
@@ -332,3 +360,27 @@ test('cross-bundle deferred mounts are shared and cancellable by another bundle'
     expect(errors).toEqual([]);
     expect(result).toEqual({ mounts: 1, d1Mounted: false, d2Mounted: true });
 });
+
+for (const tier of ['full', 'mini', 'nano']) {
+    test(`gia.${tier}.umd.js: data-mount="visible" mounts near the viewport, and can be cancelled`, async ({ page }) => {
+        await page.setViewportSize({ width: 800, height: 600 });
+        await page.setContent(`
+            <div id="near" style="margin-top: 700px" data-component="Card" data-mount="visible">near</div>
+            <div id="far" style="margin-top: 2000px" data-component="Card" data-mount="visible">far</div>
+            <div id="gone" data-component="Card" data-mount="visible">gone</div>`);
+        await page.addScriptTag({ path: dist(`gia.${tier}.umd.js`) });
+        await page.evaluate(() => {
+            window.__mounted = [];
+            class Card extends window.gia.BaseComponent {
+                mount() { window.__mounted.push(this.element.id); }
+            }
+            window.gia.loadComponents({ Card });
+            window.gia.destroyInstance(document.getElementById('gone'));
+        });
+        await expect.poll(() => page.evaluate(() => window.__mounted)).toEqual(['near']);
+        await page.evaluate(() => document.getElementById('far').scrollIntoView());
+        await expect.poll(() => page.evaluate(() => window.__mounted)).toEqual(['near', 'far']);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50))));
+        expect(await page.evaluate(() => window.__mounted)).toEqual(['near', 'far']);
+    });
+}

@@ -55,13 +55,13 @@ class UploadField extends gia.Component {
 	}
 
 	handleFocus() {
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.classList.add('is-focused');
 		});
 	}
 
 	handleBlur() {
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.classList.remove('is-focused');
 		});
 	}
@@ -74,7 +74,7 @@ class UploadField extends gia.Component {
 		// Remove existing file list
 		const existingList = this.element.querySelector('.form-file-list');
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (label && originalText) {
 				label.hidden = false;
 				label.textContent = originalText;
@@ -89,7 +89,7 @@ class UploadField extends gia.Component {
 	handleDragOver(event) {
 		event.preventDefault();
 		const dropzone = event.currentTarget;
-		gia.mutate(() => {
+		this.mutate(() => {
 			dropzone.classList.add('is-dragover');
 		});
 	}
@@ -97,7 +97,7 @@ class UploadField extends gia.Component {
 	handleDragLeave(event) {
 		event.preventDefault();
 		const dropzone = event.currentTarget;
-		gia.mutate(() => {
+		this.mutate(() => {
 			dropzone.classList.remove('is-dragover');
 		});
 	}
@@ -105,7 +105,7 @@ class UploadField extends gia.Component {
 	handleDrop(event) {
 		event.preventDefault();
 		const dropzone = event.currentTarget;
-		gia.mutate(() => {
+		this.mutate(() => {
 			dropzone.classList.remove('is-dragover');
 		});
 
@@ -149,7 +149,7 @@ class UploadField extends gia.Component {
 		// Remove existing file list if any
 		const existingList = dropzone.querySelector('.form-file-list');
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (existingList) {
 				existingList.remove();
 			}

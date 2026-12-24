@@ -33,9 +33,9 @@ class Header extends gia.Component {
 			this.observeScroll(this.handleScroll);
 
 			// Initial check
-			gia.measure(() => {
+			this.measure(() => {
 				this.currentScrollY = window.scrollY || window.pageYOffset;
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.update();
 				});
 			});
@@ -65,7 +65,7 @@ class Header extends gia.Component {
 
 	handleBodyResize() {
 		// Cache expensive layout reads to keep them out of the 60fps scroll loop
-		gia.measure(() => {
+		this.measure(() => {
 			this._windowHeight = window.innerHeight;
 			this._documentHeight = document.documentElement.scrollHeight;
 		});
@@ -90,7 +90,7 @@ class Header extends gia.Component {
 		this.currentScrollY = 0;
 		if (this.options.scrubTransition) {
 			if (this._lastHeaderProgress !== 0) {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.element.style.setProperty("--header-progress", "0");
 				});
 				this._lastHeaderProgress = 0;

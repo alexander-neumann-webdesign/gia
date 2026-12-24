@@ -51,7 +51,7 @@ class OffCanvasMenu extends gia.Component {
 
 		let shouldBeOpen = this.element.classList.contains("is-open");
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let i = 0; i < this.triggers.length; i++) {
 				const trigger = this.triggers[i];
 				if (this.menuId) {
@@ -79,11 +79,8 @@ class OffCanvasMenu extends gia.Component {
 			window.swup.hooks.off("content:replace", this.handleSwupContentReplace);
 		}
 
-		if (this.state.isOpen) {
-			gia.mutate(() => {
-				document.documentElement.classList.remove("off-canvas-menu-open");
-			});
-		}
+		// Destroyed while open, e.g. because the page content was swapped
+		this._hideAndUnlockPage();
 	}
 
 	handleTriggerClick(e) {
@@ -151,15 +148,7 @@ class OffCanvasMenu extends gia.Component {
 
 	stateChange(stateChanges) {
 		if ("isOpen" in stateChanges) {
-			const { isOpen } = stateChanges;
-
-			gia.mutate(() => {
-				for (let i = 0; i < this.triggers.length; i++) {
-					this.triggers[i].setAttribute("aria-expanded", isOpen ? "true" : "false");
-				}
-			});
-
-			if (isOpen) {
+			if (stateChanges.isOpen) {
 				this._openMenu();
 			} else {
 				this._closeMenu();
@@ -173,10 +162,18 @@ class OffCanvasMenu extends gia.Component {
 		return mainContent && !mainContent.contains(this.element) ? mainContent : null;
 	}
 
-	_openMenu() {
-		const mainContent = this._getMainContent();
+	_setExpanded(isExpanded) {
+		for (let i = 0; i < this.triggers.length; i++) {
+			this.triggers[i].setAttribute("aria-expanded", isExpanded ? "true" : "false");
+		}
+	}
 
-		gia.mutate(() => {
+	_openMenu() {
+		const mainContent = (this.mainContent = this._getMainContent());
+		this.isPageLocked = true;
+
+		this.mutate(() => {
+			this._setExpanded(true);
 			this.element.classList.add("is-open");
 			this.element.setAttribute("aria-hidden", "false");
 			this.element.inert = false;
@@ -206,19 +203,25 @@ class OffCanvasMenu extends gia.Component {
 		}
 	}
 
-	_closeMenu() {
-		const isActiveInside = this.element.contains(document.activeElement);
-		const activeEl = document.activeElement;
-		const mainContent = this._getMainContent();
+	/** Hides the menu and gives the page back. Does nothing if the menu isn't open. */
+	_hideAndUnlockPage() {
+		if (!this.isPageLocked) return;
+		this.isPageLocked = false;
 
+		const { element, mainContent } = this;
+		const activeEl = document.activeElement;
+		const isActiveInside = element.contains(activeEl);
+
+		// Not this.mutate(): that is skipped once the menu is destroyed, but the page must be unlocked anyway
 		gia.mutate(() => {
 			if (isActiveInside) {
 				activeEl.blur();
 			}
 
-			this.element.classList.remove("is-open");
-			this.element.setAttribute("aria-hidden", "true");
-			this.element.inert = true;
+			this._setExpanded(false);
+			element.classList.remove("is-open");
+			element.setAttribute("aria-hidden", "true");
+			element.inert = true;
 
 			document.documentElement.classList.remove("off-canvas-menu-open");
 
@@ -227,12 +230,16 @@ class OffCanvasMenu extends gia.Component {
 			}
 		});
 
-		this.openListeners.forEach((remove) => remove());
-		this.openListeners = [];
-
 		if (this.options.preventScroll && window.lenis) {
 			window.lenis.start();
 		}
+	}
+
+	_closeMenu() {
+		this._hideAndUnlockPage();
+
+		this.openListeners.forEach((remove) => remove());
+		this.openListeners = [];
 
 		if (this.options.trapBackButton) {
 			if (history.state && history.state.giaOffCanvasMenuOpen) {

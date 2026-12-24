@@ -89,6 +89,56 @@ class BottomSheet extends gia.Component {
 		}
 	}
 
+	unmount() {
+		// Destroyed while open, e.g. because the page content was swapped. `data-is-open` is removed by Gia.
+		this._unlockPage();
+	}
+
+	/** Gives the page around the sheet back. Does nothing if the sheet isn't open. */
+	_unlockPage() {
+		if (!this.isPageLocked) return;
+		this.isPageLocked = false;
+
+		if (this.wrapper) {
+			this.wrapper.removeAttribute("inert");
+		}
+
+		if (this.options.preventScroll) {
+			document.body.style.overflow = "";
+		}
+
+		const { drawer, overlay } = this.ref;
+		// Not this.mutate(): that is skipped once the sheet is destroyed, but the page must be unlocked anyway
+		gia.mutate(() => {
+			this._setExpanded(false);
+
+			if (this.options.preventScroll && window.lenis) window.lenis.start();
+
+			if (this.options.scaleBackground && this.wrapper) {
+				this.wrapper.removeAttribute("data-bottom-sheet-scaled");
+				this.wrapper.style.transform = "";
+				this.wrapper.style.borderRadius = "";
+				this.wrapper.style.transition = "";
+			}
+
+			// Left over from dragging
+			if (drawer) {
+				drawer.style.transform = "";
+				drawer.style.transition = "";
+			}
+			if (overlay) {
+				overlay.style.opacity = "";
+				overlay.style.transition = "";
+			}
+		});
+	}
+
+	_setExpanded(isExpanded) {
+		for (let i = 0; i < this.triggers.length; i++) {
+			this.triggers[i].setAttribute("aria-expanded", isExpanded ? "true" : "false");
+		}
+	}
+
 	handleTriggerClick(e) {
 		e.preventDefault();
 		this.setState({ isOpen: true });
@@ -124,7 +174,7 @@ class BottomSheet extends gia.Component {
 		this.dragState.drawerHeight = entry.borderBoxSize ? entry.borderBoxSize[0].blockSize : entry.contentRect.height;
 
 		// Extract CSS variables during resize/mount so physics adapt to media queries off the hot path
-		gia.measure(() => {
+		this.measure(() => {
 			if (this.options.scaleBackground && this.wrapper) {
 				const style = window.getComputedStyle(this.wrapper);
 				const scale = parseFloat(style.getPropertyValue("--bs-scale"));
@@ -169,7 +219,7 @@ class BottomSheet extends gia.Component {
 		}
 
 		// Queue DOM read in next animation frame to prevent forced layout
-		gia.measure(() => {
+		this.measure(() => {
 			const currentY = this._getComputedTranslateY(this.ref.drawer);
 
 			this.dragState.isDragging = true;
@@ -183,7 +233,7 @@ class BottomSheet extends gia.Component {
 			this.setState({ isDragging: true });
 
 			// Freeze the drawer exactly where it is mid-animation
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.ref.drawer) {
 					this.ref.drawer.style.transform = `translateY(${currentY}px)`;
 				}
@@ -232,8 +282,8 @@ class BottomSheet extends gia.Component {
 		this.dragState.lastTime = now;
 		this.dragState.currentY = deltaY;
 
-		// We use gia.mutate to schedule DOM writes safely in the next animation frame
-		gia.mutate(() => {
+		// We use this.mutate to schedule DOM writes safely in the next animation frame
+		this.mutate(() => {
 			if (this.ref.drawer) {
 				// We apply transform directly instead of CSS variables for maximum performance
 				this.ref.drawer.style.transform = `translateY(${Math.max(deltaY, -this.dragState.drawerHeight * 0.2)}px)`;
@@ -278,7 +328,7 @@ class BottomSheet extends gia.Component {
 			this.setState({ isOpen: false });
 		} else {
 			// Snap back to open state
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.ref.drawer) this.ref.drawer.style.transform = "";
 				if (this.ref.overlay) {
 					this.ref.overlay.style.opacity = "";
@@ -298,6 +348,7 @@ class BottomSheet extends gia.Component {
 
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
+				this.isPageLocked = true;
 
 				if (this.wrapper) {
 					this.wrapper.setAttribute("inert", ""); // Traps focus and screen readers in drawer
@@ -308,64 +359,25 @@ class BottomSheet extends gia.Component {
 					document.body.style.overflow = "hidden";
 				}
 
-				gia.mutate(() => {
+				this.mutate(() => {
 					if (this.ref.drawer) this.ref.drawer.focus();
-				});
-			} else {
-				if (this.wrapper) {
-					this.wrapper.removeAttribute("inert");
-				}
+					this._setExpanded(true);
 
-				if (this.options.preventScroll) {
-					document.body.style.overflow = "";
-				}
+					if (this.options.preventScroll && window.lenis) window.lenis.stop();
 
-				if (this.activeElementBeforeOpen) {
-					this.activeElementBeforeOpen.focus();
-					this.activeElementBeforeOpen = null;
-				}
-			}
-
-			gia.mutate(() => {
-				for (let i = 0; i < this.triggers.length; i++) {
-					this.triggers[i].setAttribute("aria-expanded", isOpen ? "true" : "false");
-				}
-
-				if (isOpen) {
-					if (this.options.preventScroll) {
-						document.body.style.overflow = "hidden";
-						if (window.lenis) window.lenis.stop();
-					}
-
-					if (this.options.scaleBackground) {
-						const wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
-						if (wrapper) {
-							wrapper.style.transformOrigin = `center ${window.scrollY}px`;
-							wrapper.setAttribute("data-bottom-sheet-scaled", "true");
-						}
+					if (this.options.scaleBackground && this.wrapper) {
+						this.wrapper.style.transformOrigin = `center ${window.scrollY}px`;
+						this.wrapper.setAttribute("data-bottom-sheet-scaled", "true");
 					}
 
 					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash !== `#${this.bottomSheetId}`) {
 						history.pushState({ giaBottomSheetOpen: this.bottomSheetId }, "", `#${this.bottomSheetId}`);
 					}
-				} else {
-					if (this.options.preventScroll) {
-						document.body.style.overflow = "";
-						if (window.lenis) window.lenis.start();
-					}
+				});
+			} else {
+				this._unlockPage();
 
-					if (this.options.scaleBackground) {
-						const wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
-						if (wrapper) {
-							wrapper.removeAttribute("data-bottom-sheet-scaled");
-							wrapper.style.transform = "";
-							wrapper.style.borderRadius = "";
-						}
-					}
-
-					if (this.ref.drawer) this.ref.drawer.style.transform = "";
-					if (this.ref.overlay) this.ref.overlay.style.opacity = "";
-
+				this.mutate(() => {
 					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash === `#${this.bottomSheetId}`) {
 						if (history.state && history.state.giaBottomSheetOpen === this.bottomSheetId) {
 							history.back();
@@ -374,12 +386,17 @@ class BottomSheet extends gia.Component {
 							history.replaceState(null, "", urlWithoutHash || "#");
 						}
 					}
+				});
+
+				if (this.activeElementBeforeOpen) {
+					this.activeElementBeforeOpen.focus();
+					this.activeElementBeforeOpen = null;
 				}
-			});
+			}
 		}
 
 		if ("isDragging" in changes) {
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (changes.isDragging) {
 					if (this.ref.drawer) this.ref.drawer.style.transition = "none";
 					if (this.ref.overlay) this.ref.overlay.style.transition = "none";

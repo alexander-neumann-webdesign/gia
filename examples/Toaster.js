@@ -156,7 +156,7 @@ class Toaster extends gia.Component {
 		// Prepend to array (newest first/at index 0)
 		this.toasts.unshift(toast);
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.appendChild(toastEl);
 			this.updateToasts();
 		});
@@ -176,7 +176,7 @@ class Toaster extends gia.Component {
 			this.isDismissing = false;
 		}, 50);
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			toast.element.setAttribute("data-removed", direction);
 			toast.element.style.pointerEvents = "none";
 			toast.element.style.opacity = "0";
@@ -197,7 +197,7 @@ class Toaster extends gia.Component {
 
 	updateToasts() {
 		// Use Gia's DOM scheduler to prevent layout thrashing
-		gia.measure(() => {
+		this.measure(() => {
 			const heights = [];
 
 			// 1. Measure phase (Read from DOM)
@@ -206,7 +206,7 @@ class Toaster extends gia.Component {
 			}
 
 			// 2. Mutate phase (Write to DOM)
-			gia.mutate(() => {
+			this.mutate(() => {
 				let currentOffset = 0;
 
 				for (let i = 0; i < this.toasts.length; i++) {
@@ -316,7 +316,7 @@ class Toaster extends gia.Component {
 				this.listen(window, "pointerup", this.handlePointerUp),
 			];
 
-			gia.mutate(() => {
+			this.mutate(() => {
 				toastEl.style.transition = "none"; // Disable transition for 1:1 drag
 			});
 		}
@@ -337,7 +337,7 @@ class Toaster extends gia.Component {
 			}
 		}
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (this.swipeDirection === "x") {
 				this.activeSwipeToast.element.style.setProperty("--swipe-amount-x", `${deltaX}px`);
 			} else if (this.swipeDirection === "y") {
@@ -379,7 +379,7 @@ class Toaster extends gia.Component {
 			this.dismissToast(toast.id, this.swipeDirection);
 		} else {
 			// Snap back into place
-			gia.mutate(() => {
+			this.mutate(() => {
 				el.style.transition = ""; // Restore CSS transition
 				el.style.setProperty("--swipe-amount-x", "0px");
 				el.style.setProperty("--swipe-amount-y", "0px");

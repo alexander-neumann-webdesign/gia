@@ -103,7 +103,7 @@ class ImageHolder extends gia.Component {
 		const speed = Math.abs(this.options.parallaxSpeed);
 		const extraSpacePercent = speed * 100;
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (!this.ref.img) return;
 			if (this.options.parallaxDirection === "vertical") {
 				this.ref.img.style.height = `calc(100% + ${extraSpacePercent}%)`;
@@ -342,7 +342,7 @@ class ImageHolder extends gia.Component {
 
 			// Perform DOM writes LAST
 			if (sizeUpdates.length > 0) {
-				gia.mutate(() => {
+				this.mutate(() => {
 					if (this.ref.img) {
 						// In this loop it's always the same image ref, but keeping the logic general
 						this.ref.img.setAttribute("sizes", sizeUpdates[0]);

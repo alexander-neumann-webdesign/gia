@@ -253,12 +253,13 @@ class CustomCursor extends gia.Component {
             this._currentPullY = 0;
             this._lastMagneticTransform = '';
 
+            // The magnetic elements are not part of the cursor: reset them even if it is destroyed by then
             gia.mutate(() => {
                 if (previousTarget) {
                     previousTarget.style.transform = '';
                     previousTarget.classList.remove('is-magnetic-active');
                 }
-                closestMagneticEl.classList.add('is-magnetic-active');
+                if (this.isMounted) closestMagneticEl.classList.add('is-magnetic-active');
             });
         } else if (!closestMagneticEl && this.magneticTarget) {
             const previousTarget = this.magneticTarget;
@@ -286,7 +287,7 @@ class CustomCursor extends gia.Component {
             this.currentIcon = targetIcon;
             this._snappedTarget = closestMagneticEl;
 
-            gia.mutate(() => {
+            this.mutate(() => {
                 // Inline cleanup
                 if (prevState === 'media' && targetState !== 'media' && this.ref.mediaBox) {
                     this.ref.mediaBox.replaceChildren();
@@ -472,7 +473,7 @@ class CustomCursor extends gia.Component {
     }
 
     _updateBounds() {
-        gia.measure(() => {
+        this.measure(() => {
             this._preloadImages();
 
             // Rebuild the cache of all magnetic elements

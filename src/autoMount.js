@@ -1,6 +1,7 @@
 import config, { getAttrs } from "./config.js";
 import { loadComponentsIn } from "./loadComponents.js";
 import destroyInstance from "./destroyInstance.js";
+import removeComponents from "./removeComponents.js";
 import { components } from "./store.js";
 
 /**
@@ -22,7 +23,7 @@ const _actionOwners = new Set();
 // Queues the component `parent` belongs to when `node` (added to or removed from it) has actions
 function _queueActions(node, parent, attrs) {
     const sel = attrs[8];
-    if (node.matches(sel) || (node.firstElementChild !== null && node.querySelector(sel) !== null)) {
+    if (node.matches(sel) || node.querySelector(sel)) {
         const owner = components.get(parent?.closest(attrs[2]));
         if (owner) _actionOwners.add(owner);
     }
@@ -44,7 +45,7 @@ function _processAttributeChange(oldValue, el) {
 
 function handleMutations(mutations) {
     const attrs = getAttrs();
-    const [, attrName, selector] = attrs;
+    const selector = attrs[2];
     const bindsActions = config.get("autoBindActions");
 
     // ⚡ BOLT OPTIMIZATION: Use standard for loops to avoid Array/NodeList iteration overhead
@@ -68,19 +69,7 @@ function handleMutations(mutations) {
             // list re-sorted with appendChild), not removed: keep its components and their state.
             // Its addedNodes record finds them already mounted and leaves them alone.
             if (!node.isConnected) {
-                // ⚡ BOLT OPTIMIZATION: Destroy nested child components first in reverse DOM order
-                // (bottom-up teardown). Leaf elements and single-leaf-child wrappers skip querySelectorAll.
-                const child = node.firstElementChild;
-                if (child !== null) {
-                    if (child.nextElementSibling === null && child.firstElementChild === null) {
-                        destroyInstance(child);
-                    } else {
-                        const nestedComponents = node.querySelectorAll(selector);
-                        for (let j = nestedComponents.length - 1; j >= 0; j--) {
-                            destroyInstance(nestedComponents[j]);
-                        }
-                    }
-                }
+                removeComponents(node);
                 // Unconditional: the attribute may have been removed in the same batch
                 destroyInstance(node);
             }
@@ -93,10 +82,7 @@ function handleMutations(mutations) {
             const node = added[j];
             if (node.nodeType !== 1) continue;
             if (bindsActions) _queueActions(node, mutation.target, attrs);
-            // ⚡ BOLT OPTIMIZATION: Filter synchronously; leaf elements skip querySelector completely
-            if (node.hasAttribute(attrName) || (node.firstElementChild !== null && node.querySelector(selector) !== null)) {
-                _roots.add(node);
-            }
+            if (node.matches(selector) || node.querySelector(selector)) _roots.add(node);
         }
     }
 
@@ -123,9 +109,7 @@ export function initObserver() {
 
     if (config.get("autoMountComponents") && !shared.observer) {
         const root = document.documentElement || document.body;
-        const MO =
-            (typeof window !== "undefined" && window.MutationObserver) ||
-            (typeof MutationObserver !== "undefined" && MutationObserver);
+        const MO = globalThis.MutationObserver;
         if (!root || !MO) return;
         shared.observer = new MO(handleMutations);
         shared.observer.observe(root, {

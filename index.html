@@ -4,28 +4,14 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Document</title>
+	<title>Gia</title>
+	<!-- The homepage is the demo overview -->
+	<meta http-equiv="refresh" content="0; url=demo/index.html">
+	<link rel="canonical" href="https://alexander-neumann-webdesign.github.io/gia/demo/index.html">
 </head>
 
 <body>
-	<div data-component="HelloWorld"></div>
-	<script src="dist/gia.umd.js"></script>
-	<script>
-		class HelloWorld extends gia.Component {
-			mount() {
-				console.log("Hello world!");
-				this.element.innerHTML = "Hello world!";
-			}
-		}
-	</script>
-	<script>
-		gia.config.set('log', true);
-		gia.config.set('attrPrefix', 'data');
-
-		gia.loadComponents({
-			"HelloWorld": HelloWorld
-		});
-	</script>
+	<p><a href="demo/index.html">Gia demo overview</a></p>
 </body>
 
 </html>

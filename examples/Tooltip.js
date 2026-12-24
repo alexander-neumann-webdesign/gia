@@ -167,7 +167,7 @@ class Tooltip extends gia.Component {
 		if (!this.isOpen) return;
 		this.isOpen = false;
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			if (typeof this.popoverElement.hidePopover === "function") {
 				this.popoverElement.hidePopover();
 			} else {
@@ -206,7 +206,7 @@ class Tooltip extends gia.Component {
 			placement: this.position,
 			middleware: [this.offset(8), this.flip(), this.shift({ padding: 8 }), this.arrow({ element: this.arrowElement })],
 		}).then(({ x, y, placement, middlewareData }) => {
-			gia.mutate(() => {
+			this.mutate(() => {
 				Object.assign(this.popoverElement.style, {
 					left: ((x + 0.5) | 0) + "px",
 					top: ((y + 0.5) | 0) + "px",

@@ -138,11 +138,11 @@ class Tabs extends gia.Component {
 		const activeTab = this.ref.tab[activeIndex];
 
 		if (activeTab && this.ref.tabList) {
-			gia.measure(() => {
+			this.measure(() => {
 				const left = activeTab.offsetLeft;
 				const width = activeTab.offsetWidth;
 
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.ref.tabList.style.setProperty('--indicator-left', `${left}px`);
 					this.ref.tabList.style.setProperty('--indicator-width', `${width}px`);
 				});
@@ -186,10 +186,10 @@ class Tabs extends gia.Component {
 		const currentAnimId = ++this._animationId || 1;
 		this._animationId = currentAnimId;
 
-		gia.measure(() => {
+		this.measure(() => {
 			const startHeight = panelsContainer.offsetHeight;
 
-			gia.mutate(() => {
+			this.mutate(() => {
 				const containerAnims = panelsContainer.getAnimations();
 				for (let i = 0; i < containerAnims.length; i++) containerAnims[i].cancel();
 				panelsContainer.style.height = '';

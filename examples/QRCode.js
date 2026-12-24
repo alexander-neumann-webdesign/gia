@@ -41,7 +41,7 @@ class QRCode extends gia.Component {
 					qr.addData(this.state.contents);
 					qr.make();
 					const svgDoc = new DOMParser().parseFromString(qr.createSvgTag(), "image/svg+xml");
-					gia.mutate(() => {
+					this.mutate(() => {
 						this.element.replaceChildren();
 						this.element.appendChild(svgDoc.documentElement);
 					});
@@ -56,7 +56,7 @@ class QRCode extends gia.Component {
 			const errorSpan = document.createElement("span");
 			errorSpan.className = "error";
 			errorSpan.textContent = "Failed to generate QR Code";
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.element.replaceChildren();
 				this.element.appendChild(errorSpan);
 			});

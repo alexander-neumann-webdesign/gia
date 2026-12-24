@@ -192,7 +192,7 @@ test.describe('Regression tests', () => {
             class Derived extends Base {}
 
             const el = mk('<div><button data-action="click->handle"></button></div>');
-            const instance = new Derived(el);
+            const instance = createInstance(el, 'Derived', Derived);
             el.querySelector('button').click();
             expect(seen).toBe(instance);
             instance._destroy();
@@ -239,7 +239,7 @@ test.describe('Regression tests', () => {
             }
 
             const el = mk('<div><button data-action="click.debounce.20->go"></button></div>');
-            new D(el);
+            createInstance(el, 'D', D);
             el.querySelector('button').click();
             destroyInstance(el);
 
@@ -257,7 +257,7 @@ test.describe('Regression tests', () => {
             }
 
             const el = mk('<div><button data-action="click.throttle.20->go"></button></div>');
-            new T(el);
+            createInstance(el, 'T', T);
             const btn = el.querySelector('button');
             btn.click(); // leading call runs immediately
             btn.click(); // schedules the trailing call
@@ -278,7 +278,7 @@ test.describe('Regression tests', () => {
             }
 
             const el = mk('<div><button data-action="click.debounce.10->go"></button></div>');
-            new D(el);
+            createInstance(el, 'D', D);
             el.querySelector('button').click();
             await tick(40);
             expect(fired).toBe(1);
@@ -375,82 +375,108 @@ test.describe('Regression tests', () => {
         });
     });
 
-    test.describe('this.listen() bookkeeping', () => {
-        test('listeners covered by the component signal are not tracked manually', () => {
-            class L extends BaseComponent {}
-            const instance = new L(mk('<div></div>'));
-            for (let i = 0; i < 100; i++) {
-                const off = instance.listen('click', () => {});
-                off();
-            }
-            expect(instance._activeListeners).toBe(null);
-            instance._destroy();
-        });
+    test.describe('this.listen() with a signal of the caller', () => {
+        class L extends BaseComponent {}
 
-        test('a caller-supplied signal is tracked, removed on destroy, and untracked by the remover', () => {
-            class L extends BaseComponent {}
+        // Counts the abort listeners currently registered on the component's own signal
+        const countAbortListeners = (instance) => {
+            const active = new Set();
+            const { signal } = instance;
+            const { addEventListener: add, removeEventListener: remove } = signal;
+            signal.addEventListener = (type, fn, options) => {
+                active.add(fn);
+                options?.signal?.addEventListener('abort', () => active.delete(fn));
+                return add.call(signal, type, fn, options);
+            };
+            signal.removeEventListener = (type, fn) => {
+                active.delete(fn);
+                return remove.call(signal, type, fn);
+            };
+            return () => active.size;
+        };
+
+        test('the remover, the signal and destroy each remove the listener', () => {
             const el = mk('<div></div>');
             const instance = new L(el);
-            const external = new window.AbortController();
-            let a = 0;
-            let b = 0;
+            const first = new window.AbortController();
+            const second = new window.AbortController();
+            const calls = [];
 
-            const offA = instance.listen(el, 'click', () => a++, { signal: external.signal });
-            instance.listen(el, 'click', () => b++, { signal: external.signal });
-            expect(instance._activeListeners.length).toBe(8);
-
-            offA();
-            expect(instance._activeListeners.length).toBe(4);
-
+            const offA = instance.listen(el, 'click', () => calls.push('a'), { signal: first.signal });
+            instance.listen(el, 'click', () => calls.push('b'), { signal: first.signal });
+            instance.listen(el, 'click', () => calls.push('c'), { signal: second.signal, capture: true });
             el.click();
-            expect([a, b]).toEqual([0, 1]);
+            expect(calls.sort()).toEqual(['a', 'b', 'c']);
 
+            calls.length = 0;
+            offA();
+            el.click();
+            expect(calls.sort()).toEqual(['b', 'c']);
+
+            calls.length = 0;
+            first.abort();
+            el.click();
+            expect(calls).toEqual(['c']);
+
+            calls.length = 0;
             instance._destroy();
             el.click();
-            expect([a, b]).toEqual([0, 1]);
+            expect(calls).toEqual([]);
         });
 
-        test('without AbortController, listeners are tracked and removed on destroy', () => {
-            delete global.AbortController;
-            const origAC = window.AbortController;
-            window.AbortController = undefined;
-            try {
-                class L extends BaseComponent {}
-                const el = mk('<div></div>');
-                const instance = new L(el);
-                let a = 0;
-                let b = 0;
-
-                const offA = instance.listen('click', () => a++);
-                instance.listen('click', () => b++, true);
-                expect(instance._activeListeners.length).toBe(8);
-
-                offA();
-                expect(instance._activeListeners.length).toBe(4);
-
-                instance._destroy();
-                el.click();
-                expect([a, b]).toEqual([0, 0]);
-            } finally {
-                window.AbortController = origAC;
-            }
-        });
-
-        test('delegate() with once cleans up its bookkeeping after firing', () => {
-            class D extends BaseComponent {}
+        test('a listener that is gone leaves nothing behind on the component', () => {
             const el = mk('<div><a class="x"></a></div>');
-            const instance = new D(el);
-            const external = new window.AbortController();
+            const instance = new L(el);
+            const count = countAbortListeners(instance);
+            for (let i = 0; i < 20; i++) {
+                const own = new window.AbortController();
+                instance.listen('click', () => {})();
+                instance.listen('click', () => {}, { signal: own.signal })();
+                instance.listen('click', () => {}, { signal: own.signal });
+                own.abort();
+            }
+            expect(count()).toBe(0);
+
+            const own = new window.AbortController();
             let calls = 0;
-
-            instance.delegate('.x', 'click', () => calls++, { once: true, signal: external.signal });
-            expect(instance._activeListeners.length).toBe(4);
-
+            instance.delegate('.x', 'click', () => calls++, { once: true, signal: own.signal });
             el.querySelector('.x').click();
             el.querySelector('.x').click();
             expect(calls).toBe(1);
-            expect(instance._activeListeners.length).toBe(0);
+            expect(count()).toBe(0);
             instance._destroy();
+        });
+
+        test('a signal that is already aborted never adds the listener', () => {
+            const el = mk('<div></div>');
+            const instance = new L(el);
+            const own = new window.AbortController();
+            own.abort();
+            let calls = 0;
+            expect(() => instance.listen('click', () => calls++, { signal: own.signal })()).not.toThrow();
+            instance.listen('click', () => calls++, { signal: own.signal });
+            el.click();
+            expect(calls).toBe(0);
+            instance._destroy();
+        });
+    });
+
+    test.describe('destroyInstance', () => {
+        test('unmount() may replace the component on its element', () => {
+            const el = mk('<div></div>');
+            class After extends BaseComponent {}
+            class Before extends BaseComponent {
+                unmount() {
+                    destroyInstance(el);
+                    createInstance(el, 'After', After);
+                }
+            }
+            createInstance(el, 'Before', Before);
+            destroyInstance(el);
+            expect(components.get(el)).toBeInstanceOf(After);
+            expect(components.get(el).element).toBe(el);
+            destroyInstance(el);
+            expect(components.has(el)).toBe(false);
         });
     });
 
@@ -1183,7 +1209,7 @@ test.describe('Regression tests', () => {
                 click->onClick
                 \tfocus->onFocus
             "></button></div>`);
-            const inst = new MultiLine(el);
+            const inst = createInstance(el, 'MultiLine', MultiLine);
             const btn = el.querySelector('button');
             btn.dispatchEvent(new window.Event('click'));
             btn.dispatchEvent(new window.Event('focus'));
@@ -1191,27 +1217,20 @@ test.describe('Regression tests', () => {
             inst._destroy();
         });
 
-        test('capture data-action cleans up on destroy even without AbortController', () => {
+        test('capture data-action cleans up on destroy', () => {
             config.set('autoBindActions', true);
-            const origAC = window.AbortController;
-            delete global.AbortController;
-            window.AbortController = undefined;
-            try {
-                let clicks = 0;
-                class Cap extends BaseComponent {
-                    onCap() { clicks++; }
-                }
-                const el = mk('<div data-action="click.capture->onCap"><button></button></div>');
-                const inst = new Cap(el);
-                el.querySelector('button').click();
-                expect(clicks).toBe(1);
-
-                inst._destroy();
-                el.querySelector('button').click();
-                expect(clicks).toBe(1);
-            } finally {
-                window.AbortController = origAC;
+            let clicks = 0;
+            class Cap extends BaseComponent {
+                onCap() { clicks++; }
             }
+            const el = mk('<div data-action="click.capture->onCap"><button></button></div>');
+            const inst = createInstance(el, 'Cap', Cap);
+            el.querySelector('button').click();
+            expect(clicks).toBe(1);
+
+            inst._destroy();
+            el.querySelector('button').click();
+            expect(clicks).toBe(1);
         });
 
         test('data-options JSON cannot pollute this.options prototype via __proto__', () => {

@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.2KB to ~10.4KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.0KB to ~10.2KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.2kb_to_10.4kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.0kb_to_10.2kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -61,15 +61,15 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.4 KB (27.9 KB) | ~10.2 KB (27.5 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders, and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.3 KB (22.1 KB) | ~8.2 KB (21.8 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.3 KB (16.7 KB) | ~6.2 KB (16.3 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.2 KB (27.2 KB) | ~10.0 KB (26.8 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.2 KB (21.8 KB) | ~8.0 KB (21.3 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.2 KB (16.4 KB) | ~6.0 KB (16.0 KB) |
 
 ```javascript
 // Full build with modern ESM
 import { Component, loadComponents, register, eventbus } from "gia";
 
-// Or target the tiny Nano build (~6.2 KB gzipped)
+// Or target the tiny Nano build (~6.0 KB gzipped)
 import { BaseComponent, loadComponents, register } from "gia/nano";
 ```
 
@@ -192,7 +192,7 @@ Gia components follow a strict lifecycle designed to optimize rendering performa
 3. **`mount()`**: Executes after constructor and dependencies are resolved. Bind custom events, construct third-party libraries, and bootstrap interactions here. **Bonus**: `mount()` can optionally return a cleanup function (e.g. `return () => clearInterval(timer)`), which executes automatically upon unmount.
 4. **`stateChange(changes)`**: Invoked inside `requestAnimationFrame` when state values change. Never called before `mount()`: changes made earlier (e.g. `setState()` in the constructor while `require()` is pending) update the `data-*` attributes right away and reach `stateChange()` in the first frame after `mount()`.
 5. **`unmount()`**: Runs when the component is destroyed (e.g. element removed from DOM). Clean up custom event listeners, timelines, or third-party instances here. Only runs if `mount()` ran, so it is skipped for a component destroyed while its `require()` was still pending.
-6. **`_destroy()`**: Internal lifecycle step. Aborts `this.signal`, calls mount cleanup, runs `unmount()`, unsubscribes all unified observers, and disconnects elements from memory.
+6. **`_destroy()`**: Internal lifecycle step. Aborts `this.signal`, calls mount cleanup, runs `unmount()`, restores the attributes that mirrored state, unsubscribes all unified observers, and disconnects elements from memory.
 
 ---
 
@@ -257,6 +257,8 @@ Gia automatically serializes primitive state properties (`boolean`, `string`, an
 - `isOpen: true` ➔ `data-is-open="true"`
 - `status: "loading"` ➔ `data-status="loading"`
 - `status: null` (or `undefined`, or an object) after a primitive ➔ `data-status` is removed
+
+When the component is destroyed (after `unmount()`), these attributes get back the value they had in the markup, or are removed if they weren't there. A component mounted on the same element again therefore starts from its original options, not from old state.
 
 State keys that would map to attributes Gia reads itself (`component`, `ref`, `options`, `action`, `mount`) are never mirrored, so state can't turn the element into another component or rebind its actions. They remain normal state and are still passed to `stateChange()`.
 
@@ -348,13 +350,13 @@ if (this.isMounted) {
 
 ### Centralized Observers
 
-Instantiating multiple `IntersectionObserver` or `ResizeObserver` instances can lead to severe browser performance bottlenecks. Gia shares centralized, global observer instances and window listeners across all components. It also handles automatic unsubscription during the `unmount` phase, ensuring zero memory leaks.
+Instantiating multiple `IntersectionObserver` or `ResizeObserver` instances can lead to severe browser performance bottlenecks. Gia shares centralized, global observer instances and window listeners across all components. It also handles automatic unsubscription during the `unmount` phase, ensuring zero memory leaks. As with an observer of its own, every `observeIntersection` and `observeResize` callback is first called with the element's current state, even if another component already observes that element.
 
 Gia provides four primary observer APIs built directly into `BaseComponent`:
 
 #### 1. Intersection (`observeIntersection`)
 
-Instead of each component creating its own `IntersectionObserver`, Gia groups elements by their observer options (like `threshold` and `rootMargin`) and monitors them using a shared, global observer.
+Instead of each component creating its own `IntersectionObserver`, Gia groups elements by their observer options (like `threshold`, `rootMargin` and `scrollMargin`) and monitors them using a shared, global observer.
 
 - **Usage**: `this.observeIntersection(element, callback, options)`
 - **Auto-Unobserve (`once: true`)**: Pass `{ once: true }` to automatically stop observing as soon as the element intersects once (perfect for reveal animations, fade-ins, and one-off asset hydration):
@@ -426,32 +428,37 @@ class TrackingComponent extends Component {
 
 To completely eliminate layout thrashing (forced synchronous layouts), Gia includes a built-in DOM scheduler inspired by [FastDOM](https://github.com/wilsonpage/fastdom). It batches all DOM reads and writes across your entire application into a single `requestAnimationFrame` loop.
 
+Inside a component, use `this.measure()` and `this.mutate()`:
+
 ```javascript
 class Tooltip extends Component {
 	align() {
 		// 1. Measure phase: Read from the DOM
-		this.task = gia.measure(() => {
+		this.measure(() => {
 			const targetRect = this.target.getBoundingClientRect();
 			const tooltipRect = this.element.getBoundingClientRect();
 
 			const left = targetRect.left + (targetRect.width / 2) - (tooltipRect.width / 2);
 
-			// 2. Mutate phase: Write to the DOM
-			gia.mutate(() => {
+			// 2. Mutate phase: Write to the DOM (still in the same frame)
+			this.mutate(() => {
 				this.element.style.transform = `translateX(${left}px)`;
 				this.element.style.opacity = "1";
 			});
 		});
 	}
-
-	unmount() {
-		// Cancel scheduled tasks if the component is destroyed before the frame executes
-		gia.clear(this.task);
-	}
 }
 ```
 
-As long as components read the DOM only in `gia.measure()` and write to it only in `gia.mutate()`, they can't trigger write-then-read layout thrashing: in each frame, all scheduled reads across the entire page run before any scheduled write.
+If the component is destroyed before the frame runs, its tasks are skipped, so they never run into `this.element` being `null` and need no cleanup in `unmount()`. Both return a task that `gia.clear(task)` cancels earlier.
+
+The global `gia.measure()` and `gia.mutate()` do the same without being tied to a component. Use them:
+
+- outside of components;
+- for work that must run even if the component is gone by then, such as removing a class from `<html>` in `unmount()`;
+- for animation loops that should not allocate anything per frame: pass the same bound method every time (`gia.mutate(this.tick)`) and call `gia.clear(this.tick)` in `unmount()`.
+
+As long as components read the DOM only in a measure task and write to it only in a mutate task, they can't trigger write-then-read layout thrashing: in each frame, all scheduled reads across the entire page run before any scheduled write.
 
 ---
 
@@ -783,6 +790,8 @@ By setting `config.set("autoBindActions", true)`, Gia parses `data-action` attri
 </div>
 ```
 
+Actions are bound right before `mount()`, so they never fire while `require()` is still loading, and methods defined as class fields (`go = () => { … }`) work as well.
+
 #### Actions in Dynamic Markup
 
 - With [auto-mounting](#auto-mounting) enabled, `data-action` elements added to, moved between, or removed from mounted components are bound and released automatically.
@@ -928,19 +937,28 @@ interface CounterOptions {
 }
 
 interface CounterRefs {
-	incrementBtn: HTMLButtonElement;
-	decrementBtn: HTMLButtonElement;
-	display: HTMLOutputElement;
+	incrementBtn: HTMLButtonElement | null;
+	display: HTMLOutputElement | null;
 }
 
 export default class Counter extends BaseComponent<CounterState, CounterOptions, CounterRefs> {
-	mount() {
+	constructor(element: Element, options?: Partial<CounterOptions>) {
+		super(element, options);
+		this.ref = { incrementBtn: null, display: null };
+		this.options = { step: 1 };
 		this.setState({ count: 0 });
+	}
 
+	mount() {
 		// Fully typed refs and options with autocompletion!
-		this.ref.incrementBtn.addEventListener("click", () => {
+		this.listen(this.ref.incrementBtn, "click", () => {
 			this.setState({ count: this.state.count + this.options.step });
-		}, { signal: this.signal });
+		});
+
+		// The event type follows from the event name
+		this.listen("keydown", (event) => {
+			if (event.key === "Escape") this.setState({ count: 0 });
+		});
 
 		// Return optional cleanup function
 		return () => {
@@ -949,7 +967,7 @@ export default class Counter extends BaseComponent<CounterState, CounterOptions,
 	}
 
 	stateChange(changes: Partial<CounterState>) {
-		if (changes.count !== undefined) {
+		if (changes.count !== undefined && this.ref.display) {
 			this.ref.display.textContent = String(changes.count);
 		}
 	}
@@ -958,6 +976,11 @@ export default class Counter extends BaseComponent<CounterState, CounterOptions,
 // Type-checked component registry
 loadComponents({ Counter });
 ```
+
+- **Assign `ref` and `options` in the constructor**, as above. Class fields (`ref = { … }`) don't work with the usual compiler settings, because they replace Gia's accessors.
+- **Custom events** in `listen()` and `delegate()` are a plain `Event`; annotate the handler to narrow them: `(event: CustomEvent<Item>) => …`.
+- **`delegate()`** types the element from its annotation: `this.delegate(".btn", "click", (event, button: HTMLButtonElement) => …)`.
+- **Script tag builds:** `window.gia` is typed too, and so is the global `gia` in files without `import` or `export` (elsewhere it needs `allowUmdGlobalAccess`).
 
 ---
 
@@ -986,9 +1009,9 @@ config.set("autoBindActions", true);
 
 - **`loadComponents([components], [context])`**: Discovers and mounts components. Supports zero-boilerplate calling:
   - `loadComponents()` — mounts all registered components across `document.documentElement`.
-  - `loadComponents(container)` — scopes auto-discovery of all registered components to `container`.
+  - `loadComponents(container)` — scopes auto-discovery of all registered components to `container`. If `container` is `null` (e.g. a `querySelector()` without a match), nothing is mounted and a warning is logged.
   - `loadComponents(components, [context])` — mounts an explicit dictionary of components scoped to `context` (defaults to `document.documentElement`).
-- **`register(ComponentClass, [options])`**: Registers a component class globally in `window.gia.components`. Options: `{ priority?: number, name?: string }`; `name` defaults to the class name (pass it explicitly for minified builds).
+- **`register(ComponentClass, [options])`**: Registers a component class globally in `window.gia.components`. Options: `{ priority?: number, name?: string }`; `name` defaults to the class name (pass it explicitly for minified builds). With the full build it also takes a lazy loader, which needs a `name`: `register(() => import("./Slider.js"), { name: "Slider" })`.
 - **`removeComponents([components], [context])`**: Destroys and cleans up all component instances inside the target context. Accepts `removeComponents(container)` or `removeComponents(components, context)` interchangeably.
 - **`createInstance(element, componentName, ComponentClass, [options])`**: Manually attaches and mounts a component instance on a DOM element (for a `Component`, `mount()` runs once `require()` resolves). Returns the instance, or the existing one if the element already has a component. `options` override the component's defaults; a component with its own constructor must forward them: `constructor(element, options) { super(element, options); … }`.
 - **`destroyInstance(element)`**: Dismantles a component instance, triggering its `unmount()` lifecycle, aborting `this.signal`, and cleaning memory references.
@@ -997,7 +1020,7 @@ config.set("autoBindActions", true);
   - `eventbus.emit(event, [data])`: Emits an event with optional payload.
   - `eventbus.on(event, handler, [options])`: Attaches an event listener. Supports `{ signal, once }`. Returns a function that removes it.
   - `eventbus.once(event, handler, [options])`: Attaches a single-execution event listener. Returns a function that removes it.
-  - `eventbus.off(event, [handler])`: Removes one or all listeners for an event.
+  - `eventbus.off(event, [handler])`: Removes one or all listeners for an event. Returns how many were removed.
   - `eventbus.channel(namespace)`: Returns a scoped `{ emit, on, once, off }` channel with namespaced events (`${namespace}:${event}`).
 - **`measure(callback, [context])`**: Schedules a DOM read operation for the next frame's measure phase. Returns a task reference.
 - **`mutate(callback, [context])`**: Schedules a DOM write operation for the next frame's mutate phase. Returns a task reference.
@@ -1015,6 +1038,8 @@ config.set("autoBindActions", true);
 
 ### BaseComponent API
 
+Names that start with an underscore are Gia's own. Every other name that is not listed here is free for your fields and methods, including short ones like `this.w`.
+
 - **`element`**: The root DOM element that this component instance is attached to.
 - **`ref`**: Child DOM references matching `data-ref="name"`. The declared schema decides the shape: `this.ref = { name: null }` gives a single element, `{ name: [] }` an array, and `{}` collects every ref as an array.
 - **`getRef(refName, [prefixed])`**: Returns the CSS selector for a ref, not an element: `getRef("item")` is `[data-ref="item"]`, and `getRef("item", true)` is `[data-ref="ComponentName:item"]`. Use it with `this.find()`, `this.findAll()`, or `this.delegate()`. The selector itself also matches refs inside nested components; `this.ref` doesn't.
@@ -1027,6 +1052,7 @@ config.set("autoBindActions", true);
 - **`stateChange(stateChanges)`**: Lifecycle hook called automatically after a batched `setState()` re-render, receiving an object with the changed properties.
 - **`mount()`**: Lifecycle hook invoked after DOM refs, options, and actions are bound. Can optionally return a teardown/cleanup function.
 - **`unmount()`**: Lifecycle hook invoked when the component is destroyed.
+- **`measure(callback)`** / **`mutate(callback)`**: Schedule a DOM read or write like the global functions, with the component as `this`. Skipped when the component is destroyed before the frame runs. Return a task for `clear()`. A component may define its own method with one of these names, which then replaces the helper.
 - **`listen([target], event, handler, [options])`**: Binds an event listener to `target` (defaults to `this.element`) tied to `this.signal` for automatic cleanup on unmount. Returns an unlisten function.
 - **`delegate(selector, event, handler, [options])`**: Scoped event delegation on `this.element` with automatic `this.signal` cleanup, containment checks, and `{ once: true }` support. Returns an unlisten function.
 - **`find(selector)`**: Scoped query selector on `this.element` returning a single `Element | null`.
@@ -1053,7 +1079,7 @@ To run smooth animations at 60fps, even on low-end mobile devices, this fork imp
 
 - **Closure Avoidance**: Dispatching scroll, resize, intersection, and event bus callbacks creates no functions; the shared handlers are set up once.
 - **Reused Payloads**: High-frequency event payloads (like window scroll position and resize dimensions) are allocated once and updated in-place.
-- **Iterator Suppression**: Replaced `.forEach()`, `.map()`, `.filter()`, and `for...of` iterators with classic `for` loops in hot code paths, avoiding short-lived iterator objects.
+- **Iterator Suppression**: Replaced `.forEach()`, `.map()`, `.filter()`, and `for...of` iterators with classic `for` loops in most hot code paths, avoiding short-lived iterator objects.
 - **Empty Object Checks**: Uses fast-failing `for...in` loops instead of instantiating temporary arrays via `Object.keys()`.
 - **Reference Disconnection**: The `unmount` phase clears references on both Javascript classes and DOM elements, preventing memory leaks and allowing prompt Garbage Collection.
 - **Shared Native Observers**: Every `data-mount="visible"` element shares one `IntersectionObserver`, and component observers are pooled by options (see [Centralized Observers](#centralized-observers)).

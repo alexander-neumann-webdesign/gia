@@ -7,6 +7,7 @@ import { loadScript, loadStyle } from "./loaders.js";
 import { autoBindActions, unbindActions } from "./actions.js";
 import eventbus, { createChannel } from "./eventbus.js";
 import { GIA_COMPONENT } from "./brand.js";
+import { measure, mutate } from "./scheduler.js";
 import {
 	observeScroll,
 	unobserveScroll,
@@ -21,12 +22,14 @@ import {
 	cleanupComponentObservers,
 } from "./observers.js";
 
-const isExcludedMethod = (name) => name in BaseComponent.prototype || name === "require";
+// Methods a component inherits or overrides are not auto-bound. measure() and mutate() are common
+// names for a component's own methods, and Gia never calls them itself, so overriding them is fine.
+const isExcludedMethod = (name) =>
+	(name in BaseComponent.prototype && name !== "measure" && name !== "mutate") || name === "require";
 const noop = () => {};
 const protoMethodsCache = new WeakMap();
 
 function _withSignal(opts, signal, boolKey) {
-	if (!signal) return opts;
 	if (opts && typeof opts === "object") return opts.signal ? opts : { ...opts, signal };
 	return opts === undefined ? { signal } : { [boolKey]: !!opts, signal };
 }
@@ -43,10 +46,7 @@ export default class BaseComponent {
 		this._name = element?.getAttribute?.(getAttrs()[1]) || this.constructor.name;
 		this._options = this._passedOptions = options || null;
 		this._isMounted = false;
-		this._activeListeners = null;
 		this._autoBindFunctions();
-
-		this._gia_bindActions();
 	}
 
 	get isMounted() {
@@ -55,13 +55,10 @@ export default class BaseComponent {
 
 	get signal() {
 		if (!this._abortController) {
-			const AC = globalThis.AbortController;
-			if (AC) {
-				this._abortController = new AC();
-				if (this._isDestroyed) this._abortController.abort();
-			}
+			this._abortController = new AbortController();
+			if (this._isDestroyed) this._abortController.abort();
 		}
-		return this._abortController ? this._abortController.signal : null;
+		return this._abortController.signal;
 	}
 
 	get ref() {
@@ -208,6 +205,9 @@ export default class BaseComponent {
 		// Idempotent: createInstance() mounts, and code written before it did calls _load() again
 		if (this.element && !this._isDestroyed && !this._isMounted) {
 			this._isMounted = true;
+			// Not in the constructor: subclass fields do not exist yet there, and a handler must not run
+			// while require() is still pending
+			if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) this._callHook(this._gia_bindActions, "data-action binding");
 			this._mountCleanup = this._callHook(this.mount, "mount");
 			// stateChange() never runs before mount(): report changes that were held back
 			releaseHeldStateChanges(this);
@@ -227,14 +227,6 @@ export default class BaseComponent {
 		this._isDestroyed = true;
 
 		this._abortController?.abort();
-
-		const listeners = this._activeListeners;
-		if (listeners) {
-			for (let i = 0; i < listeners.length; i += 4) {
-				listeners[i]?.removeEventListener?.(listeners[i + 1], listeners[i + 2], listeners[i + 3]);
-			}
-			this._activeListeners = null;
-		}
 
 		if (typeof this._mountCleanup === "function") {
 			this._callHook(this._mountCleanup, "mount cleanup");
@@ -280,6 +272,24 @@ export default class BaseComponent {
 
 	stateChange(stateChanges) {
 		return stateChanges;
+	}
+
+	/** Like the global measure(), but `fn` is skipped when the component is destroyed by then. */
+	measure(fn) {
+		return this._schedule(measure, fn);
+	}
+
+	/** Like the global mutate(), but `fn` is skipped when the component is destroyed by then. */
+	mutate(fn) {
+		return this._schedule(mutate, fn);
+	}
+
+	_schedule(enqueue, fn) {
+		const task = () => {
+			if (!this._isDestroyed) fn.call(this);
+		};
+		task.fn = fn; // clear(fn) finds it, like tasks scheduled with a context
+		return enqueue(task);
 	}
 
 	observeScroll(callback) {
@@ -347,25 +357,14 @@ export default class BaseComponent {
 
 		target.addEventListener(event, handler, finalOpts);
 
-		// The component signal removes the listener on destroy. Only listeners it does not cover
-		// (no AbortController, or a caller-supplied signal) need manual bookkeeping.
-		const tracked = !signal || !finalOpts || finalOpts.signal !== signal;
-		if (tracked) {
-			(this._activeListeners || (this._activeListeners = [])).push(target, event, handler, finalOpts);
-		}
-
-		return () => {
+		const remove = () => {
 			target.removeEventListener(event, handler, finalOpts);
-			const list = this._activeListeners;
-			if (tracked && list) {
-				for (let i = 0; i < list.length; i += 4) {
-					if (list[i] === target && list[i + 1] === event && list[i + 2] === handler && list[i + 3] === finalOpts) {
-						list.splice(i, 4);
-						break;
-					}
-				}
-			}
+			signal.removeEventListener("abort", remove);
 		};
+		// The caller's own signal took the place of the component's: destroy must still remove the
+		// listener. Once the caller's signal aborts, there is nothing left to remove.
+		if (finalOpts.signal !== signal) signal.addEventListener("abort", remove, { signal: finalOpts.signal });
+		return remove;
 	}
 
 	delegate(selector, event, handler, options) {
@@ -408,10 +407,15 @@ export default class BaseComponent {
 	/**
 	 * Binds data-action elements that are not bound yet and releases removed ones. Part of the
 	 * cross-bundle protocol (name is reserved from mangling): autoMount calls it on the components
-	 * whose markup changed, whichever bundle they come from.
+	 * whose markup changed, whichever bundle they come from. Does nothing before mount: _load()
+	 * binds everything that is in the markup by then.
 	 */
 	_gia_bindActions() {
-		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) autoBindActions(this, isExcludedMethod);
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) {
+			if (this._isMounted) {
+				autoBindActions(this, (name) => isExcludedMethod(name) || this[name] === BaseComponent.prototype[name]);
+			}
+		}
 	}
 
 	emit(event, data) {

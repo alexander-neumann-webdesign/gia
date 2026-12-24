@@ -1711,17 +1711,18 @@ div[data-component=VideoPlayer] button[data-ref=muteButton]:focus-visible {
 }
 
 /* --- VideoPlayer playOnClick styles --- */
-div[data-component="VideoPlayer"][data-has-started="false"] .big-play-button {
+div[data-component=VideoPlayer][data-has-started=false] .big-play-button {
   opacity: 1;
   pointer-events: auto;
 }
-div[data-component="VideoPlayer"][data-has-started="false"] .video-controls,
-div[data-component="VideoPlayer"][data-has-started="false"] .timeline-container {
+
+div[data-component=VideoPlayer][data-has-started=false] .video-controls,
+div[data-component=VideoPlayer][data-has-started=false] .timeline-container {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-div[data-component="VideoPlayer"] .big-play-button {
+div[data-component=VideoPlayer] .big-play-button {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1741,7 +1742,8 @@ div[data-component="VideoPlayer"] .big-play-button {
   opacity: 0;
   pointer-events: none;
 }
-div[data-component="VideoPlayer"] .big-play-button:hover {
+
+div[data-component=VideoPlayer] .big-play-button:hover {
   background: rgba(0, 0, 0, 0.7);
   transform: translate(-50%, -50%) scale(1.1);
 }
@@ -2019,9 +2021,6 @@ button[data-component=ClipboardCopy][data-status=error] {
 }
 
 /* --- MultiStepForm --- */
-#MultiStepForm {
-  view-transition-name: multi-step-form;
-}
 #MultiStepForm .step-indicators {
   display: flex;
   gap: 1rem;

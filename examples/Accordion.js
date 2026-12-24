@@ -139,7 +139,7 @@ class Accordion extends gia.Component {
 
 	handleClick(event) {
 		event.preventDefault();
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.style.overflow = "hidden";
 		});
 
@@ -153,11 +153,11 @@ class Accordion extends gia.Component {
 	shrink() {
 		this.setState({ isClosing: true });
 
-		gia.measure(() => {
+		this.measure(() => {
 			const startHeight = `${this.element.offsetHeight}px`;
 			const endHeight = `${this._summaryEl ? this._summaryEl.offsetHeight : 0}px`;
 
-			gia.mutate(() => {
+			this.mutate(() => {
 				if (this.animation) {
 					this.animation.cancel();
 				}
@@ -174,20 +174,20 @@ class Accordion extends gia.Component {
 	}
 
 	expand() {
-		gia.measure(() => {
+		this.measure(() => {
 			const currentHeight = `${this.element.offsetHeight}px`;
 
-			gia.mutate(() => {
+			this.mutate(() => {
 				this.element.style.height = currentHeight;
 				this.element.open = true;
 
-				gia.measure(() => {
+				this.measure(() => {
 					this.setState({ isExpanding: true });
 
 					const startHeight = `${this.element.offsetHeight}px`;
 					const endHeight = `${(this._summaryEl ? this._summaryEl.offsetHeight : 0) + (this._contentEl ? this._contentEl.offsetHeight : 0)}px`;
 
-					gia.mutate(() => {
+					this.mutate(() => {
 						if (this.animation) {
 							this.animation.cancel();
 						}
@@ -206,7 +206,7 @@ class Accordion extends gia.Component {
 	}
 
 	onAnimationFinish(open) {
-		gia.mutate(() => {
+		this.mutate(() => {
 			this.element.open = open;
 			this.animation = null;
 			this.setState({
@@ -245,7 +245,7 @@ class Accordion extends gia.Component {
 	stateChange(stateChanges) {
 		const changes = { ...stateChanges };
 		
-		gia.mutate(() => {
+		this.mutate(() => {
 			if ("isOpen" in changes) {
 				const { isOpen } = changes;
 

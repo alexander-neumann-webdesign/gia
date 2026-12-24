@@ -167,6 +167,212 @@ for (const tier of ["full", "mini"]) {
 			}
 			expect(leaks).toEqual({});
 		});
+
+		test("the examples report no errors when they are destroyed while tasks are scheduled", async ({ page }) => {
+			test.slow(); // loads every demo page
+			const failed = {};
+			for (const name of standalone) {
+				await openDemo(page, tier, name);
+				const errors = await page.evaluate(async (n) => {
+					const errors = [];
+					console.error = (...args) => errors.push(args.map((a) => a?.message ?? a).join(" "));
+					window.addEventListener("error", (e) => errors.push(e.message));
+					const frames = async (count) => {
+						for (let i = 0; i < count; i++) await new Promise((r) => requestAnimationFrame(r));
+					};
+					HTMLElement.prototype.setPointerCapture = () => {};
+					// Depending on the browser, writing to the real clipboard is not permitted here
+					navigator.clipboard.writeText = async () => {};
+					const root = document.querySelector(`[data-component="${n}"]`);
+					// Destroyed in the same frame as the interaction, and one or two frames into its follow-up tasks
+					for (const delay of [0, 1, 2]) {
+						document.querySelector("[data-bottom-sheet-target], [data-offcanvas-target], [data-modal-target]")?.click();
+						for (const el of [root, ...root.querySelectorAll("[data-ref], button, summary, input")]) {
+							if (el.matches("a, form, [type=submit], [type=file]")) continue;
+							el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, isPrimary: true, clientX: 20, clientY: 20 }));
+							el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+							el.dispatchEvent(new Event("input", { bubbles: true }));
+						}
+						await frames(delay);
+						document.querySelectorAll("[data-component]").forEach((el) => gia.destroyInstance(el));
+						await frames(4);
+						if (!root.isConnected) break;
+						gia.loadComponents();
+						await frames(4);
+					}
+					// Some pages also show a Tooltip, whose CDN library is not available here
+					return [...new Set(errors)].filter((message) => !message.startsWith("Tooltip:"));
+				}, name);
+				if (errors.length) failed[name] = errors;
+			}
+			expect(failed).toEqual({});
+		});
+
+		// The examples also change things around their element: those are undone even after a destroy
+		const frames = (page, count) =>
+			page.evaluate(async (n) => {
+				for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+			}, count);
+
+		test("OffCanvasMenu unlocks the page when it is destroyed right after closing", async ({ page }) => {
+			await openDemo(page, tier, "OffCanvasMenu");
+			await page.click('[data-offcanvas-target="main-menu"]');
+			await expect(page.locator("html")).toHaveClass(/off-canvas-menu-open/);
+			await page.evaluate(async () => {
+				const menu = document.querySelector("#main-menu");
+				const component = gia.getComponentFromElement(menu);
+				await new Promise((r) => {
+					const { stateChange } = component;
+					component.stateChange = (changes) => {
+						stateChange.call(component, changes);
+						gia.destroyInstance(menu); // its tasks run in the next frame
+						r();
+					};
+					component.setState({ isOpen: false });
+				});
+			});
+			await frames(page, 3);
+			await expect(page.locator("html")).not.toHaveClass(/off-canvas-menu-open/);
+			await expect(page.locator("#main-menu")).toHaveAttribute("aria-hidden", "true");
+			await expect(page.locator('[data-offcanvas-target="main-menu"]').first()).toHaveAttribute("aria-expanded", "false");
+		});
+
+		for (const wait of [1, 2, 4]) {
+			test(`FilterableList cleans up <html> when destroyed ${wait} frame(s) into a transition`, async ({ page }) => {
+				await openDemo(page, tier, "FilterableList");
+				const styles = () => page.evaluate(() => document.head.querySelectorAll("style").length);
+				const before = await styles();
+				await page.evaluate(async (n) => {
+					const list = document.querySelector('[data-component="FilterableList"]');
+					gia.getComponentFromElement(list).updateList(true);
+					for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+					gia.destroyInstance(list);
+				}, wait);
+				await expect.poll(() => page.evaluate(() => document.documentElement.style.viewTransitionName)).toBe("");
+				await expect.poll(styles).toBe(before);
+			});
+		}
+
+		// Destroyed while open, or in the same frame as opening or closing
+		const overlays = {
+			BottomSheet: "[data-bottom-sheet-target]",
+			Modal: "[data-modal-target]",
+			OffCanvasMenu: "[data-offcanvas-target]",
+		};
+		for (const [name, trigger] of Object.entries(overlays)) {
+			for (const moment of ["while open", "while opening", "while closing"]) {
+				test(`${name} unlocks the page when it is destroyed ${moment}`, async ({ page }) => {
+					const errors = await openDemo(page, tier, name);
+					const result = await page.evaluate(
+						async ([name, trigger, moment]) => {
+							const frames = async (count) => {
+								for (let i = 0; i < count; i++) await new Promise((r) => requestAnimationFrame(r));
+							};
+							const inert = () => [...document.querySelectorAll("[inert]")].filter((el) => !el.matches("[data-component]")).length;
+							let lenisRuns = true;
+							window.lenis = { stop: () => (lenisRuns = false), start: () => (lenisRuns = true) };
+							const element = document.querySelector(`[data-component="${name}"]`);
+							const component = gia.getComponentFromElement(element);
+							const button = document.querySelector(trigger);
+
+							button.click();
+							if (moment !== "while opening") await frames(4);
+							const wasLocked = !lenisRuns && button.getAttribute("aria-expanded") === "true";
+							if (moment === "while closing") component.setState({ isOpen: false });
+							else if (moment === "while opening") await frames(1);
+							gia.destroyInstance(element);
+							await frames(4);
+
+							return {
+								wasLocked: moment === "while opening" || wasLocked,
+								lenisRuns,
+								inert: inert(),
+								html: document.documentElement.className,
+								overflow: document.body.style.overflow,
+								expanded: button.getAttribute("aria-expanded"),
+								visible: element.matches(":modal, .is-open, [data-is-open=true]"),
+								scaled: !!document.querySelector("[data-bottom-sheet-scaled]"),
+							};
+						},
+						[name, trigger, moment],
+					);
+					expect(result).toEqual({
+						wasLocked: true, lenisRuns: true, inert: 0, html: "", overflow: "", expanded: "false", visible: false, scaled: false,
+					});
+
+					// The page can be used again, and a new instance opens and closes as usual
+					await page.evaluate(() => {
+						history.replaceState(null, "", location.pathname);
+						gia.loadComponents();
+					});
+					const button = page.locator(trigger).first();
+					await button.click();
+					await expect(button).toHaveAttribute("aria-expanded", "true");
+					await page.keyboard.press("Escape");
+					await expect(button).toHaveAttribute("aria-expanded", "false");
+					expect(errors).toEqual([]);
+				});
+			}
+		}
+
+		test("MultiStepForm goes through its steps and submits the nested Form", async ({ page }) => {
+			const errors = await openDemo(page, tier, "MultiStepForm");
+			page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+			await page.route("https://httpbin.org/**", (route) =>
+				route.fulfill({ json: { success: true }, headers: { "access-control-allow-origin": "*" } }),
+			);
+			const form = page.locator('[data-component="MultiStepForm"]');
+			const steps = form.locator('[data-ref="MultiStepForm:step"]');
+			const submit = form.locator('[data-ref="submitBtn"]');
+			const next = form.getByRole("button", { name: /Next/ });
+			const shown = async (index) => {
+				for (let i = 0; i < 3; i++) await expect(steps.nth(i)).toBeVisible({ visible: i === index });
+				await expect(form.locator('[data-ref="MultiStepForm:stepIndicator"]').nth(index)).toHaveAttribute("aria-current", "step");
+				// Set for the transition only
+				await expect.poll(() => form.evaluate((el) => el.style.viewTransitionName)).toBe("");
+			};
+			await shown(0);
+			await next.click(); // the required fields are empty
+			await shown(0);
+			await page.fill("#ms_name", "Ada");
+			await page.fill("#ms_email", "ada@example.com");
+			await next.click();
+			await shown(1);
+			await form.getByRole("button", { name: /Previous/ }).click();
+			await shown(0);
+			await next.click();
+			await shown(1);
+			await next.click();
+			await shown(2);
+			await expect(submit).toBeDisabled();
+			await page.check('[name="ms_terms"]');
+			await submit.click();
+			await expect(form.locator('[data-ref="successMessage"]')).toBeVisible();
+			// The form was reset: start again with the first step
+			await shown(0);
+			await expect(form.locator('[data-ref="MultiStepForm:stepIndicator"]').nth(1)).toBeDisabled();
+			expect(errors).toEqual([]);
+		});
+
+		test("ThemeToggle applies a new theme even if it is destroyed right after the click", async ({ page }) => {
+			await openDemo(page, tier, "ThemeToggle");
+			const [expected, attribute] = await page.evaluate(async () => {
+				const el = document.querySelector('[data-component="ThemeToggle"]');
+				const component = gia.getComponentFromElement(el);
+				const { themeAttribute } = component.options;
+				return new Promise((resolve) => {
+					const { stateChange } = component;
+					component.stateChange = (changes) => {
+						stateChange.call(component, changes);
+						gia.destroyInstance(el);
+						resolve([changes.theme, themeAttribute]);
+					};
+					el.click();
+				});
+			});
+			await frames(page, 3);
+			await expect(page.locator("html")).toHaveAttribute(attribute, expected);
+		});
 	});
 }
 

@@ -61,10 +61,12 @@ class ThemeToggle extends gia.Component {
 		if ('theme' in stateChanges) {
 			const { theme } = stateChanges;
 
+			// Update the HTML tag, even if the toggle is destroyed by then
 			gia.mutate(() => {
-				// Update the HTML tag
 				document.documentElement.setAttribute(this.options.themeAttribute, theme);
+			});
 
+			this.mutate(() => {
 				// Update button visual state if needed (e.g., swapping SVG icons)
 				if (theme === this.options.darkThemeName) {
 					this.element.setAttribute('aria-label', 'Switch to light mode');

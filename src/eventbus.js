@@ -1,12 +1,12 @@
 /**
- * The listener entry off(event, handler) removes: a once() wrapper registered for `handler`
- * while one is still in `list`, else `handler` itself.
- * - handler._wrappedHandlers[event] names the latest wrapper (also read by older Gia bundles).
+ * The listener entry off(event, handler) removes: a once() registration of `handler` while there is
+ * one, else its first registration.
+ * - handler._wrappedHandlers[event] names the latest once() wrapper (also read by older Gia bundles).
  *   The lookup is consumed either way, so a wrapper that is no longer listed (e.g. a once() that
  *   fired in another bundle) can never shadow a plain listener for the same handler.
- * - Every wrapper also points back at its handler (_onceHandler), so when the same handler was
- *   registered with once() more than once, each off() finds the next remaining wrapper.
- * Both property names are reserved from mangling: wrappers are shared by every bundle.
+ * - Every wrapper also points back at its handler: _onceHandler for once(), _gia_handler for a
+ *   permanent listener with a signal.
+ * These names are reserved from mangling: listeners are shared by every bundle.
  */
 function _target(list, event, handler) {
 	const wrapped = handler._wrappedHandlers;
@@ -15,10 +15,10 @@ function _target(list, event, handler) {
 		delete wrapped[event];
 		if (list.indexOf(wrapper) !== -1) return wrapper;
 	}
-	for (let i = 0; i < list.length; i++) {
-		if (list[i] && list[i]._onceHandler === handler) return list[i];
-	}
-	return handler;
+	return (
+		list.find((entry) => entry?._onceHandler === handler) ||
+		list.find((entry) => entry === handler || entry?._gia_handler === handler)
+	);
 }
 
 /**
@@ -36,23 +36,6 @@ function _payload(eventObject, event) {
 		}
 	}
 	return eventObject;
-}
-
-// Tracks AbortSignal cleanups per listener array ([actual, cancel, ...]) so direct
-// off(event, handler) / off(event) detaches the abort listener and deactivates the unsub handle.
-const _signals = new WeakMap();
-let _inRemove = false;
-
-function _detachSignal(list, actual, cancel) {
-	const entries = _signals.get(list);
-	if (!entries) return;
-	for (let i = 0; i < entries.length; i += 2) {
-		if (cancel ? entries[i + 1] === cancel : entries[i] === actual) {
-			entries[i + 1]();
-			entries.splice(i, 2);
-			break;
-		}
-	}
 }
 
 // Like DOM events: a throwing listener is reported and does not stop the others or the emitter
@@ -135,8 +118,7 @@ class MiniEventBus {
 
 	/** Removes entry `idx` of `list`: in place now, or as a hole while an emit may be iterating it. */
 	_removeAt(list, idx) {
-		const entry = list[idx];
-		if (entry && !_inRemove) _detachSignal(list, entry);
+		list[idx]?._gia_detach?.();
 		if (this._depth > 0) {
 			list[idx] = null;
 			this._dirty.push(list);
@@ -163,42 +145,36 @@ class MiniEventBus {
 		const signal = isObj ? options.signal : null;
 		if (signal && signal.aborted) return () => {};
 
-		let actual = handler;
+		let entry = handler;
 		let active = true;
 		const wrapped = once && (handler._wrappedHandlers || (handler._wrappedHandlers = Object.create(null)));
 		const list = this._listeners[event] || (this._listeners[event] = []);
-		const cancel = signal && (() => {
-			active = false;
-			signal.removeEventListener("abort", remove);
-		});
+		// Calls the public off(), so it keeps working after a full bundle upgrades this bus
 		const remove = () => {
 			if (!active) return;
 			active = false;
-			if (cancel) _detachSignal(list, actual, cancel);
-			_inRemove = true;
-			try {
-				this.off(event, actual);
-			} finally {
-				_inRemove = false;
-			}
-			if (wrapped && wrapped[event] === actual) delete wrapped[event];
+			this.off(event, entry);
+			if (wrapped && wrapped[event] === entry) delete wrapped[event];
 		};
-		if (once) {
-			actual = (d) => {
-				remove();
+		// With a signal, a wrapper of its own ties the listener to that signal, even when the same
+		// handler is registered more than once
+		if (once || signal) {
+			entry = (d) => {
+				if (once) remove();
 				handler(d);
 			};
-			actual._onceHandler = handler;
-			wrapped[event] = actual;
+			if (once) {
+				entry._onceHandler = handler;
+				wrapped[event] = entry;
+			} else {
+				entry._gia_handler = handler;
+			}
+			if (signal) {
+				signal.addEventListener("abort", remove, { once: true });
+				entry._gia_detach = () => signal.removeEventListener("abort", remove);
+			}
 		}
-		list.push(actual);
-		if (signal) {
-			signal.addEventListener("abort", remove, { once: true });
-			let entries = _signals.get(list);
-			if (!entries) _signals.set(list, (entries = []));
-			entries.push(actual, cancel);
-		}
-		// Calls the public off(), so it keeps working after a full bundle upgrades this bus
+		list.push(entry);
 		return remove;
 	}
 

@@ -331,7 +331,7 @@ class SplitText extends gia.Component {
 
 		this.ticking = true;
 
-		this._measureTask = gia.measure(() => {
+		this._measureTask = this.measure(() => {
 			// Phase 1: STRICT DOM READS
 			// We read all offsets into an array first to prevent layout thrashing (forced reflows)
 			const offsetTops = new Array(this.words.length);
@@ -359,7 +359,7 @@ class SplitText extends gia.Component {
 			// Phase 2: STRICT DOM WRITES
 			// Defer applying styles until the next frame to keep main thread unblocked
 			this._linesArrayToApply = linesArray;
-			this._mutateTask = gia.mutate(this._applyLineStyles);
+			this._mutateTask = this.mutate(this._applyLineStyles);
 		});
 	}
 
@@ -446,8 +446,6 @@ class SplitText extends gia.Component {
 
 	unmount() {
 		this.ticking = false;
-		if (this._measureTask) gia.clear(this._measureTask);
-		if (this._mutateTask) gia.clear(this._mutateTask);
 		clearTimeout(this._resizeTimer);
 		this.revert();
 		this.element.removeAttribute("aria-label");

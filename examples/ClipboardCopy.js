@@ -86,7 +86,7 @@ class ClipboardCopy extends gia.Component {
 
 			// Apply DOM changes based on status
 			if (status === 'copied') {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.element.setAttribute("aria-label", this.options.successText);
 
 					if (this.options.successText) {
@@ -108,7 +108,7 @@ class ClipboardCopy extends gia.Component {
 				}, this.options.successDuration);
 
 			} else if (status === 'idle') {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this.element.removeAttribute("aria-label");
 
 					if (this.ref.buttonText) {

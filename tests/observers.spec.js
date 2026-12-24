@@ -316,6 +316,47 @@ test.describe('Centralized Observers Engine (observers.js)', () => {
             expect(calls).toEqual(['outer', 'outer', 'other', 'other']);
         });
 
+        test('a callback removed and added again during dispatch waits for the next one', () => {
+            const instance = {};
+            const calls = [];
+            const again = () => calls.push('again');
+            const first = () => {
+                calls.push('first');
+                unobserveWindowResize(instance, again);
+                observeWindowResize(instance, again);
+            };
+            try {
+                observeWindowResize(instance, first);
+                observeWindowResize(instance, again);
+                resize();
+                expect(calls).toEqual(['first']);
+                unobserveWindowResize(instance, first);
+                resize();
+                expect(calls).toEqual(['first', 'again']);
+            } finally {
+                cleanupComponentObservers(instance);
+            }
+        });
+
+        test('one callback shared by two components is removed for one of them only', () => {
+            const a = {};
+            const b = {};
+            let calls = 0;
+            const shared = () => calls++;
+            try {
+                observeWindowResize(a, shared);
+                observeWindowResize(a, shared); // the same component again: still one call
+                observeWindowResize(b, shared);
+                resize();
+                expect(calls).toBe(2);
+                cleanupComponentObservers(a);
+                resize();
+                expect(calls).toBe(3);
+            } finally {
+                cleanupComponentObservers(b);
+            }
+        });
+
         test('unobserving the last callback during dispatch releases the native listener', () => {
             const instance = {};
             let count = 0;
@@ -616,6 +657,28 @@ test.describe('Centralized Observers Engine (observers.js)', () => {
             expect(obs.observedElements.includes(el)).toBe(false);
 
             destroyInstance(el);
+        });
+
+        test('observeIntersection once: false is the same as no once', () => {
+            const el = document.createElement('div');
+            document.body.appendChild(el);
+
+            let fired = 0;
+            const onChange = () => { fired++; };
+            class SameComp extends BaseComponent {
+                mount() {
+                    this.observeIntersection(el, onChange, { threshold: 0.75 });
+                    this.observeIntersection(el, onChange, { threshold: 0.75, once: false });
+                }
+            }
+
+            createInstance(el, 'SameComp', SameComp);
+            const obs = mockIntersectionObservers[mockIntersectionObservers.length - 1];
+            obs.trigger([{ target: el, isIntersecting: true }]);
+            obs.trigger([{ target: el, isIntersecting: false }]);
+            expect(fired).toBe(2);
+            destroyInstance(el);
+            expect(obs.observedElements.includes(el)).toBe(false);
         });
 
         test('observeMediaQuery does not leave an abort listener behind per call', () => {

@@ -238,3 +238,69 @@ test.describe('.once with filters', () => {
         expect(calls).toEqual(['Host.go', 'Host.other', 'Host.go']);
     });
 });
+
+test.describe('actions are bound right before mount()', () => {
+    const run = (page, fn) => page.evaluate(`(${fn})(window.gia, (ms) => new Promise((r) => setTimeout(r, ms)))`);
+
+    test('handlers defined as class fields are found', async ({ page }) => {
+        await setup(page, '<div id="el" data-action="click->go"></div>');
+        const result = await run(page, (gia) => {
+            let hits = 0;
+            class Fields extends gia.BaseComponent {
+                go = () => { hits++; };
+            }
+            const el = window.$('#el');
+            gia.createInstance(el, 'Fields', Fields);
+            el.click();
+            return { hits, warnings: window.warnings };
+        });
+        expect(result).toEqual({ hits: 1, warnings: [] });
+    });
+
+    test('an action does not run while require() is pending, also not through updateRefs()', async ({ page }) => {
+        await setup(page, '<div id="el"><button id="b" data-action="click->go"></button></div>');
+        const calls = await run(page, async (gia, wait) => {
+            const calls = [];
+            class Slow extends gia.Component {
+                async require() {
+                    this.updateRefs();
+                    await wait(20);
+                }
+                mount() {
+                    calls.push('mount');
+                    window.$('#b').click(); // already bound in mount()
+                }
+                go() { calls.push('go'); }
+            }
+            gia.createInstance(window.$('#el'), 'Slow', Slow);
+            window.$('#b').click();
+            await wait(60);
+            window.$('#b').click();
+            return calls;
+        });
+        expect(calls).toEqual(['mount', 'go', 'go']);
+    });
+
+    test('auto-mount does not bind actions added while require() is pending', async ({ page }) => {
+        await setup(page, '<div id="el"></div>', { autoMount: true });
+        const calls = await run(page, async (gia, wait) => {
+            const calls = [];
+            class Slow extends gia.Component {
+                async require() { await wait(30); }
+                mount() { calls.push('mount'); }
+                go() { calls.push('go'); }
+            }
+            const el = window.$('#el');
+            el.dataset.component = 'Slow';
+            gia.register(Slow, { name: 'Slow' });
+            await wait(5);
+            el.innerHTML = '<button id="b" data-action="click->go"></button>';
+            await wait(5);
+            window.$('#b').click();
+            await wait(60);
+            window.$('#b').click();
+            return calls;
+        });
+        expect(calls).toEqual(['mount', 'go']);
+    });
+});

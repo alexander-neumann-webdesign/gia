@@ -34,6 +34,9 @@ class MultiStepForm extends gia.Component {
 		}
 
 		if (this.formElement) {
+			// A nested Form component needs the submit button as its own ref, so fall back to the form's button
+			this.submitBtn = this.ref.submitBtn || this.formElement.querySelector('[type="submit"]');
+
 			this.listen(this.formElement, 'submit', this.handleSubmit);
 
 			const nextBtns = this.ref.nextBtn;
@@ -52,7 +55,7 @@ class MultiStepForm extends gia.Component {
 			}
 
 			if (this.ref.step.length > 0) {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this._updateStepUI(this.state.currentStep);
 				});
 			}
@@ -60,6 +63,7 @@ class MultiStepForm extends gia.Component {
 			// Re-evaluate validity when inputs change
 			this.listen(this.formElement, 'change', this._updateIndicatorsState);
 			this.listen(this.formElement, 'input', this._updateIndicatorsState);
+			this.listen(this.formElement, 'reset', this.handleReset);
 
 			this._updateIndicatorsState();
 		} else {
@@ -76,6 +80,15 @@ class MultiStepForm extends gia.Component {
 			return;
 		}
 		// If on the last step, let the event pass through to the inner Form or native submit
+	}
+
+	// Also called when the nested Form resets after a successful submit
+	handleReset() {
+		// The fields are emptied after the event
+		this.measure(() => {
+			this._updateIndicatorsState();
+			this.setStep(0);
+		});
 	}
 
 	_isStepValid(stepIndex, report = false) {
@@ -110,7 +123,7 @@ class MultiStepForm extends gia.Component {
 		}
 
 		let allValid = true;
-		if (this.ref.submitBtn) {
+		if (this.submitBtn) {
 			const steps = this.ref.step;
 			for (let i = 0; i < steps.length; i++) {
 				if (!this._isStepValid(i)) {
@@ -120,7 +133,7 @@ class MultiStepForm extends gia.Component {
 			}
 		}
 
-		gia.mutate(() => {
+		this.mutate(() => {
 			for (let index = 0; index < indicators.length; index++) {
 				const indicator = indicators[index];
 				if (indicatorStates[index]) {
@@ -136,13 +149,13 @@ class MultiStepForm extends gia.Component {
 				}
 			}
 
-			if (this.ref.submitBtn) {
+			if (this.submitBtn) {
 				if (allValid) {
-					this.ref.submitBtn.disabled = false;
-					this.ref.submitBtn.classList.remove('is-disabled');
+					this.submitBtn.disabled = false;
+					this.submitBtn.classList.remove('is-disabled');
 				} else {
-					this.ref.submitBtn.disabled = true;
-					this.ref.submitBtn.classList.add('is-disabled');
+					this.submitBtn.disabled = true;
+					this.submitBtn.classList.add('is-disabled');
 				}
 			}
 		});
@@ -178,19 +191,23 @@ class MultiStepForm extends gia.Component {
 		if (this.state.currentStep === nextStep) return;
 
 		if (document.startViewTransition) {
-			gia.mutate(() => {
-				this.element.style.viewTransitionName = 'multi-step-form';
+			const { element } = this;
+			this.mutate(() => {
+				element.style.viewTransitionName = 'multi-step-form';
 				
-				gia.measure(() => {
+				this.measure(() => {
 					const transition = document.startViewTransition(() => {
 						this._isViewTransitioning = true;
 						this.setState({ currentStep: nextStep });
 						this._isViewTransitioning = false;
 					});
 
-					transition.finally(() => {
+					transition.ready.catch(() => {});
+					transition.finished.catch(() => {
+						// Ignore AbortError when transition is skipped
+					}).finally(() => {
 						gia.mutate(() => {
-							this.element.style.viewTransitionName = '';
+							element.style.viewTransitionName = '';
 						});
 					});
 				});
@@ -220,13 +237,13 @@ class MultiStepForm extends gia.Component {
 			}
 		}
 
-		if (this.ref.submitBtn) {
-			this.ref.submitBtn.hidden = currentStep !== steps.length - 1;
+		if (this.submitBtn) {
+			this.submitBtn.hidden = currentStep !== steps.length - 1;
 		}
 
 		if (this.options.scrollToTopOnStep && currentStep > 0) {
 			window.setTimeout(() => {
-				gia.mutate(() => {
+				this.mutate(() => {
 					if (this.formElement) {
 						this.formElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
 					}
@@ -240,7 +257,7 @@ class MultiStepForm extends gia.Component {
 			if (this._isViewTransitioning) {
 				this._updateStepUI(stateChanges.currentStep);
 			} else {
-				gia.mutate(() => {
+				this.mutate(() => {
 					this._updateStepUI(stateChanges.currentStep);
 				});
 			}
@@ -249,3 +266,35 @@ class MultiStepForm extends gia.Component {
 }
 
 gia.register(MultiStepForm);
+
+/*
+========================================
+EXPECTED HTML
+========================================
+
+<!-- Refs inside of a nested component need the "MultiStepForm:" prefix. Without the nested Form
+     (the form is then submitted natively) it can be left out. -->
+<div data-component="MultiStepForm">
+  <div data-component="Form" data-options='{"ajaxUrl": "/wp-admin/admin-ajax.php", "action": "my_contact_form"}'>
+    <button type="button" data-ref="MultiStepForm:stepIndicator">Step 1</button>
+    <button type="button" data-ref="MultiStepForm:stepIndicator">Step 2</button>
+
+    <form data-ref="form" method="POST">
+      <div data-ref="MultiStepForm:step">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required />
+        <button type="button" data-ref="MultiStepForm:nextBtn">Next</button>
+      </div>
+      <div data-ref="MultiStepForm:step" hidden>
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" />
+        <button type="button" data-ref="MultiStepForm:prevBtn">Previous</button>
+        <button type="submit" data-ref="submitBtn">Send</button>
+      </div>
+    </form>
+
+    <div data-ref="successMessage" hidden role="status">Thank you for your message.</div>
+    <div data-ref="errorMessage" hidden role="alert">Please try again later.</div>
+  </div>
+</div>
+*/

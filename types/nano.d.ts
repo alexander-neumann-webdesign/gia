@@ -6,6 +6,10 @@ import type {
 	WindowDimensions,
 	ComponentConstructor,
 	ComponentLoader,
+	ComponentModule,
+	GiaEventMap,
+	GiaEventHandler,
+	GiaDelegatedEvent,
 } from "./index";
 
 export type {
@@ -16,6 +20,10 @@ export type {
 	WindowDimensions,
 	ComponentConstructor,
 	ComponentLoader,
+	ComponentModule,
+	GiaEventMap,
+	GiaEventHandler,
+	GiaDelegatedEvent,
 };
 
 export {
