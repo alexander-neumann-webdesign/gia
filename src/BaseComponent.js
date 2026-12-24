@@ -7,6 +7,7 @@ import { loadScript, loadStyle } from "./loaders.js";
 import { autoBindActions, unbindActions } from "./actions.js";
 import eventbus, { createChannel } from "./eventbus.js";
 import { GIA_COMPONENT } from "./brand.js";
+import { measure, mutate } from "./scheduler.js";
 import {
 	observeScroll,
 	unobserveScroll,
@@ -21,7 +22,10 @@ import {
 	cleanupComponentObservers,
 } from "./observers.js";
 
-const isExcludedMethod = (name) => name in BaseComponent.prototype || name === "require";
+// Methods a component inherits or overrides are not auto-bound. measure() and mutate() are common
+// names for a component's own methods, and Gia never calls them itself, so overriding them is fine.
+const isExcludedMethod = (name) =>
+	(name in BaseComponent.prototype && name !== "measure" && name !== "mutate") || name === "require";
 const noop = () => {};
 const protoMethodsCache = new WeakMap();
 
@@ -283,6 +287,24 @@ export default class BaseComponent {
 		return stateChanges;
 	}
 
+	/** Like the global measure(), but `fn` is skipped when the component is destroyed by then. */
+	measure(fn) {
+		return this._schedule(measure, fn);
+	}
+
+	/** Like the global mutate(), but `fn` is skipped when the component is destroyed by then. */
+	mutate(fn) {
+		return this._schedule(mutate, fn);
+	}
+
+	_schedule(enqueue, fn) {
+		const task = () => {
+			if (!this._isDestroyed) fn.call(this);
+		};
+		task.fn = fn; // clear(fn) finds it, like tasks scheduled with a context
+		return enqueue(task);
+	}
+
 	observeScroll(callback) {
 		observeScroll(this, callback);
 	}
@@ -414,7 +436,9 @@ export default class BaseComponent {
 	 */
 	_gia_bindActions() {
 		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) {
-			if (this._isMounted) autoBindActions(this, isExcludedMethod);
+			if (this._isMounted) {
+				autoBindActions(this, (name) => isExcludedMethod(name) || this[name] === BaseComponent.prototype[name]);
+			}
 		}
 	}
 

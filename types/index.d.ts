@@ -141,6 +141,17 @@ export class BaseComponent<
 	): void;
 	stateChange(stateChanges: Partial<TState>): void | Partial<TState>;
 
+	/**
+	 * Schedules a DOM read like the global measure(), with `this` as context. Skipped when the
+	 * component is destroyed before the frame runs. Cancel it earlier with clear(task).
+	 */
+	measure(fn: (this: this) => void): ScheduledTask;
+	/**
+	 * Schedules a DOM write like the global mutate(), with `this` as context. Skipped when the
+	 * component is destroyed before the frame runs. Cancel it earlier with clear(task).
+	 */
+	mutate(fn: (this: this) => void): ScheduledTask;
+
 	observeScroll(callback: (scrollData: ScrollData) => void): void;
 	unobserveScroll(callback: (scrollData: ScrollData) => void): void;
 

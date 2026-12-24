@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.3KB to ~10.6KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.3KB to ~10.7KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.3kb_to_10.6kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.3kb_to_10.7kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -61,9 +61,9 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.6 KB (28.6 KB) | ~10.5 KB (28.2 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.6 KB (22.9 KB) | ~8.4 KB (22.5 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.4 KB (16.9 KB) | ~6.3 KB (16.6 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.7 KB (28.8 KB) | ~10.5 KB (28.4 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.6 KB (23.0 KB) | ~8.5 KB (22.6 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.5 KB (17.1 KB) | ~6.3 KB (16.7 KB) |
 
 ```javascript
 // Full build with modern ESM
@@ -428,32 +428,37 @@ class TrackingComponent extends Component {
 
 To completely eliminate layout thrashing (forced synchronous layouts), Gia includes a built-in DOM scheduler inspired by [FastDOM](https://github.com/wilsonpage/fastdom). It batches all DOM reads and writes across your entire application into a single `requestAnimationFrame` loop.
 
+Inside a component, use `this.measure()` and `this.mutate()`:
+
 ```javascript
 class Tooltip extends Component {
 	align() {
 		// 1. Measure phase: Read from the DOM
-		this.task = gia.measure(() => {
+		this.measure(() => {
 			const targetRect = this.target.getBoundingClientRect();
 			const tooltipRect = this.element.getBoundingClientRect();
 
 			const left = targetRect.left + (targetRect.width / 2) - (tooltipRect.width / 2);
 
-			// 2. Mutate phase: Write to the DOM
-			gia.mutate(() => {
+			// 2. Mutate phase: Write to the DOM (still in the same frame)
+			this.mutate(() => {
 				this.element.style.transform = `translateX(${left}px)`;
 				this.element.style.opacity = "1";
 			});
 		});
 	}
-
-	unmount() {
-		// Cancel scheduled tasks if the component is destroyed before the frame executes
-		gia.clear(this.task);
-	}
 }
 ```
 
-As long as components read the DOM only in `gia.measure()` and write to it only in `gia.mutate()`, they can't trigger write-then-read layout thrashing: in each frame, all scheduled reads across the entire page run before any scheduled write.
+If the component is destroyed before the frame runs, its tasks are skipped, so they never run into `this.element` being `null` and need no cleanup in `unmount()`. Both return a task that `gia.clear(task)` cancels earlier.
+
+The global `gia.measure()` and `gia.mutate()` do the same without being tied to a component. Use them:
+
+- outside of components;
+- for work that must run even if the component is gone by then, such as removing a class from `<html>` in `unmount()`;
+- for animation loops that should not allocate anything per frame: pass the same bound method every time (`gia.mutate(this.tick)`) and call `gia.clear(this.tick)` in `unmount()`.
+
+As long as components read the DOM only in a measure task and write to it only in a mutate task, they can't trigger write-then-read layout thrashing: in each frame, all scheduled reads across the entire page run before any scheduled write.
 
 ---
 
@@ -1031,6 +1036,7 @@ config.set("autoBindActions", true);
 - **`stateChange(stateChanges)`**: Lifecycle hook called automatically after a batched `setState()` re-render, receiving an object with the changed properties.
 - **`mount()`**: Lifecycle hook invoked after DOM refs, options, and actions are bound. Can optionally return a teardown/cleanup function.
 - **`unmount()`**: Lifecycle hook invoked when the component is destroyed.
+- **`measure(callback)`** / **`mutate(callback)`**: Schedule a DOM read or write like the global functions, with the component as `this`. Skipped when the component is destroyed before the frame runs. Return a task for `clear()`. A component may define its own method with one of these names, which then replaces the helper.
 - **`listen([target], event, handler, [options])`**: Binds an event listener to `target` (defaults to `this.element`) tied to `this.signal` for automatic cleanup on unmount. Returns an unlisten function.
 - **`delegate(selector, event, handler, [options])`**: Scoped event delegation on `this.element` with automatic `this.signal` cleanup, containment checks, and `{ once: true }` support. Returns an unlisten function.
 - **`find(selector)`**: Scoped query selector on `this.element` returning a single `Element | null`.

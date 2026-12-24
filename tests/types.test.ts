@@ -153,3 +153,14 @@ loadComponents({
 });
 nanoLoadComponents(document.body);
 
+
+// this.measure() / this.mutate(): the component is `this`, and the task can be cleared
+class SchedulingComponent extends BaseComponent {
+	mount() {
+		const task = this.measure(function () {
+			this.mutate(() => this.element?.classList.add("measured"));
+		});
+		clear(task);
+	}
+}
+void SchedulingComponent;
