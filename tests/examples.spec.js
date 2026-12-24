@@ -181,6 +181,8 @@ for (const tier of ["full", "mini"]) {
 						for (let i = 0; i < count; i++) await new Promise((r) => requestAnimationFrame(r));
 					};
 					HTMLElement.prototype.setPointerCapture = () => {};
+					// Depending on the browser, writing to the real clipboard is not permitted here
+					navigator.clipboard.writeText = async () => {};
 					const root = document.querySelector(`[data-component="${n}"]`);
 					// Destroyed in the same frame as the interaction, and one or two frames into its follow-up tasks
 					for (const delay of [0, 1, 2]) {
