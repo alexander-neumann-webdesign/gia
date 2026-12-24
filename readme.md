@@ -937,19 +937,28 @@ interface CounterOptions {
 }
 
 interface CounterRefs {
-	incrementBtn: HTMLButtonElement;
-	decrementBtn: HTMLButtonElement;
-	display: HTMLOutputElement;
+	incrementBtn: HTMLButtonElement | null;
+	display: HTMLOutputElement | null;
 }
 
 export default class Counter extends BaseComponent<CounterState, CounterOptions, CounterRefs> {
-	mount() {
+	constructor(element: Element, options?: Partial<CounterOptions>) {
+		super(element, options);
+		this.ref = { incrementBtn: null, display: null };
+		this.options = { step: 1 };
 		this.setState({ count: 0 });
+	}
 
+	mount() {
 		// Fully typed refs and options with autocompletion!
-		this.ref.incrementBtn.addEventListener("click", () => {
+		this.listen(this.ref.incrementBtn, "click", () => {
 			this.setState({ count: this.state.count + this.options.step });
-		}, { signal: this.signal });
+		});
+
+		// The event type follows from the event name
+		this.listen("keydown", (event) => {
+			if (event.key === "Escape") this.setState({ count: 0 });
+		});
 
 		// Return optional cleanup function
 		return () => {
@@ -958,7 +967,7 @@ export default class Counter extends BaseComponent<CounterState, CounterOptions,
 	}
 
 	stateChange(changes: Partial<CounterState>) {
-		if (changes.count !== undefined) {
+		if (changes.count !== undefined && this.ref.display) {
 			this.ref.display.textContent = String(changes.count);
 		}
 	}
@@ -967,6 +976,11 @@ export default class Counter extends BaseComponent<CounterState, CounterOptions,
 // Type-checked component registry
 loadComponents({ Counter });
 ```
+
+- **Assign `ref` and `options` in the constructor**, as above. Class fields (`ref = { … }`) don't work with the usual compiler settings, because they replace Gia's accessors.
+- **Custom events** in `listen()` and `delegate()` are a plain `Event`; annotate the handler to narrow them: `(event: CustomEvent<Item>) => …`.
+- **`delegate()`** types the element from its annotation: `this.delegate(".btn", "click", (event, button: HTMLButtonElement) => …)`.
+- **Script tag builds:** `window.gia` is typed too, and so is the global `gia` in files without `import` or `export` (elsewhere it needs `allowUmdGlobalAccess`).
 
 ---
 
@@ -997,7 +1011,7 @@ config.set("autoBindActions", true);
   - `loadComponents()` — mounts all registered components across `document.documentElement`.
   - `loadComponents(container)` — scopes auto-discovery of all registered components to `container`. If `container` is `null` (e.g. a `querySelector()` without a match), nothing is mounted and a warning is logged.
   - `loadComponents(components, [context])` — mounts an explicit dictionary of components scoped to `context` (defaults to `document.documentElement`).
-- **`register(ComponentClass, [options])`**: Registers a component class globally in `window.gia.components`. Options: `{ priority?: number, name?: string }`; `name` defaults to the class name (pass it explicitly for minified builds).
+- **`register(ComponentClass, [options])`**: Registers a component class globally in `window.gia.components`. Options: `{ priority?: number, name?: string }`; `name` defaults to the class name (pass it explicitly for minified builds). With the full build it also takes a lazy loader, which needs a `name`: `register(() => import("./Slider.js"), { name: "Slider" })`.
 - **`removeComponents([components], [context])`**: Destroys and cleans up all component instances inside the target context. Accepts `removeComponents(container)` or `removeComponents(components, context)` interchangeably.
 - **`createInstance(element, componentName, ComponentClass, [options])`**: Manually attaches and mounts a component instance on a DOM element (for a `Component`, `mount()` runs once `require()` resolves). Returns the instance, or the existing one if the element already has a component. `options` override the component's defaults; a component with its own constructor must forward them: `constructor(element, options) { super(element, options); … }`.
 - **`destroyInstance(element)`**: Dismantles a component instance, triggering its `unmount()` lifecycle, aborting `this.signal`, and cleaning memory references.
@@ -1006,7 +1020,7 @@ config.set("autoBindActions", true);
   - `eventbus.emit(event, [data])`: Emits an event with optional payload.
   - `eventbus.on(event, handler, [options])`: Attaches an event listener. Supports `{ signal, once }`. Returns a function that removes it.
   - `eventbus.once(event, handler, [options])`: Attaches a single-execution event listener. Returns a function that removes it.
-  - `eventbus.off(event, [handler])`: Removes one or all listeners for an event.
+  - `eventbus.off(event, [handler])`: Removes one or all listeners for an event. Returns how many were removed.
   - `eventbus.channel(namespace)`: Returns a scoped `{ emit, on, once, off }` channel with namespaced events (`${namespace}:${event}`).
 - **`measure(callback, [context])`**: Schedules a DOM read operation for the next frame's measure phase. Returns a task reference.
 - **`mutate(callback, [context])`**: Schedules a DOM write operation for the next frame's mutate phase. Returns a task reference.

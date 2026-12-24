@@ -17,6 +17,9 @@ export interface ConfigManager {
 	set(name: string, value: any): void;
 }
 
+/** The `gia` global of the script tag builds (dist/gia.*.umd.js). */
+export as namespace gia;
+
 export const config: ConfigManager;
 
 /**
@@ -36,7 +39,8 @@ export interface EventBusChannel {
 	on(event: string, handler: (detail?: any) => void, options?: boolean | EventBusListenerOptions): () => void;
 	/** Returns a function that removes the listener. */
 	once(event: string, handler: (detail?: any) => void, options?: EventBusListenerOptions): () => void;
-	off(event: string, handler?: Function): void;
+	/** Removes one listener, or every listener of the event without `handler`. Returns how many were removed. */
+	off(event: string, handler?: Function): number;
 }
 
 /**
@@ -47,7 +51,8 @@ export interface EventBus {
 	on(event: string, handler: (detail?: any) => void, options?: boolean | EventBusListenerOptions): () => void;
 	/** Returns a function that removes the listener. */
 	once(event: string, handler: (detail?: any) => void, options?: EventBusListenerOptions): () => void;
-	off(event: string, handler?: Function): void;
+	/** Removes one listener, or every listener of the event without `handler`. Returns how many were removed. */
+	off(event: string, handler?: Function): number;
 	emit(event: string, eventObject?: Record<string, any>): void;
 	channel(namespace: string): EventBusChannel;
 }
@@ -115,6 +120,39 @@ export interface WindowDimensions {
 }
 
 /**
+ * The event map of a target: `GiaEventMap<Window>["resize"]` is a UIEvent.
+ * Augment HTMLElementEventMap, DocumentEventMap or WindowEventMap to add custom events.
+ */
+export type GiaEventMap<T> = T extends Window
+	? WindowEventMap
+	: T extends Document
+	? DocumentEventMap
+	: T extends HTMLVideoElement
+	? HTMLVideoElementEventMap
+	: T extends HTMLMediaElement
+	? HTMLMediaElementEventMap
+	: T extends SVGElement
+	? SVGElementEventMap
+	: T extends Element
+	? HTMLElementEventMap
+	: T extends MediaQueryList
+	? MediaQueryListEventMap
+	: {};
+
+/**
+ * Handler of `K` on `T`. Events outside of the event map (custom events) are a plain Event, which a
+ * handler may narrow: `(event: CustomEvent<Item>) => ...`.
+ */
+export type GiaEventHandler<T, K extends string> = [K] extends [keyof GiaEventMap<T>]
+	? (event: GiaEventMap<T>[K]) => void
+	: { bivarianceHack(event: Event): void }["bivarianceHack"];
+
+/** The event delegate() passes on, with the element that matches the selector as `delegateTarget`. */
+export type GiaDelegatedEvent<K extends string, T extends Element = Element> = ([K] extends [keyof HTMLElementEventMap]
+	? HTMLElementEventMap[K]
+	: Event) & { delegateTarget: T };
+
+/**
  * Base Component class providing core lifecycle, refs, options, observers, and state.
  */
 export class BaseComponent<
@@ -122,7 +160,8 @@ export class BaseComponent<
 	TOptions extends Record<string, any> = Record<string, any>,
 	TRef extends Record<string, any> = Record<string, any>
 > {
-	constructor(element: Element, options?: TOptions);
+	/** `options` override the component's defaults. */
+	constructor(element: Element, options?: Partial<TOptions>);
 
 	element: Element | null;
 	readonly isMounted: boolean;
@@ -190,22 +229,35 @@ export class BaseComponent<
 	/** Loads a stylesheet by tag ID (falls back to ID + "-css", as WordPress names enqueued styles) or URL. */
 	loadStyle(styleId: string): Promise<boolean>;
 
-	listen(
-		target: EventTarget,
-		event: string,
-		handler: EventListenerOrEventListenerObject,
+	/**
+	 * Adds an event listener that is removed when the component is destroyed. The event type follows from
+	 * the target and the event name. Without a target it listens on `this.element`. Does nothing if the
+	 * target is null. Returns a function that removes the listener earlier.
+	 */
+	listen<T extends EventTarget, K extends (keyof GiaEventMap<T> & string) | (string & {})>(
+		target: T | null | undefined,
+		event: K,
+		handler: GiaEventHandler<T, K>,
 		options?: boolean | AddEventListenerOptions
 	): () => void;
-	listen(
-		event: string,
-		handler: EventListenerOrEventListenerObject,
+	listen<K extends keyof HTMLElementEventMap | (string & {})>(
+		event: K,
+		handler: GiaEventHandler<HTMLElement, K>,
 		options?: boolean | AddEventListenerOptions
 	): () => void;
 
-	delegate<T extends Element = Element>(
+	/**
+	 * Listens on `this.element` for events from descendants that match `selector`. Type the element by
+	 * annotating it: `(event, target: HTMLButtonElement) => ...`. A string names one of the component's methods.
+	 */
+	delegate<
+		T extends Element = Element,
+		K extends keyof HTMLElementEventMap | (string & {}) = string,
+		E extends ([K] extends [keyof HTMLElementEventMap] ? HTMLElementEventMap[K] : Event) = GiaDelegatedEvent<K, T>
+	>(
 		selector: string,
-		event: string,
-		handler: ((this: this, event: Event, target: T) => void) | string,
+		event: K,
+		handler: ((this: this, event: E, target: T) => void) | string,
 		options?: boolean | AddEventListenerOptions
 	): () => void;
 	find<T extends Element = HTMLElement>(selector: string): T | null;
@@ -253,11 +305,20 @@ export type ComponentConstructor<T extends BaseComponent = BaseComponent> = {
 };
 
 /**
- * Component loader supporting synchronous constructors and dynamic imports (() => import(...))
+ * What a lazy loader may resolve to: a component class, or a module that exports it as `default` or
+ * under the name the component is registered with.
+ */
+export type ComponentModule<T extends BaseComponent = BaseComponent> =
+	| ComponentConstructor<T>
+	| { default?: ComponentConstructor<T>; [exportName: string]: unknown };
+
+/**
+ * Component loader supporting synchronous constructors and dynamic imports (() => import(...)).
+ * Dynamic imports need the full build.
  */
 export type ComponentLoader<T extends BaseComponent = BaseComponent> =
 	| ComponentConstructor<T>
-	| ((element?: Element) => Promise<{ default: ComponentConstructor<T> } | ComponentConstructor<T>> | ComponentConstructor<T>);
+	| ((element: Element) => Promise<ComponentModule<T>> | ComponentConstructor<T>);
 
 /**
  * Initializes and mounts components found within the DOM context.
@@ -266,7 +327,7 @@ export type ComponentLoader<T extends BaseComponent = BaseComponent> =
  */
 export function loadComponents(
 	components?: Record<string, ComponentLoader> | Element | Document,
-	context?: Element | Document
+	context?: ParentNode
 ): void;
 
 /**
@@ -278,6 +339,11 @@ export function register(
 	ComponentClass: ComponentConstructor,
 	options?: { priority?: number; name?: string }
 ): void;
+/**
+ * Registers a loader, e.g. `() => import("./Slider.js")`. It has no class name to go by, so `name` is
+ * required. There is no priority: a lazy component mounts as soon as it has loaded.
+ */
+export function register(loader: ComponentLoader, options: { name: string }): void;
 
 /**
  * Instantiates and mounts a component on a DOM element (a Component mounts once require() resolves).
@@ -289,31 +355,35 @@ export function createInstance<T extends BaseComponent = BaseComponent>(
 	element: Element,
 	componentName: string,
 	component: ComponentConstructor<T>,
-	options?: any
+	options?: Partial<T["options"]>
 ): T | null;
 
 /**
- * Destroys all component instances within the context
+ * Destroys all component instances within the context, and the one on the context itself. Defaults to the
+ * whole document; does nothing if the context is null.
  */
-export function removeComponents(context?: Element | Document): void;
+export function removeComponents(context?: ParentNode | null): void;
+/** Takes the arguments of loadComponents(). `components` is ignored: every component in `context` is destroyed. */
+export function removeComponents(components: Record<string, ComponentLoader>, context: ParentNode): void;
 
 /**
- * Destroys a component instance associated with an element or element ID
+ * Destroys the component instance associated with an element, element ID or CSS selector, if there is one
  */
-export function destroyInstance(element: Element | string): void;
+export function destroyInstance(element: Element | string | null | undefined): void;
 
 /**
- * Retrieves the component instance associated with an element or element ID
+ * Retrieves the component instance associated with an element, element ID or CSS selector, or null
  */
 export function getComponentFromElement<T extends BaseComponent = BaseComponent>(
-	element: Element | string
+	element: Element | string | null | undefined
 ): T | null;
 
 declare global {
 	interface Window {
-		gia?: {
-			components?: Record<string, ComponentConstructor>;
-			register?: (ComponentClass: ComponentConstructor, options?: { priority?: number; name?: string }) => void;
+		/** Has the whole API when Gia is loaded with a script tag, otherwise only `components` and `register`. */
+		gia?: Partial<typeof import("./index")> & {
+			/** The registry filled by register(). */
+			components?: Record<string, ComponentLoader>;
 		};
 		__gia_scheduler__?: {
 			reads: Function[];
