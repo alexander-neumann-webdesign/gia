@@ -1960,6 +1960,42 @@ div[data-component="VideoPlayer"] {
 }
 
 
+/* --- VideoPlayer playOnClick styles --- */
+div[data-component="VideoPlayer"][data-has-started="false"] .big-play-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+div[data-component="VideoPlayer"][data-has-started="false"] .video-controls,
+div[data-component="VideoPlayer"][data-has-started="false"] .timeline-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+div[data-component="VideoPlayer"] .big-play-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: 2px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+div[data-component="VideoPlayer"] .big-play-button:hover {
+  background: rgba(0, 0, 0, 0.7);
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
 .physics-section {
   position: relative;
   width: 100%;
