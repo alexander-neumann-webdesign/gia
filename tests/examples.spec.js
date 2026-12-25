@@ -98,12 +98,15 @@ const recordTransitions = (selector) => {
 		}
 	});
 };
+const transitionsEnd = async (page) => {
+	await frames(page, 5);
+	await page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"));
+};
 // What was animated by `action`
 const animatedBy = async (page, action) => {
 	await page.evaluate(() => window.animated.clear());
 	await action();
-	await frames(page, 5);
-	await page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"));
+	await transitionsEnd(page);
 	return page.evaluate(() => [...window.animated]);
 };
 const pressEscape = (page) => page.keyboard.press("Escape");
@@ -197,6 +200,8 @@ for (const tier of ["full", "mini"]) {
 				await page.evaluate(recordTransitions, selector);
 				for (const [reducedMotion, properties] of [["no-preference", moving], ["reduce", ["opacity"]]]) {
 					await page.emulateMedia({ reducedMotion });
+					// The new setting has its own closed state, for example an opacity of 0
+					await transitionsEnd(page);
 					for (const act of [show, hide]) {
 						const animated = await animatedBy(page, () => act(page));
 						expect([...new Set(animated.map((property) => property.replace(/border-.*radius/, "border-radius")))].sort()).toEqual(properties);
