@@ -44,7 +44,7 @@ class BottomSheet extends gia.Component {
 		this.dragListeners = []; // Remove functions of the listeners that are only needed during a drag
 
 		this.activeElementBeforeOpen = null;
-
+		this.isBackgroundScaled = false; // With scaleBackground, but without prefers-reduced-motion
 
 		this.setState({
 			isOpen: false,
@@ -115,7 +115,7 @@ class BottomSheet extends gia.Component {
 
 			if (this.options.preventScroll && window.lenis) window.lenis.start();
 
-			if (this.options.scaleBackground && this.wrapper) {
+			if (this.isBackgroundScaled) {
 				this.wrapper.removeAttribute("data-bottom-sheet-scaled");
 				this.wrapper.style.transform = "";
 				this.wrapper.style.borderRadius = "";
@@ -243,7 +243,7 @@ class BottomSheet extends gia.Component {
 					const opacity = this.physics.opacity - progress * this.physics.opacity;
 					this.ref.overlay.style.opacity = Math.min(Math.max(0, opacity), 1).toFixed(3);
 				}
-				if (this.options.scaleBackground && this.wrapper) {
+				if (this.isBackgroundScaled) {
 					const progress = currentY / this.dragState.drawerHeight;
 					const scaleDiff = 1 - this.physics.scale;
 					const scale = this.physics.scale + progress * scaleDiff;
@@ -260,6 +260,8 @@ class BottomSheet extends gia.Component {
 			this.listen(this.ref.drawer, "pointermove", this.handlePointerMove),
 			this.listen(this.ref.drawer, "pointerup", this.handlePointerUp),
 			this.listen(this.ref.drawer, "pointercancel", this.handlePointerUp),
+			// Otherwise the browser takes over if the mouse is on an image or on selected text
+			this.listen(this.ref.drawer, "dragstart", (e) => e.preventDefault()),
 		];
 	}
 
@@ -301,7 +303,7 @@ class BottomSheet extends gia.Component {
 				this.ref.overlay.style.opacity = Math.min(Math.max(0, opacity), 1).toFixed(3);
 			}
 
-			if (this.options.scaleBackground && this.wrapper) {
+			if (this.isBackgroundScaled) {
 				const progress = deltaY / this.dragState.drawerHeight;
 				const scaleDiff = 1 - this.physics.scale;
 				const scale = this.physics.scale + progress * scaleDiff;
@@ -341,7 +343,7 @@ class BottomSheet extends gia.Component {
 					this.ref.overlay.style.opacity = "";
 				}
 
-				if (this.options.scaleBackground && this.wrapper) {
+				if (this.isBackgroundScaled) {
 					this.wrapper.style.transform = "";
 					this.wrapper.style.borderRadius = "";
 				}
@@ -350,12 +352,23 @@ class BottomSheet extends gia.Component {
 	}
 
 	stateChange(changes) {
+		if ("isDragging" in changes) {
+			// Before anything else: moving the focus below makes the browser calculate the styles, and without
+			// the transitions the sheet would close at once. What the drag has set is removed in the next frame.
+			const transition = changes.isDragging ? "none" : "";
+			if (this.ref.drawer) this.ref.drawer.style.transition = transition;
+			if (this.ref.overlay) this.ref.overlay.style.transition = transition;
+			if (this.isBackgroundScaled) this.wrapper.style.transition = transition;
+		}
+
 		if ("isOpen" in changes) {
 			const { isOpen } = changes;
 
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
+				this.isBackgroundScaled =
+					this.options.scaleBackground && !!this.wrapper && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 				if (this.options.preventScroll) {
 					// Lock background scrolling (works natively and stops Lenis)
@@ -376,7 +389,7 @@ class BottomSheet extends gia.Component {
 
 					if (this.options.preventScroll && window.lenis) window.lenis.stop();
 
-					if (this.options.scaleBackground && this.wrapper) {
+					if (this.isBackgroundScaled) {
 						this.wrapper.style.transformOrigin = `center ${window.scrollY}px`;
 						this.wrapper.setAttribute("data-bottom-sheet-scaled", "true");
 					}
@@ -404,36 +417,6 @@ class BottomSheet extends gia.Component {
 					this.activeElementBeforeOpen = null;
 				}
 			}
-		}
-
-		if ("isDragging" in changes) {
-			this.mutate(() => {
-				if (changes.isDragging) {
-					if (this.ref.drawer) this.ref.drawer.style.transition = "none";
-					if (this.ref.overlay) this.ref.overlay.style.transition = "none";
-					if (this.options.scaleBackground) {
-						const wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
-						if (wrapper) {
-							wrapper.style.transition = "none";
-						}
-					}
-				} else {
-					if (this.ref.drawer) {
-						this.ref.drawer.style.transition = "";
-						void this.ref.drawer.offsetHeight; // Force reflow to ensure transition is applied before transform changes
-					}
-					if (this.ref.overlay) {
-						this.ref.overlay.style.transition = "";
-					}
-					if (this.options.scaleBackground) {
-						const wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
-						if (wrapper) {
-							wrapper.style.transition = "";
-							void wrapper.offsetHeight; // Force reflow
-						}
-					}
-				}
-			});
 		}
 	}
 }
@@ -495,6 +478,12 @@ SUGGESTED SCSS
     pointer-events: auto;
     touch-action: none;
 
+    // It fades in and out at its place instead of sliding. With this setting, scaleBackground does nothing.
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0s 0.3s;
+    }
+
     &:focus {
       outline: none;
     }
@@ -544,6 +533,8 @@ SUGGESTED SCSS
     
     [data-ref="drawer"] {
       transform: translateY(0);
+      opacity: 1;
+      transition-delay: 0s;
     }
   }
 

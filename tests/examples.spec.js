@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
+const { frames } = require("./helpers/examples");
 
 // The examples must work with the mini build too, so every test here runs the demo page against both.
 const root = path.join(__dirname, "..");
@@ -86,6 +87,28 @@ const openDemo = async (page, tier, name) => {
 	return errors;
 };
 
+// Collects in window.animated which CSS properties are animated in the elements that match `selector`
+const recordTransitions = (selector) => {
+	window.animated = new Set();
+	document.addEventListener("transitionrun", () => {
+		for (const { effect, transitionProperty } of document.getAnimations()) {
+			// "display" and "overlay" only switch, and without a duration it is a delayed change
+			if (!transitionProperty || /display|overlay/.test(transitionProperty) || !effect.getTiming().duration) continue;
+			if (effect.target.matches(selector)) window.animated.add(transitionProperty);
+		}
+	});
+};
+// What was animated by `action`
+const animatedBy = async (page, action) => {
+	await page.evaluate(() => window.animated.clear());
+	await action();
+	await frames(page, 5);
+	await page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"));
+	return page.evaluate(() => [...window.animated]);
+};
+const pressEscape = (page) => page.keyboard.press("Escape");
+const toast = (page) => page.evaluate(() => gia.eventbus.emit("toast", { title: "Saved" }));
+
 for (const tier of ["full", "mini"]) {
 	test.describe(`examples with the ${tier} build`, () => {
 		test("TodoApp adds, completes and deletes a task", async ({ page }) => {
@@ -161,6 +184,105 @@ for (const tier of ["full", "mini"]) {
 			await menu.getByRole("button", { name: "Close menu" }).click();
 			await expect(menu).not.toHaveClass(/is-open/);
 			expect(errors).toEqual([]);
+		});
+
+		for (const [name, selector, show, hide, moving] of [
+			["Modal", "dialog", (page) => page.click("[data-modal-target]"), pressEscape, ["opacity", "transform"]],
+			["OffCanvasMenu", "#main-menu", (page) => page.click("[data-offcanvas-target]"), pressEscape, ["transform"]],
+			["BottomSheet", "[data-ref=drawer], [data-bottom-sheet-wrapper]", (page) => page.click("[data-bottom-sheet-target]"), pressEscape, ["border-radius", "transform"]],
+			["Toaster", ".gia-toast", toast, pressEscape, ["opacity", "transform"]],
+		]) {
+			test(`${name} opens and closes without moving with prefers-reduced-motion`, async ({ page }) => {
+				const errors = await openDemo(page, tier, name);
+				await page.evaluate(recordTransitions, selector);
+				for (const [reducedMotion, properties] of [["no-preference", moving], ["reduce", ["opacity"]]]) {
+					await page.emulateMedia({ reducedMotion });
+					for (const act of [show, hide]) {
+						const animated = await animatedBy(page, () => act(page));
+						expect([...new Set(animated.map((property) => property.replace(/border-.*radius/, "border-radius")))].sort()).toEqual(properties);
+					}
+				}
+				expect(errors).toEqual([]);
+			});
+		}
+
+		test("Accordion opens and closes at once with prefers-reduced-motion", async ({ page }) => {
+			await openDemo(page, tier, "Accordion");
+			await page.evaluate(recordTransitions, "#faq-2 .accordion-icon *");
+			const item = page.locator("#faq-2");
+			for (const [reducedMotion, isAnimated] of [["no-preference", true], ["reduce", false]]) {
+				await page.emulateMedia({ reducedMotion });
+				for (const isOpen of [true, false]) {
+					// Chrome reports no transitions of ::details-content, but the height tells
+					const animated = await animatedBy(page, () => item.evaluate(async (el) => {
+						el.querySelector("summary").click();
+						await new Promise((r) => requestAnimationFrame(r));
+						window.firstHeight = el.offsetHeight;
+					}));
+					expect(animated).toEqual(isAnimated ? ["transform"] : []);
+					await expect(item).toHaveJSProperty("open", isOpen);
+					await page.waitForTimeout(isAnimated ? 600 : 0);
+					expect(await item.evaluate((el) => window.firstHeight === el.offsetHeight)).toBe(!isAnimated);
+				}
+			}
+		});
+
+		test("BottomSheet animates from where it was released, and only fades with prefers-reduced-motion", async ({ page }) => {
+			await openDemo(page, tier, "BottomSheet");
+			await page.evaluate(recordTransitions, "[data-ref=drawer]");
+			const drag = async (distance) => {
+				const { x, y } = await page.locator("[data-ref=handle]").boundingBox();
+				await page.mouse.move(x + 5, y + 2);
+				await page.mouse.down();
+				await frames(page, 3);
+				await page.mouse.move(x + 5, y + 2 + distance, { steps: 5 });
+				await page.waitForTimeout(150); // Not a flick
+			};
+			const release = () => animatedBy(page, () => page.mouse.up());
+			for (const [reducedMotion, snapBack, close] of [["no-preference", ["transform"], ["transform"]], ["reduce", [], ["opacity"]]]) {
+				await page.emulateMedia({ reducedMotion });
+				await animatedBy(page, () => page.click("[data-bottom-sheet-target]"));
+				await drag(60);
+				expect(await release()).toEqual(snapBack);
+				await drag(400);
+				expect(await release()).toEqual(close);
+				await expect(page.locator("#my-sheet")).toHaveAttribute("data-is-open", "false");
+			}
+		});
+
+		test("Toaster fades a swiped toast out where it was released with prefers-reduced-motion", async ({ page }) => {
+			await openDemo(page, tier, "Toaster");
+			await page.evaluate(recordTransitions, ".gia-toast");
+			for (const [reducedMotion, properties, offset] of [["no-preference", ["opacity", "transform"], "100%"], ["reduce", ["opacity"], "80px"]]) {
+				await page.emulateMedia({ reducedMotion });
+				await animatedBy(page, () => toast(page));
+				const el = await page.waitForSelector(".gia-toast"); // Still there once the toast is removed
+				const { x, y } = await el.boundingBox();
+				await page.mouse.move(x + 100, y + 20);
+				await page.mouse.down();
+				await page.mouse.move(x + 180, y + 20, { steps: 4 });
+				expect((await animatedBy(page, () => page.mouse.up())).sort()).toEqual(properties);
+				expect(await el.evaluate((toast) => toast.style.getPropertyValue("--swipe-amount-x"))).toBe(offset);
+				await expect(page.locator(".gia-toast")).toHaveCount(0);
+			}
+		});
+
+		test("Toaster goes on after the toast under the pointer was dismissed", async ({ page }) => {
+			await openDemo(page, tier, "Toaster");
+			const emit = (title, duration) => page.evaluate((options) => gia.eventbus.emit("toast", options), { title, duration });
+			for (const others of [0, 1]) {
+				if (others) await emit("Other", 300);
+				await emit("Hovered", 60000);
+				await page.locator(".gia-toast", { hasText: "Hovered" }).hover();
+				await expect(page.locator(".gia-toaster")).toHaveAttribute("data-is-expanded", "true");
+				await pressEscape(page);
+				await expect(page.locator(".gia-toast", { hasText: "Hovered" })).toHaveCount(0);
+				await page.mouse.move(10, 10, { steps: 3 });
+				await emit("Next", 300);
+				await expect(page.locator(".gia-toast", { hasText: "Next" })).toHaveCount(1);
+				await expect(page.locator(".gia-toast")).toHaveCount(0);
+				await expect(page.locator(".gia-toaster")).toHaveAttribute("data-is-expanded", "false");
+			}
 		});
 
 		test("MultipleSelect loads its library and enhances the select", async ({ page }) => {

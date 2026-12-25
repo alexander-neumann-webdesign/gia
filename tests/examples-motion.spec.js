@@ -311,6 +311,36 @@ for (const tier of ["full", "mini"]) {
 			await expect(page.locator("#b")).toHaveJSProperty("style.overflow", "");
 		});
 
+		test("Accordion opens at once and doesn't scroll smoothly with prefers-reduced-motion", async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.goto(`file://${__dirname}/helpers/blank.html#b`);
+			await openExample(page, tier, "Accordion", accordions({ closeOthers: true }), {
+				before: () => {
+					const supports = CSS.supports.bind(CSS);
+					CSS.supports = (property, value) => (property === "interpolate-size" ? false : supports(property, value));
+					window.scrolls = [];
+					Element.prototype.scrollIntoView = function (options) { window.scrolls.push([this.id, options.behavior]); };
+				},
+			});
+			// The URL opens this one
+			await expect.poll(() => page.evaluate(() => window.scrolls)).toEqual([["b", "auto"]]);
+			await expect(page.locator("details[open]")).toHaveCount(1);
+			const click = (id) =>
+				page.evaluate((id) => {
+					document.querySelector(`#${id} summary`).click();
+					return [...document.querySelectorAll("details")].map((el) => [el.open, el.getAnimations().length]);
+				}, id);
+			expect(await click("a")).toEqual([[true, 0], [false, 0]]);
+			await frames(page, 3);
+			expect(await click("a")).toEqual([[false, 0], [false, 0]]);
+			await expect(page.locator("#a")).toHaveJSProperty("style.overflow", "");
+			await expect(page.locator("details.is-closing")).toHaveCount(0);
+
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await frames(page, 3);
+			expect(await click("b")).toEqual([[false, 0], [true, 1]]);
+		});
+
 		test("BottomSheet closes with a flick, but not after the pointer was held still", async ({ page }) => {
 			await openExample(
 				page, tier, "BottomSheet",

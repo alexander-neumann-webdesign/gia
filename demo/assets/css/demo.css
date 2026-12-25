@@ -168,11 +168,15 @@ nav a:hover {
 /* --- Accordion --- */
 @supports (interpolate-size: allow-keywords) {
   details[data-component=Accordion]::details-content {
-    transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
     height: 0;
     opacity: 0;
     overflow: clip;
     display: block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[data-component=Accordion]::details-content {
+      transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
+    }
   }
 }
 details[data-component=Accordion][open]::details-content {
@@ -208,11 +212,15 @@ details[data-component=Accordion] summary::-webkit-details-marker {
 details[data-component=Accordion] .accordion-icon {
   flex-shrink: 0;
   margin-left: 1rem;
-  transition: transform 0.3s ease;
 }
 details[data-component=Accordion] .accordion-icon.accordion-icon--plus .vertical-line {
-  transition: transform 0.3s ease;
   transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details[data-component=Accordion] .accordion-icon,
+  details[data-component=Accordion] .accordion-icon .vertical-line {
+    transition: transform 0.3s ease;
+  }
 }
 details[data-component=Accordion][open] .accordion-icon--arrow {
   transform: rotate(180deg);
@@ -687,9 +695,17 @@ dialog[data-component=Modal]::backdrop {
   opacity: 0;
 }
 dialog[data-component=Modal] {
+  --modal-shift: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[data-component=Modal] {
+    --modal-shift: 0px;
+  }
+}
+dialog[data-component=Modal] {
   transition: opacity 0.4s ease, transform 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(var(--modal-shift));
 }
 dialog[data-component=Modal][open] {
   opacity: 1;
@@ -701,7 +717,7 @@ dialog[data-component=Modal][open]::backdrop {
 @starting-style {
   dialog[data-component=Modal][open] {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(var(--modal-shift));
   }
   dialog[data-component=Modal][open]::backdrop {
     opacity: 0;
@@ -709,7 +725,7 @@ dialog[data-component=Modal][open]::backdrop {
 }
 dialog[data-component=Modal][data-is-closing=true] {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(var(--modal-shift));
 }
 dialog[data-component=Modal][data-is-closing=true]::backdrop {
   opacity: 0;
@@ -752,8 +768,16 @@ html.off-canvas-menu-open::after {
   transition: transform 0.4s ease, visibility 0s 0.4s;
   visibility: hidden;
 }
+@media (prefers-reduced-motion: reduce) {
+  [data-component=OffCanvasMenu] {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+}
 [data-component=OffCanvasMenu].is-open {
   transform: translateX(0);
+  opacity: 1;
   visibility: visible;
   transition-delay: 0s;
 }
@@ -2150,6 +2174,12 @@ button[data-component=ClipboardCopy][data-status=error] {
   transition: transform 400ms cubic-bezier(0.2, 0, 0, 1), opacity 400ms cubic-bezier(0.2, 0, 0, 1);
   will-change: transform, opacity;
   z-index: var(--z-index, 1);
+  /* Toasts only fade in and out, and take their place in the stack at once */
+}
+@media (prefers-reduced-motion: reduce) {
+  .gia-toast {
+    transition-property: opacity;
+  }
 }
 
 /* Stacking visual logic */
@@ -2171,8 +2201,12 @@ button[data-component=ClipboardCopy][data-status=error] {
 }
 /* Auto-dismiss or vertical swipe */
 .gia-toast[data-removed=y] {
-  transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y))) scale(1) !important;
   opacity: 0 !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gia-toast[data-removed=y] {
+    transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y))) scale(1) !important;
+  }
 }
 
 /* Horizontal swipe (keeps current Y stacking/offset position) */
@@ -2288,6 +2322,13 @@ button[data-component=ClipboardCopy][data-status=error] {
   pointer-events: auto;
   touch-action: none;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  /* It fades in and out at its place instead of sliding */
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet[data-component=BottomSheet] [data-ref=drawer] {
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0s 0.3s;
+  }
 }
 
 .bottom-sheet[data-component=BottomSheet] [data-ref=drawer]:focus {
@@ -2332,6 +2373,8 @@ button[data-component=ClipboardCopy][data-status=error] {
 
 .bottom-sheet[data-component=BottomSheet][data-is-open=true] [data-ref=drawer] {
   transform: translateY(0);
+  opacity: 1;
+  transition-delay: 0s;
 }
 
 .bottom-sheet[data-component=BottomSheet][data-is-dragging=true] [data-ref=drawer],

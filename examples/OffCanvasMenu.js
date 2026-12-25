@@ -321,8 +321,16 @@ html.off-canvas-menu-open {
   // The visibility switches once: right away when opening, after the animation when closing.
   transition: transform 0.4s ease, visibility 0s 0.4s;
 
+  // It fades in and out at its place instead of sliding
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
   &.is-open {
     transform: translateX(0);
+    opacity: 1;
     visibility: visible;
     transition-delay: 0s;
   }

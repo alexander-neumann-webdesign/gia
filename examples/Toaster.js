@@ -404,9 +404,11 @@ class Toaster extends gia.Component {
 			const velocityX = Math.abs(deltaX) / timeTaken;
 			if (Math.abs(deltaX) > this.options.swipeThreshold || velocityX > this.options.swipeVelocity) {
 				dismiss = true;
-				// Maintain trajectory off-screen for a smooth exit
-				const sign = deltaX > 0 ? 1 : -1;
-				el.style.setProperty("--swipe-amount-x", `${sign * 100}%`);
+				if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					// Maintain trajectory off-screen for a smooth exit. Otherwise it fades out where it was released.
+					const sign = deltaX > 0 ? 1 : -1;
+					el.style.setProperty("--swipe-amount-x", `${sign * 100}%`);
+				}
 			}
 		} else if (direction === "y") {
 			const velocityY = deltaY / timeTaken; // Negative if it was swiped up

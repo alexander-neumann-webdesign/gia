@@ -174,11 +174,15 @@ nav {
 details[data-component="Accordion"] {
   @supports (interpolate-size: allow-keywords) {
     &::details-content {
-      transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
       height: 0;
       opacity: 0;
       overflow: clip;
       display: block;
+
+      // Without it, the browser opens and closes the element at once
+      @media (prefers-reduced-motion: no-preference) {
+        transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
+      }
     }
   }
 
@@ -222,12 +226,17 @@ details[data-component="Accordion"] {
   .accordion-icon {
     flex-shrink: 0;
     margin-left: 1rem;
-    transition: transform 0.3s ease;
 
     &.accordion-icon--plus {
       .vertical-line {
-        transition: transform 0.3s ease;
         transform-origin: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &,
+      .vertical-line {
+        transition: transform 0.3s ease;
       }
     }
   }
@@ -763,13 +772,20 @@ dialog[data-component="Modal"] {
     opacity: 0;
   }
 
+  // How far it moves while it fades in and out
+  --modal-shift: 10px;
+
+  @media (prefers-reduced-motion: reduce) {
+    --modal-shift: 0px;
+  }
+
   // Modern discrete animation logic
   transition: opacity 0.4s ease,
   transform 0.4s ease,
   overlay 0.4s allow-discrete,
   display 0.4s allow-discrete;
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(var(--modal-shift));
 
   &[open] {
     opacity: 1;
@@ -783,7 +799,7 @@ dialog[data-component="Modal"] {
   @starting-style {
     &[open] {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(var(--modal-shift));
 
       &::backdrop {
         opacity: 0;
@@ -793,7 +809,7 @@ dialog[data-component="Modal"] {
 
   &[data-is-closing="true"] {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(var(--modal-shift));
 
     &::backdrop {
       opacity: 0;
@@ -846,8 +862,16 @@ html.off-canvas-menu-open::after {
   transition: transform 0.4s ease, visibility 0s 0.4s;
   visibility: hidden;
 
+  // It fades in and out at its place instead of sliding
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
   &.is-open {
     transform: translateX(0);
+    opacity: 1;
     visibility: visible;
     transition-delay: 0s;
   }
@@ -2471,6 +2495,11 @@ button[data-component="ClipboardCopy"] {
     opacity 400ms cubic-bezier(0.2, 0, 0, 1);
   will-change: transform, opacity;
   z-index: var(--z-index, 1);
+
+  /* Toasts only fade in and out, and take their place in the stack at once */
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
 }
 
 /* Stacking visual logic */
@@ -2493,8 +2522,11 @@ button[data-component="ClipboardCopy"] {
 
 /* Auto-dismiss or vertical swipe */
 .gia-toast[data-removed="y"] {
-  transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y))) scale(1) !important;
   opacity: 0 !important;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y))) scale(1) !important;
+  }
 }
 
 /* Horizontal swipe (keeps current Y stacking/offset position) */
@@ -2611,6 +2643,12 @@ button[data-component="ClipboardCopy"] {
   pointer-events: auto;
   touch-action: none;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+
+  /* It fades in and out at its place instead of sliding */
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0s 0.3s;
+  }
 }
 
 .bottom-sheet[data-component="BottomSheet"] [data-ref="drawer"]:focus {
@@ -2655,6 +2693,8 @@ button[data-component="ClipboardCopy"] {
 
 .bottom-sheet[data-component="BottomSheet"][data-is-open="true"] [data-ref="drawer"] {
   transform: translateY(0);
+  opacity: 1;
+  transition-delay: 0s;
 }
 
 .bottom-sheet[data-component="BottomSheet"][data-is-dragging="true"] [data-ref="drawer"],

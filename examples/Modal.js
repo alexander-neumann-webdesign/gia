@@ -277,10 +277,17 @@ dialog[data-component="Modal"] {
     opacity: 0;
   }
 
+  // How far it moves while it fades in and out
+  --modal-shift: 10px;
+
+  @media (prefers-reduced-motion: reduce) {
+    --modal-shift: 0px;
+  }
+
   // Modern discrete animation logic
   transition: opacity 0.4s ease, transform 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(var(--modal-shift));
 
   &[open] {
     opacity: 1;
@@ -294,7 +301,7 @@ dialog[data-component="Modal"] {
   @starting-style {
     &[open] {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(var(--modal-shift));
 
       &::backdrop {
         opacity: 0;
@@ -304,7 +311,7 @@ dialog[data-component="Modal"] {
 
   &[data-is-closing="true"] {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(var(--modal-shift));
 
     &::backdrop {
       opacity: 0;

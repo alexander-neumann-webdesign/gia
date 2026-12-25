@@ -92,9 +92,7 @@ class Accordion extends gia.Component {
 			shouldBeOpen = true;
 
 			// Optional: Scroll to the element if requested by hash
-			setTimeout(() => {
-				this.element.scrollIntoView({ behavior: "smooth" });
-			}, 100);
+			setTimeout(this.scrollToElement, 100);
 		}
 
 		if (this.element.id && window.swup) {
@@ -115,11 +113,19 @@ class Accordion extends gia.Component {
 					this.expand();
 				}
 
-				setTimeout(() => {
-					this.element.scrollIntoView({ behavior: "smooth" });
-				}, 100);
+				setTimeout(this.scrollToElement, 100);
 			}
 		}
+	}
+
+	_prefersReducedMotion() {
+		return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	}
+
+	scrollToElement() {
+		// Destroyed in the meantime
+		if (!this.element) return;
+		this.element.scrollIntoView({ behavior: this._prefersReducedMotion() ? "auto" : "smooth" });
 	}
 
 	unmount() {
@@ -179,6 +185,12 @@ class Accordion extends gia.Component {
 
 	/** Opens or closes from the current height, which may be in the middle of an animation. */
 	_animateHeight(open) {
+		if (this._prefersReducedMotion()) {
+			this._stopAnimation();
+			this.onAnimationFinish(open);
+			return;
+		}
+
 		const { element } = this;
 		const startHeight = element.offsetHeight;
 
@@ -317,11 +329,15 @@ gia.register(Accordion);
  * details[data-component="Accordion"] {
  *   @supports (interpolate-size: allow-keywords) {
  *     &::details-content {
- *       transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
  *       height: 0;
  *       opacity: 0;
  *       overflow: clip;
  *       display: block;
+ *
+ *       // Without it, the browser opens and closes the element at once
+ *       @media (prefers-reduced-motion: no-preference) {
+ *         transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
+ *       }
  *     }
  *   }
  *
