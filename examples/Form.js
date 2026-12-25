@@ -387,7 +387,8 @@ class Form extends gia.Component {
 			if (isVisible) {
 				window.setTimeout(() => {
 					this.mutate(() => {
-						element.scrollIntoView({ behavior: "smooth", block: "center" });
+						const { matches: prefersReducedMotion } = window.matchMedia("(prefers-reduced-motion: reduce)");
+						element.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
 					});
 				}, 300);
 			}

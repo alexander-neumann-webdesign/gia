@@ -249,6 +249,34 @@ for (const tier of ["full", "mini"]) {
 			}
 		});
 
+		for (const [name, body, act] of [
+			["Tabs", tabs, () => {}],
+			["Form", `<div data-component="Form"><form data-ref="form"><button data-ref="submitBtn">Send</button></form><p data-ref="successMessage" hidden>Sent</p></div>`, () => gia.getComponentFromElement(document.querySelector("[data-component]")).setState({ isSuccess: true })],
+		]) {
+			test(`${name} scrolls smoothly, but at once with prefers-reduced-motion`, async ({ page }) => {
+				const space = `<div style="height:2000px"></div>`;
+				await page.addInitScript(() => {
+					// Positions other than the first and the last one mean that the page was scrolled smoothly
+					window.positions = new Set();
+					addEventListener("scroll", () => positions.add(scrollY));
+				});
+				for (const reducedMotion of ["no-preference", "reduce"]) {
+					await page.emulateMedia({ reducedMotion });
+					await page.unrouteAll();
+					await page.goto("about:blank");
+					// The browser itself doesn't scroll to an ID on a panel that is hidden
+					await openUrl(page, tier, name, space + body + space, name === "Tabs" ? "#p2" : "");
+					await page.evaluate(act);
+					const target = name === "Tabs" ? "[data-component]" : "[data-ref=successMessage]";
+					await expect.poll(() => page.evaluate((t) => { const { top, height } = document.querySelector(t).getBoundingClientRect(); return height > 0 && top >= -1 && top < innerHeight * 0.6; }, target)).toBe(true);
+					await frames(page, 10);
+					const count = await page.evaluate(() => positions.size);
+					if (reducedMotion === "reduce") expect(count).toBe(1);
+					else expect(count).toBeGreaterThan(3);
+				}
+			});
+		}
+
 		for (const fallback of [false, true]) {
 			test(`Accordion opens the item from the URL and scrolls to it${fallback ? " without interpolate-size" : ""}`, async ({ page }) => {
 				await page.emulateMedia({ reducedMotion: "reduce" }); // Scrolls at once

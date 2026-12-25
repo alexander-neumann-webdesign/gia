@@ -60,7 +60,8 @@ class Tabs extends gia.Component {
 
 			if (foundHashMatch) {
 				setTimeout(() => {
-					this.element?.scrollIntoView({ behavior: 'smooth' }); // Unless it is destroyed by then
+					const { matches: prefersReducedMotion } = window.matchMedia('(prefers-reduced-motion: reduce)');
+					this.element?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' }); // Unless it is destroyed by then
 				}, 100);
 			}
 		}
