@@ -1,9 +1,12 @@
+// Speeds are in pixels per frame of a 60Hz display, whatever the refresh rate of the actual display is
+const MARQUEE_FRAME = 1000 / 60;
+
 class Marquee extends gia.Component {
 	constructor(element) {
 		super(element);
 
 		this.options = {
-			speed: 1, // Base scroll speed (pixels per frame)
+			speed: 1, // Base scroll speed (pixels per frame at 60Hz)
 			direction: "left", // 'left' or 'right'
 			pauseOnHover: false,
 			reactToScroll: false, // Whether to react to Lenis scroll events
@@ -21,33 +24,38 @@ class Marquee extends gia.Component {
 
 		this.originalItems = [];
 		this.clones = [];
+		this.itemWidths = new Map();
 		this.contentWidth = 0;
 		this.containerWidth = 0;
 
-		this.currentOffset = 0;
-		this.ticking = false;
+		this.currentOffset = 0; // Always in (-contentWidth, 0]
+		this.pendingShift = 0; // Pixels moved by input since the last frame
+		this.isNear = false; // Within one screen of the viewport
+
+		// The marquee moves in one of two ways:
+		// - `animation`: at a constant speed, as an animation the browser runs without any JavaScript
+		// - `frameId`: frame by frame, only while something changes the speed (drag, hover, scroll, mouse)
+		this.animation = null;
+		this.frameId = null;
+		this.lastTime = null;
+		this.lastInputTime = -Infinity;
 
 		// Respect prefers-reduced-motion
 		this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 		// Drag state
 		this.lastDragX = 0;
+		this.lastDragTime = 0;
+		this.dragVelocity = 0;
+		this.dragWeight = 0;
 
 		// Scroll acceleration state
 		this.scrollVelocity = 0;
-		this.dragVelocity = 0;
-		this.lastDragTime = 0;
-		this.lastScrollY = window.scrollY || window.pageYOffset;
-		this.isScrollBound = false;
-
-		// RAF timing
-		this.lastTime = 0;
+		this.lastScrollTime = -Infinity;
 
 		// Smooth deceleration multiplier
 		this.speedMultiplier = 1;
 
-		this._isRenderingFrame = false;
-		
 		this.centerX = window.innerWidth / 2;
 	}
 
@@ -76,67 +84,58 @@ class Marquee extends gia.Component {
 
 		this.setupClones();
 
-		this.baseSpeed = this.options.reactToMouse ? 0 : this.options.speed * (this.options.direction === "left" ? -1 : 1);
+		const isStill = this.prefersReducedMotion || this.options.reactToMouse;
+		this.baseSpeed = isStill ? 0 : this.options.speed * (this.options.direction === "left" ? -1 : 1);
 		this.mouseSpeedFactor = this.options.speed / this.centerX;
 
 		// Observe resize to adjust clones and bounds
 		this.observeResize(this.element, this.handleResize);
-
-		// Play endlessly. Forcing it to never pause prevents the browser from
-		// putting the GPU layer to sleep, which completely eliminates the startup
-		// stutter/hitch when it wakes up on scroll.
-		if (!this.prefersReducedMotion) {
-			this.play();
+		// An image without dimensions changes the width of its item once it has loaded
+		for (let i = 0; i < this.originalItems.length; i++) {
+			this.observeResize(this.originalItems[i], this.handleItemResize);
 		}
-		this.bindScroll();
 
+		// Starts one screen early, so the marquee already moves when it scrolls into view
+		this.observeIntersection(this.element, this.handleNear, { rootMargin: "100% 0px 100% 0px" });
+
+		this.bindScroll();
 		this.initDrag();
 		this.initHover();
 		this.initMouseReact();
 	}
 
 	unmount() {
-		this.pause();
-		if (this.frameId) {
-			window.cancelAnimationFrame(this.frameId);
-		}
-		if (this.renderFrameId) {
-			window.cancelAnimationFrame(this.renderFrameId);
-		}
-		this.unbindScroll();
+		this.rest();
 		clearTimeout(this._resizeTimer);
-		this.unobserveResize(this.element, this.handleResize);
 	}
 
-	play() {
-		if (!this.ticking) {
-			this.ticking = true;
-			this.lastTime = performance.now();
-			this.tick(this.lastTime);
+	handleNear(entries) {
+		this.isNear = entries[entries.length - 1].isIntersecting;
+		if (this.isNear) this.wake();
+		else this.rest();
+	}
+
+	/** Moves the marquee frame by frame until its speed is constant again. Call it after any input. */
+	wake() {
+		if (this.frameId || !this.isNear || !this.contentWidth) return;
+		this.lastTime = null;
+		this.frameId = window.requestAnimationFrame(this.tick);
+	}
+
+	/** Stops the marquee where it is. */
+	rest() {
+		window.cancelAnimationFrame(this.frameId);
+		this.frameId = null;
+		if (this.animation) {
+			this.stopAnimation();
+			this.renderPosition();
 		}
-	}
-
-	pause() {
-		this.ticking = false;
 	}
 
 	bindScroll() {
-		if (!this.options.reactToScroll) return;
-		if (this.isScrollBound) return;
-
 		// Only bind scroll if lenis is active
-		if (window.lenis) {
-			this.isScrollBound = true;
+		if (this.options.reactToScroll && window.lenis) {
 			this.observeScroll(this.handleScroll);
-		}
-	}
-
-	unbindScroll() {
-		if (!this.isScrollBound) return;
-
-		if (window.lenis) {
-			this.unobserveScroll(this.handleScroll);
-			this.isScrollBound = false;
 		}
 	}
 
@@ -149,45 +148,45 @@ class Marquee extends gia.Component {
 
 	onMouseEnter() {
 		this.setState({ isHovered: true });
+		this.wake();
 	}
 
 	onMouseLeave() {
 		this.setState({ isHovered: false });
+		this.wake();
 	}
 
 	initMouseReact() {
-		if (this.options.reactToMouse) {
+		if (this.options.reactToMouse && !this.prefersReducedMotion) {
 			this.listen(window, "mousemove", this.onMouseMove, { passive: true });
-			if (!this.prefersReducedMotion && !this.ticking) {
-				this.play();
-			}
 		}
 	}
 
 	onMouseMove(e) {
 		this.baseSpeed = (this.centerX - e.clientX) * this.mouseSpeedFactor;
+		this.lastInputTime = document.timeline.currentTime;
+		this.wake();
 	}
 
 	handleScroll(e) {
-		if (!window.lenis) return;
+		// Lenis provides e.velocity directly. Multiply by a factor to control sensitivity
+		const velocity = e.velocity * 0.5;
 
-		// Lenis provides e.velocity directly
-		if (e && typeof e.velocity === "number") {
-			// Multiply by a factor to control sensitivity
-			this.scrollVelocity = e.velocity * 0.5;
-
-			// If motion is disabled, we might need to manually call renderPosition if tick is paused
-			if (!this.ticking) {
-				this.currentOffset += this.scrollVelocity;
-				if (!this._isRenderingFrame) {
-					this._isRenderingFrame = true;
-					this.renderFrameId = window.requestAnimationFrame(this.renderFrame);
-				}
-			}
+		if (this.prefersReducedMotion) {
+			this.pendingShift += velocity;
+		} else {
+			// It is the distance since the previous frame, which gets shorter the more frames there are
+			const now = document.timeline.currentTime;
+			const elapsed = now - this.lastScrollTime;
+			this.lastScrollTime = now;
+			this.scrollVelocity = elapsed > 0 && elapsed < 50 ? (velocity / elapsed) * MARQUEE_FRAME : velocity;
 		}
+		this.wake();
 	}
 
 	initDrag() {
+		// Vertical swipes scroll the page, horizontal ones drag the marquee
+		this.element.style.touchAction = "pan-y";
 		this.listen("pointerdown", this.onPointerDown);
 
 		// Prevent default drag behaviors on images and links within track
@@ -196,19 +195,20 @@ class Marquee extends gia.Component {
 
 	preventDrag(e) {
 		e.preventDefault();
-
-		// Ensure native touch actions don't interfere with horizontal drag
-		this.element.style.touchAction = "pan-y";
 	}
 
 	onPointerDown(e) {
 		// Only handle primary button (left click) or touch
 		if (e.button !== 0 && e.pointerType === "mouse") return;
+		if (this.state.isDragging) return; // Another finger
 
 		this.setState({ isDragging: true });
 		this.lastDragX = e.clientX;
-		this.lastDragTime = performance.now();
-		this.dragVelocity = 0;
+		this.lastDragTime = e.timeStamp;
+		this.dragVelocity = this.dragWeight = 0;
+		this.scrollVelocity = 0;
+		// Stop at once, so the item stays under the finger. The speed eases back in after the drag.
+		this.speedMultiplier = 0;
 
 		this.dragListeners = [
 			this.listen(window, "pointermove", this.onPointerMove, { passive: true }),
@@ -218,45 +218,37 @@ class Marquee extends gia.Component {
 
 		// Optional: add a grabbing cursor class
 		this.element.style.cursor = "grabbing";
+		this.wake();
 	}
 
 	onPointerMove(e) {
-		if (!this.state.isDragging) return;
-
 		const deltaX = e.clientX - this.lastDragX;
-		const now = performance.now();
-		const dt = Math.max(now - this.lastDragTime, 1);
+		const elapsed = Math.max(e.timeStamp - this.lastDragTime, 1);
 
-		this.dragVelocity = deltaX / (dt / 16.67);
+		// Averaged over the last ~40ms: on a fast display a single event covers only a pixel or two,
+		// far too little to tell the speed. Dividing by the weight corrects for the start from zero.
+		const keep = Math.exp(-elapsed / 40);
+		this.dragVelocity = this.dragVelocity * keep + (deltaX / elapsed) * MARQUEE_FRAME * (1 - keep);
+		this.dragWeight = this.dragWeight * keep + 1 - keep;
 
-		this.currentOffset += deltaX;
+		// Rendered by tick() in this same frame
+		this.pendingShift += deltaX;
 		this.lastDragX = e.clientX;
-		this.lastDragTime = now;
-
-		// We handle rendering directly here or in the tick loop.
-		// If motion is disabled, we might need to manually call renderPosition if tick is paused
-		if (!this.ticking) {
-			if (!this._isRenderingFrame) {
-				this._isRenderingFrame = true;
-				this.renderFrameId = window.requestAnimationFrame(this.renderFrame);
-			}
-		}
+		this.lastDragTime = e.timeStamp;
+		this.wake();
 	}
 
 	onPointerUp(e) {
-		if (!this.state.isDragging) return;
-
 		this.setState({ isDragging: false });
 		this.element.style.cursor = "";
 
 		this.dragListeners.forEach((remove) => remove());
 
-		const timeSinceLastMove = performance.now() - this.lastDragTime;
-		if (timeSinceLastMove < 50) {
-			this.scrollVelocity = this.dragVelocity;
-		} else {
-			this.scrollVelocity = 0;
+		// Keep the momentum, unless the pointer was held still before it was released
+		if (e.timeStamp - this.lastDragTime < 50 && this.dragWeight && !this.prefersReducedMotion) {
+			this.scrollVelocity = this.dragVelocity / this.dragWeight;
 		}
+		this.wake();
 	}
 
 	handleResize(entries) {
@@ -275,15 +267,30 @@ class Marquee extends gia.Component {
 		this.centerX = window.innerWidth / 2;
 		this.mouseSpeedFactor = this.options.speed / this.centerX;
 
-		clearTimeout(this._resizeTimer);
-
 		if (isFirstRun) {
 			this.updateBounds();
 		} else {
-			this._resizeTimer = setTimeout(() => {
-				this.updateBounds();
-			}, 150);
+			this.scheduleUpdateBounds();
 		}
+	}
+
+	handleItemResize(entries) {
+		// Prevent micro-pixel ResizeObserver loops, like in handleResize()
+		let hasChanged = false;
+		for (let i = 0; i < entries.length; i++) {
+			const { target, contentRect } = entries[i];
+			if (Math.abs((this.itemWidths.get(target) ?? 0) - contentRect.width) < 1) continue;
+			this.itemWidths.set(target, contentRect.width);
+			hasChanged = true;
+		}
+
+		// The first call comes before anything has been measured
+		if (hasChanged && this.contentWidth) this.scheduleUpdateBounds();
+	}
+
+	scheduleUpdateBounds() {
+		clearTimeout(this._resizeTimer);
+		this._resizeTimer = setTimeout(this.updateBounds, 150);
 	}
 
 	updateBounds() {
@@ -294,19 +301,25 @@ class Marquee extends gia.Component {
 			this.originalWrapper.style.width = "";
 
 			this.measure(() => {
-				this.contentWidth = Math.ceil(this.originalWrapper.getBoundingClientRect().width);
+				const contentWidth = Math.ceil(this.originalWrapper.getBoundingClientRect().width);
 
-				if (this.contentWidth === 0) return;
+				if (contentWidth === 0) return;
 
 				// We only need enough copies so that contentWidth * numCopies >= containerWidth + contentWidth
-				const requiredCopies = Math.min(50, Math.ceil(this.containerWidth / this.contentWidth) + 1);
+				const requiredCopies = Math.min(50, Math.ceil(this.containerWidth / contentWidth) + 1);
 
 				this.mutate(() => {
-					this.originalWrapper.style.width = this.contentWidth + "px";
+					this.originalWrapper.style.width = contentWidth + "px";
 
-					// Ensure existing clones also update their width
-					for (let i = 0; i < this.clones.length; i++) {
-						this.clones[i].style.width = this.contentWidth + "px";
+					if (contentWidth !== this.contentWidth) {
+						// The running animation is made for the old width
+						if (this.animation) this.stopAnimation();
+						this.contentWidth = contentWidth;
+
+						// Ensure existing clones also update their width
+						for (let i = 0; i < this.clones.length; i++) {
+							this.clones[i].style.width = contentWidth + "px";
+						}
 					}
 
 					// Adjust the number of clones
@@ -334,98 +347,111 @@ class Marquee extends gia.Component {
 
 					// Explicitly set the width of the track to prevent the browser from
 					// continuously recalculating the bounding box of the flex container on every frame
-					this.ref.track.style.width = this.contentWidth * (1 + this.clones.length) + "px";
+					this.ref.track.style.width = contentWidth * (1 + this.clones.length) + "px";
+
+					if (!this.animation) {
+						this.renderPosition();
+						this.wake();
+					}
 				});
 			});
 		});
 	}
 
 	tick(time) {
-		if (!this.ticking) return;
+		this.frameId = null;
 
-		// Calculate delta time for consistent speed across refresh rates (e.g., 60hz vs 144hz)
-		// Normalize against a standard 60fps frame (~16.67ms)
-		// Added Math.max(0) to prevent negative dt bugs when mixing performance.now() and rAF timestamps
-		const dt = Math.max(0, time - this.lastTime);
+		// Take over from the animation at the exact position it has in this frame
+		if (this.animation) this.stopAnimation();
+
+		// Normalize against a standard 60fps frame for consistent speed across refresh rates.
+		// Capped at 2 to prevent huge jumps on lag spikes.
+		const timeScale = this.lastTime === null ? 0 : Math.min((time - this.lastTime) / MARQUEE_FRAME, 2);
 		this.lastTime = time;
 
-		const timeScale = Math.min(dt / 16.67, 2); // Cap at 2 to prevent huge jumps on lag spikes
+		const { isDragging, isHovered } = this.state;
+		const targetMultiplier = isDragging ? 0 : this.options.pauseOnHover && isHovered ? 0.5 : 1;
 
-		let frameOffset = 0;
+		// Frame-rate independent exponential smoothing
+		const decay = Math.pow(0.9, timeScale);
 
-		let targetMultiplier = 1;
-		if (this.state.isDragging) {
-			targetMultiplier = 0;
-		} else if (this.options.pauseOnHover && this.state.isHovered) {
-			targetMultiplier = 0.5;
-		}
+		this.speedMultiplier += (targetMultiplier - this.speedMultiplier) * (1 - decay);
+		if (Math.abs(targetMultiplier - this.speedMultiplier) < 0.001) this.speedMultiplier = targetMultiplier;
 
-		// Only compute expensive Math.pow if we are actively accelerating/decelerating or if there is scroll velocity
-		const hasScrollVelocity = Math.abs(this.scrollVelocity) > 0.01;
-		const needsSpeedAdjustment = Math.abs(targetMultiplier - this.speedMultiplier) >= 0.001;
+		this.currentOffset +=
+			this.pendingShift + (this.scrollVelocity + this.baseSpeed * this.speedMultiplier) * timeScale;
+		this.pendingShift = 0;
 
-		if (needsSpeedAdjustment || hasScrollVelocity) {
-			const decayMath = Math.pow(0.9, timeScale);
-
-			if (needsSpeedAdjustment) {
-				this.speedMultiplier += (targetMultiplier - this.speedMultiplier) * (1 - decayMath);
-				if (Math.abs(targetMultiplier - this.speedMultiplier) < 0.001) {
-					this.speedMultiplier = targetMultiplier;
-				}
-			}
-
-			if (hasScrollVelocity) {
-				frameOffset += this.scrollVelocity * timeScale;
-				// Decay the scroll velocity (friction) using frame-rate independent exponential smoothing
-				this.scrollVelocity *= decayMath;
-			}
-		} else {
-			this.speedMultiplier = targetMultiplier;
-			this.scrollVelocity = 0;
-		}
-
-		frameOffset += this.baseSpeed * this.speedMultiplier * timeScale;
-
-		this.currentOffset += frameOffset;
+		// Decay the scroll velocity (friction)
+		this.scrollVelocity *= decay;
+		if (Math.abs(this.scrollVelocity) < 0.01) this.scrollVelocity = 0;
 
 		this.renderPosition();
 
-		this.frameId = window.requestAnimationFrame(this.tick);
+		const isSpeedConstant =
+			!isDragging &&
+			this.speedMultiplier === targetMultiplier &&
+			this.scrollVelocity === 0 &&
+			time - this.lastInputTime > 150; // The mouse may still be moving (reactToMouse)
+
+		if (isSpeedConstant) this.startAnimation();
+		else this.frameId = window.requestAnimationFrame(this.tick);
 	}
 
-	renderFrame() {
-		this.renderPosition();
-		this._isRenderingFrame = false;
+	/**
+	 * Continues at the current speed as an animation. The browser runs it on the compositor thread: it stays
+	 * smooth while scripts are busy, uses the full refresh rate of the display, and costs no JavaScript.
+	 */
+	startAnimation() {
+		const speed = this.baseSpeed * this.speedMultiplier;
+		if (speed === 0) return;
+
+		const { contentWidth } = this;
+		const steps = speed < 0 ? [0, -contentWidth] : [-contentWidth, 0];
+		const duration = (contentWidth / Math.abs(speed)) * MARQUEE_FRAME;
+
+		this.animation = this.ref.track.animate(
+			{ transform: [this.getTransform(steps[0]), this.getTransform(steps[1])] },
+			{ duration, iterations: Infinity },
+		);
+		this.animationStart = steps[0];
+
+		// Setting the start time instead of the current time starts it in this frame, without a pause
+		const progress = Math.abs(this.currentOffset - steps[0]) / contentWidth;
+		this.animation.startTime = document.timeline.currentTime - progress * duration;
+	}
+
+	/** Ends the animation and takes over its position. The caller renders it. */
+	stopAnimation() {
+		const { progress } = this.animation.effect.getComputedTiming();
+		const { contentWidth } = this;
+		this.currentOffset = this.animationStart + (this.animationStart === 0 ? -progress : progress) * contentWidth;
+		this.animation.cancel();
+		this.animation = null;
 	}
 
 	renderPosition() {
 		if (this.contentWidth === 0) return;
 
-		// Seamless wrap logic using modulo to handle large jumps
-		// JS modulo operator can return negative values, so we apply the formula:
-		// ((value % max) + max) % max
-
-		// Because we move it to the left mostly, we want the offset to be in [-contentWidth, 0)
-		let offset = this.currentOffset;
-
-		offset = ((offset % this.contentWidth) - this.contentWidth) % this.contentWidth;
-
-		if (offset === -this.contentWidth) offset = 0; // Prevent edge case jump
-
+		// Seamless wrap logic using modulo to handle large jumps. We move the track to the left,
+		// so the offset has to be in (-contentWidth, 0].
+		let offset = this.currentOffset % this.contentWidth;
+		if (offset > 0) offset -= this.contentWidth;
 		this.currentOffset = offset;
 
-		// Apply transform to the track
-		// We use sub-pixel rendering (no rounding) to ensure perfectly smooth movement 
+		// We use sub-pixel rendering (no rounding to whole pixels) to ensure perfectly smooth movement
 		// at extremely slow speeds (e.g., when the mouse is near the center).
-		
 		// We can round to 2 decimal places to avoid noisy floating point strings
-		const roundedOffset = Math.round(this.currentOffset * 100) / 100;
-		
+		const roundedOffset = Math.round(offset * 100) / 100;
+
 		if (this._lastRoundedOffset !== roundedOffset) {
 			this._lastRoundedOffset = roundedOffset;
-			// String concatenation is faster than template literals in V8 hot loops
-			this.ref.track.style.transform = 'translate3d(' + roundedOffset + 'px, 0, 0)';
+			this.ref.track.style.transform = this.getTransform(roundedOffset);
 		}
+	}
+
+	getTransform(offset) {
+		return "translate3d(" + offset + "px, 0, 0)";
 	}
 
 	setupClones() {
