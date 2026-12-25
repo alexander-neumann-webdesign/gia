@@ -1,9 +1,9 @@
 # Gia
 
-A performance-first, ultra-lightweight JavaScript framework (~6.1KB to ~10.2KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
+A performance-first, ultra-lightweight JavaScript framework (~6.3KB to ~10.4KB gzipped) for creating **Islands of Interactivity** on server-rendered (WordPress, Django, Rails, Laravel, Astro) or static websites. It provides the clean lifecycle, state management, and declarative event binding of modern SPA frameworks without the heavy bundle size or Virtual DOM overhead.
 
 [![license](https://img.shields.io/github/license/alexander-neumann-webdesign/gia.svg?style=flat-square)](LICENSE)
-[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.1kb_to_10.2kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
+[![bundle size](<https://img.shields.io/badge/bundle%20size-(6.3kb_to_10.4kb_gzipped)-blue?style=flat-square>)](dist/gia.full.umd.js)
 
 _Note: This is an optimized fork of the original Gia framework. It contains numerous performance enhancements, custom examples, and robust memory management._
 
@@ -61,15 +61,15 @@ Gia is compiled into three highly optimized build variants depending on the feat
 
 | Build Variant  | Subpath Import | Description | UMD Gzip (Raw) | ESM Gzip (Raw) |
 | -------------- | -------------- | ----------- | -------------- | -------------- |
-| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.2 KB (27.3 KB) | ~10.1 KB (26.9 KB) |
-| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.3 KB (21.9 KB) | ~8.1 KB (21.5 KB) |
-| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.3 KB (16.5 KB) | ~6.1 KB (16.1 KB) |
+| **Full Build** | `import { Component } from "gia"` | All framework features: async `require()`, auto-mounting, dynamic import loaders, observers, DOM scheduler, and full wildcard EventBus. | ~10.4 KB (27.9 KB) | ~10.3 KB (27.5 KB) |
+| **Mini Build** | `import { BaseComponent } from "gia/mini"` | Drops `autoMount` MutationObserver, `data-action` auto-binding, `() => import(...)` loaders (skipped with a warning), and wildcard events (lightweight emitter). Keeps all observers, `Component` with async `require()`, and `loadScript()`/`loadStyle()`. | ~8.5 KB (22.5 KB) | ~8.3 KB (22.1 KB) |
+| **Nano Build** | `import { BaseComponent } from "gia/nano"` | Bare minimum: on top of what Mini drops, it has no `Component` (extend `BaseComponent`), no `eventbus` export, no observers, no script loading, and does not mirror state to `data-*` attributes. The observer and `loadScript()`/`loadStyle()` methods do nothing and log a one-time warning. Keeps refs, options, state, `listen()`, `delegate()`, `signal`, `emit()`/`on()`/`channel()`, and the scheduler. | ~6.5 KB (17.1 KB) | ~6.3 KB (16.7 KB) |
 
 ```javascript
 // Full build with modern ESM
 import { Component, loadComponents, register, eventbus } from "gia";
 
-// Or target the tiny Nano build (~6.1 KB gzipped)
+// Or target the tiny Nano build (~6.3 KB gzipped)
 import { BaseComponent, loadComponents, register } from "gia/nano";
 ```
 
@@ -130,9 +130,9 @@ class Counter extends Component {
 
 	mount() {
 		// Component methods are automatically bound to `this`
-		// Using this.signal guarantees automatic cleanup when the element unmounts!
-		this.ref.incrementBtn.addEventListener("click", this.increment, { signal: this.signal });
-		this.ref.decrementBtn.addEventListener("click", this.decrement, { signal: this.signal });
+		// this.listen() removes the listeners again when the component unmounts
+		this.listen(this.ref.incrementBtn, "click", this.increment);
+		this.listen(this.ref.decrementBtn, "click", this.decrement);
 
 		// Initial render
 		this.ref.display.textContent = this.state.count;
@@ -194,7 +194,7 @@ Gia components follow a strict lifecycle designed to optimize rendering performa
 3. **`mount()`**: Executes after constructor and dependencies are resolved. Bind custom events, construct third-party libraries, and bootstrap interactions here. **Bonus**: `mount()` can optionally return a cleanup function (e.g. `return () => clearInterval(timer)`), which executes automatically upon unmount.
 4. **`stateChange(changes)`**: Invoked inside `requestAnimationFrame` when state values change. Never called before `mount()`: changes made earlier (e.g. `setState()` in the constructor while `require()` is pending) update the `data-*` attributes right away and reach `stateChange()` in the first frame after `mount()`.
 5. **`unmount()`**: Runs when the component is destroyed (e.g. element removed from DOM). Clean up custom event listeners, timelines, or third-party instances here. Only runs if `mount()` ran, so it is skipped for a component destroyed while its `require()` was still pending.
-6. **`_destroy()`**: Internal lifecycle step. Aborts `this.signal`, calls mount cleanup, runs `unmount()`, restores the attributes that mirrored state, unsubscribes all unified observers, and disconnects elements from memory.
+6. **`_destroy()`**: Internal lifecycle step. Aborts `this.signal`, removes the listeners and subscriptions of `listen()`, `delegate()`, `on()` and `data-action`, calls mount cleanup, runs `unmount()`, restores the attributes that mirrored state, unsubscribes all unified observers, and disconnects elements from memory.
 
 ---
 
@@ -286,7 +286,7 @@ This allows you to control component styling entirely through CSS, removing the 
 Every Gia component provides a lazily instantiated `AbortSignal` via `this.signal` that is automatically aborted whenever the component unmounts. This completely eliminates manual event listener cleanup and memory leaks.
 
 #### 1. Zero-Boilerplate Event Listeners with `this.listen()`
-You can use the built-in `this.listen()` helper method. It automatically attaches `{ signal: this.signal }` so all listeners are instantly and safely detached when the component unmounts:
+You can use the built-in `this.listen()` helper method. Gia keeps track of its listeners and detaches all of them when the component unmounts, at the moment `this.signal` aborts and before `unmount()` runs:
 
 ```javascript
 class KeyboardNav extends Component {
@@ -299,7 +299,7 @@ class KeyboardNav extends Component {
 }
 ```
 
-You can also pass `this.signal` directly into standard `addEventListener`:
+You can also pass `this.signal` directly into standard `addEventListener`. Prefer `this.listen()` where you can: browsers take several times as long to add and remove a listener that has a signal, and a component that never reads `this.signal` needs no `AbortController` at all.
 
 ```javascript
 class KeyboardNav extends Component {
@@ -508,7 +508,7 @@ A suffixed match is only used if it is the right tag type, so an unrelated `<div
 
 ### Global Eventbus & Component Pub/Sub
 
-Decouple your components by communicating through a global, zero-GC event bus. Components can use the built-in `this.emit()` and `this.on()` helper methods: `this.on()` automatically binds with `signal: this.signal` so subscriptions are **100% leak-proof and clean up automatically on unmount**:
+Decouple your components by communicating through a global, zero-GC event bus. Components can use the built-in `this.emit()` and `this.on()` helper methods: `this.on()` subscriptions end with the component, so they are **100% leak-proof and clean up automatically on unmount**:
 
 ```javascript
 // Component A (Emitter)
@@ -519,7 +519,7 @@ class ProductCard extends Component {
 }
 
 // Component B (Receiver)
-// Automatically unbinds when this component unmounts via this.signal!
+// Automatically unsubscribes when this component unmounts!
 class CartPreview extends Component {
 	mount() {
 		this.on("productAdded", this.handleProductAdded);
@@ -562,7 +562,7 @@ For feature-driven architectures, create lightweight scoped channels to avoid wr
 ```javascript
 class ProductCard extends Component {
 	mount() {
-		// Scoped to "cart:" namespace with automatic signal cleanup!
+		// Scoped to "cart:" namespace with automatic cleanup on unmount!
 		this.cart = this.channel("cart");
 	}
 
@@ -849,7 +849,7 @@ class TodoList extends Component {
 }
 ```
 
-- **Inherits Auto-Cleanup**: Automatically cleans up on `unmount()` via `this.signal`.
+- **Inherits Auto-Cleanup**: Automatically removed when the component unmounts, like every `this.listen()` listener.
 - **Target Argument & delegateTarget**: Handlers receive `(event, target)`, and `event.delegateTarget` is set to the matching selector element.
 - **Containment Safety**: Confirms `this.element.contains(target)` to prevent bubbling matches outside the component root.
 
@@ -1048,7 +1048,7 @@ Names that start with an underscore are Gia's own. Every other name that is not 
 - **`getRef(refName, [prefixed])`**: Returns the CSS selector for a ref, not an element: `getRef("item")` is `[data-ref="item"]`, and `getRef("item", true)` is `[data-ref="ComponentName:item"]`. Use it with `this.find()`, `this.findAll()`, or `this.delegate()`. The selector itself also matches refs inside nested components; `this.ref` doesn't.
 - **`updateRefs()`**: Re-scans and refreshes `this.ref` targets inside `this.element` (useful after dynamic DOM / innerHTML updates). With `autoBindActions` enabled, it also binds new `data-action` elements and releases removed ones. Works with a declared ref schema and with auto-discovered refs (`this.ref = {}`); elements that were removed from the DOM are dropped.
 - **`options`**: Parsed configuration options passed via `data-options='{...}'` or individual `data-[key]` HTML attributes, automatically merged with constructor defaults.
-- **`signal`**: Lazily instantiated native `AbortSignal` that automatically aborts on component destruction. Pass to `addEventListener(..., { signal: this.signal })` or `fetch()` for zero-leak cleanup.
+- **`signal`**: Lazily instantiated native `AbortSignal` that automatically aborts on component destruction, with an `AbortError` as its reason. Pass it to `fetch()` and other async APIs, or to `addEventListener(..., { signal: this.signal })`; for event listeners, `listen()` is cheaper.
 - **`isMounted`**: Read-only boolean property indicating whether the component is currently mounted in the DOM.
 - **`state`**: The current state object. Treat it as read-only and change it with `setState()`; mutating it directly triggers no update.
 - **`setState(changes)`**: Batches state modifications and queues a DOM re-render in the next animation frame. Accepts an object or functional updater `(prevState) => ({ ... })`.
@@ -1056,8 +1056,8 @@ Names that start with an underscore are Gia's own. Every other name that is not 
 - **`mount()`**: Lifecycle hook invoked after DOM refs, options, and actions are bound. Can optionally return a teardown/cleanup function.
 - **`unmount()`**: Lifecycle hook invoked when the component is destroyed.
 - **`measure(callback)`** / **`mutate(callback)`**: Schedule a DOM read or write like the global functions, with the component as `this`. Skipped when the component is destroyed before the frame runs. Return a task for `clear()`. A component may define its own method with one of these names, which then replaces the helper.
-- **`listen([target], event, handler, [options])`**: Binds an event listener to `target` (defaults to `this.element`) tied to `this.signal` for automatic cleanup on unmount. Returns an unlisten function.
-- **`delegate(selector, event, handler, [options])`**: Scoped event delegation on `this.element` with automatic `this.signal` cleanup, containment checks, and `{ once: true }` support. Returns an unlisten function.
+- **`listen([target], event, handler, [options])`**: Binds an event listener to `target` (defaults to `this.element`) that is removed automatically on unmount. Takes the options of `addEventListener()`, including a `signal` of your own. Returns an unlisten function.
+- **`delegate(selector, event, handler, [options])`**: Scoped event delegation on `this.element` with automatic cleanup on unmount, containment checks, and `{ once: true }` support. Returns an unlisten function.
 - **`find(selector)`**: Scoped query selector on `this.element` returning a single `Element | null`.
 - **`findAll(selector)`**: Scoped query selector on `this.element` returning a standard `Element[]` array.
 - **`toggleClass([target], className, [condition])`**: Toggles class(es) on `this.element` or a child target/selector.
@@ -1069,7 +1069,7 @@ Names that start with an underscore are Gia's own. Every other name that is not 
 - **`observeWindowResize(callback)`** / **`unobserveWindowResize(callback)`**: Subscribes/unsubscribes to a centralized window resize listener.
 - **`observeMediaQuery(query, callback)`** / **`unobserveMediaQuery(query, [callback])`**: Subscribes/unsubscribes to a centralized media query listener. Fires immediately with current match state and cleans up on unmount. Returns an unobserve function.
 - **`emit(event, [data])`**: Emits an event on the global EventBus.
-- **`on(event, handler, [options])`**: Subscribes to the global EventBus with automatic `this.signal` unmount cleanup. Returns a function that unsubscribes earlier, like `listen()` and `delegate()`.
+- **`on(event, handler, [options])`**: Subscribes to the global EventBus until the component unmounts. Returns a function that unsubscribes earlier, like `listen()` and `delegate()`.
 - **`channel(namespace)`**: Returns a scoped EventBus channel `{ emit, on, once, off }` whose listeners automatically detach on unmount.
 - **`loadScript(scriptId, globalVarName)`**: Concurrent-safe, cached dynamic script loader. Accepts a tag ID (also tried with WordPress' `-js` suffix) or a URL.
 - **`loadStyle(styleId)`**: Concurrent-safe, cached dynamic stylesheet loader. Accepts a tag ID (also tried with WordPress' `-css` suffix) or a URL.
@@ -1085,6 +1085,7 @@ To run smooth animations at the full refresh rate of the display, even on low-en
 - **Iterator Suppression**: Replaced `.forEach()`, `.map()`, `.filter()`, and `for...of` iterators with classic `for` loops in most hot code paths, avoiding short-lived iterator objects.
 - **Empty Object Checks**: Uses fast-failing `for...in` loops instead of instantiating temporary arrays via `Object.keys()`.
 - **Reference Disconnection**: The `unmount` phase clears references on both Javascript classes and DOM elements, preventing memory leaks and allowing prompt Garbage Collection.
+- **Listeners Without a Signal**: `listen()`, `delegate()`, `on()` and `data-action` keep their own list of what to undo instead of registering each listener with an `AbortSignal`, which browsers make several times as expensive to add and to remove. Destroying a component costs the same no matter how many components listen for the same event bus event.
 - **Shared Native Observers**: Every `data-mount="visible"` element shares one `IntersectionObserver`, and component observers are pooled by options (see [Centralized Observers](#centralized-observers)).
 
 ---

@@ -94,6 +94,10 @@ export function terserPlugin(customOptions = {}) {
 							reduce_vars: true,
 							collapse_vars: true,
 							hoist_funs: true,
+							// A function that is called in one place stays a function. Moved into its
+							// caller, it becomes a closure that is created again on every call, e.g.
+							// on each setState(), emit() and mounted element. Costs about 0.1 kB.
+							reduce_funcs: false,
 							typeofs: false,
 							...customOptions.compress,
 						},
@@ -130,6 +134,7 @@ const INSTANCE_PROPS = [
 	"_state",
 	"_ref",
 	"_obs",
+	"_subs",
 	"_abortController",
 	"_pendingStateChanges",
 	"_stateOrigins",

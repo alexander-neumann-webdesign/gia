@@ -38,22 +38,31 @@ function warnMixedRef(prefixed, key, el) {
 	console.warn(`Gia: data-ref="${key}" is ignored because data-ref="${prefixed}" is used too. Prefix all of them, or none.`, el);
 }
 
+// One AbortError for every destroyed component. abort() without a reason creates a DOMException
+// with a stack trace each time, which costs more than the rest of _destroy() together.
+let abortReason;
+const _abort = (controller) =>
+	controller.abort(abortReason || (abortReason = new DOMException("Gia: the component was destroyed.", "AbortError")));
+
+const _call = (fn) => fn();
+
 /**
- * Shared by listen() and on(): calls `add` with options that carry a signal, and returns a function
- * that removes the subscription. `add` returns what undoes it.
+ * Shared by listen() and on(): keeps `off`, which undoes a subscription, until the component is
+ * destroyed, and returns a function that undoes it earlier. Gia keeps the list itself instead of
+ * handing this.signal to the browser, where a listener with a signal costs several times as much
+ * to add and to remove, and a component that never reads this.signal needs no AbortController.
+ * @param {AbortSignal} [signal] - the caller's own signal: once it aborts, there is nothing left to undo
  */
-function _subscribe(instance, opts, boolKey, add) {
-	if (instance._isDestroyed) return noop;
-	const signal = instance.signal;
-	const finalOpts = opts?.signal ? opts : { ...(typeof opts === "object" ? opts : { [boolKey]: !!opts }), signal };
-	const off = add(finalOpts);
+function _subscribe(instance, off, signal) {
+	const subs = instance._subs || (instance._subs = new Set());
 	const remove = () => {
-		off();
-		signal.removeEventListener("abort", remove);
+		if (subs.delete(remove)) {
+			off();
+			signal?.removeEventListener("abort", remove);
+		}
 	};
-	// The caller's own signal took the place of the component's: destroy must still remove the
-	// listener. Once the caller's signal aborts, there is nothing left to remove.
-	if (finalOpts.signal !== signal) signal.addEventListener("abort", remove, { signal: finalOpts.signal });
+	subs.add(remove);
+	signal?.addEventListener("abort", remove);
 	return remove;
 }
 
@@ -79,7 +88,7 @@ export default class BaseComponent {
 	get signal() {
 		if (!this._abortController) {
 			this._abortController = new AbortController();
-			if (this._isDestroyed) this._abortController.abort();
+			if (this._isDestroyed) _abort(this._abortController);
 		}
 		return this._abortController.signal;
 	}
@@ -105,7 +114,8 @@ export default class BaseComponent {
 		if (!allRefs?.length) return;
 
 		let priorities;
-		for (let i = 0; i < allRefs.length; i++) {
+		// The length is read once: every read of it, like every allRefs[i], is a call into the DOM
+		for (let i = 0, length = allRefs.length; i < length; i++) {
 			const el = allRefs[i];
 			const raw = el.getAttribute(refAttr);
 			if (!raw) continue;
@@ -254,7 +264,11 @@ export default class BaseComponent {
 		this._isMounted = false;
 		this._isDestroyed = true;
 
-		this._abortController?.abort();
+		// Listeners and subscriptions go first, like the signal: none of them runs during unmount()
+		if (this._abortController) _abort(this._abortController);
+		this._subs?.forEach(_call);
+		this._subs = null;
+		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) unbindActions(this);
 
 		if (typeof this._mountCleanup === "function") {
 			this._callHook(this._mountCleanup, "mount cleanup");
@@ -267,7 +281,6 @@ export default class BaseComponent {
 
 		cleanupComponentState(this);
 		cleanupComponentObservers(this);
-		if (typeof __GIA_MINI__ === "undefined" || !__GIA_MINI__) unbindActions(this);
 
 		// ⚡ BOLT OPTIMIZATION: Aggressively clear refs and element to assist GC
 		this._ref = null;
@@ -377,12 +390,11 @@ export default class BaseComponent {
 		}
 
 		// Like delegate(): always return a cleanup function, so callers can call it unconditionally
-		if (!target?.addEventListener || typeof handler !== "function") return noop;
+		const signal = options?.signal;
+		if (this._isDestroyed || signal?.aborted || !target?.addEventListener || typeof handler !== "function") return noop;
 
-		return _subscribe(this, options, "capture", (opts) => {
-			target.addEventListener(event, handler, opts);
-			return () => target.removeEventListener(event, handler, opts);
-		});
+		target.addEventListener(event, handler, options);
+		return _subscribe(this, () => target.removeEventListener(event, handler, options), signal);
 	}
 
 	delegate(selector, event, handler, options) {
@@ -441,8 +453,17 @@ export default class BaseComponent {
 	}
 
 	on(event, handler, options) {
+		const signal = options?.signal;
+		if (this._isDestroyed || signal?.aborted) return noop;
+		let entry = handler;
+		if (!options) {
+			// A listener of its own: the bus finds it in one step when this subscription is removed,
+			// also when many components listen for the same event with the same function
+			entry = (data) => handler(data);
+			entry._gia_handler = handler;
+		}
 		// A bus created by an older Gia bundle returns nothing
-		return _subscribe(this, options, "once", (opts) => eventbus.on(event, handler, opts) || (() => eventbus.off(event, handler)));
+		return _subscribe(this, eventbus.on(event, entry, options) || (() => eventbus.off(event, entry)), signal);
 	}
 
 	channel(namespace) {

@@ -165,6 +165,10 @@ export class BaseComponent<
 
 	element: Element | null;
 	readonly isMounted: boolean;
+	/**
+	 * Aborts when the component is destroyed, with an AbortError as reason. Created on first use.
+	 * For fetch() and other async work; for event listeners, listen() is cheaper.
+	 */
 	readonly signal: AbortSignal;
 	ref: TRef;
 	options: TOptions;

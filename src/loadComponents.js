@@ -207,7 +207,7 @@ export function loadComponentsIn(components, roots) {
 		if (!context || typeof context.querySelectorAll !== "function") continue;
 		const elements = context.querySelectorAll(selector);
 		// ⚡ BOLT OPTIMIZATION: Plain loop over the NodeList, no per-call closure allocation
-		for (let i = 0; i < elements.length; i++) {
+		for (let i = 0, length = elements.length; i < length; i++) {
 			resolved += _processElement(elements[i], attrs, components, initialisedComponents);
 		}
 		// The context element itself is mounted after its descendants

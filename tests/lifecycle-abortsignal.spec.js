@@ -209,7 +209,7 @@ test.describe('Lifecycle Hooks & AbortSignal', () => {
         expect(stateChangeCalled).toBe(false);
     });
 
-    test('should automatically clean up data-action listeners via signal', () => {
+    test('should automatically clean up data-action listeners on destroy', () => {
         config.set('autoBindActions', true);
 
         const el = document.createElement('div');
