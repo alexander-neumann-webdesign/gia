@@ -46,7 +46,7 @@ class Toaster extends gia.Component {
 			this.listen("mouseenter", this.handleMouseEnter);
 			this.listen("mouseleave", this.handleMouseLeave);
 			// Accessibility for keyboard navigation
-			this.listen("focusin", this.handleMouseEnter);
+			this.listen("focusin", this.handleFocusIn);
 			this.listen("focusout", this.handleMouseLeave);
 		}
 
@@ -68,6 +68,9 @@ class Toaster extends gia.Component {
 		if (this.dismissResetTimeout) {
 			clearTimeout(this.dismissResetTimeout);
 		}
+
+		// Without the component nothing would remove them anymore
+		this.element.querySelectorAll(".gia-toast").forEach((toastEl) => toastEl.remove());
 	}
 
 	stateChange(changes) {
@@ -77,7 +80,7 @@ class Toaster extends gia.Component {
 	}
 
 	handleResize() {
-		this.updateToasts();
+		this.mutate(this.updateToasts);
 	}
 
 	handleToastEvent(data) {
@@ -98,13 +101,13 @@ class Toaster extends gia.Component {
 
 	addToast(options) {
 		const id = ++this.toastCounter;
-		const createdAt = Date.now();
 
 		// Create the DOM element
 		const toastEl = document.createElement("li");
 		toastEl.className = "gia-toast";
 		toastEl.setAttribute("data-id", id);
 		toastEl.setAttribute("data-type", options.type);
+		toastEl.style.touchAction = "none"; // Swipes move the toast, not the page
 
 		// WCAG: Semantic roles and live regions
 		if (options.type === "error") {
@@ -135,23 +138,16 @@ class Toaster extends gia.Component {
 			toastEl.insertAdjacentHTML('beforeend', `<button class="gia-toast-close" aria-label="Close" title="Close"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>`);
 		}
 
-		// Setup auto-dismiss timeout
-		let timeout = null;
-		if (options.duration !== Infinity) {
-			timeout = setTimeout(() => {
-				this.dismissToast(id);
-			}, options.duration);
-		}
-
 		const toast = {
 			id,
 			element: toastEl,
-			timeout,
-			duration: options.duration,
-			createdAt,
-			pausedAt: null,
-			remaining: options.duration,
+			timeout: null,
+			startedAt: 0,
+			remaining: options.duration, // Milliseconds until it is dismissed automatically
 		};
+
+		// While the list is expanded, all toasts wait until it collapses again
+		if (!this.state.isExpanded) this.startTimer(toast);
 
 		// Prepend to array (newest first/at index 0)
 		this.toasts.unshift(toast);
@@ -162,12 +158,27 @@ class Toaster extends gia.Component {
 		});
 	}
 
+	startTimer(toast) {
+		if (toast.timeout || toast.remaining === Infinity) return;
+		toast.startedAt = Date.now();
+		toast.timeout = setTimeout(() => this.dismissToast(toast.id), Math.max(toast.remaining, 0));
+	}
+
+	/** Can be called more than once, for example by the mouse and by the keyboard focus. */
+	pauseTimer(toast) {
+		if (!toast.timeout) return;
+		clearTimeout(toast.timeout);
+		toast.timeout = null;
+		toast.remaining -= Date.now() - toast.startedAt;
+	}
+
 	dismissToast(id, direction = "y") {
 		const index = this.toasts.findIndex((t) => t.id === id);
 		if (index === -1) return;
 
 		const toast = this.toasts[index];
 		clearTimeout(toast.timeout);
+		if (this.activeSwipeToast === toast) this.endSwipe();
 
 		// Set a flag so handleMouseLeave knows a toast was just dismissed
 		this.isDismissing = true;
@@ -192,57 +203,74 @@ class Toaster extends gia.Component {
 
 		// Remove from active tracking array
 		this.toasts.splice(index, 1);
-		this.updateToasts();
+		this.releaseFocus(toast.element, this.toasts[Math.max(index - 1, 0)]);
+		this.mutate(this.updateToasts);
 	}
 
-	updateToasts() {
-		// Use Gia's DOM scheduler to prevent layout thrashing
-		this.measure(() => {
-			const heights = [];
+	/** The focus must not stay in a toast that disappears: it would keep the list expanded for good. */
+	releaseFocus(toastEl, nextToast) {
+		const { activeElement } = document;
+		if (!toastEl.contains(activeElement)) return;
 
-			// 1. Measure phase (Read from DOM)
-			for (let i = 0; i < this.toasts.length; i++) {
-				heights.push(this.toasts[i].element.offsetHeight);
+		// Keyboard users continue with the next toast, or where they came from
+		if (activeElement.matches(":focus-visible")) {
+			const target = nextToast?.element.querySelector("button, a") || this.previousFocus;
+			target?.focus({ preventScroll: true });
+		}
+		if (document.activeElement === activeElement) activeElement.blur();
+	}
+
+	/** Positions all toasts. Has to be called in the mutate phase. */
+	updateToasts() {
+		const { isExpanded } = this.state;
+		const { maxVisible, gap } = this.options;
+
+		// 1. Read from DOM. The heights only matter while the toasts are next to each other.
+		const heights = [];
+		for (let i = 0; isExpanded && i < this.toasts.length; i++) {
+			heights.push(this.toasts[i].element.offsetHeight);
+		}
+
+		// 2. Write to DOM
+		let currentOffset = 0;
+
+		for (let i = 0; i < this.toasts.length; i++) {
+			const toast = this.toasts[i];
+			const el = toast.element;
+			const isFront = i === 0;
+
+			el.setAttribute("data-front", isFront.toString());
+
+			// Set CSS variables that control stacking math
+			el.style.setProperty("--index", i);
+			el.style.setProperty("--toasts-before", i);
+			el.style.setProperty("--z-index", this.toasts.length - i);
+
+			if (isExpanded) {
+				el.style.setProperty("--offset-y", `-${currentOffset}px`);
+				if (i < maxVisible) {
+					currentOffset += heights[i] + gap;
+				}
+			} else {
+				el.style.setProperty("--offset-y", `0px`);
 			}
 
-			// 2. Mutate phase (Write to DOM)
-			this.mutate(() => {
-				let currentOffset = 0;
+			// Visibility logic applies to both expanded and collapsed states
+			if (i >= maxVisible) {
+				el.style.opacity = "0";
+				el.style.pointerEvents = "none";
+				el.inert = true; // WCAG: Remove from focus/screen-reader order
+			} else {
+				el.style.opacity = "1";
+				el.style.pointerEvents = "auto";
+				el.inert = false;
+			}
+		}
+	}
 
-				for (let i = 0; i < this.toasts.length; i++) {
-					const toast = this.toasts[i];
-					const el = toast.element;
-					const isFront = i === 0;
-
-					el.setAttribute("data-front", isFront.toString());
-
-					// Set CSS variables that control stacking math
-					el.style.setProperty("--index", i);
-					el.style.setProperty("--toasts-before", i);
-					el.style.setProperty("--z-index", this.toasts.length - i);
-
-					if (this.state.isExpanded) {
-						el.style.setProperty("--offset-y", `-${currentOffset}px`);
-						if (i < this.options.maxVisible) {
-							currentOffset += heights[i] + this.options.gap;
-						}
-					} else {
-						el.style.setProperty("--offset-y", `0px`);
-					}
-
-					// Visibility logic applies to both expanded and collapsed states
-					if (i >= this.options.maxVisible) {
-						el.style.opacity = "0";
-						el.style.pointerEvents = "none";
-						el.inert = true; // WCAG: Remove from focus/screen-reader order
-					} else {
-						el.style.opacity = "1";
-						el.style.pointerEvents = "auto";
-						el.inert = false;
-					}
-				}
-			});
-		});
+	handleFocusIn(e) {
+		if (e.relatedTarget && !this.element.contains(e.relatedTarget)) this.previousFocus = e.relatedTarget;
+		this.handleMouseEnter();
 	}
 
 	handleMouseEnter() {
@@ -255,10 +283,7 @@ class Toaster extends gia.Component {
 
 		// Pause auto-dismiss timeouts
 		for (let i = 0; i < this.toasts.length; i++) {
-			const toast = this.toasts[i];
-			clearTimeout(toast.timeout);
-			toast.pausedAt = Date.now();
-			toast.remaining -= toast.pausedAt - toast.createdAt;
+			this.pauseTimer(this.toasts[i]);
 		}
 	}
 
@@ -287,18 +312,15 @@ class Toaster extends gia.Component {
 
 			// Resume timeouts with remaining time
 			for (let i = 0; i < this.toasts.length; i++) {
-				const toast = this.toasts[i];
-				if (toast.duration !== Infinity && toast.remaining > 0) {
-					toast.createdAt = Date.now(); // Reset creation time for future pauses
-					toast.timeout = setTimeout(() => {
-						this.dismissToast(toast.id);
-					}, toast.remaining);
-				}
+				this.startTimer(this.toasts[i]);
 			}
 		}, delay);
 	}
 
 	handlePointerDown(e) {
+		// Only the primary button, and only one finger at a time
+		if (e.button !== 0 || this.activeSwipeToast) return;
+
 		const closeBtn = e.target.closest(".gia-toast-close");
 		if (closeBtn) return; // Let the click handler deal with the close button
 
@@ -307,23 +329,23 @@ class Toaster extends gia.Component {
 
 		this.activeSwipeToast = this.toasts.find((t) => t.element === toastEl);
 		if (this.activeSwipeToast) {
-			this.pointerStart = { x: e.clientX, y: e.clientY, time: Date.now() };
+			this.pauseTimer(this.activeSwipeToast);
+			this.pointerStart = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp };
 			this.swipeDirection = null;
 
 			// Attach global listeners only during active swipe
 			this.swipeListeners = [
 				this.listen(window, "pointermove", this.handlePointerMove),
 				this.listen(window, "pointerup", this.handlePointerUp),
+				this.listen(window, "pointercancel", this.handlePointerUp),
 			];
 
-			this.mutate(() => {
-				toastEl.style.transition = "none"; // Disable transition for 1:1 drag
-			});
+			toastEl.style.transition = "none"; // Disable transition for 1:1 drag
 		}
 	}
 
 	handlePointerMove(e) {
-		if (!this.activeSwipeToast || !this.pointerStart) return;
+		if (!this.activeSwipeToast || e.pointerId !== this.pointerStart.id) return;
 
 		const deltaX = e.clientX - this.pointerStart.x;
 		const deltaY = e.clientY - this.pointerStart.y;
@@ -337,29 +359,31 @@ class Toaster extends gia.Component {
 			}
 		}
 
-		this.mutate(() => {
-			if (this.swipeDirection === "x") {
-				this.activeSwipeToast.element.style.setProperty("--swipe-amount-x", `${deltaX}px`);
-			} else if (this.swipeDirection === "y") {
-				if (deltaY < 0) return; // Prevent swiping up
-				this.activeSwipeToast.element.style.setProperty("--swipe-amount-y", `${deltaY}px`);
-			}
-		});
+		// Browsers send this event right before they render, so the toast moves in the same frame
+		const { style } = this.activeSwipeToast.element;
+		if (this.swipeDirection === "x") {
+			style.setProperty("--swipe-amount-x", `${deltaX}px`);
+		} else {
+			style.setProperty("--swipe-amount-y", `${Math.max(deltaY, 0)}px`); // Prevent swiping up
+		}
 	}
 
 	handlePointerUp(e) {
-		if (!this.activeSwipeToast || !this.pointerStart) return;
+		if (!this.activeSwipeToast || e.pointerId !== this.pointerStart.id) return;
 
 		const deltaX = e.clientX - this.pointerStart.x;
 		const deltaY = e.clientY - this.pointerStart.y;
-		const timeTaken = Date.now() - this.pointerStart.time;
+		const timeTaken = Math.max(e.timeStamp - this.pointerStart.time, 1);
 
 		const toast = this.activeSwipeToast;
 		const el = toast.element;
+		const direction = this.swipeDirection;
 
 		let dismiss = false;
 
-		if (this.swipeDirection === "x") {
+		if (e.type === "pointercancel") {
+			// The browser took over the pointer: snap back
+		} else if (direction === "x") {
 			const velocityX = Math.abs(deltaX) / timeTaken;
 			if (Math.abs(deltaX) > this.options.swipeThreshold || velocityX > this.options.swipeVelocity) {
 				dismiss = true;
@@ -367,25 +391,27 @@ class Toaster extends gia.Component {
 				const sign = deltaX > 0 ? 1 : -1;
 				el.style.setProperty("--swipe-amount-x", `${sign * 100}%`);
 			}
-		} else if (this.swipeDirection === "y") {
-			const velocityY = Math.abs(deltaY) / timeTaken;
+		} else if (direction === "y") {
+			const velocityY = deltaY / timeTaken; // Negative if it was swiped up
 			if (deltaY > this.options.swipeThreshold || velocityY > this.options.swipeVelocity) {
 				dismiss = true;
 			}
 		}
 
+		this.endSwipe();
+		el.style.transition = ""; // Restore CSS transition
+
 		if (dismiss) {
-			el.style.transition = ""; // Restore transition before dismissing
-			this.dismissToast(toast.id, this.swipeDirection);
+			this.dismissToast(toast.id, direction);
 		} else {
 			// Snap back into place
-			this.mutate(() => {
-				el.style.transition = ""; // Restore CSS transition
-				el.style.setProperty("--swipe-amount-x", "0px");
-				el.style.setProperty("--swipe-amount-y", "0px");
-			});
+			el.style.setProperty("--swipe-amount-x", "0px");
+			el.style.setProperty("--swipe-amount-y", "0px");
+			if (!this.state.isExpanded) this.startTimer(toast);
 		}
+	}
 
+	endSwipe() {
 		// Clean up global listeners
 		this.swipeListeners.forEach((remove) => remove());
 

@@ -13,6 +13,7 @@ class Header extends gia.Component {
 
 		this.lastScrollY = 0;
 		this.currentScrollY = 0;
+		this._maxScrollY = 0;
 
 		this.setState({
 			isHidden: false,
@@ -65,10 +66,14 @@ class Header extends gia.Component {
 
 	handleBodyResize() {
 		// Cache expensive layout reads to keep them out of the 60fps scroll loop
-		this.measure(() => {
-			this._windowHeight = window.innerHeight;
-			this._documentHeight = document.documentElement.scrollHeight;
-		});
+		this.measure(this.cacheMaxScroll);
+	}
+
+	cacheMaxScroll() {
+		// Lenis can be set up to scroll a wrapper instead of the window
+		const page = document.documentElement;
+		const scroller = window.lenis?.rootElement || page;
+		this._maxScrollY = scroller.scrollHeight - (scroller === page ? window.innerHeight : scroller.clientHeight);
 	}
 
 	handleScroll(payload) {
@@ -106,6 +111,11 @@ class Header extends gia.Component {
 	}
 
 	update() {
+		// iOS scrolls past both ends of the page and bounces back: that is no change of direction.
+		// The page may also have become longer without a resize of the body.
+		if (this.currentScrollY > this._maxScrollY) this.cacheMaxScroll();
+		this.currentScrollY = Math.max(0, Math.min(this.currentScrollY, this._maxScrollY));
+
 		const isScrolled = this.currentScrollY > 0;
 
 		// Handle scrub transition manually via CSS custom property
@@ -137,7 +147,7 @@ class Header extends gia.Component {
 			}
 
 			// Show at bottom if option is enabled
-			if (this.options.showAtBottom && this.currentScrollY + this._windowHeight >= this._documentHeight) {
+			if (this.options.showAtBottom && this.currentScrollY >= this._maxScrollY - 1) {
 				isHidden = false;
 			}
 		} else {

@@ -64,15 +64,16 @@ class Tabs extends gia.Component {
 
 			if (foundHashMatch) {
 				setTimeout(() => {
-					this.element.scrollIntoView({ behavior: 'smooth' });
+					this.element?.scrollIntoView({ behavior: 'smooth' }); // Unless it is destroyed by then
 				}, 100);
 			}
 		}
 
-		if (this.ref.tabList) {
-			this.observeResize(this.ref.tabList, () => {
-				this.updateIndicator();
-			});
+		// The layout is up to date inside a ResizeObserver callback, so the indicator moves in the same frame.
+		// The tabs also change their size without the list, for example when a web font has loaded.
+		this.observeResize(this.ref.tabList, this.updateIndicator);
+		for (let index = 0; index < this.ref.tab.length; index++) {
+			this.observeResize(this.ref.tab[index], this.updateIndicator);
 		}
 	}
 
@@ -134,170 +135,137 @@ class Tabs extends gia.Component {
 	}
 
 	updateIndicator() {
-		const activeIndex = this.state.activeTabIndex;
-		const activeTab = this.ref.tab[activeIndex];
+		const activeTab = this.ref.tab[this.state.activeTabIndex];
+		if (!activeTab) return;
 
-		if (activeTab && this.ref.tabList) {
-			this.measure(() => {
-				const left = activeTab.offsetLeft;
-				const width = activeTab.offsetWidth;
+		const left = activeTab.offsetLeft;
+		const width = activeTab.offsetWidth;
+		if (this._indicatorLeft === left && this._indicatorWidth === width) return;
+		this._indicatorLeft = left;
+		this._indicatorWidth = width;
 
-				this.mutate(() => {
-					this.ref.tabList.style.setProperty('--indicator-left', `${left}px`);
-					this.ref.tabList.style.setProperty('--indicator-width', `${width}px`);
-				});
-			});
-		}
+		this.ref.tabList.style.setProperty('--indicator-left', `${left}px`);
+		this.ref.tabList.style.setProperty('--indicator-width', `${width}px`);
 	}
 
-	_updateDOM(activeIndex) {
-		this.updateIndicator();
+	/** The panel that a tab controls: the one in its aria-controls, otherwise the one at the same position. */
+	getPanel(index) {
+		const controlsId = this.ref.tab[index].getAttribute('aria-controls');
+		if (controlsId) {
+			for (let i = 0; i < this.ref.panel.length; i++) {
+				if (this.ref.panel[i].id === controlsId) return this.ref.panel[i];
+			}
+		}
+		return this.ref.panel[index];
+	}
 
-		// Update Tabs
+	_selectTab(activeIndex) {
 		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations
 		for (let index = 0; index < this.ref.tab.length; index++) {
 			const tab = this.ref.tab[index];
 			const isSelected = index === activeIndex;
 			tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-
-			if (isSelected) {
-				tab.setAttribute('tabindex', '0');
-			} else {
-				tab.setAttribute('tabindex', '-1');
-			}
-		}
-		
-		// Update Panels (only used for immediate switching now without animation)
-		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations
-		for (let index = 0; index < this.ref.panel.length; index++) {
-			const panel = this.ref.panel[index];
-			const activeTab = this.ref.tab[activeIndex];
-			const controlsId = activeTab ? activeTab.getAttribute('aria-controls') : null;
-
-			if (controlsId) {
-				panel.hidden = (panel.id !== controlsId);
-			} else {
-				panel.hidden = (index !== activeIndex);
-			}
+			tab.setAttribute('tabindex', isSelected ? '0' : '-1');
 		}
 	}
 
-	_animateTransition(panelsContainer, oldIndex, newIndex, direction) {
-		const currentAnimId = ++this._animationId || 1;
-		this._animationId = currentAnimId;
+	/** Shows a panel without animation. */
+	_showPanel(activePanel) {
+		for (let index = 0; index < this.ref.panel.length; index++) {
+			this.ref.panel[index].hidden = this.ref.panel[index] !== activePanel;
+		}
+	}
 
-		this.measure(() => {
-			const startHeight = panelsContainer.offsetHeight;
+	/** Panels that leave must not take part in the layout. */
+	_setLeaving({ style }, isLeaving) {
+		style.position = isLeaving ? 'absolute' : '';
+		style.top = isLeaving ? '0' : '';
+		style.left = isLeaving ? '0' : '';
+		style.width = isLeaving ? '100%' : '';
+	}
 
-			this.mutate(() => {
-				const containerAnims = panelsContainer.getAnimations();
-				for (let i = 0; i < containerAnims.length; i++) containerAnims[i].cancel();
-				panelsContainer.style.height = '';
-				panelsContainer.style.overflow = '';
-				panelsContainer.style.position = 'relative';
+	/** Runs in the frame of the click: first everything is read, then the final layout is applied and animated to. */
+	_animateTransition(panelsContainer, newIndex, direction) {
+		const newPanel = this.getPanel(newIndex);
+		const startHeight = panelsContainer.offsetHeight;
 
-				const oldPanel = this.ref.panel[oldIndex];
-				const newPanel = this.ref.panel[newIndex];
+		// Panels that are visible start where they are, also in the middle of a transition
+		const starts = new Map();
+		for (let index = 0; index < this.ref.panel.length; index++) {
+			const panel = this.ref.panel[index];
+			if (panel.hidden) continue;
+			const { opacity, transform } = getComputedStyle(panel);
+			starts.set(panel, { opacity, transform });
+		}
 
-				for (let index = 0; index < this.ref.panel.length; index++) {
-					const panel = this.ref.panel[index];
-					const panelAnims = panel.getAnimations();
-					for (let i = 0; i < panelAnims.length; i++) panelAnims[i].cancel();
-				
-					panel.hidden = (index !== oldIndex);
-					panel.style.opacity = '';
-				
-					if (panel !== newPanel) {
-						panel.style.position = 'absolute';
-						panel.style.top = '0';
-						panel.style.left = '0';
-						panel.style.width = '100%';
-					} else {
-						panel.style.position = '';
-						panel.style.top = '';
-						panel.style.left = '';
-						panel.style.width = '';
-					}
-				}
+		this._cancelAnimations();
+		this._selectTab(newIndex);
 
-				this.updateIndicator();
-				
-				for (let index = 0; index < this.ref.tab.length; index++) {
-					const tab = this.ref.tab[index];
-					const isSelected = index === newIndex;
-					tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-					tab.setAttribute('tabindex', isSelected ? '0' : '-1');
-				}
+		for (let index = 0; index < this.ref.panel.length; index++) {
+			this._setLeaving(this.ref.panel[index], this.ref.panel[index] !== newPanel);
+		}
+		newPanel.hidden = false;
+		panelsContainer.style.position = 'relative';
 
-				if (newPanel) newPanel.hidden = false;
+		// Synchronous read (forces 1 layout recalculation, but perfectly prevents the 1-frame page jump)
+		const endHeight = panelsContainer.offsetHeight;
+		this.updateIndicator();
 
-				// Synchronous read (forces 1 layout recalculation, but perfectly prevents the 1-frame page jump)
-				const endHeight = panelsContainer.offsetHeight;
+		panelsContainer.style.overflow = 'hidden';
 
-				panelsContainer.style.overflow = 'hidden';
-				panelsContainer.style.height = `${startHeight}px`;
-				panelsContainer.style.position = 'relative';
+		const animations = (this._animations = []);
 
-				const animations = [];
+		if (startHeight !== endHeight) {
+			animations.push(panelsContainer.animate(
+				[ { height: `${startHeight}px` }, { height: `${endHeight}px` } ],
+				{ duration: 300, easing: 'ease', fill: 'forwards' }
+			));
+		}
 
-						if (startHeight !== endHeight) {
-							const heightAnim = panelsContainer.animate(
-								[ { height: `${startHeight}px` }, { height: `${endHeight}px` } ],
-								{ duration: 300, easing: 'ease', fill: 'forwards' }
-							);
-							animations.push(heightAnim.finished);
-						}
-
-						if (oldPanel) {
-							const oldAnim = oldPanel.animate(
-								[
-									{ opacity: 1, transform: 'translateX(0px)' },
-									{ opacity: 0, transform: `translateX(${direction > 0 ? -20 : 20}px)` }
-								],
-								{ duration: 250, easing: 'ease', fill: 'forwards' }
-							);
-							animations.push(oldAnim.finished);
-						}
-
-						if (newPanel) {
-							const newAnim = newPanel.animate(
-								[
-									{ opacity: 0, transform: `translateX(${direction > 0 ? 20 : -20}px)` },
-									{ opacity: 1, transform: 'translateX(0px)' }
-								],
-								{ duration: 300, easing: 'ease', fill: 'forwards' }
-							);
-							animations.push(newAnim.finished);
-						}
-
-						Promise.allSettled(animations).then(() => {
-							if (this._animationId !== currentAnimId) return;
-
-							for (let index = 0; index < this.ref.panel.length; index++) {
-								const panel = this.ref.panel[index];
-								const panelAnims = panel.getAnimations();
-								for (let i = 0; i < panelAnims.length; i++) panelAnims[i].cancel();
-								if (panel !== newPanel) {
-									panel.hidden = true;
-								}
-								panel.style.position = '';
-								panel.style.top = '';
-								panel.style.left = '';
-								panel.style.width = '';
-								panel.style.opacity = '';
-							}
-
-							const containerAnims = panelsContainer.getAnimations();
-							for (let i = 0; i < containerAnims.length; i++) containerAnims[i].cancel();
-							panelsContainer.style.height = '';
-							panelsContainer.style.overflow = '';
-							panelsContainer.style.position = '';
-							this.element.removeAttribute('data-direction');
-						});
-					// }); // removed mutate
-				// }); // removed measure
-			});
+		starts.forEach((start, panel) => {
+			if (panel === newPanel) return;
+			animations.push(panel.animate(
+				[ start, { opacity: 0, transform: `translateX(${direction * -20}px)` } ],
+				{ duration: 250, easing: 'ease', fill: 'forwards' }
+			));
 		});
+
+		animations.push(newPanel.animate(
+			[
+				starts.get(newPanel) || { opacity: 0, transform: `translateX(${direction * 20}px)` },
+				{ opacity: 1, transform: 'translateX(0px)' }
+			],
+			{ duration: 300, easing: 'ease', fill: 'forwards' }
+		));
+
+		Promise.all(animations.map((animation) => animation.finished)).then(() => {
+			if (this._animations === animations) this._endTransition(newPanel);
+		}, () => {}); // Rejected when they are cancelled
+	}
+
+	_cancelAnimations() {
+		if (!this._animations) return;
+		for (let i = 0; i < this._animations.length; i++) this._animations[i].cancel();
+		this._animations = null;
+	}
+
+	_endTransition(activePanel) {
+		this._cancelAnimations();
+		// The hidden panels stay out of the layout, even if the CSS delays their `display: none`
+		this._showPanel(activePanel);
+
+		const { style } = this.ref.panel[0].parentElement;
+		style.overflow = '';
+		style.position = '';
+		this.element.removeAttribute('data-direction');
+	}
+
+	unmount() {
+		if (this._animations) this._endTransition(this.getPanel(this.state.activeTabIndex));
+
+		for (let index = 0; index < this.ref.panel.length; index++) {
+			this._setLeaving(this.ref.panel[index], false);
+		}
 	}
 
 	stateChange(stateChanges) {
@@ -305,22 +273,22 @@ class Tabs extends gia.Component {
 			const activeIndex = stateChanges.activeTabIndex;
 			const oldIndex = this._currentActiveIndex;
 
-			if (activeIndex === oldIndex) return;
-
-			const direction = oldIndex !== undefined ? (activeIndex > oldIndex ? 1 : -1) : 0;
+			if (activeIndex === oldIndex || !this.ref.tab[activeIndex]) return;
 			this._currentActiveIndex = activeIndex;
 
-			if (direction !== 0) {
-				this.element.setAttribute('data-direction', direction > 0 ? 'forward' : 'backward');
-			}
-
 			const panelsContainer = this.ref.panel[0]?.parentElement;
+			const canAnimate = oldIndex !== undefined && panelsContainer?.animate && this.getPanel(activeIndex);
 
-			// If we have an old state, a container, and browser supports WAAPI, animate it
-			if (panelsContainer && oldIndex !== undefined && panelsContainer.animate) {
-				this._animateTransition(panelsContainer, oldIndex, activeIndex, direction);
+			if (canAnimate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				const direction = activeIndex > oldIndex ? 1 : -1;
+				this.element.setAttribute('data-direction', direction > 0 ? 'forward' : 'backward');
+				this._animateTransition(panelsContainer, activeIndex, direction);
 			} else {
-				this._updateDOM(activeIndex);
+				if (this._animations) this._endTransition(this.getPanel(activeIndex));
+				this._selectTab(activeIndex);
+				this._showPanel(this.getPanel(activeIndex));
+				// Initially the observer calls it, when the layout is up to date
+				if (oldIndex !== undefined) this.updateIndicator();
 			}
 		}
 	}
@@ -374,21 +342,9 @@ div[data-component="Tabs"] {
     }
   }
 
-  [role="tabpanel"] {
-    // Modern discrete transition
-    transition: opacity 0.4s ease, display 0.4s allow-discrete;
-    opacity: 1;
-
-    &[hidden] {
-      opacity: 0;
-      display: none;
-    }
-
-    @starting-style {
-      &:not([hidden]) {
-        opacity: 0;
-      }
-    }
+  // The panels are animated by the component, so they need no transition
+  [role="tabpanel"][hidden] {
+    display: none;
   }
 }
 */

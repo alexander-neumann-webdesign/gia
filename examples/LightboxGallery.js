@@ -61,14 +61,12 @@ class LightboxGallery extends gia.Component {
 		this.photoswipe.init();
 
 		// Events
-		if (typeof window.lenis !== "undefined") {
-			this.photoswipe.on("beforeOpen", () => {
-				window.lenis.stop();
-			});
-			this.photoswipe.on("close", () => {
-				window.lenis.start();
-			});
-		}
+		this.photoswipe.on("beforeOpen", () => {
+			if (!window.lenis) return;
+			this.hasStoppedLenis = true;
+			window.lenis.stop();
+		});
+		this.photoswipe.on("close", this.restartLenis);
 
 		// The history entry only needs watching while the lightbox is open
 		let removePopState = () => {};
@@ -88,6 +86,13 @@ class LightboxGallery extends gia.Component {
 		if (typeof window.swup !== "undefined" && window.swup.hooks) {
 			window.swup.hooks.on("animation:out:start", this.handleSwupOut);
 		}
+	}
+
+	/** Only if the lightbox has stopped it: a menu or a modal may be open and need the page to stand still. */
+	restartLenis() {
+		if (!this.hasStoppedLenis) return;
+		this.hasStoppedLenis = false;
+		window.lenis.start();
 	}
 
 	handlePopState() {
@@ -115,9 +120,7 @@ class LightboxGallery extends gia.Component {
 		}
 
 		// Failsafe: Ensure smooth scrolling is re-enabled if unmounted abruptly
-		if (typeof window.lenis !== "undefined") {
-			window.lenis.start();
-		}
+		this.restartLenis();
 	}
 
 	stateChange(stateChanges) {}
@@ -126,30 +129,18 @@ class LightboxGallery extends gia.Component {
 class CustomObjectPosition {
 	constructor(lightbox) {
 		lightbox.addFilter("thumbBounds", (thumbBounds, itemData) => {
-			const imageElement = itemData.element.querySelector("img");
-			if (!imageElement) return thumbBounds;
+			const imageElement = itemData.element?.querySelector("img");
+			// Without data-cropped there is no innerRect: the whole thumbnail is visible
+			if (!imageElement || !thumbBounds?.innerRect) return thumbBounds;
 
 			const imageHolderAreaRect = itemData.element.getBoundingClientRect();
 			const imageAreaRect = imageElement.getBoundingClientRect();
 			const imageProperties = getComputedStyle(imageElement);
-			const offsetY = imageProperties.getPropertyValue("top");
-			const translate = imageProperties.getPropertyValue("translate") || "0 0";
 			const objectPosition = imageProperties.getPropertyValue("object-position") || "50% 50%";
-
-			let translateX = "0";
-			let translateY = "0";
-
-			if (translate !== "none") {
-				const [tx = "0", ty = "0"] = translate.split(" ");
-				translateX = tx;
-				translateY = ty;
-			}
 
 			const [positionX = "50%", positionY = "50%"] = objectPosition.split(" ");
 
 			const fillZoomLevel = thumbBounds.w / itemData.width;
-			const offsetY_float = parseFloat(offsetY);
-			const translateY_float = parseFloat(translateY);
 
 			if (positionX !== "50%") {
 				const offsetX = this.getCroppedBoundsOffset(positionX, itemData.width, imageAreaRect.width, fillZoomLevel);
@@ -163,8 +154,12 @@ class CustomObjectPosition {
 				thumbBounds.innerRect.y = offsetY;
 			}
 
-			if (!isNaN(translateY_float) && !isNaN(offsetY_float)) {
-				thumbBounds.innerRect.y = thumbBounds.innerRect.y + translateY_float + offsetY_float;
+			// An absolutely positioned image can be larger than the visible area, and moved in it by a parallax
+			// (see ImageHolder). The rects include every kind of offset: top, translate and transform.
+			if (!isNaN(parseFloat(imageProperties.top))) {
+				thumbBounds.innerRect.x += imageAreaRect.left - imageHolderAreaRect.left;
+				thumbBounds.innerRect.y += imageAreaRect.top - imageHolderAreaRect.top;
+				thumbBounds.innerRect.w = imageHolderAreaRect.width;
 				thumbBounds.innerRect.h = imageHolderAreaRect.height;
 			}
 
