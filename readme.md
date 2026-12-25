@@ -1134,9 +1134,9 @@ A comprehensive suite of examples demonstrating best practices is available. You
 ### Scroll & Visual Effects
 
 - **[Marquee](examples/Marquee.js)**: An infinite-scrolling marquee that automatically clones elements. At a constant speed the browser animates it without any JavaScript; `requestAnimationFrame` only takes over while a drag, hover, scroll or mouse movement changes the speed.
-- **[Reveal](examples/Reveal.js)**: A stagger-ready scroll-reveal component leveraging the globally shared Intersection Observer to handle hundreds of elements without memory leaks.
-- **[ScrollEffect](examples/ScrollEffect.js)**: A versatile scroll tracking component that maps viewport scroll progress to CSS variables, enabling complex animations like staggered grids and sticky stacked cards.
-- **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API.
+- **[Reveal](examples/Reveal.js)**: A stagger-ready scroll-reveal component leveraging the globally shared Intersection Observer to handle hundreds of elements without memory leaks. If the visitor prefers reduced motion, everything is revealed from the start.
+- **[ScrollEffect](examples/ScrollEffect.js)**: A versatile scroll tracking component that maps viewport scroll progress to CSS variables, enabling complex animations like staggered grids and sticky stacked cards. Set `reducedMotionProgress` (e.g. `0.5`) to hold the progress there if the visitor prefers reduced motion.
+- **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API. Leaves the text in one piece if the visitor prefers reduced motion.
 - **[TextFit](examples/TextFit.js)**: A typography utility integrating the `fitty` library to seamlessly scale text to fit its container perfectly.
 
 ### Forms & Selection

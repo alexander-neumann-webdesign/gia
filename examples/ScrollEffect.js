@@ -7,10 +7,14 @@ class ScrollEffect extends gia.Component {
 			rootMargin: "0px",
 			startFromTop: false, // If true, progress starts from 0 when element top hits viewport top
 			cssVar: "--scroll-progress", // The CSS variable to update
+			// The progress to stay at with prefers-reduced-motion, e.g. 0.5: as in the middle of the viewport.
+			// null keeps it running, for progress bars and for content that can only be reached by scrolling.
+			reducedMotionProgress: null,
 		};
 
 		this.currentScrollY = 0;
 		this.isScrollBound = false;
+		this.isProgressFixed = false; // With reducedMotionProgress and prefers-reduced-motion
 
 		// Layout caching for performance
 		this.cachedLayout = {
@@ -47,13 +51,30 @@ class ScrollEffect extends gia.Component {
 		// Content that changes its height above the element moves it as well
 		this.observeResize(document.body, this.handleResize);
 
+		if (this.options.reducedMotionProgress !== null) {
+			// Calls handleReducedMotion() right away, and again when the setting changes
+			this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+		}
+
 		// Initial value, also for elements that are not visible yet
 		this.measure(this.cacheLayout);
 		this.mutate(this.updateProgress);
 	}
 
+	handleReducedMotion(prefersReducedMotion) {
+		this.isProgressFixed = prefersReducedMotion;
+
+		if (prefersReducedMotion) {
+			this.unbindScroll();
+		} else {
+			if (this.state.isVisibleForProgress) this.bindScroll();
+			this.measure(this.cacheLayout);
+		}
+		this.mutate(this.updateProgress);
+	}
+
 	bindScroll() {
-		if (this.isScrollBound) return;
+		if (this.isScrollBound || this.isProgressFixed) return;
 		this.isScrollBound = true;
 		this.observeScroll(this.handleScroll);
 	}
@@ -140,7 +161,7 @@ class ScrollEffect extends gia.Component {
 		const currentDistance = this.cachedLayout.distanceOffset - (this.cachedLayout.elementTop - this.currentScrollY);
 
 		// Normalize progress from 0 (just entered) to 1 (just left)
-		let progress = currentDistance * this.cachedLayout.invTotalDistance;
+		let progress = this.isProgressFixed ? this.options.reducedMotionProgress : currentDistance * this.cachedLayout.invTotalDistance;
 		if (progress < 0) progress = 0;
 		else if (progress > 1) progress = 1;
 

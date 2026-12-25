@@ -14,10 +14,21 @@ class Reveal extends gia.Component {
 	}
 
 	mount() {
-		this.observeIntersection(this.element, this.handleIntersect, {
-			threshold: this.options.threshold,
-			rootMargin: this.options.rootMargin,
-		});
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		if (prefersReducedMotion) {
+			// Everything is there from the start, so nothing moves while scrolling
+			this.unobserveIntersection(this.element, this.handleIntersect);
+			this.setState({ isInview: true });
+		} else if (!this.options.once || !this.state.isInview) {
+			this.observeIntersection(this.element, this.handleIntersect, {
+				threshold: this.options.threshold,
+				rootMargin: this.options.rootMargin,
+			});
+		}
 	}
 
 	handleIntersect(entries) {
@@ -64,21 +75,26 @@ EXPECTED HTML
   <p>When I scroll into view.</p>
 </div>
 
+With prefers-reduced-motion data-is-inview is "true" from the start, for every Reveal on the page.
+
 ========================================
 SUGGESTED SCSS
 ========================================
 
 [data-component="Reveal"] {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(30px);
-  transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: opacity, transform;
+  // Without the media query, the elements visible on page load would still move
+  @media (prefers-reduced-motion: no-preference) {
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(30px);
+	transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+	will-change: opacity, transform;
 
-  &[data-is-inview="true"] {
-	opacity: 1;
-	pointer-events: auto;
-	transform: translateY(0);
+	&[data-is-inview="true"] {
+	  opacity: 1;
+	  pointer-events: auto;
+	  transform: translateY(0);
+	}
   }
 }
 */

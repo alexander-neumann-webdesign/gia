@@ -55,6 +55,73 @@ for (const tier of ["full", "mini"]) {
 			expect(await offsets()).toEqual(Array(4).fill([0, 300]));
 		});
 
+		test("Reveal shows everything from the start with prefers-reduced-motion, also when the setting changes", async ({ page }) => {
+			const inview = () => page.locator("[data-component]").evaluateAll((els) => els.map((el) => el.dataset.isInview));
+			const body = [1, 2, 3].map((id) => `<div data-component="Reveal" id="r${id}" style="height:300px;margin-bottom:900px">${id}</div>`).join("");
+			await openExample(page, tier, "Reveal", body);
+			await expect.poll(inview).toEqual(["true", "false", "false"]);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await expect.poll(inview).toEqual(["true", "true", "true"]);
+
+			await openExample(page, tier, "Reveal", body.replaceAll('data-component="Reveal"', `$& data-options='{"once":false}'`));
+			await expect.poll(inview).toEqual(["true", "true", "true"]);
+			// Without the setting they follow the viewport again
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await expect.poll(inview).toEqual(["true", "false", "false"]);
+			await page.evaluate(() => document.querySelector("#r3").scrollIntoView());
+			await expect.poll(inview).toEqual(["false", "false", "true"]);
+		});
+
+		test("SplitText leaves the text in one piece with prefers-reduced-motion, also when the setting changes", async ({ page }) => {
+			const text = "Some <strong>bold words</strong> in a text that is long enough for two lines";
+			const el = page.locator("[data-component]");
+			const css = `[data-component]{width:300px;opacity:0}[data-initialized="true"]{opacity:1}.split-word{opacity:0;transform:translateY(20px)}[data-is-inview="true"] .split-word{opacity:1;transform:none}`;
+			const open = () => openExample(page, tier, "SplitText", `<div style="height:2000px"></div><p data-component="SplitText" data-options='{"split":["lines","words"],"wrapLines":true}'>${text}</p>`, { css });
+			const expectWhole = async () => {
+				await expect(el).toHaveAttribute("data-is-inview", "true");
+				await expect(el).toHaveCSS("opacity", "1");
+				expect(await el.innerHTML()).toBe(text);
+				await expect(el).not.toHaveAttribute("aria-label", /./);
+			};
+
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await open();
+			await expectWhole();
+
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await open();
+			await expect.poll(() => el.locator(".split-line").count()).toBeGreaterThan(1);
+			await expect(el).toHaveAttribute("data-is-inview", "false");
+			await expect(el).toHaveAttribute("aria-label", /^Some bold words/);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await expectWhole();
+			// Text that was already read doesn't disappear to be animated
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await frames(page, 5);
+			await expectWhole();
+		});
+
+		test("ScrollEffect holds the progress at reducedMotionProgress with prefers-reduced-motion", async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			const box = (id, options) => `<div data-component="ScrollEffect" id="${id}" data-options='${JSON.stringify(options)}' style="height:300px"></div>`;
+			await openExample(page, tier, "ScrollEffect", `${box("held", { reducedMotionProgress: 0.5 })}${box("free", {})}<div style="height:3000px"></div>`);
+			const progress = async (id) => {
+				const values = [];
+				for (const y of [0, 100, 200]) {
+					await page.evaluate((y) => scrollTo(0, y), y);
+					await frames(page, 3);
+					values.push(await page.evaluate((id) => document.getElementById(id).style.getPropertyValue("--scroll-progress"), id));
+				}
+				return values;
+			};
+			expect(await progress("held")).toEqual(["0.5", "0.5", "0.5"]);
+			expect(new Set(await progress("free")).size).toBe(3);
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			expect(new Set(await progress("held")).size).toBe(3);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			expect(await progress("held")).toEqual(["0.5", "0.5", "0.5"]);
+		});
+
 		for (const name of ["VideoHolder", "VideoPlayer"]) {
 			test(`${name} doesn't start by itself with prefers-reduced-motion, but with its button`, async ({ page }) => {
 				const body = `<div data-component="${name}"><video data-ref="video" muted playsinline width="300" height="200"></video><button data-ref="playPauseButton">Play</button></div>
