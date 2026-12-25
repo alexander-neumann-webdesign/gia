@@ -54,21 +54,20 @@ class MultiStepForm extends gia.Component {
 				this.listen(stepIndicators[i], 'click', this.handleStepIndicatorClick);
 			}
 
-			if (this.ref.step.length > 0) {
-				this.mutate(() => {
-					this._updateStepUI(this.state.currentStep);
-				});
-			}
-
 			// Re-evaluate validity when inputs change
-			this.listen(this.formElement, 'change', this._updateIndicatorsState);
-			this.listen(this.formElement, 'input', this._updateIndicatorsState);
+			this.listen(this.formElement, 'change', this.handleInputChange);
+			this.listen(this.formElement, 'input', this.handleInputChange);
 			this.listen(this.formElement, 'reset', this.handleReset);
 
 			this._updateIndicatorsState();
 		} else {
 			console.warn("MultiStepForm component: No form element found.");
 		}
+	}
+
+	handleInputChange() {
+		// Once every handler of the event has run: a nested Form may show or hide required fields
+		this.mutate(this._updateIndicatorsState);
 	}
 
 	handleSubmit(event) {
@@ -85,7 +84,7 @@ class MultiStepForm extends gia.Component {
 	// Also called when the nested Form resets after a successful submit
 	handleReset() {
 		// The fields are emptied after the event
-		this.measure(() => {
+		this.mutate(() => {
 			this._updateIndicatorsState();
 			this.setStep(0);
 		});
@@ -100,7 +99,8 @@ class MultiStepForm extends gia.Component {
 
 		for (let i = 0; i < inputsToValidate.length; i++) {
 			const input = inputsToValidate[i];
-			if (!input.checkValidity()) {
+			// Not checkValidity(): it sends an "invalid" event for every field, with every key that is pressed
+			if (input.willValidate && !input.validity.valid) {
 				if (report) {
 					input.reportValidity();
 				}
@@ -111,54 +111,27 @@ class MultiStepForm extends gia.Component {
 	}
 
 	_updateIndicatorsState() {
+		const steps = this.ref.step;
 		const indicators = this.ref.stepIndicator;
-		let canNavigate = true;
-		const indicatorStates = [];
+
+		// The steps after the first invalid one can't be reached
+		let validCount = 0;
+		while (validCount < steps.length && this._isStepValid(validCount)) validCount++;
 
 		for (let index = 0; index < indicators.length; index++) {
-			if (index > 0 && !this._isStepValid(index - 1)) {
-				canNavigate = false;
+			const indicator = indicators[index];
+			const isDisabled = index > validCount;
+			indicator.classList.toggle('is-disabled', isDisabled);
+			if (indicator instanceof HTMLButtonElement) {
+				indicator.disabled = isDisabled;
 			}
-			indicatorStates.push(canNavigate);
 		}
 
-		let allValid = true;
 		if (this.submitBtn) {
-			const steps = this.ref.step;
-			for (let i = 0; i < steps.length; i++) {
-				if (!this._isStepValid(i)) {
-					allValid = false;
-					break;
-				}
-			}
+			const isDisabled = validCount < steps.length;
+			this.submitBtn.disabled = isDisabled;
+			this.submitBtn.classList.toggle('is-disabled', isDisabled);
 		}
-
-		this.mutate(() => {
-			for (let index = 0; index < indicators.length; index++) {
-				const indicator = indicators[index];
-				if (indicatorStates[index]) {
-					indicator.classList.remove('is-disabled');
-					if (indicator instanceof HTMLButtonElement) {
-						indicator.disabled = false;
-					}
-				} else {
-					indicator.classList.add('is-disabled');
-					if (indicator instanceof HTMLButtonElement) {
-						indicator.disabled = true;
-					}
-				}
-			}
-
-			if (this.submitBtn) {
-				if (allValid) {
-					this.submitBtn.disabled = false;
-					this.submitBtn.classList.remove('is-disabled');
-				} else {
-					this.submitBtn.disabled = true;
-					this.submitBtn.classList.add('is-disabled');
-				}
-			}
-		});
 	}
 
 	handleStepIndicatorClick(event) {
@@ -188,33 +161,27 @@ class MultiStepForm extends gia.Component {
 	}
 
 	setStep(nextStep) {
-		if (this.state.currentStep === nextStep) return;
+		this.setState({ currentStep: nextStep });
+	}
 
-		if (document.startViewTransition) {
-			const { element } = this;
-			this.mutate(() => {
-				element.style.viewTransitionName = 'multi-step-form';
-				
-				this.measure(() => {
-					const transition = document.startViewTransition(() => {
-						this._isViewTransitioning = true;
-						this.setState({ currentStep: nextStep });
-						this._isViewTransitioning = false;
-					});
+	_animateStepChange() {
+		const { element } = this;
+		element.style.viewTransitionName = 'multi-step-form';
 
-					transition.ready.catch(() => {});
-					transition.finished.catch(() => {
-						// Ignore AbortError when transition is skipped
-					}).finally(() => {
-						gia.mutate(() => {
-							element.style.viewTransitionName = '';
-						});
-					});
-				});
-			});
-		} else {
-			this.setState({ currentStep: nextStep });
-		}
+		const transition = document.startViewTransition(() => {
+			// The change itself has to be in here, a setState() would only be applied after the transition has
+			// taken its snapshot. The step may have changed again since.
+			if (this.isMounted) this._updateStepUI(this.state.currentStep);
+		});
+		this._transition = transition;
+
+		transition.ready.catch(() => {});
+		transition.finished.catch(() => {
+			// Ignore AbortError when transition is skipped
+		}).finally(() => {
+			// The name still is in use if the next transition has already started
+			if (this._transition === transition) element.style.viewTransitionName = '';
+		});
 	}
 
 	_updateStepUI(currentStep) {
@@ -245,7 +212,8 @@ class MultiStepForm extends gia.Component {
 			window.setTimeout(() => {
 				this.mutate(() => {
 					if (this.formElement) {
-						this.formElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+						const { matches: prefersReducedMotion } = window.matchMedia('(prefers-reduced-motion: reduce)');
+						this.formElement.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
 					}
 				});
 			}, 50);
@@ -254,12 +222,13 @@ class MultiStepForm extends gia.Component {
 
 	stateChange(stateChanges) {
 		if ('currentStep' in stateChanges) {
-			if (this._isViewTransitioning) {
+			const isFirst = !this._hasStep;
+			this._hasStep = true;
+
+			if (isFirst || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 				this._updateStepUI(stateChanges.currentStep);
 			} else {
-				this.mutate(() => {
-					this._updateStepUI(stateChanges.currentStep);
-				});
+				this._animateStepChange();
 			}
 		}
 	}
