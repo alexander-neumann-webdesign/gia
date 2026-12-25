@@ -7,6 +7,7 @@
  *   demo/pages/<Name>.html     the page of a component
  *   demo/preview/<Name>.html   the component on its own, which that page embeds
  *   demo/assets/css/*.css      the styles of the demo itself
+ *   demo/assets/img/*.svg      the images in the previews
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -15,8 +16,8 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { compileAsync } from "sass";
 import { minify } from "terser";
+import { drawArt } from "../demo/src/art.mjs";
 import list from "../demo/src/categories.mjs";
-import { drawChart } from "../demo/src/chart.mjs";
 import { componentPage, overviewPage, previewPage } from "../demo/src/templates.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -62,7 +63,8 @@ export async function buildDemo() {
 		}),
 	);
 
-	files.set("demo/index.html", overviewPage({ categories, chart: drawChart(categories), count: all.length }));
+	files.set("demo/index.html", overviewPage({ categories, count: all.length }));
+	for (const [name, svg] of drawArt()) files.set(`demo/assets/img/${name}`, svg);
 	for (const name of ["demo", "preview"]) files.set(`demo/assets/css/${name}.css`, `${await compile(`demo/assets/css/${name}.scss`)}\n`);
 	return files;
 }
