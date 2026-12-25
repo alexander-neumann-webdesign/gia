@@ -172,18 +172,21 @@ class OffCanvasMenu extends gia.Component {
 		const mainContent = (this.mainContent = this._getMainContent());
 		this.isPageLocked = true;
 
-		this.mutate(() => {
-			this._setExpanded(true);
-			this.element.classList.add("is-open");
-			this.element.setAttribute("aria-hidden", "false");
-			this.element.inert = false;
+		// stateChange() already runs in the mutate phase: another this.mutate() would only add a frame of delay
+		this._setExpanded(true);
+		this.element.classList.add("is-open");
+		this.element.setAttribute("aria-hidden", "false");
+		this.element.inert = false;
 
-			document.documentElement.classList.add("off-canvas-menu-open");
+		document.documentElement.classList.add("off-canvas-menu-open");
 
-			if (mainContent) {
-				mainContent.inert = true;
-			}
-		});
+		if (mainContent) {
+			// Recalculates the styles of the whole main content, which takes several frames on a large page.
+			// One frame later the menu is already sliding in, and doesn't have to wait for it.
+			this.mutate(() => {
+				if (this.isPageLocked) mainContent.inert = true;
+			});
+		}
 
 		setTimeout(() => {
 			if (!this.state.isOpen) return;
@@ -212,23 +215,24 @@ class OffCanvasMenu extends gia.Component {
 		const activeEl = document.activeElement;
 		const isActiveInside = element.contains(activeEl);
 
-		// Not this.mutate(): that is skipped once the menu is destroyed, but the page must be unlocked anyway
-		gia.mutate(() => {
-			if (isActiveInside) {
-				activeEl.blur();
-			}
+		if (isActiveInside) {
+			activeEl.blur();
+		}
 
-			this._setExpanded(false);
-			element.classList.remove("is-open");
-			element.setAttribute("aria-hidden", "true");
-			element.inert = true;
+		this._setExpanded(false);
+		element.classList.remove("is-open");
+		element.setAttribute("aria-hidden", "true");
+		element.inert = true;
 
-			document.documentElement.classList.remove("off-canvas-menu-open");
+		document.documentElement.classList.remove("off-canvas-menu-open");
 
-			if (mainContent) {
-				mainContent.inert = false;
-			}
-		});
+		if (mainContent) {
+			// One frame later, like in _openMenu(). Not this.mutate(): that is skipped once the menu is
+			// destroyed, but the page must be unlocked anyway
+			gia.mutate(() => {
+				if (!this.isPageLocked) mainContent.inert = false;
+			});
+		}
 
 		if (this.options.preventScroll && window.lenis) {
 			window.lenis.start();
@@ -313,11 +317,14 @@ html.off-canvas-menu-open {
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
   transform: translateX(-100%);
   visibility: hidden;
-  transition: transform 0.4s ease, visibility 0.4s;
+  // Only the transform is animated, so the browser can run it without the main thread.
+  // The visibility switches once: right away when opening, after the animation when closing.
+  transition: transform 0.4s ease, visibility 0s 0.4s;
 
   &.is-open {
     transform: translateX(0);
     visibility: visible;
+    transition-delay: 0s;
   }
 
   .inner-container {

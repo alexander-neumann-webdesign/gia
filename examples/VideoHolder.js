@@ -40,6 +40,11 @@ class VideoHolder extends gia.Component {
 			threshold: 0.01,
 		});
 
+		if (!this.options.playOnHover) {
+			// Load the video one screen early, so it can start as soon as it scrolls into view
+			this.observeIntersection(this.element, this.handleNear, { rootMargin: "100% 0px 100% 0px", once: true });
+		}
+
 		this.listen(this.ref.video, "play", this.handleNativePlay);
 		this.listen(this.ref.video, "pause", this.handleNativePause);
 		this.setState({ isPlaying: !this.ref.video.paused });
@@ -62,8 +67,23 @@ class VideoHolder extends gia.Component {
 		}
 	}
 
+	handleNear([entry]) {
+		if (entry.isIntersecting && this.ref.video.preload !== "auto") {
+			this.ref.video.preload = "auto";
+		}
+	}
+
 	handleIntersect([entry]) {
-		this.setState({ isInViewport: entry.isIntersecting });
+		const changes = { isInViewport: entry.isIntersecting };
+
+		// Changed together, so the video starts or stops with the next frame
+		if (!entry.isIntersecting) {
+			changes.isPlaying = false;
+		} else if (!this.state.isManuallyPaused && !this.options.playOnHover) {
+			changes.isPlaying = true;
+		}
+
+		this.setState(changes);
 	}
 
 	handleKeyDown(event) {
@@ -127,14 +147,6 @@ class VideoHolder extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		if ("isInViewport" in stateChanges) {
-			if (this.state.isInViewport && !this.state.isManuallyPaused && !this.options.playOnHover) {
-				this.setState({ isPlaying: true });
-			} else if (!this.state.isInViewport) {
-				this.setState({ isPlaying: false });
-			}
-		}
-
 		if ("isPlaying" in stateChanges) {
 			this._updateVideoState();
 			this._updatePlayPauseButton();
@@ -142,19 +154,23 @@ class VideoHolder extends gia.Component {
 	}
 
 	_updateVideoState() {
+		const { video } = this.ref;
+
 		if (this.state.isPlaying) {
-			if (this.ref.video.paused) {
-				const playPromise = this.ref.video.play();
+			if (video.paused) {
+				const playPromise = video.play();
 				if (playPromise !== undefined) {
 					playPromise.catch((error) => {
-						console.warn("VideoHolder autoplay blocked:", error);
-						this.setState({ isPlaying: false });
+						// An AbortError only means that it was paused again before it had started
+						if (error.name !== "AbortError") console.warn("VideoHolder autoplay blocked:", error);
+						// Unless a later attempt is already under way
+						if (video.paused) this.setState({ isPlaying: false });
 					});
 				}
 			}
 		} else {
-			if (!this.ref.video.paused) {
-				this.ref.video.pause();
+			if (!video.paused) {
+				video.pause();
 			}
 		}
 	}
@@ -243,8 +259,9 @@ div[data-component="VideoHolder"] {
     opacity: 0;
     pointer-events: none;
     transform: scale(0.8) translateZ(0);
-    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-    will-change: transform, opacity, backdrop-filter;
+    // A list instead of "all", and no will-change for the backdrop: it is blurred again for every video frame
+    transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transition-property: opacity, transform, background-color, border-color, box-shadow;
 
     svg path.icon-shape {
       transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);

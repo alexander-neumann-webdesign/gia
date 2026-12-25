@@ -311,23 +311,13 @@ class Slider extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		this.mutate(() => {
-			if ("canScrollPrev" in stateChanges && this.ref.prevBtn) {
-				if (this.state.canScrollPrev) {
-					this.ref.prevBtn.removeAttribute("disabled");
-				} else {
-					this.ref.prevBtn.setAttribute("disabled", "disabled");
-				}
-			}
+		if ("canScrollPrev" in stateChanges && this.ref.prevBtn) {
+			this.ref.prevBtn.disabled = !this.state.canScrollPrev;
+		}
 
-			if ("canScrollNext" in stateChanges && this.ref.nextBtn) {
-				if (this.state.canScrollNext) {
-					this.ref.nextBtn.removeAttribute("disabled");
-				} else {
-					this.ref.nextBtn.setAttribute("disabled", "disabled");
-				}
-			}
-		});
+		if ("canScrollNext" in stateChanges && this.ref.nextBtn) {
+			this.ref.nextBtn.disabled = !this.state.canScrollNext;
+		}
 	}
 }
 

@@ -783,8 +783,9 @@ div[data-component="VideoPlayer"] {
     opacity: 0;
     pointer-events: none;
     transform: scale(0.8) translateZ(0);
-    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-    will-change: transform, opacity, backdrop-filter;
+    // A list instead of "all", and no will-change for the backdrop: it is blurred again for every video frame
+    transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transition-property: opacity, transform, background-color, border-color, box-shadow;
 
     svg path.icon-shape {
       transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);

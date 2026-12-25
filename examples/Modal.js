@@ -181,55 +181,54 @@ class Modal extends gia.Component {
 		if ("isOpen" in stateChanges) {
 			const { isOpen } = stateChanges;
 
-			this.mutate(() => {
-				// Accessibility: update aria-expanded on triggers
-				this._setExpanded(isOpen);
+			// Already runs in the mutate phase: another this.mutate() would only add a frame of delay
+			// Accessibility: update aria-expanded on triggers
+			this._setExpanded(isOpen);
 
-				if (isOpen) {
-					if (!this.element.open) {
-						this.element.showModal();
-					}
+			if (isOpen) {
+				if (!this.element.open) {
+					this.element.showModal();
+				}
 
-					this._lockScroll();
+				this._lockScroll();
 
-					// Write modal ID to URL
-					if (this.options.trapBackButton && this.modalId && window.location.hash !== `#${this.modalId}`) {
-						history.pushState({ giaModalOpen: this.modalId }, "", `#${this.modalId}`);
-					}
-				} else {
-					if (this.element.open) {
-						if (CSS.supports("transition-behavior", "allow-discrete")) {
-							this.element.close();
-						} else {
-							this.element.setAttribute("data-is-closing", "true");
-							// Assigned below, before either the event or the timeout can fire
-							let removeTransitionEnd;
-							const handleTransitionEnd = () => {
-								this.mutate(() => {
-									this.element.removeAttribute("data-is-closing");
-									this.element.close();
-								});
-								removeTransitionEnd();
-								clearTimeout(timeout);
-							};
-							const timeout = setTimeout(handleTransitionEnd, 500);
-							removeTransitionEnd = this.listen("transitionend", handleTransitionEnd);
-						}
-					}
-
-					this._unlockScroll();
-
-					// Remove modal ID from URL
-					if (this.options.trapBackButton && this.modalId && window.location.hash === `#${this.modalId}`) {
-						if (history.state && history.state.giaModalOpen === this.modalId) {
-							history.back();
-						} else {
-							const urlWithoutHash = window.location.pathname + window.location.search;
-							history.replaceState(null, "", urlWithoutHash || "#");
-						}
+				// Write modal ID to URL
+				if (this.options.trapBackButton && this.modalId && window.location.hash !== `#${this.modalId}`) {
+					history.pushState({ giaModalOpen: this.modalId }, "", `#${this.modalId}`);
+				}
+			} else {
+				if (this.element.open) {
+					if (CSS.supports("transition-behavior", "allow-discrete")) {
+						this.element.close();
+					} else {
+						this.element.setAttribute("data-is-closing", "true");
+						// Assigned below, before either the event or the timeout can fire
+						let removeTransitionEnd;
+						const handleTransitionEnd = () => {
+							this.mutate(() => {
+								this.element.removeAttribute("data-is-closing");
+								this.element.close();
+							});
+							removeTransitionEnd();
+							clearTimeout(timeout);
+						};
+						const timeout = setTimeout(handleTransitionEnd, 500);
+						removeTransitionEnd = this.listen("transitionend", handleTransitionEnd);
 					}
 				}
-			});
+
+				this._unlockScroll();
+
+				// Remove modal ID from URL
+				if (this.options.trapBackButton && this.modalId && window.location.hash === `#${this.modalId}`) {
+					if (history.state && history.state.giaModalOpen === this.modalId) {
+						history.back();
+					} else {
+						const urlWithoutHash = window.location.pathname + window.location.search;
+						history.replaceState(null, "", urlWithoutHash || "#");
+					}
+				}
+			}
 		}
 	}
 }

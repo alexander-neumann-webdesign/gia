@@ -814,14 +814,13 @@ html.off-canvas-menu-open::after {
 }
 
 @keyframes offcanvasBackdropFadeIn {
+  // Only the opacity: animating the blur would blur the whole page again in every frame
   from {
     opacity: 0;
-    backdrop-filter: blur(0px);
   }
 
   to {
     opacity: 1;
-    backdrop-filter: blur(4px);
   }
 }
 
@@ -842,12 +841,15 @@ html.off-canvas-menu-open::after {
 
   // Slide from left by default
   transform: translateX(-100%);
-  transition: transform 0.4s ease, visibility 0.4s ease;
+  // Only the transform is animated, so the browser can run it without the main thread.
+  // The visibility switches once: right away when opening, after the animation when closing.
+  transition: transform 0.4s ease, visibility 0s 0.4s;
   visibility: hidden;
 
   &.is-open {
     transform: translateX(0);
     visibility: visible;
+    transition-delay: 0s;
   }
 
   .offcanvas-content {
@@ -1912,9 +1914,9 @@ div[data-component="VideoPlayer"] {
     opacity: 0;
     pointer-events: none;
     transform: scale(0.8) translateZ(0);
-    /* Hardware acceleration for smooth blur */
-    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-    will-change: transform, opacity, backdrop-filter;
+    // A list instead of "all", and no will-change for the backdrop: it is blurred again for every video frame
+    transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transition-property: opacity, transform, background-color, border-color, box-shadow;
 
     svg path.icon-shape {
       transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);

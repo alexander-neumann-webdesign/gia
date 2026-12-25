@@ -67,6 +67,7 @@ class Accordion extends gia.Component {
 
 		// Event listeners (methods are bound automatically, and the listeners are removed on destroy)
 		this.listen("toggle", this.handleToggle);
+		this.observeResize(this.element, this.handleResize);
 
 		// If no native support, intercept clicks to use WAAPI
 		if (!this.supportsNativeAnimation && this._summaryEl) {
@@ -75,6 +76,12 @@ class Accordion extends gia.Component {
 
 		if (this.options.closeOthers) {
 			this.listen(window, "accordion:open", this.handleAccordionOpen);
+		}
+
+		if (this.options.closeOthers && this.supportsNativeAnimation && !this.element.name) {
+			// The browser closes the other items itself, in the same frame in which this one opens
+			this.element.name = this._getGroupName();
+			this._hasOwnName = true;
 		}
 
 		// Initial state based on URL hash or DOM
@@ -122,9 +129,23 @@ class Accordion extends gia.Component {
 			} catch (err) {}
 		}
 
-		if (this.animation) {
-			this.animation.cancel();
+		this._stopAnimation();
+
+		if (this._hasOwnName) {
+			this.element.removeAttribute("name");
 		}
+	}
+
+	_getGroupName() {
+		if (this.options.group) return `accordion-${this.options.group}`;
+
+		// Without an explicit group, items with the same parent belong together
+		const names = (Accordion._parentNames ||= new WeakMap());
+		const parent = this.element.parentElement;
+		if (!names.has(parent)) {
+			names.set(parent, `accordion-parent-${(Accordion._parentCount = (Accordion._parentCount || 0) + 1)}`);
+		}
+		return names.get(parent);
 	}
 
 	handleToggle(event) {
@@ -139,9 +160,6 @@ class Accordion extends gia.Component {
 
 	handleClick(event) {
 		event.preventDefault();
-		this.mutate(() => {
-			this.element.style.overflow = "hidden";
-		});
 
 		if (this.state.isClosing || !this.element.open) {
 			this.expand();
@@ -151,79 +169,69 @@ class Accordion extends gia.Component {
 	}
 
 	shrink() {
-		this.setState({ isClosing: true });
-
-		this.measure(() => {
-			const startHeight = `${this.element.offsetHeight}px`;
-			const endHeight = `${this._summaryEl ? this._summaryEl.offsetHeight : 0}px`;
-
-			this.mutate(() => {
-				if (this.animation) {
-					this.animation.cancel();
-				}
-
-				this.animation = this.element.animate(
-					{ height: [startHeight, endHeight] },
-					{ duration: this.options.animationDuration, easing: "ease" },
-				);
-
-				this.animation.onfinish = () => this.onAnimationFinish(false);
-				this.animation.oncancel = () => this.setState({ isClosing: false });
-			});
-		});
+		this._animateHeight(false);
 	}
 
 	expand() {
-		this.measure(() => {
-			const currentHeight = `${this.element.offsetHeight}px`;
+		this._animateHeight(true);
+		this._closeOthers();
+	}
 
-			this.mutate(() => {
-				this.element.style.height = currentHeight;
-				this.element.open = true;
+	/** Opens or closes from the current height, which may be in the middle of an animation. */
+	_animateHeight(open) {
+		const { element } = this;
+		const startHeight = element.offsetHeight;
 
-				this.measure(() => {
-					this.setState({ isExpanding: true });
+		// Everything in one go: the layout is calculated once more for the final height, but the
+		// animation starts in the frame of the click instead of two frames later
+		this._stopAnimation();
+		element.style.overflow = "hidden";
+		if (open) element.open = true;
+		const endHeight = open ? element.offsetHeight : this._summaryEl ? this._summaryEl.offsetHeight : 0;
 
-					const startHeight = `${this.element.offsetHeight}px`;
-					const endHeight = `${(this._summaryEl ? this._summaryEl.offsetHeight : 0) + (this._contentEl ? this._contentEl.offsetHeight : 0)}px`;
+		this.setState({ isClosing: !open, isExpanding: open });
 
-					this.mutate(() => {
-						if (this.animation) {
-							this.animation.cancel();
-						}
+		this.animation = element.animate(
+			{ height: [`${startHeight}px`, `${endHeight}px`] },
+			{ duration: this.options.animationDuration, easing: "ease" },
+		);
+		this.animation.onfinish = () => this.onAnimationFinish(open);
+	}
 
-						this.animation = this.element.animate(
-							{ height: [startHeight, endHeight] },
-							{ duration: this.options.animationDuration, easing: "ease" },
-						);
-
-						this.animation.onfinish = () => this.onAnimationFinish(true);
-						this.animation.oncancel = () => this.setState({ isExpanding: false });
-					});
-				});
-			});
-		});
+	_stopAnimation() {
+		if (!this.animation) return;
+		this.animation.onfinish = null;
+		this.animation.cancel();
+		this.animation = null;
 	}
 
 	onAnimationFinish(open) {
-		this.mutate(() => {
-			this.element.open = open;
-			this.animation = null;
-			this.setState({
-				isClosing: false,
-				isExpanding: false,
-				isOpen: open,
-			});
-			this.element.style.height = this.element.style.overflow = "";
-
-			Accordion.refreshGlobalLayout();
+		this.animation = null;
+		this.element.open = open;
+		this.element.style.overflow = "";
+		this.setState({
+			isClosing: false,
+			isExpanding: false,
+			isOpen: open,
 		});
+
+		Accordion.refreshGlobalLayout();
+	}
+
+	/** Tells the other items of the group to close. */
+	_closeOthers() {
+		if (!this.options.closeOthers) return;
+		window.dispatchEvent(
+			new CustomEvent("accordion:open", {
+				detail: { instance: this, parent: this.element.parentElement, group: this.options.group },
+			}),
+		);
 	}
 
 	handleAccordionOpen(event) {
 		const { instance, parent, group } = event.detail;
 
-		if (instance === this || !this.state.isOpen) return;
+		if (instance === this || !this.state.isOpen || this.state.isClosing) return;
 
 		let isSameGroup = false;
 		if (this.options.group && group) {
@@ -243,37 +251,36 @@ class Accordion extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		const changes = { ...stateChanges };
-		
-		this.mutate(() => {
-			if ("isOpen" in changes) {
-				const { isOpen } = changes;
+		// Already runs in the mutate phase: another this.mutate() would only add a frame of delay
+		if ("isOpen" in stateChanges) {
+			const { isOpen } = stateChanges;
 
-				// Sync DOM if necessary
-				if (this.element.open !== isOpen) {
-					this.element.open = isOpen;
-				}
-
-				// Dispatch event for other accordions
-				if (isOpen && this.options.closeOthers) {
-					const customEvent = new CustomEvent("accordion:open", {
-						detail: { instance: this, parent: this.element.parentElement, group: this.options.group },
-					});
-					window.dispatchEvent(customEvent);
-				}
+			// Sync DOM if necessary
+			if (this.element.open !== isOpen) {
+				this.element.open = isOpen;
 			}
 
-			if ("isClosing" in changes) {
-				this.element.classList.toggle("is-closing", this.state.isClosing);
-			}
+			// The WAAPI fallback has already told them in expand()
+			if (isOpen && !this.animation) this._closeOthers();
+		}
 
-			this.element.removeAttribute("data-is-open");
-		});
+		if ("isClosing" in stateChanges) {
+			this.element.classList.toggle("is-closing", this.state.isClosing);
+		}
+
+		this.element.removeAttribute("data-is-open");
+	}
+
+	handleResize() {
+		// Still opening or closing: wait until the height has settled. During the animation the refresh would
+		// cost frames, and measure everything below at a position it doesn't stay at.
+		if (Accordion._globalRefreshTimer) Accordion.refreshGlobalLayout();
 	}
 
 	static refreshGlobalLayout() {
 		clearTimeout(Accordion._globalRefreshTimer);
 		Accordion._globalRefreshTimer = setTimeout(() => {
+			Accordion._globalRefreshTimer = null;
 			window.dispatchEvent(new Event("resize"));
 			if (window.ScrollTrigger) {
 				window.ScrollTrigger.refresh();

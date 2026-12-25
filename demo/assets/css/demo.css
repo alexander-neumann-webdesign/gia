@@ -729,11 +729,9 @@ html.off-canvas-menu-open::after {
 @keyframes offcanvasBackdropFadeIn {
   from {
     opacity: 0;
-    backdrop-filter: blur(0px);
   }
   to {
     opacity: 1;
-    backdrop-filter: blur(4px);
   }
 }
 [data-component=OffCanvasMenu] {
@@ -751,12 +749,13 @@ html.off-canvas-menu-open::after {
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   transform: translateX(-100%);
-  transition: transform 0.4s ease, visibility 0.4s ease;
+  transition: transform 0.4s ease, visibility 0s 0.4s;
   visibility: hidden;
 }
 [data-component=OffCanvasMenu].is-open {
   transform: translateX(0);
   visibility: visible;
+  transition-delay: 0s;
 }
 [data-component=OffCanvasMenu] .offcanvas-content {
   padding: 2rem;
@@ -1665,9 +1664,8 @@ div[data-component=VideoPlayer] button[data-ref=muteButton] {
   opacity: 0;
   pointer-events: none;
   transform: scale(0.8) translateZ(0);
-  /* Hardware acceleration for smooth blur */
-  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform, opacity, backdrop-filter;
+  transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition-property: opacity, transform, background-color, border-color, box-shadow;
 }
 div[data-component=VideoPlayer] button[data-ref=playPauseButton] svg path.icon-shape,
 div[data-component=VideoPlayer] button[data-ref=subtitleButton] svg path.icon-shape,
