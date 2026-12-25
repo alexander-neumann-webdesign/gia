@@ -1,4 +1,3 @@
-import { nanoUnsupported } from "./nanoUnsupported.js";
 /**
  * Centralized observers: Scroll, Window Resize, ResizeObserver, IntersectionObserver and
  * matchMedia. Eliminates duplicate listener overhead and layout thrashing across components.
@@ -148,12 +147,10 @@ const scrollRegistry = _registry(
 );
 
 export function observeScroll(instance, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeScroll");
 	if (_win()) _observe(instance, scrollRegistry, window, callback);
 }
 
 export function unobserveScroll(instance, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	if (_win()) _unobserve(instance, scrollRegistry, window, callback);
 }
 
@@ -173,12 +170,10 @@ const windowResizeRegistry = _registry(
 );
 
 export function observeWindowResize(instance, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeWindowResize");
 	if (_win()) _observe(instance, windowResizeRegistry, window, callback);
 }
 
 export function unobserveWindowResize(instance, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	if (_win()) _unobserve(instance, windowResizeRegistry, window, callback);
 }
 
@@ -209,7 +204,6 @@ const resizeRegistry = _registry(
 );
 
 export function observeResize(instance, element, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeResize");
 	if (!globalThis.ResizeObserver) return;
 	if (!globalResizeObserver) {
 		globalResizeObserver = new ResizeObserver((entries) => _dispatchEntries(resizeRegistry, entries));
@@ -219,7 +213,6 @@ export function observeResize(instance, element, callback) {
 }
 
 export function unobserveResize(instance, element, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	_unobserve(instance, resizeRegistry, element, callback);
 }
 
@@ -266,7 +259,6 @@ function _intersectionRegistry(options) {
 }
 
 export function observeIntersection(instance, element, callback, options) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return nanoUnsupported("observeIntersection");
 	if (!globalThis.IntersectionObserver) return;
 
 	const once = !!options?.once;
@@ -276,7 +268,6 @@ export function observeIntersection(instance, element, callback, options) {
 }
 
 export function unobserveIntersection(instance, element, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	// The element may be observed through several pooled observers (different options)
 	intersectionPools.forEach((pool) => pool.forEach((reg) => _unobserve(instance, reg, element, callback)));
 }
@@ -300,9 +291,6 @@ const mediaQueryRegistry = _registry(
 );
 
 export function observeMediaQuery(instance, query, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) {
-		return nanoUnsupported("observeMediaQuery", () => {});
-	}
 	if (instance?._isDestroyed || !_win()?.matchMedia) return () => {};
 
 	_observe(instance, mediaQueryRegistry, query, callback);
@@ -322,7 +310,6 @@ export function observeMediaQuery(instance, query, callback) {
 }
 
 export function unobserveMediaQuery(instance, query, callback) {
-	if (typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__) return;
 	_unobserve(instance, mediaQueryRegistry, query, callback);
 }
 

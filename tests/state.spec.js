@@ -212,7 +212,7 @@ test.describe('Batched State & DOM Attribute Reflection (state.js)', () => {
             loadComponents({ WarnComp }, document.body);
 
             testInstance.state = { test: 123 };
-            expect(warnedMessage).toBe('Use setState instead.');
+            expect(warnedMessage).toBe('Gia: use setState().');
             expect(testInstance.state).toEqual({ test: 123 });
         } finally {
             console.warn = originalWarn;

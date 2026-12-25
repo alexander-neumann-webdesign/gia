@@ -53,6 +53,27 @@ const SCENARIOS = {
 		return t;
 	},
 
+	// What a typical component does in mount(): DOM listeners, a delegate and a bus subscription
+	"mount 500 components with listeners": async (gia) => {
+		const root = benchListeners(gia);
+		const t0 = performance.now();
+		gia.loadComponents({ BenchListeners: root.Class }, root);
+		const t = performance.now() - t0;
+		gia.removeComponents(root);
+		root.remove();
+		return t;
+	},
+
+	"unmount 500 components with listeners": async (gia) => {
+		const root = benchListeners(gia);
+		gia.loadComponents({ BenchListeners: root.Class }, root);
+		const t0 = performance.now();
+		gia.removeComponents(root);
+		const t = performance.now() - t0;
+		root.remove();
+		return t;
+	},
+
 	"setState + flush on 1000 components": async (gia) => {
 		const Base = gia.BaseComponent;
 		class BenchState extends Base {
@@ -99,6 +120,28 @@ const SCENARIOS = {
 	},
 };
 
+// Runs inside the page, next to the scenarios that use it
+function benchListeners(gia) {
+	// BaseComponent, so that mount() runs inside loadComponents() and is part of the measurement
+	class BenchListeners extends gia.BaseComponent {
+		mount() {
+			this.listen(this.find("button"), "click", this.onClick);
+			this.listen(window, "resize", this.onResize);
+			this.delegate("li", "click", this.onItem);
+			this.on("bench:open", this.onOpen);
+		}
+		onClick() {}
+		onResize() {}
+		onItem() {}
+		onOpen() {}
+	}
+	const root = document.createElement("div");
+	root.innerHTML = '<div data-component="BenchListeners"><button></button><ul><li></li><li></li></ul></div>'.repeat(500);
+	root.Class = BenchListeners;
+	document.body.appendChild(root);
+	return root;
+}
+
 async function run() {
 	const browser = await chromium.launch({ executablePath: process.env.GIA_CHROMIUM || undefined });
 	const bundles = ["full", "mini", "nano"];
@@ -114,7 +157,7 @@ async function run() {
 				const page = await browser.newPage();
 				await page.setContent("<!doctype html><html><body></body></html>");
 				await page.addScriptTag({ path: join(__dirname, `../dist/gia.${bundle}.umd.js`) });
-				times.push(await page.evaluate(`(${fn.toString()})(window.gia)`));
+				times.push(await page.evaluate(`(() => { ${benchListeners.toString()}; return (${fn.toString()})(window.gia); })()`));
 				await page.close();
 			}
 			times.sort((a, b) => a - b);

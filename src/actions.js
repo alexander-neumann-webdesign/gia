@@ -34,7 +34,7 @@ function _bindElement(el, instance, excludedMethods, compAttr, actionAttr) {
 		const method = sep < 0 ? "" : pair.slice(sep + (arrow < 0 ? 1 : 2));
 
 		if (typeof instance[method] !== "function" || method.startsWith("_") || excludedMethods(method)) {
-			console.warn(`Method "${method || pair}" not found, is restricted, or is not a function in component.`);
+			console.warn(`Gia: No method for data-action "${pair}".`);
 			continue;
 		}
 
@@ -70,13 +70,10 @@ function _bindElement(el, instance, excludedMethods, compAttr, actionAttr) {
 		let run = guarded ? (e) => instance[method](e) : instance[method];
 		if (wrap) run = wrap(run, wait);
 
-		// With a filter, native once would be used up by the first event the filter rejects
-		const opts = {
-			once: !!m.once && !filtered,
-			passive: !!m.passive,
-			capture: !!m.capture,
-			signal: instance.signal,
-		};
+		// With a filter, native once would be used up by the first event the filter rejects.
+		// No options at all when none is needed: the browser adds such a listener twice as fast.
+		const once = !!m.once && !filtered;
+		const opts = once || m.passive || m.capture ? { once, passive: !!m.passive, capture: !!m.capture } : undefined;
 
 		let handler = run;
 		if (guarded) {
@@ -106,9 +103,7 @@ function _bindElement(el, instance, excludedMethods, compAttr, actionAttr) {
 function _unbind(bound) {
 	for (let i = 0; i < bound.length; i += 4) {
 		const handler = bound[i + 2];
-		const opts = bound[i + 3];
-		// On destroy the component signal has already removed the listener
-		if (!opts.signal.aborted) bound[i].removeEventListener(bound[i + 1], handler, opts);
+		bound[i].removeEventListener(bound[i + 1], handler, bound[i + 3]);
 		// Drop pending .debounce/.throttle invocations so they never fire afterwards
 		handler.cancel?.();
 	}

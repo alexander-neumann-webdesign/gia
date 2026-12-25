@@ -16,7 +16,7 @@ export default class Component extends BaseComponent {
 		// Idempotent, like BaseComponent._load(): require() runs once per instance
 		if (this._requireStarted) return;
 		this._requireStarted = true;
-		const fail = (err) => console.error(`Gia: Error loading dependencies for "${this._name}".`, err);
+		const fail = (err) => console.error(`Gia: Error in require for "${this._name}".`, err);
 		try {
 			const req = this.require();
 			// BaseComponent._load re-checks that the instance is still alive and catches mount() errors

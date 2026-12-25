@@ -209,7 +209,7 @@ test.describe('Lifecycle Hooks & AbortSignal', () => {
         expect(stateChangeCalled).toBe(false);
     });
 
-    test('should automatically clean up data-action listeners via signal', () => {
+    test('should automatically clean up data-action listeners on destroy', () => {
         config.set('autoBindActions', true);
 
         const el = document.createElement('div');
@@ -298,7 +298,7 @@ test.describe('Lifecycle Hooks & AbortSignal', () => {
             expect(mountCalled).toBe(false);
             expect(instance.isMounted).toBe(false);
             expect(loggedError).not.toBeNull();
-            expect(loggedError.msg).toContain('Error loading dependencies for "FailingComponent"');
+            expect(loggedError.msg).toContain('Gia: Error in require for "FailingComponent"');
         } finally {
             console.error = originalError;
         }

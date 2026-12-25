@@ -1,3 +1,5 @@
+import { BaseComponentCore } from "./core";
+
 /**
  * Global configuration options for Gia
  */
@@ -159,38 +161,7 @@ export class BaseComponent<
 	TState extends Record<string, any> = Record<string, any>,
 	TOptions extends Record<string, any> = Record<string, any>,
 	TRef extends Record<string, any> = Record<string, any>
-> {
-	/** `options` override the component's defaults. */
-	constructor(element: Element, options?: Partial<TOptions>);
-
-	element: Element | null;
-	readonly isMounted: boolean;
-	readonly signal: AbortSignal;
-	ref: TRef;
-	options: TOptions;
-	/** Current state. Read-only: change it with setState(), which batches updates and calls stateChange(). */
-	readonly state: TState;
-
-	mount(): void | (() => void);
-	unmount(): void;
-
-	getRef(ref: string, prefixed?: boolean): string;
-	setState(
-		changes: Partial<TState> | ((prevState: Readonly<TState>) => Partial<TState>)
-	): void;
-	stateChange(stateChanges: Partial<TState>): void | Partial<TState>;
-
-	/**
-	 * Schedules a DOM read like the global measure(), with `this` as context. Skipped when the
-	 * component is destroyed before the frame runs. Cancel it earlier with clear(task).
-	 */
-	measure(fn: (this: this) => void): ScheduledTask;
-	/**
-	 * Schedules a DOM write like the global mutate(), with `this` as context. Skipped when the
-	 * component is destroyed before the frame runs. Cancel it earlier with clear(task).
-	 */
-	mutate(fn: (this: this) => void): ScheduledTask;
-
+> extends BaseComponentCore<TState, TOptions, TRef> {
 	observeScroll(callback: (scrollData: ScrollData) => void): void;
 	unobserveScroll(callback: (scrollData: ScrollData) => void): void;
 
@@ -228,60 +199,6 @@ export class BaseComponent<
 	loadScript(scriptId: string, globalName?: string): Promise<any>;
 	/** Loads a stylesheet by tag ID (falls back to ID + "-css", as WordPress names enqueued styles) or URL. */
 	loadStyle(styleId: string): Promise<boolean>;
-
-	/**
-	 * Adds an event listener that is removed when the component is destroyed. The event type follows from
-	 * the target and the event name. Without a target it listens on `this.element`. Does nothing if the
-	 * target is null. Returns a function that removes the listener earlier.
-	 */
-	listen<T extends EventTarget, K extends (keyof GiaEventMap<T> & string) | (string & {})>(
-		target: T | null | undefined,
-		event: K,
-		handler: GiaEventHandler<T, K>,
-		options?: boolean | AddEventListenerOptions
-	): () => void;
-	listen<K extends keyof HTMLElementEventMap | (string & {})>(
-		event: K,
-		handler: GiaEventHandler<HTMLElement, K>,
-		options?: boolean | AddEventListenerOptions
-	): () => void;
-
-	/**
-	 * Listens on `this.element` for events from descendants that match `selector`. Type the element by
-	 * annotating it: `(event, target: HTMLButtonElement) => ...`. A string names one of the component's methods.
-	 */
-	delegate<
-		T extends Element = Element,
-		K extends keyof HTMLElementEventMap | (string & {}) = string,
-		E extends ([K] extends [keyof HTMLElementEventMap] ? HTMLElementEventMap[K] : Event) = GiaDelegatedEvent<K, T>
-	>(
-		selector: string,
-		event: K,
-		handler: ((this: this, event: E, target: T) => void) | string,
-		options?: boolean | AddEventListenerOptions
-	): () => void;
-	find<T extends Element = HTMLElement>(selector: string): T | null;
-	findAll<T extends Element = HTMLElement>(selector: string): T[];
-
-	toggleClass<T extends Element = HTMLElement>(
-		target: string | Element,
-		className: string,
-		condition?: boolean | null
-	): T | null;
-	toggleClass<T extends Element = HTMLElement>(className: string, condition?: boolean | null): T | null;
-
-	addClass<T extends Element = HTMLElement>(target: string | Element, className?: string): T | null;
-	removeClass<T extends Element = HTMLElement>(target: string | Element, className?: string): T | null;
-
-	/**
-	 * Re-scans this.ref after the component's markup changed. With autoBindActions enabled, also
-	 * binds new data-action elements and releases removed ones.
-	 */
-	updateRefs(): void;
-	emit(event: string, eventObject?: Record<string, any>): void;
-	/** Subscribes on the global event bus until unmount. Returns a function that unsubscribes earlier. */
-	on(event: string, handler: (detail?: any) => void, options?: boolean | EventBusListenerOptions): () => void;
-	channel(namespace: string): EventBusChannel;
 }
 
 /**
@@ -298,7 +215,7 @@ export class Component<
 /**
  * Component constructor type
  */
-export type ComponentConstructor<T extends BaseComponent = BaseComponent> = {
+export type ComponentConstructor<T extends BaseComponentCore = BaseComponentCore> = {
 	new (element: Element, options?: any): T;
 	priority?: number;
 	_gia_priority?: number;
@@ -308,7 +225,7 @@ export type ComponentConstructor<T extends BaseComponent = BaseComponent> = {
  * What a lazy loader may resolve to: a component class, or a module that exports it as `default` or
  * under the name the component is registered with.
  */
-export type ComponentModule<T extends BaseComponent = BaseComponent> =
+export type ComponentModule<T extends BaseComponentCore = BaseComponentCore> =
 	| ComponentConstructor<T>
 	| { default?: ComponentConstructor<T>; [exportName: string]: unknown };
 
@@ -316,7 +233,7 @@ export type ComponentModule<T extends BaseComponent = BaseComponent> =
  * Component loader supporting synchronous constructors and dynamic imports (() => import(...)).
  * Dynamic imports need the full build.
  */
-export type ComponentLoader<T extends BaseComponent = BaseComponent> =
+export type ComponentLoader<T extends BaseComponentCore = BaseComponentCore> =
 	| ComponentConstructor<T>
 	| ((element: Element) => Promise<ComponentModule<T>> | ComponentConstructor<T>);
 
@@ -351,7 +268,7 @@ export function register(loader: ComponentLoader, options: { name: string }): vo
  * `options` override the component's defaults (data-* attributes and data-options override both).
  * A component with its own constructor must forward them: `super(element, options)`.
  */
-export function createInstance<T extends BaseComponent = BaseComponent>(
+export function createInstance<T extends BaseComponentCore = BaseComponentCore>(
 	element: Element,
 	componentName: string,
 	component: ComponentConstructor<T>,
@@ -374,7 +291,7 @@ export function destroyInstance(element: Element | string | null | undefined): v
 /**
  * Retrieves the component instance associated with an element, element ID or CSS selector, or null
  */
-export function getComponentFromElement<T extends BaseComponent = BaseComponent>(
+export function getComponentFromElement<T extends BaseComponentCore = BaseComponentCore>(
 	element: Element | string | null | undefined
 ): T | null;
 
@@ -394,7 +311,7 @@ declare global {
 			tempReads?: Function[];
 			tempWrites?: Function[];
 		};
-		__gia_store__?: WeakMap<Element, BaseComponent>;
+		__gia_store__?: WeakMap<Element, BaseComponentCore>;
 		lenis?: any;
 	}
 }

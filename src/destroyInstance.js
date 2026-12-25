@@ -28,7 +28,7 @@ export default function destroyInstance(element) {
 		try {
 			instance._destroy();
 		} catch (err) {
-			console.error(`Gia: Error unmounting component "${name}".`, err);
+			console.error(`Gia: Error in destroy for "${name}".`, err);
 		}
 
 		// _destroy() releases the element itself, unless it failed halfway

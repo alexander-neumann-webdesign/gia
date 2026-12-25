@@ -125,7 +125,7 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 			},
 			(err) => {
 				cancelDeferredMount(element, mountLoaded);
-				console.error(`Gia: Failed to lazy load component "${componentName}".`, err);
+				console.error(`Gia: Lazy loader "${componentName}" failed.`, err);
 			},
 		);
 	}
@@ -157,7 +157,7 @@ function _processElement(element, attrs, components, initialisedComponents) {
 export default function loadComponents(components = {}, context = document.documentElement, wait) {
 	// loadComponents(document.querySelector("#missing")) must not mount the whole page instead
 	if (components === null && arguments.length < 2) {
-		console.warn("Gia: loadComponents(null) ignored, container not found.");
+		console.warn("Gia: loadComponents(null): no container.");
 		return;
 	}
 
@@ -207,7 +207,7 @@ export function loadComponentsIn(components, roots) {
 		if (!context || typeof context.querySelectorAll !== "function") continue;
 		const elements = context.querySelectorAll(selector);
 		// ⚡ BOLT OPTIMIZATION: Plain loop over the NodeList, no per-call closure allocation
-		for (let i = 0; i < elements.length; i++) {
+		for (let i = 0, length = elements.length; i < length; i++) {
 			resolved += _processElement(elements[i], attrs, components, initialisedComponents);
 		}
 		// The context element itself is mounted after its descendants

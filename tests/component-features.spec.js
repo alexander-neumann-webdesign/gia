@@ -145,7 +145,7 @@ test.describe('Component Features & Configuration (BaseComponent, config, action
             // Retains default options
             expect(instance.options).toEqual({ fallback: true, count: 5 });
             expect(errors.length).toBeGreaterThan(0);
-            expect(errors[0]).toContain('Failed to parse options for component "MalformedOptComponent"');
+            expect(errors[0]).toContain('Gia: Bad options JSON for "MalformedOptComponent"');
 
             console.error = originalError;
             destroyInstance(el);
@@ -383,9 +383,9 @@ test.describe('Component Features & Configuration (BaseComponent, config, action
             }).not.toThrow();
 
             expect(warnings.length).toBeGreaterThan(0);
-            expect(warnings[0]).toContain('Method "nonExistentMethod" not found');
-            // Without "->" or ":" there is no method name: the warning names the whole action
-            expect(warnings[1]).toContain('Method "click_noArrow" not found');
+            // The warning names the whole action, also when it has no "->" or ":" and so no method name
+            expect(warnings[0]).toContain('No method for data-action "click->nonExistentMethod"');
+            expect(warnings[1]).toContain('No method for data-action "click_noArrow"');
 
             console.warn = originalWarn;
             removeComponents(document.body);

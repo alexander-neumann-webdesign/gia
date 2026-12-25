@@ -7,7 +7,7 @@ function _gia() {
 
 export function register(ComponentClass, options = {}) {
 	if (typeof ComponentClass !== "function") {
-		console.error("Gia: Register failed. Expected a Class, got:", ComponentClass);
+		console.error("Gia: register() needs a class, got:", ComponentClass);
 		return;
 	}
 
@@ -15,14 +15,14 @@ export function register(ComponentClass, options = {}) {
 	// production builds, so pass { name } when the build does not keep class names.
 	const name = options.name || ComponentClass.name;
 	if (!name) {
-		console.warn("Gia: Cannot register an anonymous class. Pass { name } or use a named class.");
+		console.warn("Gia: register() needs a named class or { name }.");
 		return;
 	}
 
 	if (!options.name && name.length <= 2) {
 		// console.error (not warn): this registration will almost certainly not match any
 		// data-component="..." in the markup
-		console.error(`Gia: class name "${name}" looks minified; use register(Class, { name: "..." })`);
+		console.error(`Gia: class name "${name}" looks minified, pass { name }.`);
 	}
 
 	if (options.priority !== undefined) {

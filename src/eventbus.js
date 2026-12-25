@@ -1,24 +1,33 @@
 /**
- * The listener entry off(event, handler) removes: a once() registration of `handler` while there is
- * one, else its first registration.
+ * Where the listener entry that off(event, handler) removes is in `list`, or -1: a once()
+ * registration of `handler` while there is one, else its first registration.
  * - handler._wrappedHandlers[event] names the latest once() wrapper (also read by older Gia bundles).
  *   The lookup is consumed either way, so a wrapper that is no longer listed (e.g. a once() that
  *   fired in another bundle) can never shadow a plain listener for the same handler.
  * - Every wrapper also points back at its handler: _onceHandler for once(), _gia_handler for a
- *   permanent listener with a signal.
+ *   permanent listener with a signal or of a component.
  * These names are reserved from mangling: listeners are shared by every bundle.
  */
 function _target(list, event, handler) {
+	// A wrapper is listed once and nothing wraps it. Searched from the end, where the listeners of
+	// the components that are destroyed first (the last ones in the document) are.
+	if (handler._onceHandler || handler._gia_handler) return list.lastIndexOf(handler);
 	const wrapped = handler._wrappedHandlers;
 	const wrapper = wrapped && wrapped[event];
 	if (wrapper) {
 		delete wrapped[event];
-		if (list.indexOf(wrapper) !== -1) return wrapper;
+		const index = list.indexOf(wrapper);
+		if (index !== -1) return index;
 	}
-	return (
-		list.find((entry) => entry?._onceHandler === handler) ||
-		list.find((entry) => entry === handler || entry?._gia_handler === handler)
-	);
+	let first = -1;
+	for (let i = 0; i < list.length; i++) {
+		const entry = list[i];
+		if (entry) {
+			if (entry._onceHandler === handler) return i;
+			if (first < 0 && (entry === handler || entry._gia_handler === handler)) first = i;
+		}
+	}
+	return first;
 }
 
 /**
@@ -92,7 +101,7 @@ function _syncWildcards(bus) {
  *
  * Dispatch follows DOM event semantics without allocating: a listener removed during an emit is
  * skipped if its turn has not come yet, and one added during an emit first runs on the next one.
- * off() sets entries to null, as an emit may be iterating the list. The holes are dropped right away,
+ * off() sets entries to null, as an emit may be iterating the list. The holes are closed right away,
  * or once the outermost emit has finished if one is in progress (_depth > 0).
  */
 class MiniEventBus {
@@ -174,18 +183,23 @@ class MiniEventBus {
 	off(event, handler) {
 		const list = this._listeners[event];
 		if (!list) return 0;
-		const target = handler && _target(list, event, handler);
+		// All of them, or one registration of `handler`
+		const at = handler ? _target(list, event, handler) : 0;
 		let removed = 0;
-		for (let i = 0; i < list.length; i++) {
+		for (let i = at, end = handler ? at + 1 : list.length; i >= 0 && i < end; i++) {
 			const entry = list[i];
-			// All of them, or one registration of `handler`
-			if (entry && (!handler || (entry === target && !removed))) {
+			if (entry) {
 				entry._gia_detach?.();
 				list[i] = null;
 				removed++;
 			}
 		}
-		if (removed) this._depth ? this._dirty.push(event) : this._prune(event);
+		if (removed) {
+			if (this._depth) this._dirty.push(event);
+			// No emit is going through the list, and it has no other holes: close this one in place
+			else if (handler && list.length > 1) list.splice(at, 1);
+			else delete this._listeners[event];
+		}
 		return removed;
 	}
 

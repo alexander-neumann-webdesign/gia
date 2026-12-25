@@ -97,5 +97,5 @@ test('data-action reaches an own measure() method, but not the inherited one', a
         own.click();
         return [calls, warnings];
     });
-    expect(result).toEqual([1, [expect.stringContaining('"measure" not found')]]);
+    expect(result).toEqual([1, [expect.stringContaining('No method for data-action "click->measure"')]]);
 });
