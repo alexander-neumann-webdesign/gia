@@ -86,9 +86,8 @@ class Accordion extends gia.Component {
 
 		// Initial state based on URL hash or DOM
 		let shouldBeOpen = this.element.open;
-		const hash = window.location.hash;
 
-		if (hash && this.element.id && hash === `#${this.element.id}`) {
+		if (this._isHash(this.element.id)) {
 			shouldBeOpen = true;
 
 			// Optional: Scroll to the element if requested by hash
@@ -105,7 +104,7 @@ class Accordion extends gia.Component {
 	}
 
 	maybeStartOpened() {
-		if (window.location.hash && this.element.id === window.location.hash.substring(1)) {
+		if (this._isHash(this.element.id)) {
 			if (!this.state.isOpen) {
 				if (this.supportsNativeAnimation) {
 					this.setState({ isOpen: true });
@@ -115,6 +114,18 @@ class Accordion extends gia.Component {
 
 				setTimeout(this.scrollToElement, 100);
 			}
+		}
+	}
+
+	/** Whether the URL points to this ID. Browsers encode the hash ("#h%C3%A4ufig"), but not the ID ("häufig"). */
+	_isHash(id) {
+		const hash = window.location.hash.slice(1);
+		if (!id || !hash) return false;
+		if (hash === id) return true;
+		try {
+			return decodeURIComponent(hash) === id;
+		} catch (err) {
+			return false; // Broken encoding, e.g. "#100%"
 		}
 	}
 

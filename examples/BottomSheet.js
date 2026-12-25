@@ -84,8 +84,7 @@ class BottomSheet extends gia.Component {
 			this.listen(window, "popstate", this.handlePopState);
 		}
 
-		const hash = window.location.hash;
-		if (hash && this.bottomSheetId && hash === `#${this.bottomSheetId}`) {
+		if (this._isHash(this.bottomSheetId)) {
 			this.setState({ isOpen: true });
 		}
 	}
@@ -93,6 +92,18 @@ class BottomSheet extends gia.Component {
 	unmount() {
 		// Destroyed while open, e.g. because the page content was swapped. `data-is-open` is removed by Gia.
 		this._unlockPage();
+	}
+
+	/** Whether the URL points to this ID. Browsers encode the hash ("#h%C3%A4ufig"), but not the ID ("häufig"). */
+	_isHash(id) {
+		const hash = window.location.hash.slice(1);
+		if (!id || !hash) return false;
+		if (hash === id) return true;
+		try {
+			return decodeURIComponent(hash) === id;
+		} catch (err) {
+			return false; // Broken encoding, e.g. "#100%"
+		}
 	}
 
 	/** Gives the page around the sheet back. Does nothing if the sheet isn't open. */
@@ -163,9 +174,10 @@ class BottomSheet extends gia.Component {
 	}
 
 	handlePopState() {
-		if (this.state.isOpen && window.location.hash !== `#${this.bottomSheetId}`) {
+		const isInUrl = this._isHash(this.bottomSheetId);
+		if (this.state.isOpen && !isInUrl) {
 			this.setState({ isOpen: false });
-		} else if (!this.state.isOpen && window.location.hash === `#${this.bottomSheetId}`) {
+		} else if (!this.state.isOpen && isInUrl) {
 			this.setState({ isOpen: true });
 		}
 	}
@@ -394,7 +406,7 @@ class BottomSheet extends gia.Component {
 						this.wrapper.setAttribute("data-bottom-sheet-scaled", "true");
 					}
 
-					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash !== `#${this.bottomSheetId}`) {
+					if (this.options.trapBackButton && this.bottomSheetId && !this._isHash(this.bottomSheetId)) {
 						history.pushState({ giaBottomSheetOpen: this.bottomSheetId }, "", `#${this.bottomSheetId}`);
 					}
 				});
@@ -402,7 +414,7 @@ class BottomSheet extends gia.Component {
 				this._unlockPage();
 
 				this.mutate(() => {
-					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash === `#${this.bottomSheetId}`) {
+					if (this.options.trapBackButton && this._isHash(this.bottomSheetId)) {
 						if (history.state && history.state.giaBottomSheetOpen === this.bottomSheetId) {
 							history.back();
 						} else {

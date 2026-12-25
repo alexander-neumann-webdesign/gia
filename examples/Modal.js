@@ -70,14 +70,7 @@ class Modal extends gia.Component {
 		}
 
 		// Initial state based on URL hash or DOM
-		const hash = window.location.hash;
-		let shouldBeOpen = this.element.hasAttribute("open");
-
-		if (hash && this.modalId && hash === `#${this.modalId}`) {
-			shouldBeOpen = true;
-		}
-
-		if (shouldBeOpen) {
+		if (this.element.hasAttribute("open") || this._isHash(this.modalId)) {
 			this.setState({ isOpen: true });
 		}
 	}
@@ -100,6 +93,18 @@ class Modal extends gia.Component {
 			this._setExpanded(false);
 			this._unlockScroll();
 		});
+	}
+
+	/** Whether the URL points to this ID. Browsers encode the hash ("#h%C3%A4ufig"), but not the ID ("häufig"). */
+	_isHash(id) {
+		const hash = window.location.hash.slice(1);
+		if (!id || !hash) return false;
+		if (hash === id) return true;
+		try {
+			return decodeURIComponent(hash) === id;
+		} catch (err) {
+			return false; // Broken encoding, e.g. "#100%"
+		}
 	}
 
 	_setExpanded(isExpanded) {
@@ -170,9 +175,10 @@ class Modal extends gia.Component {
 	}
 
 	handlePopState() {
-		if (this.state.isOpen && window.location.hash !== `#${this.modalId}`) {
+		const isInUrl = this._isHash(this.modalId);
+		if (this.state.isOpen && !isInUrl) {
 			this.setState({ isOpen: false });
-		} else if (!this.state.isOpen && window.location.hash === `#${this.modalId}`) {
+		} else if (!this.state.isOpen && isInUrl) {
 			this.setState({ isOpen: true });
 		}
 	}
@@ -193,7 +199,7 @@ class Modal extends gia.Component {
 				this._lockScroll();
 
 				// Write modal ID to URL
-				if (this.options.trapBackButton && this.modalId && window.location.hash !== `#${this.modalId}`) {
+				if (this.options.trapBackButton && this.modalId && !this._isHash(this.modalId)) {
 					history.pushState({ giaModalOpen: this.modalId }, "", `#${this.modalId}`);
 				}
 			} else {
@@ -220,7 +226,7 @@ class Modal extends gia.Component {
 				this._unlockScroll();
 
 				// Remove modal ID from URL
-				if (this.options.trapBackButton && this.modalId && window.location.hash === `#${this.modalId}`) {
+				if (this.options.trapBackButton && this._isHash(this.modalId)) {
 					if (history.state && history.state.giaModalOpen === this.modalId) {
 						history.back();
 					} else {

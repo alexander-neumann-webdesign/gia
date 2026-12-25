@@ -1,4 +1,6 @@
 const { test, expect } = require("@playwright/test");
+const fs = require("fs");
+const path = require("path");
 const { openExample, fakeClock, frames } = require("./helpers/examples");
 
 // What the examples do: reduced motion, input by pointer and keyboard, and cleaning up after themselves.
@@ -24,6 +26,20 @@ const recordTransitions = () => {
 		return transition;
 	};
 };
+
+// Opens a page with a real URL, for what depends on the hash and the history
+const openUrl = async (page, tier, name, body, hash = "", css = "") => {
+	const scripts = [`dist/gia.${tier}.umd.js`, `examples/${name}.js`].map((file) => `<script>${fs.readFileSync(path.join(__dirname, "..", file), "utf8")}</script>`);
+	const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}${scripts.join("")}<script>gia.loadComponents()</script></body></html>`;
+	await page.route("http://gia.test/", (route) => route.fulfill({ contentType: "text/html", body: html }));
+	await page.goto(`http://gia.test/${hash}`);
+};
+const withoutInterpolateSize = () => {
+	const supports = CSS.supports.bind(CSS);
+	CSS.supports = (property, value) => (property === "interpolate-size" ? false : supports(property, value));
+};
+// As a link has them: browsers encode the umlaut, and leave the broken encoding as it is
+const hashes = { "faq-1": "#faq-1", "häufige-fragen": "#häufige-fragen", 2026: "#2026", "100%": "#100%" };
 
 for (const tier of ["full", "mini"]) {
 	test.describe(`behaviour of the examples with the ${tier} build`, () => {
@@ -220,6 +236,114 @@ for (const tier of ["full", "mini"]) {
 			});
 			expect(result).toBe(0);
 			expect(await page.evaluate(visiblePanels)).toEqual(["p2"]);
+		});
+
+		test("Tabs shows the tab from the URL, by the ID of the tab or its panel", async ({ page }) => {
+			const body = (tab, panel) => tabs.replaceAll("t2", tab).replaceAll("p2", panel);
+			for (const [hash, tab, panel] of [["#t2", "t2", "p2"], ["#p2", "t2", "p2"], ["#über-uns", "über-uns", "p2"], ["#über-uns", "t2", "über-uns"], ["#100%", "t2", "p2"]]) {
+				await page.unrouteAll();
+				await page.goto("about:blank");
+				await openUrl(page, tier, "Tabs", body(tab, panel), hash);
+				await frames(page, 3);
+				await expect(page.locator("[role=tab][aria-selected=true]")).toHaveAttribute("id", hash === "#100%" ? "t1" : tab);
+			}
+		});
+
+		for (const fallback of [false, true]) {
+			test(`Accordion opens the item from the URL and scrolls to it${fallback ? " without interpolate-size" : ""}`, async ({ page }) => {
+				await page.emulateMedia({ reducedMotion: "reduce" }); // Scrolls at once
+				if (fallback) await page.addInitScript(withoutInterpolateSize);
+				// Only what the component uses of Swup
+				await page.addInitScript(() => {
+					const handlers = new Set();
+					window.swup = { hooks: { on: (name, handler) => handlers.add(handler), off: (name, handler) => handlers.delete(handler) } };
+					window.visit = (hash) => (history.pushState(null, "", hash), handlers.forEach((handler) => handler()));
+				});
+				const space = `<div style="height:1500px"></div>`;
+				const items = Object.keys(hashes).map((id) => `<details id="${id}" data-component="Accordion" data-options='{"closeOthers":true}'><summary>${id}</summary><div class="content" style="height:200px"></div></details>`);
+				const body = `${space}<section>${items.join("")}</section>${space}`;
+				const open = () => page.evaluate(() => [...document.querySelectorAll("details[open]")].map((el) => [el.id, Math.round(el.getBoundingClientRect().top)]));
+
+				for (const [id, hash] of Object.entries(hashes)) {
+					await page.unrouteAll();
+					await page.goto("about:blank");
+					await openUrl(page, tier, "Accordion", body, hash);
+					await expect.poll(open).toEqual([[id, 0]]);
+				}
+				// The same after a page change with Swup, which keeps the document
+				await page.unrouteAll();
+				await page.goto("about:blank");
+				await openUrl(page, tier, "Accordion", body);
+				await frames(page, 3);
+				expect(await open()).toEqual([]);
+				for (const [id, hash] of Object.entries(hashes)) {
+					await page.evaluate((hash) => visit(hash), hash);
+					await expect.poll(open).toEqual([[id, 0]]);
+				}
+			});
+		}
+
+		for (const [name, body, isOpen] of [
+			["Modal", (id) => `<button data-modal-target="${id}">open</button><dialog data-component="Modal" id="${id}">text</dialog>`, () => document.querySelector("dialog").open],
+			["BottomSheet", (id) => `<button data-bottom-sheet-target="${id}">open</button><div data-component="BottomSheet" id="${id}"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">text</div></div>`, () => document.querySelector("[data-component]").dataset.isOpen === "true"],
+		]) {
+			test(`${name} opens from the URL, and keeps the URL and the back button in step`, async ({ page }) => {
+				const state = () => page.evaluate((isOpen) => [eval(isOpen)(), decodeURI(location.hash)], `(${isOpen})`);
+				for (const id of ["contact", "über-uns"]) {
+					await page.unrouteAll();
+					await page.goto("about:blank");
+					await openUrl(page, tier, name, body(id), `#${id}`);
+					await expect.poll(state).toEqual([true, `#${id}`]);
+					await page.keyboard.press("Escape");
+					await expect.poll(state).toEqual([false, ""]);
+
+					await page.click("button");
+					await expect.poll(state).toEqual([true, `#${id}`]);
+					await page.keyboard.press("Escape");
+					await expect.poll(state).toEqual([false, ""]);
+
+					await page.click("button");
+					await expect.poll(state).toEqual([true, `#${id}`]);
+					await page.evaluate(() => history.back());
+					await expect.poll(state).toEqual([false, ""]);
+					await frames(page, 5); // Nobody is quicker than that
+					await page.evaluate(() => history.forward());
+					await expect.poll(state).toEqual([true, `#${id}`]);
+				}
+			});
+		}
+
+		test("Slider disables its buttons at both ends without loop", async ({ page }) => {
+			await openExample(page, tier, "Slider", `<div data-component="Slider" data-options='{"loop":false,"wheelGestures":false}'><div data-ref="viewport"><div data-ref="container"><div data-ref="slide">1</div><div data-ref="slide">2</div><div data-ref="slide">3</div></div></div><button data-ref="prevBtn">prev</button><button data-ref="nextBtn">next</button></div>`, {
+				before: () => {
+					// Embla itself is loaded from a server, so this is only what the buttons need
+					window.EmblaCarousel = () => {
+						let index = 0;
+						let onSelect;
+						const go = (step) => ((index += step), onSelect());
+						return {
+							on: (name, handler) => name === "select" && (onSelect = handler),
+							canScrollPrev: () => index > 0,
+							canScrollNext: () => index < 2,
+							scrollPrev: () => go(-1),
+							scrollNext: () => go(1),
+							slideNodes: () => [],
+							destroy() {},
+						};
+					};
+				},
+			});
+			const [prev, next] = [page.locator("[data-ref=prevBtn]"), page.locator("[data-ref=nextBtn]")];
+			await expect(prev).toBeDisabled();
+			await expect(next).toBeEnabled();
+			await next.click();
+			await expect(prev).toBeEnabled();
+			await expect(next).toBeEnabled();
+			await next.click();
+			await expect(prev).toBeEnabled();
+			await expect(next).toBeDisabled();
+			await prev.click();
+			await expect(next).toBeEnabled();
 		});
 
 		test("Toaster removes toasts that were added while it is expanded", async ({ page }) => {

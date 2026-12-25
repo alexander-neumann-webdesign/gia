@@ -35,7 +35,6 @@ class Tabs extends gia.Component {
 		}
 
 		// Initialize state based on DOM and URL hash.
-		const hash = window.location.hash;
 		let initialIndex = 0;
 		let foundHashMatch = false;
 
@@ -48,10 +47,7 @@ class Tabs extends gia.Component {
 			this.listen(tab, 'keydown', (e) => this.handleKeydown(e, index));
 
 			// Check if URL hash matches the tab's ID or its controlled panel's ID
-			const controlsId = tab.getAttribute('aria-controls');
-			const tabId = tab.id;
-
-			if (hash && ((tabId && hash === `#${tabId}`) || (controlsId && hash === `#${controlsId}`))) {
+			if (this._isHash(tab.id) || this._isHash(tab.getAttribute('aria-controls'))) {
 				initialIndex = index;
 				foundHashMatch = true;
 			} else if (!foundHashMatch && tab.getAttribute('aria-selected') === 'true') {
@@ -74,6 +70,18 @@ class Tabs extends gia.Component {
 		this.observeResize(this.ref.tabList, this.updateIndicator);
 		for (let index = 0; index < this.ref.tab.length; index++) {
 			this.observeResize(this.ref.tab[index], this.updateIndicator);
+		}
+	}
+
+	/** Whether the URL points to this ID. Browsers encode the hash ('#h%C3%A4ufig'), but not the ID ('häufig'). */
+	_isHash(id) {
+		const hash = window.location.hash.slice(1);
+		if (!id || !hash) return false;
+		if (hash === id) return true;
+		try {
+			return decodeURIComponent(hash) === id;
+		} catch (err) {
+			return false; // Broken encoding, e.g. '#100%'
 		}
 	}
 
