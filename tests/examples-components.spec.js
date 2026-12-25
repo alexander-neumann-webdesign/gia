@@ -1,0 +1,425 @@
+const { test, expect } = require("@playwright/test");
+const { openExample, fakeClock, frames } = require("./helpers/examples");
+
+// What the examples do: reduced motion, input by pointer and keyboard, and cleaning up after themselves.
+// With both builds, like examples.spec.js.
+
+const svg = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'/%3E`;
+
+// Playing needs neither a file nor a codec
+const fakePlayback = () => {
+	const playing = new WeakSet();
+	Object.defineProperty(HTMLMediaElement.prototype, "paused", { get() { return !playing.has(this); } });
+	const change = (el, type, method) => (playing[method](el), el.dispatchEvent(new Event(type)));
+	HTMLMediaElement.prototype.play = async function () { change(this, "play", "add"); };
+	HTMLMediaElement.prototype.pause = function () { change(this, "pause", "delete"); };
+};
+
+const recordTransitions = () => {
+	window.transitions = [];
+	const start = document.startViewTransition.bind(document);
+	document.startViewTransition = (update) => {
+		const transition = start(update);
+		window.transitions.push(transition);
+		return transition;
+	};
+};
+
+for (const tier of ["full", "mini"]) {
+	test.describe(`behaviour of the examples with the ${tier} build`, () => {
+		test("ImageHolder has no parallax with prefers-reduced-motion, also when the setting changes", async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openExample(page, tier, "ImageHolder", `<div style="height:900px"></div>
+				<div data-component="ImageHolder" data-options='{"parallaxSpeed":0.3}' style="position:relative;overflow:hidden;width:400px;height:300px">
+					<img data-ref="img" width="400" height="300" style="position:absolute;width:100%" src="${svg}"></div>
+				<div style="height:3000px"></div>`);
+			const offsets = async () => {
+				const result = [];
+				for (const y of [400, 600, 900, 1100]) {
+					await page.evaluate((y) => scrollTo(0, y), y);
+					await frames(page, 3);
+					result.push(await page.evaluate(() => {
+						const img = document.querySelector("img").getBoundingClientRect();
+						const holder = document.querySelector("[data-component]").getBoundingClientRect();
+						return [img.top - holder.top, img.height].map(Math.round);
+					}));
+				}
+				return result;
+			};
+			expect(await offsets()).toEqual(Array(4).fill([0, 300]));
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			const moving = await offsets();
+			expect(new Set(moving.map(([top]) => top)).size).toBe(4);
+			expect(moving[0][1]).toBeGreaterThan(300);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			expect(await offsets()).toEqual(Array(4).fill([0, 300]));
+		});
+
+		for (const name of ["VideoHolder", "VideoPlayer"]) {
+			test(`${name} doesn't start by itself with prefers-reduced-motion, but with its button`, async ({ page }) => {
+				const body = `<div data-component="${name}"><video data-ref="video" muted playsinline width="300" height="200"></video><button data-ref="playPauseButton">Play</button></div>
+					<div style="height:3000px"></div>`;
+				const isPlaying = () => page.evaluate(() => !document.querySelector("video").paused);
+				await openExample(page, tier, name, body, { before: fakePlayback });
+				await expect.poll(isPlaying).toBe(true);
+
+				await page.emulateMedia({ reducedMotion: "reduce" });
+				await openExample(page, tier, name, body, { before: fakePlayback });
+				await frames(page, 20);
+				expect(await isPlaying()).toBe(false);
+				await page.locator("button").first().click();
+				await expect.poll(isPlaying).toBe(true);
+				// Still stops outside of the viewport
+				await page.evaluate(() => scrollTo(0, 2000));
+				await expect.poll(isPlaying).toBe(false);
+			});
+		}
+
+		test("CountUp formats a number that is set as an option", async ({ page }) => {
+			const count = (id, options, text = "") => `<div id="${id}" data-component="CountUp" data-options='${JSON.stringify({ duration: 100, ...options })}'>${text}</div>`;
+			await openExample(page, tier, "CountUp", [
+				count("option", { end: 1234567 }),
+				count("string", { end: "1234567.5", decimals: 1 }),
+				count("text", {}, "$1,234,567.50+"),
+				count("german", { separator: ".", decimal: "," }, "1.234.567,50 €"),
+				count("plain", { useGrouping: false }, "2024"),
+			].join(""));
+			const text = (id) => page.locator(`#${id}`);
+			await expect(text("option")).toHaveText("1,234,567");
+			await expect(text("string")).toHaveText("1,234,567.5");
+			await expect(text("text")).toHaveText("$1,234,567.50+");
+			await expect(text("german")).toHaveText("1.234.567,50 €");
+			await expect(text("plain")).toHaveText("2024");
+		});
+
+		test("Marquee doesn't follow a link after a drag, but after a click", async ({ page }) => {
+			await openExample(page, tier, "Marquee", `
+				<div data-component="Marquee" data-options='{"speed":1}' style="overflow:hidden">
+					<div data-ref="track" style="display:flex;width:max-content"><div data-ref="content" style="display:flex">
+						${Array.from({ length: 6 }, (_, i) => `<a href="#link" style="display:block;width:300px;height:100px" draggable="false">${i}</a>`).join("")}
+					</div></div>
+				</div>`);
+			await page.evaluate(() => {
+				window.clicks = 0;
+				document.addEventListener("click", (e) => { window.clicks++; e.preventDefault(); });
+			});
+			await frames(page, 10);
+			const clicks = () => page.evaluate(() => window.clicks);
+			await page.mouse.move(500, 50);
+			await page.mouse.down();
+			await page.mouse.move(420, 50, { steps: 8 });
+			await page.mouse.up();
+			expect(await clicks()).toBe(0);
+
+			// The next one is a click again, even if the hand shakes a little
+			await page.mouse.move(500, 50);
+			await page.mouse.down();
+			await page.mouse.move(502, 50);
+			await page.mouse.up();
+			expect(await clicks()).toBe(1);
+			await page.locator("a").first().focus();
+			await page.keyboard.press("Enter");
+			expect(await clicks()).toBe(2);
+		});
+
+		const tabs = `<div data-component="Tabs">
+			<div role="tablist" data-ref="tabList">${[1, 2, 3].map((i) => `<button role="tab" data-ref="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === 1}">Tab ${i}</button>`).join("")}</div>
+			<div>${[1, 2, 3].map((i) => `<div role="tabpanel" data-ref="panel" id="p${i}" ${i > 1 ? "hidden" : ""} style="height:${i * 50}px">Panel ${i}</div>`).join("")}</div></div>`;
+		const visiblePanels = () => [...document.querySelectorAll("[role=tabpanel]")].filter((p) => p.offsetParent && getComputedStyle(p).position !== "absolute").map((p) => p.id);
+
+		test("Tabs shows the panel of the last tab that was clicked, however quickly", async ({ page }) => {
+			await openExample(page, tier, "Tabs", tabs);
+			await frames(page, 5);
+			await page.evaluate(async () => {
+				for (const id of ["t2", "t3", "t1", "t3"]) {
+					document.getElementById(id).click();
+					await new Promise((r) => setTimeout(r, 40));
+				}
+			});
+			await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+			await frames(page, 3);
+			expect(await page.evaluate(visiblePanels)).toEqual(["p3"]);
+			await expect(page.locator("#t3")).toHaveAttribute("aria-selected", "true");
+		});
+
+		test("Tabs switches without an animation with prefers-reduced-motion", async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openExample(page, tier, "Tabs", tabs);
+			await frames(page, 5);
+			const result = await page.evaluate(async () => {
+				document.getElementById("t2").click();
+				for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+				return document.querySelector("#p2").parentElement.getAnimations({ subtree: true }).length;
+			});
+			expect(result).toBe(0);
+			expect(await page.evaluate(visiblePanels)).toEqual(["p2"]);
+		});
+
+		test("Toaster removes toasts that were added while it is expanded", async ({ page }) => {
+			await openExample(page, tier, "Toaster", `<div data-component="Toaster" data-options='{"duration":150}' style="position:fixed;bottom:0;right:0;width:300px;min-height:60px"></div>`);
+			const toaster = page.locator("[data-component]");
+			await page.mouse.move(850, 580);
+			await page.evaluate(() => { for (const title of ["a", "b"]) gia.eventbus.emit("toast", { title }); });
+			await frames(page, 5);
+			await expect(toaster.locator(".gia-toast")).toHaveCount(2);
+			// Not while it is hovered
+			await page.waitForTimeout(400);
+			await expect(toaster.locator(".gia-toast")).toHaveCount(2);
+			await page.mouse.move(100, 100);
+			await expect(toaster.locator(".gia-toast")).toHaveCount(0);
+		});
+
+		test("ThemeToggle keeps all toggles of a page in sync", async ({ page }) => {
+			await page.emulateMedia({ colorScheme: "light" });
+			await openExample(page, tier, "ThemeToggle", `<button data-component="ThemeToggle" id="a"></button><button data-component="ThemeToggle" id="b"></button>`);
+			const theme = () => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+			await expect.poll(theme).toBe("light");
+			await page.evaluate(() => document.querySelector("#a").click());
+			await expect.poll(theme).toBe("dark");
+			// Changes back with the first click, not with the second
+			await page.evaluate(() => document.querySelector("#b").click());
+			await expect.poll(theme).toBe("light");
+		});
+
+		test("ClipboardCopy gives the button its content back", async ({ page }) => {
+			await openExample(page, tier, "ClipboardCopy", `<button data-component="ClipboardCopy" data-copy-text="x" aria-label="Copy link" data-options='{"successDuration":100}'><svg></svg><span data-ref="buttonText">Copy</span></button>`);
+			await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} } }); });
+			const button = page.locator("button");
+			await frames(page, 3);
+			await expect(button).toHaveAttribute("aria-label", "Copy link");
+			await button.click();
+			await expect(button).toHaveText("Copied!");
+			await expect(button).toHaveText("Copy");
+			await expect(button).toHaveAttribute("aria-label", "Copy link");
+			await expect(button.locator("svg")).toHaveCount(1);
+		});
+
+		const tooltips = `<div style="padding:100px">
+			<button data-component="TooltipNative" data-tooltip-group="g" data-tooltip="Short" id="a">a</button>
+			<button data-component="TooltipNative" data-tooltip-group="g" data-tooltip="A much longer text for this one" id="b">b</button></div>`;
+		const popover = ".gia-tooltip-native-popover";
+		const send = (page, id, type) => page.evaluate(([id, type]) => document.getElementById(id).dispatchEvent(new MouseEvent(type)), [id, type]);
+
+		test("TooltipNative grows from the size of the last tooltip to the next one", async ({ page }) => {
+			await openExample(page, tier, "TooltipNative", tooltips, { css: `${popover} { margin: 0; inset: auto; transition: width 0.4s linear, height 0.4s linear }` });
+			await send(page, "a", "mouseenter");
+			await expect(page.locator(popover)).toBeVisible();
+			const widths = await page.evaluate(async (selector) => {
+				const popup = document.querySelector(selector);
+				const widths = [popup.offsetWidth];
+				document.getElementById("a").dispatchEvent(new MouseEvent("mouseleave"));
+				document.getElementById("b").dispatchEvent(new MouseEvent("mouseenter"));
+				for (const end = performance.now() + 900; performance.now() < end; ) {
+					await new Promise((r) => requestAnimationFrame(r));
+					widths.push(popup.offsetWidth);
+				}
+				return widths;
+			}, popover);
+			expect(widths.at(-1)).toBeGreaterThan(widths[0] + 50);
+			for (let i = 1; i < widths.length; i++) expect(widths[i]).toBeGreaterThanOrEqual(widths[i - 1]);
+		});
+
+		test("TooltipNative stays open when the pointer comes back, and closes with its trigger", async ({ page }) => {
+			await openExample(page, tier, "TooltipNative", tooltips);
+			await send(page, "a", "mouseenter");
+			await expect(page.locator(popover)).toBeVisible();
+			// Leaving with the pointer and the focus starts the delay twice
+			for (const type of ["blur", "mouseleave", "mouseenter"]) await send(page, "a", type);
+			await page.waitForTimeout(250);
+			await expect(page.locator(popover)).toBeVisible();
+			await page.evaluate(() => gia.destroyInstance(document.getElementById("a")));
+			await expect(page.locator(popover)).toBeHidden();
+			await page.evaluate(() => gia.destroyInstance(document.getElementById("b")));
+			await expect(page.locator(popover)).toHaveCount(0);
+		});
+
+		test("Tooltip stays open when the pointer comes back", async ({ page }) => {
+			await openExample(page, tier, "Tooltip", `<button data-component="Tooltip" data-tooltip="Tip">x</button>`, {
+				before: () => {
+					window.FloatingUIDOM = {
+						computePosition: async () => ({ x: 10, y: 10, placement: "top", middlewareData: {} }),
+						autoUpdate: (trigger, popup, update) => (update(), () => {}),
+					};
+					window.FloatingUICore = { flip() {}, shift() {}, offset() {}, arrow() {} };
+				},
+			});
+			const send = (type) => page.evaluate((type) => document.querySelector("button").dispatchEvent(new MouseEvent(type)), type);
+			const popup = page.locator(".gia-tooltip-popover");
+			await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("button"))?.isMounted);
+			await send("mouseenter");
+			await expect(popup).toBeVisible();
+			for (const type of ["blur", "mouseleave", "mouseenter"]) await send(type);
+			await page.waitForTimeout(250);
+			await expect(popup).toBeVisible();
+			await send("mouseleave");
+			await expect(popup).toBeHidden();
+		});
+
+		test("MultiStepForm changes the step while the browser waits for the new state", async ({ page }) => {
+			const body = `<div data-component="MultiStepForm"><form>
+				<div data-ref="step" id="s1">1<button type="button" data-ref="nextBtn">Next</button></div><div data-ref="step" id="s2" hidden>2</div></form></div>`;
+			await openExample(page, tier, "MultiStepForm", body, { before: recordTransitions });
+			await frames(page, 3);
+			expect(await page.evaluate(() => window.transitions.length)).toBe(0);
+			await page.locator("button").first().click();
+			await page.waitForFunction(() => window.transitions.length > 0);
+			expect(await page.evaluate(async () => {
+				await window.transitions[0].updateCallbackDone;
+				return document.querySelector("#s2").hidden;
+			})).toBe(false);
+
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openExample(page, tier, "MultiStepForm", body, { before: recordTransitions });
+			await page.locator("button").first().click();
+			await expect(page.locator("#s2")).toBeVisible();
+			expect(await page.evaluate(() => window.transitions.length)).toBe(0);
+		});
+
+		test("Form ignores required fields that a condition hides, and marks only fields that were touched as invalid", async ({ page }) => {
+			await openExample(page, tier, "Form", `<div data-component="Form"><form data-ref="form">
+				<input name="name" id="name" required><label><input type="checkbox" name="more" value="yes" id="more">More</label>
+				<div data-condition="more:yes" id="group"><input name="mail" id="mail" required></div>
+				<label><input type="radio" name="size" value="s" id="size" required>S</label><button data-ref="submitBtn">Send</button></form></div>`);
+			const filled = () => page.evaluate(() => gia.getComponentFromElement(document.querySelector("[data-component]")).state.requiredInputsFilled);
+			await expect(page.locator("#group")).toBeHidden();
+			await expect(page.locator("[aria-invalid]")).toHaveCount(0);
+			await page.fill("#name", "Ada");
+			expect(await filled()).toBe(false); // the radio button
+			await page.check("#size");
+			await expect.poll(filled).toBe(true);
+			await page.check("#more");
+			await expect(page.locator("#group")).toBeVisible();
+			await expect.poll(filled).toBe(false);
+			await page.fill("#mail", "x");
+			await expect.poll(filled).toBe(true);
+			await page.fill("#mail", "");
+			await page.locator("#mail").blur();
+			await expect(page.locator("#mail")).toHaveAttribute("aria-invalid", "true");
+			await page.evaluate(() => document.querySelector("form").reset());
+			await expect(page.locator("#group")).toBeHidden();
+			await expect(page.locator("[aria-invalid]")).toHaveCount(0);
+			await expect.poll(filled).toBe(false);
+		});
+
+		test("UploadField leaves the keyboard to its buttons and takes one file without multiple", async ({ page }) => {
+			await openExample(page, tier, "UploadField", `<div data-component="UploadField"><p class="form-dropzone-label">Drop</p><input type="file"></div>`);
+			const result = await page.evaluate(async () => {
+				const field = document.querySelector("[data-component]");
+				const input = field.querySelector("input");
+				let opened = 0;
+				input.click = () => opened++;
+				const dataTransfer = new DataTransfer();
+				for (const name of ["a.txt", "b.txt"]) dataTransfer.items.add(new File(["x"], name));
+				field.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+				for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+				const press = (target) => target.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+				const isUnhandled = press(field.querySelector(".remove-file-btn"));
+				const openedByButton = opened;
+				press(field);
+				return { files: input.files.length, isUnhandled, openedByButton, opened };
+			});
+			expect(result).toEqual({ files: 1, isUnhandled: true, openedByButton: 0, opened: 1 });
+		});
+
+		test("RangeSlider sends input while a handle moves and change once it is released", async ({ page }) => {
+			await openExample(page, tier, "RangeSlider", `<div data-component="RangeSlider" data-options='{"start":[0,50]}'><div data-ref="slider"></div><input value="0"><input value="50"></div>`, {
+				before: () => {
+					const handlers = {};
+					window.slide = (type, ...args) => handlers[type]?.(...args);
+					window.noUiSlider = { create: () => ({ on: (type, handler) => (handlers[type] = handler), get: () => ["0", "50"], set() {}, destroy() {} }) };
+					window.events = [];
+					for (const type of ["input", "change"]) document.addEventListener(type, (e) => window.events.push(`${type} ${e.target.value}`));
+				},
+			});
+			await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("[data-component]"))?.isMounted);
+			expect(await page.evaluate(() => {
+				slide("update", ["10", "50"], 0);
+				slide("update", ["20", "50"], 0);
+				slide("set", ["20", "50"], 0);
+				slide("set", ["20", "50"], 0);
+				return window.events;
+			})).toEqual(["input 10", "input 20", "change 20"]);
+		});
+
+		const list = (name) => `<div data-component="${name}" data-options='{"staggerDelay":0}'><div data-ref="container">
+			${["a", "a", "b", "b"].map((type) => `<div data-ref="item" data-type="${type}">${type}</div>`).join("")}</div>
+			${["*", "a", "b"].map((value) => `<button data-ref="filter" data-filter-type="type" data-filter-value="${value}">${value}</button>`).join("")}</div>`;
+		const visibleItems = () => [...document.querySelectorAll("[data-ref=item]")].filter((el) => el.offsetParent).map((el) => el.textContent).join("");
+
+		for (const name of ["FilterableList", "FilterableListClassic"]) {
+			test(`${name} filters without an animation with prefers-reduced-motion`, async ({ page }) => {
+				await page.emulateMedia({ reducedMotion: "reduce" });
+				await page.goto(`file://${__dirname}/helpers/blank.html`);
+				await openExample(page, tier, name, list(name), { before: recordTransitions });
+				await page.getByRole("button", { name: "a", exact: true }).click();
+				await frames(page, 2);
+				expect(await page.evaluate(visibleItems)).toBe("aa");
+				expect(await page.evaluate(() => [window.transitions.length, document.getAnimations().length])).toEqual([0, 0]);
+			});
+		}
+
+		test("FilterableListGSAP keeps items that are visible again when an earlier animation ends", async ({ page }) => {
+			await page.goto(`file://${__dirname}/helpers/blank.html`);
+			await openExample(page, tier, "FilterableListGSAP", list("FilterableListGSAP"), {
+				before: () => {
+					window.flips = [];
+					window.gsap = {};
+					window.Flip = { getState() {}, from: (state, vars) => window.flips.push(vars) };
+				},
+			});
+			await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("[data-component]"))?.isMounted);
+			await page.getByRole("button", { name: "a", exact: true }).click();
+			await frames(page, 2);
+			await page.getByRole("button", { name: "*", exact: true }).click();
+			await frames(page, 2);
+			await page.evaluate(() => window.flips[0].onComplete());
+			await frames(page, 2);
+			expect(await page.evaluate(visibleItems)).toBe("aabb");
+			await page.evaluate(() => window.flips[1].onComplete());
+			await frames(page, 2);
+			expect(await page.evaluate(visibleItems)).toBe("aabb");
+		});
+
+		test("PongGame doesn't jump after a pause and is sharp on every display", async ({ browser }) => {
+			const page = await browser.newPage({ deviceScaleFactor: 2 });
+			await openExample(page, tier, "PongGame", `<section data-component="PongGame" style="position:relative;height:400px"><canvas data-ref="canvas" style="position:absolute;width:100%;height:100%"></canvas></section>`, { before: fakeClock });
+			// Observers follow the real frames of the browser, everything else the fake ones
+			await expect.poll(() => page.evaluate(() => (runFrames(60, 100), gia.getComponentFromElement(document.querySelector("section")).isVisible))).toBe(true);
+			const result = await page.evaluate(() => {
+				const { width, height } = document.querySelector("canvas");
+				const game = gia.getComponentFromElement(document.querySelector("section"));
+				game.resetBall();
+				runFrames(60, 50);
+				const before = game.ballX;
+				runFrames(0.1, 10000); // one frame after 10 seconds
+				return { width, height, distance: Math.abs(game.ballX - before) };
+			});
+			await page.close();
+			expect(result.width).toBe(2000);
+			expect(result.height).toBe(800);
+			expect(result.distance).toBeGreaterThan(0);
+			expect(result.distance).toBeLessThan(50);
+		});
+
+		test("TodoApp keeps the focus on the task that was toggled", async ({ page }) => {
+			await page.goto(`file://${__dirname}/helpers/blank.html`);
+			await openExample(page, tier, "TodoApp", `<div data-component="TodoApp"><form data-ref="form"><input data-ref="input"><button>Add</button></form><ul data-ref="list"></ul></div>`);
+			for (const text of ["one", "two", "three"]) {
+				await page.locator("[data-ref=input]").fill(text);
+				await page.keyboard.press("Enter");
+				await expect(page.locator("li", { hasText: text })).toHaveCount(1);
+			}
+			await page.locator("li", { hasText: "two" }).locator(".todo-checkbox").focus();
+			await page.keyboard.press("Space");
+			await expect(page.locator("li.is-completed")).toHaveText(/two/);
+			const focused = () => page.evaluate(() => document.activeElement.closest("li")?.textContent + " " + document.activeElement.className);
+			expect(await focused()).toContain("two");
+			expect(await focused()).toContain("todo-checkbox");
+			// After deleting it, the next task
+			await page.locator("li", { hasText: "two" }).locator(".todo-delete-btn").focus();
+			await page.keyboard.press("Enter");
+			await expect(page.locator("li")).toHaveCount(2);
+			expect(await focused()).toContain("three");
+		});
+	});
+}
