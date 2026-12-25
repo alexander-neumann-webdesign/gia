@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { removeSharedGlobals } from './helpers/shared-globals';
 import * as fullDist from '../dist/gia.full.mjs';
 import * as miniDist from '../dist/gia.mini.mjs';
 import * as nanoDist from '../dist/gia.nano.mjs';
@@ -31,6 +32,8 @@ test.describe('Distribution Bundle Exports & Runtime Verification', () => {
         delete global.requestAnimationFrame;
         delete global.cancelAnimationFrame;
     });
+
+    test.afterAll(removeSharedGlobals);
 
     test('gia.full.mjs should export all core, component, utility, and scheduler APIs', () => {
         expect(typeof fullDist.loadComponents).toBe('function');
