@@ -31,32 +31,22 @@ class FilterableListGSAP extends gia.Component {
 
 		this.applyChangesDebounced = gia.utils.debounce(this.applyChanges, 300);
 
-		this._pendingOutputs = [];
-		this._outputRafId = null;
-		this._syncOutputs = this._syncOutputs.bind(this);
+		this._visibleItems = [];
+		this._focusTimeout = null;
 	}
-
 
 	async require() {
 		await this.loadScript("gsap", "gsap");
 		await this.loadScript("Flip", "Flip");
 	}
 
-	_syncOutputs() {
-		this.mutate(() => {
-			// ⚡ BOLT OPTIMIZATION: Avoid using Map.entries() and for...of loops in RAF hot paths
-			// to prevent Iterator allocation and GC churn. Iterate sequentially over a flat array instead.
-			for (let i = 0; i < this._pendingOutputs.length; i += 2) {
-				const id = this._pendingOutputs[i];
-				const value = this._pendingOutputs[i + 1];
-				const outputEl = document.querySelector(`output[for="${id}"]`);
-				if (outputEl && outputEl.value !== value) {
-					outputEl.value = value;
-				}
-			}
-			this._pendingOutputs.length = 0;
-		});
-		this._outputRafId = null;
+	/** Shows the value of a range input next to it. */
+	_syncOutput(el) {
+		if (el.type !== 'range' || !el.id) return;
+		const outputEl = document.querySelector(`output[for="${el.id}"]`);
+		if (outputEl && outputEl.value !== el.value) {
+			outputEl.value = el.value;
+		}
 	}
 
 	normalizeSearch(str) {
@@ -197,10 +187,8 @@ class FilterableListGSAP extends gia.Component {
 	}
 
 	unmount() {
-		if (this._outputRafId) {
-			cancelAnimationFrame(this._outputRafId);
-			this._outputRafId = null;
-		}
+		this.applyChangesDebounced.cancel();
+		clearTimeout(this._focusTimeout);
 	}
 
 	bindEvents() {
@@ -361,24 +349,7 @@ class FilterableListGSAP extends gia.Component {
 		this.activeFilters[filterType] = values;
 
 		if (e.type === 'input') {
-			if (el.type === 'range' && el.id) {
-				// ⚡ BOLT OPTIMIZATION: Use a flat array instead of a Map to avoid GC churn
-				let found = false;
-				for (let i = 0; i < this._pendingOutputs.length; i += 2) {
-					if (this._pendingOutputs[i] === el.id) {
-						this._pendingOutputs[i + 1] = el.value;
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					this._pendingOutputs.push(el.id, el.value);
-				}
-
-				if (!this._outputRafId) {
-					this._outputRafId = requestAnimationFrame(this._syncOutputs);
-				}
-			}
+			this._syncOutput(el);
 			this.applyChangesDebounced();
 		} else {
 			this.applyChangesDebounced.cancel();
@@ -447,21 +418,10 @@ class FilterableListGSAP extends gia.Component {
 
 		this.applyChanges();
 
-		window.setTimeout(() => {
-			// Find the first visible item that was previously hidden
-			let visibleIndex = 0;
-			for (let i = 0; i < this.ref.item.length; i++) {
-				if (!this.ref.item[i].hidden) {
-					if (visibleIndex === maxItemCountBefore) {
-						const focusableElement = this.ref.item[i].querySelector("a, button, input, [tabindex]");
-						if (focusableElement) {
-							focusableElement.focus();
-						}
-						break;
-					}
-					visibleIndex++;
-				}
-			}
+		this._focusTimeout = setTimeout(() => {
+			// The first visible item that was previously hidden, in the order they are shown in
+			const focusableElement = this._visibleItems[maxItemCountBefore]?.querySelector("a, button, input, [tabindex]");
+			focusableElement?.focus();
 		}, 250);
 	}
 
@@ -609,33 +569,28 @@ class FilterableListGSAP extends gia.Component {
 	}
 
 	updateList(animate = true) {
-		// Cancel any ongoing transitions
-		if (this._currentTransition) {
-			this._currentTransition.skipTransition();
-		}
-		if (this._heightAnimation) {
-			this._heightAnimation.cancel();
-			this._heightAnimation = null;
-		}
-
 		const items = this.ref.item;
 		const { visibleItems, hiddenItems, currentItemsHiddenBehindMoreButtonCount } = this._filterItems(items);
 
 		this._updateShowMoreVisibility(currentItemsHiddenBehindMoreButtonCount);
 		this._sortItems(visibleItems);
+		this._visibleItems = visibleItems;
 
 		// Perform DOM update
-		if (animate && window.gsap && window.Flip) {
+		if (animate && window.gsap && window.Flip && !this._prefersReducedMotion()) {
 			this.mutate(() => {
 				const state = window.Flip.getState([this.ref.container, ...this.ref.item]);
 
 				this.applyDOMChangesSynchronously(visibleItems, hiddenItems);
 
+				const { staggerDelay } = this.options;
+				const maxDelay = this.options.maxStaggerDelay ?? staggerDelay * 12;
+
 				window.Flip.from(state, {
 					targets: [this.ref.container, ...this.ref.item],
 					duration: 0.4,
 					ease: "power2.inOut",
-					stagger: this.options.staggerDelay / 1000,
+					stagger: (index) => Math.min(index * staggerDelay, maxDelay) / 1000,
 					absolute: true,
 					absoluteOnLeave: true,
 					onEnter: elements => {
@@ -645,6 +600,9 @@ class FilterableListGSAP extends gia.Component {
 						return window.gsap.to(elements, {opacity: 0, scale: 0.8, duration: 0.4});
 					},
 					onComplete: () => {
+						// The list has changed again in the meantime: some of these items are visible now
+						if (this._visibleItems !== visibleItems) return;
+
 						gia.mutate(() => {
 							for (let i = 0; i < hiddenItems.length; i++) {
 								hiddenItems[i].hidden = true;
@@ -662,6 +620,10 @@ class FilterableListGSAP extends gia.Component {
 
 		// Trigger setState for batched attributes (like active classes on buttons)
 		this.updateControlStates(visibleItems.length);
+	}
+
+	_prefersReducedMotion() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
 	applyDOMChangesSynchronously(visibleItems, hiddenItems) {
@@ -780,12 +742,7 @@ class FilterableListGSAP extends gia.Component {
 			el.dispatchEvent(new Event('change', { bubbles: true }));
 		}
 		// Update associated output if it exists (for range inputs)
-		if (el.type === 'range' && el.id) {
-			const outputEl = document.querySelector(`output[for="${el.id}"]`);
-			if (outputEl && outputEl.value !== el.value) {
-				outputEl.value = el.value;
-			}
-		}
+		this._syncOutput(el);
 	}
 
 	_updateSorterElements() {

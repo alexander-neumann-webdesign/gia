@@ -20,49 +20,37 @@ class QRCode extends gia.Component {
 		await this.loadScript("qrcode-generator-js", "qrcode");
 	}
 
-	mount() {
-		this.renderQRCode();
+	unmount() {
+		clearTimeout(this.retryTimeout);
 	}
 
 	renderQRCode() {
-		try {
-			// In some setups, the variable might be in global scope but not explicitly window.qrcode
+		clearTimeout(this.retryTimeout);
+
+		// In some setups, the variable might be in global scope but not explicitly window.qrcode
+		const generator = window.qrcode || (typeof qrcode === "undefined" ? null : qrcode);
+		if (typeof generator !== "function") {
 			// Wait until qrcode is actually defined as a function.
-			const checkAndRender = () => {
-				let generator;
-				try {
-					generator = window.qrcode || qrcode;
-				} catch (e) {
-					// qrcode is not defined yet
-				}
+			this.retryTimeout = setTimeout(this.renderQRCode, 100);
+			return;
+		}
 
-				if (typeof generator === "function") {
-					const qr = generator(this.state.typeNumber, this.state.errorCorrectionLevel);
-					qr.addData(this.state.contents);
-					qr.make();
-					const svgDoc = new DOMParser().parseFromString(qr.createSvgTag(), "image/svg+xml");
-					this.mutate(() => {
-						this.element.replaceChildren();
-						this.element.appendChild(svgDoc.documentElement);
-					});
-				} else {
-					setTimeout(checkAndRender, 100);
-				}
-			};
-
-			checkAndRender();
+		try {
+			const qr = generator(this.state.typeNumber, this.state.errorCorrectionLevel);
+			qr.addData(this.state.contents);
+			qr.make();
+			const svgDoc = new DOMParser().parseFromString(qr.createSvgTag(), "image/svg+xml");
+			this.element.replaceChildren(svgDoc.documentElement);
 		} catch (error) {
 			console.error("Error generating QR code:", error);
 			const errorSpan = document.createElement("span");
 			errorSpan.className = "error";
 			errorSpan.textContent = "Failed to generate QR Code";
-			this.mutate(() => {
-				this.element.replaceChildren();
-				this.element.appendChild(errorSpan);
-			});
+			this.element.replaceChildren(errorSpan);
 		}
 	}
 
+	// Also called after mount, with the state that was set in the constructor
 	stateChange(stateChanges) {
 		if ("contents" in stateChanges || "typeNumber" in stateChanges || "errorCorrectionLevel" in stateChanges) {
 			this.renderQRCode();

@@ -127,50 +127,28 @@ class TodoApp extends gia.Component {
 			const list = this.ref.list;
 
 			if (list) {
-				if (document.startViewTransition) {
-					this.mutate(() => {
-						// Apply view transition names to current items
-						const currentItems = list.querySelectorAll('li');
-						for (let i = 0; i < currentItems.length; i++) {
-							const deleteBtn = currentItems[i].querySelector('.todo-delete-btn');
-							if (deleteBtn) {
-								const id = deleteBtn.getAttribute('data-id');
-								currentItems[i].style.viewTransitionName = `todo-${id}`;
-							}
-						}
+				// The stored tasks are simply there when the page loads
+				const canAnimate = this.hasRendered && document.startViewTransition;
+				this.hasRendered = true;
 
-						this.measure(() => {
-							const transition = document.startViewTransition(() => {
-								this.renderTasks(newTasks);
+				if (canAnimate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					this._setTransitionNames(list, true);
 
-								// Apply view transition names to the newly created items
-								const newItems = list.querySelectorAll('li');
-								for (let i = 0; i < newItems.length; i++) {
-									const deleteBtn = newItems[i].querySelector('.todo-delete-btn');
-									if (deleteBtn) {
-										const id = deleteBtn.getAttribute('data-id');
-										newItems[i].style.viewTransitionName = `todo-${id}`;
-									}
-								}
-							});
+					const transition = document.startViewTransition(() => {
+						this.renderTasks(newTasks);
+						this._setTransitionNames(list, true);
+					});
+					this._transition = transition;
 
-							transition.ready.catch(() => {});
-							transition.finished.catch(() => {
-								// Ignore AbortError when transition is skipped
-							}).finally(() => {
-								gia.mutate(() => {
-									const items = list.querySelectorAll('li');
-									for (let i = 0; i < items.length; i++) {
-										items[i].style.viewTransitionName = '';
-									}
-								});
-							});
-						});
+					transition.ready.catch(() => {});
+					transition.finished.catch(() => {
+						// Ignore AbortError when transition is skipped
+					}).finally(() => {
+						// The names still are in use if the next transition has already started
+						if (this._transition === transition) this._setTransitionNames(list, false);
 					});
 				} else {
-					this.mutate(() => {
-						this.renderTasks(newTasks);
-					});
+					this.renderTasks(newTasks);
 				}
 			}
 
@@ -180,8 +158,20 @@ class TodoApp extends gia.Component {
 		}
 	}
 
+	_setTransitionNames(list, isTransitioning) {
+		const items = list.children;
+		for (let i = 0; i < items.length; i++) {
+			const id = items[i].querySelector('.todo-delete-btn')?.getAttribute('data-id');
+			items[i].style.viewTransitionName = isTransitioning && id ? `todo-${id}` : '';
+		}
+	}
+
 	renderTasks(tasks) {
 		if (!this.ref || !this.ref.list) return;
+
+		// All elements are created anew: remember which one has the focus
+		const focused = this.ref.list.contains(document.activeElement) ? document.activeElement : null;
+		const focusedIndex = focused ? Array.prototype.indexOf.call(this.ref.list.children, focused.closest('li')) : -1;
 
 		// Using a document fragment for efficient DOM manipulation
 		const fragment = document.createDocumentFragment();
@@ -226,8 +216,16 @@ class TodoApp extends gia.Component {
 		}
 
 		// Clear existing list and append new fragment
-		this.ref.list.replaceChildren();
-		this.ref.list.appendChild(fragment);
+		this.ref.list.replaceChildren(fragment);
+
+		if (focused) {
+			// The same task, or the one that took the place of a deleted task
+			const items = this.ref.list.children;
+			const id = focused.getAttribute('data-id');
+			let index = tasks.findIndex((task) => task.id === id);
+			if (index === -1) index = Math.min(focusedIndex, items.length - 1);
+			items[index]?.querySelector(focused.matches('.todo-checkbox') ? '.todo-checkbox' : '.todo-delete-btn')?.focus();
+		}
 	}
 }
 

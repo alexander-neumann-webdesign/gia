@@ -31,26 +31,17 @@ class FilterableList extends gia.Component {
 
 		this.applyChangesDebounced = gia.utils.debounce(this.applyChanges, 300);
 
-		this._pendingOutputs = [];
-		this._outputRafId = null;
-		this._syncOutputs = this._syncOutputs.bind(this);
+		this._visibleItems = [];
+		this._focusTimeout = null;
 	}
 
-	_syncOutputs() {
-		this.mutate(() => {
-			// ⚡ BOLT OPTIMIZATION: Avoid using Map.entries() and for...of loops in RAF hot paths
-			// to prevent Iterator allocation and GC churn. Iterate sequentially over a flat array instead.
-			for (let i = 0; i < this._pendingOutputs.length; i += 2) {
-				const id = this._pendingOutputs[i];
-				const value = this._pendingOutputs[i + 1];
-				const outputEl = document.querySelector(`output[for="${id}"]`);
-				if (outputEl && outputEl.value !== value) {
-					outputEl.value = value;
-				}
-			}
-			this._pendingOutputs.length = 0;
-		});
-		this._outputRafId = null;
+	/** Shows the value of a range input next to it. */
+	_syncOutput(el) {
+		if (el.type !== 'range' || !el.id) return;
+		const outputEl = document.querySelector(`output[for="${el.id}"]`);
+		if (outputEl && outputEl.value !== el.value) {
+			outputEl.value = el.value;
+		}
 	}
 
 	normalizeSearch(str) {
@@ -191,10 +182,8 @@ class FilterableList extends gia.Component {
 	}
 
 	unmount() {
-		if (this._outputRafId) {
-			cancelAnimationFrame(this._outputRafId);
-			this._outputRafId = null;
-		}
+		this.applyChangesDebounced.cancel();
+		clearTimeout(this._focusTimeout);
 	}
 
 	bindEvents() {
@@ -355,24 +344,7 @@ class FilterableList extends gia.Component {
 		this.activeFilters[filterType] = values;
 
 		if (e.type === 'input') {
-			if (el.type === 'range' && el.id) {
-				// ⚡ BOLT OPTIMIZATION: Use a flat array instead of a Map to avoid GC churn
-				let found = false;
-				for (let i = 0; i < this._pendingOutputs.length; i += 2) {
-					if (this._pendingOutputs[i] === el.id) {
-						this._pendingOutputs[i + 1] = el.value;
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					this._pendingOutputs.push(el.id, el.value);
-				}
-
-				if (!this._outputRafId) {
-					this._outputRafId = requestAnimationFrame(this._syncOutputs);
-				}
-			}
+			this._syncOutput(el);
 			this.applyChangesDebounced();
 		} else {
 			this.applyChangesDebounced.cancel();
@@ -441,21 +413,10 @@ class FilterableList extends gia.Component {
 
 		this.applyChanges();
 
-		window.setTimeout(() => {
-			// Find the first visible item that was previously hidden
-			let visibleIndex = 0;
-			for (let i = 0; i < this.ref.item.length; i++) {
-				if (!this.ref.item[i].hidden) {
-					if (visibleIndex === maxItemCountBefore) {
-						const focusableElement = this.ref.item[i].querySelector("a, button, input, [tabindex]");
-						if (focusableElement) {
-							focusableElement.focus();
-						}
-						break;
-					}
-					visibleIndex++;
-				}
-			}
+		this._focusTimeout = setTimeout(() => {
+			// The first visible item that was previously hidden, in the order they are shown in
+			const focusableElement = this._visibleItems[maxItemCountBefore]?.querySelector("a, button, input, [tabindex]");
+			focusableElement?.focus();
 		}, 250);
 	}
 
@@ -615,40 +576,35 @@ class FilterableList extends gia.Component {
 	_applyViewTransition(visibleItems, hiddenItems) {
 		const componentId = (this._name || this.constructor.name || 'FilterableList') + '_' + Math.random().toString(36).substring(2, 9);
 
-		this.mutate(() => {
-			const styleEl = this._setupViewTransitionNames(visibleItems, hiddenItems, componentId);
-			// Temporarily disable CSS transitions and apply DOM changes to measure target height
-			this.ref.container.style.transition = 'none';
-			// Disable full page transitions so pointer events continue to work for controls outside the container
-			document.documentElement.style.viewTransitionName = 'none';
+		const { container } = this.ref;
+		const styleEl = this._setupViewTransitionNames(visibleItems, hiddenItems, componentId);
+		// Temporarily disable CSS transitions and apply DOM changes to measure target height
+		container.style.transition = 'none';
+		// Disable full page transitions so pointer events continue to work for controls outside the container
+		document.documentElement.style.viewTransitionName = 'none';
 
-			// From here on the global scheduler: the changes to <html> are undone even after a destroy
-			gia.measure(() => {
-				if (!this.isMounted) {
-					this._cleanupViewTransition(this._currentTransition, null, styleEl, visibleItems);
-					return;
-				}
+		let initialHeight = 0;
+		let heightAnimation = null;
 
-				const initialHeight = this.ref.container.offsetHeight;
+		// Started in the event itself, so the transition begins with the next frame
+		const transition = document.startViewTransition(() => {
+			if (!this.isMounted) return;
+			// The browser has just captured the old state, so reading the layout costs nothing here
+			initialHeight = container.offsetHeight;
+			this.applyDOMChangesSynchronously(visibleItems, hiddenItems);
+		});
+		this._currentTransition = transition;
 
-				const transition = document.startViewTransition(() => {
-					this.applyDOMChangesSynchronously(visibleItems, hiddenItems);
-				});
-				this._currentTransition = transition;
+		transition.ready.then(() => {
+			if (this.isMounted) heightAnimation = this._animateContainerHeight(initialHeight, transition);
+		}).catch(() => {});
 
-				let heightAnimation = null;
-
-				transition.ready.then(() => {
-					heightAnimation = this._animateContainerHeight(initialHeight, transition);
-				}).catch(() => {});
-
-				transition.finished.catch(() => {
-					// Ignore AbortError when transition is skipped
-				}).finally(() => {
-					gia.mutate(() => {
-						this._cleanupViewTransition(transition, heightAnimation, styleEl, visibleItems);
-					});
-				});
+		transition.finished.catch(() => {
+			// Ignore AbortError when transition is skipped
+		}).finally(() => {
+			// The global scheduler: the changes to <html> are undone even after a destroy
+			gia.mutate(() => {
+				this._cleanupViewTransition(transition, heightAnimation, styleEl, visibleItems, hiddenItems);
 			});
 		});
 	}
@@ -734,7 +690,7 @@ class FilterableList extends gia.Component {
 		return heightAnimation;
 	}
 
-	_cleanupViewTransition(transition, heightAnimation, styleEl, visibleItems) {
+	_cleanupViewTransition(transition, heightAnimation, styleEl, visibleItems, hiddenItems) {
 		// this.ref is null when the list was destroyed in the meantime
 		if (this._currentTransition === transition && this.ref) {
 			this.ref.container.style.transition = '';
@@ -753,6 +709,9 @@ class FilterableList extends gia.Component {
 			for (let i = 0; i < visibleItems.length; i++) {
 				visibleItems[i].style.viewTransitionName = '';
 			}
+			for (let i = 0; i < hiddenItems.length; i++) {
+				hiddenItems[i].style.viewTransitionName = '';
+			}
 			if (this.ref?.announcer) {
 				this.ref.announcer.style.viewTransitionName = '';
 			}
@@ -769,9 +728,10 @@ class FilterableList extends gia.Component {
 
 		this._updateShowMoreVisibility(currentItemsHiddenBehindMoreButtonCount);
 		this._sortItems(visibleItems);
+		this._visibleItems = visibleItems;
 
 		// Perform DOM update
-		if (animate && document.startViewTransition) {
+		if (animate && document.startViewTransition && !this._prefersReducedMotion()) {
 			this._applyViewTransition(visibleItems, hiddenItems);
 		} else {
 			this.mutate(() => {
@@ -781,6 +741,10 @@ class FilterableList extends gia.Component {
 
 		// Trigger setState for batched attributes (like active classes on buttons)
 		this.updateControlStates(visibleItems.length);
+	}
+
+	_prefersReducedMotion() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
 	applyDOMChangesSynchronously(visibleItems, hiddenItems) {
@@ -911,12 +875,7 @@ class FilterableList extends gia.Component {
 			el.dispatchEvent(new Event('change', { bubbles: true }));
 		}
 		// Update associated output if it exists (for range inputs)
-		if (el.type === 'range' && el.id) {
-			const outputEl = document.querySelector(`output[for="${el.id}"]`);
-			if (outputEl && outputEl.value !== el.value) {
-				outputEl.value = el.value;
-			}
-		}
+		this._syncOutput(el);
 	}
 
 	_updateSorterElements() {
@@ -944,10 +903,8 @@ class FilterableList extends gia.Component {
 
 	stateChange(stateChanges) {
 		if ('filtersUpdated' in stateChanges) {
-			this.mutate(() => {
-				this._updateFilterElements();
-				this._updateSorterElements();
-			});
+			this._updateFilterElements();
+			this._updateSorterElements();
 		}
 	}
 }

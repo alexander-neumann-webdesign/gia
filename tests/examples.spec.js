@@ -6,12 +6,13 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 
 // The CDN libraries are not available offline: a callable Proxy stands in for the whole Matter.js API,
-// and Runner.start()/stop() record whether the simulation runs.
+// and Engine.update() records how much time is simulated.
 const matterStub = `
 	const any = () => new Proxy(function () {}, { get: (t, k) => (k === "then" ? undefined : k === Symbol.toPrimitive ? () => 0 : (t[k] ??= any())), apply: any });
 	window.Matter = any();
-	window.Matter.Render = { create: ({ canvas, options }) => ({ canvas, options, bounds: { max: {} } }), run() {}, stop() {} };
-	window.Matter.Runner = { create: () => ({}), start: () => (window.physicsRuns = true), stop: () => (window.physicsRuns = false) };
+	window.Matter.Render = { create: ({ canvas, options }) => ({ canvas, options, bounds: { max: {} } }), world() {} };
+	window.simulated = 0;
+	window.Matter.Engine = { create: any, update: (engine, delta) => (window.simulated += delta), clear() {} };
 `;
 
 // Like the real file, this only parses as an ES module and exposes a global
@@ -53,11 +54,11 @@ const listenerLedger = () => {
 	};
 };
 
-// Examples that need no CDN library, except TooltipNative: its shared popover deliberately outlives the instances
+// Examples that need no CDN library
 const standalone = [
 	"Accordion", "BottomSheet", "ClipboardCopy", "CountUp", "CustomCursor", "Header", "ImageComparison", "ImageHolder",
 	"Magnetic", "Marquee", "Modal", "MultiStepForm", "OffCanvasMenu", "PongGame", "Reveal", "ScrollEffect", "SplitText",
-	"Tabs", "ThemeToggle", "Toaster", "TodoApp", "UploadField", "VideoHolder", "VideoPlayer",
+	"Tabs", "ThemeToggle", "Toaster", "TodoApp", "TooltipNative", "UploadField", "VideoHolder", "VideoPlayer",
 ];
 
 const openDemo = async (page, tier, name) => {
@@ -108,14 +109,43 @@ for (const tier of ["full", "mini"]) {
 		test("MatterPhysicsBackground pauses and resumes with its button", async ({ page }) => {
 			const errors = await openDemo(page, tier, "MatterPhysicsBackground");
 			const button = page.locator(".physics-content button");
-			await expect.poll(() => page.evaluate(() => window.physicsRuns)).toBe(true);
+			// The simulated time in relation to the time that has passed: with every refresh rate the same
+			const speed = () =>
+				page.evaluate(async () => {
+					const frame = () => new Promise((r) => requestAnimationFrame(r));
+					const start = await frame();
+					const before = window.simulated;
+					let end = start;
+					while (end - start < 200) end = await frame();
+					return Math.round(((window.simulated - before) / (end - start)) * 10) / 10;
+				});
+			await expect.poll(speed).toBe(1);
 
 			await button.click();
-			await expect.poll(() => page.evaluate(() => window.physicsRuns)).toBe(false);
+			await expect.poll(speed).toBe(0);
 			await expect(button).toHaveAttribute("aria-expanded", "true");
 
 			await button.click();
-			await expect.poll(() => page.evaluate(() => window.physicsRuns)).toBe(true);
+			await expect.poll(speed).toBe(1);
+			expect(errors).toEqual([]);
+		});
+
+		test("FilterableList filters with its buttons, the select and the search field", async ({ page }) => {
+			const errors = await openDemo(page, tier, "FilterableList");
+			const list = page.locator('[data-component="FilterableList"]');
+			const items = list.locator('[data-ref="item"]:visible');
+			await expect(items).toHaveCount(12);
+			await list.getByRole("button", { name: "Circle" }).click();
+			await expect(items).toHaveCount(4);
+			await list.locator("#color-select").selectOption("blue");
+			await expect(items).toHaveCount(1);
+			await list.getByRole("button", { name: "All Shapes" }).click();
+			await list.locator("#color-select").selectOption("");
+			await expect(items).toHaveCount(12);
+			await list.locator("#search-name").fill("Apple");
+			await expect(items).toHaveCount(1);
+			// The names are only needed during a transition
+			await expect.poll(() => list.evaluate((el) => el.querySelectorAll('[style*="view-transition-name"]').length)).toBe(0);
 			expect(errors).toEqual([]);
 		});
 
@@ -146,6 +176,9 @@ for (const tier of ["full", "mini"]) {
 			await page.addInitScript(listenerLedger);
 			const leaks = {};
 			for (const name of standalone) {
+				// Its listeners are on the shared popover, which is removed with the last trigger, and there is a
+				// single one for the Escape key on the window
+				if (name === "TooltipNative") continue;
 				await openDemo(page, tier, name);
 				const left = await page.evaluate((n) => {
 					const root = document.querySelector(`[data-component="${n}"]`);
