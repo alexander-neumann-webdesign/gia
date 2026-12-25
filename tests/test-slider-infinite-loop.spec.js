@@ -14,7 +14,7 @@ test('FilterableList with dual range slider does not trigger infinite loop', asy
     errors.push(error.message);
   });
 
-  await page.goto('file://' + path.join(__dirname, '../demo/pages/FilterableList.html'));
+  await page.goto('file://' + path.join(__dirname, '../demo/preview/FilterableList.html'));
   await page.waitForLoadState('networkidle');
 
   await page.evaluate(() => {

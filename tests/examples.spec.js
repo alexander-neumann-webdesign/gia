@@ -62,6 +62,7 @@ const standalone = [
 	"Tabs", "ThemeToggle", "Toaster", "TodoApp", "TooltipNative", "UploadField", "VideoHolder", "VideoPlayer",
 ];
 
+// The preview of the demo page, without the page around it
 const openDemo = async (page, tier, name) => {
 	const errors = [];
 	page.on("pageerror", (error) => errors.push(error.message));
@@ -77,7 +78,7 @@ const openDemo = async (page, tier, name) => {
 	await page.route("**/gia.full.umd.js", (route) =>
 		route.fulfill({ contentType: "text/javascript", path: path.join(root, `dist/gia.${tier}.umd.js`) }),
 	);
-	await page.goto("file://" + path.join(root, `demo/pages/${name}.html`));
+	await page.goto("file://" + path.join(root, `demo/preview/${name}.html`));
 	// Some examples wait until they are near the viewport
 	await page.locator(`[data-component="${name}"]`).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
 	await page.waitForFunction((n) => {
@@ -537,9 +538,9 @@ for (const tier of ["full", "mini"]) {
 	});
 }
 
-test("the examples and their demo pages use nothing the mini build lacks", () => {
+test("the examples and the demo use nothing the mini build lacks", () => {
 	const sources = [];
-	for (const dir of ["examples", "demo/pages"]) {
+	for (const dir of ["examples", "demo/preview", "demo/pages", "demo/assets/js"]) {
 		for (const file of fs.readdirSync(path.join(root, dir))) sources.push([`${dir}/${file}`, fs.readFileSync(path.join(root, dir, file), "utf8")]);
 	}
 	// data-action="event->method" and auto-mounting only exist in the full build
