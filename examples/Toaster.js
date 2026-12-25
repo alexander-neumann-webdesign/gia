@@ -28,6 +28,7 @@ class Toaster extends gia.Component {
 		this.swipeDirection = null;
 		this.swipeListeners = [];
 		this.collapseTimeout = null;
+		this.isPaused = false; // No toast is dismissed automatically while the list is hovered or focused
 		this.isDismissing = false;
 		this.dismissResetTimeout = null;
 
@@ -45,6 +46,7 @@ class Toaster extends gia.Component {
 		if (this.options.expandOnHover) {
 			this.listen("mouseenter", this.handleMouseEnter);
 			this.listen("mouseleave", this.handleMouseLeave);
+			this.listen(document, "mouseover", this.handleDocumentMouseOver);
 			// Accessibility for keyboard navigation
 			this.listen("focusin", this.handleFocusIn);
 			this.listen("focusout", this.handleMouseLeave);
@@ -146,8 +148,7 @@ class Toaster extends gia.Component {
 			remaining: options.duration, // Milliseconds until it is dismissed automatically
 		};
 
-		// While the list is expanded, all toasts wait until it collapses again
-		if (!this.state.isExpanded) this.startTimer(toast);
+		if (!this.isPaused) this.startTimer(toast);
 
 		// Prepend to array (newest first/at index 0)
 		this.toasts.unshift(toast);
@@ -204,6 +205,7 @@ class Toaster extends gia.Component {
 		// Remove from active tracking array
 		this.toasts.splice(index, 1);
 		this.releaseFocus(toast.element, this.toasts[Math.max(index - 1, 0)]);
+		if (!this.toasts.length) this.collapse(); // Nothing left to hover, also without a "mouseleave"
 		this.mutate(this.updateToasts);
 	}
 
@@ -261,7 +263,7 @@ class Toaster extends gia.Component {
 				el.style.pointerEvents = "none";
 				el.inert = true; // WCAG: Remove from focus/screen-reader order
 			} else {
-				el.style.opacity = "1";
+				el.style.opacity = ""; // Not 1: a new toast couldn't fade in from its @starting-style
 				el.style.pointerEvents = "auto";
 				el.inert = false;
 			}
@@ -282,8 +284,26 @@ class Toaster extends gia.Component {
 		this.setState({ isExpanded: true });
 
 		// Pause auto-dismiss timeouts
+		this.isPaused = true;
 		for (let i = 0; i < this.toasts.length; i++) {
 			this.pauseTimer(this.toasts[i]);
+		}
+	}
+
+	/** Browsers may send no "mouseleave" if the toast under the pointer was removed. */
+	handleDocumentMouseOver(e) {
+		if (this.isPaused && !this.collapseTimeout && !this.element.contains(e.target)) this.handleMouseLeave();
+	}
+
+	/** Stacks the toasts again, and lets their time go on. */
+	collapse() {
+		clearTimeout(this.collapseTimeout);
+		this.collapseTimeout = null;
+		this.isPaused = false;
+		this.setState({ isExpanded: false });
+
+		for (let i = 0; i < this.toasts.length; i++) {
+			this.startTimer(this.toasts[i]);
 		}
 	}
 
@@ -299,6 +319,8 @@ class Toaster extends gia.Component {
 		const delay = this.isDismissing ? 450 : 60;
 
 		this.collapseTimeout = setTimeout(() => {
+			this.collapseTimeout = null;
+
 			// Double check if the user is still hovering or focused before actually collapsing.
 			// This prevents bugs where focusout triggers a collapse while the mouse is still hovering!
 			const isHovering = this.element.matches(":hover");
@@ -308,12 +330,7 @@ class Toaster extends gia.Component {
 				return;
 			}
 
-			this.setState({ isExpanded: false });
-
-			// Resume timeouts with remaining time
-			for (let i = 0; i < this.toasts.length; i++) {
-				this.startTimer(this.toasts[i]);
-			}
+			this.collapse();
 		}, delay);
 	}
 
@@ -407,7 +424,7 @@ class Toaster extends gia.Component {
 			// Snap back into place
 			el.style.setProperty("--swipe-amount-x", "0px");
 			el.style.setProperty("--swipe-amount-y", "0px");
-			if (!this.state.isExpanded) this.startTimer(toast);
+			if (!this.isPaused) this.startTimer(toast);
 		}
 	}
 
