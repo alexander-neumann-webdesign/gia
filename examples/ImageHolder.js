@@ -16,6 +16,7 @@ class ImageHolder extends gia.Component {
 		// Scroll positions between which the element moves through the viewport, in pixels
 		this.scrollRange = { start: 0, end: 1 };
 		this.currentScrollY = 0;
+		this.hasParallax = false; // Not with a parallaxSpeed of 0 or prefers-reduced-motion
 		this.isParallaxActive = false; // Only while the element is within one screen of the viewport
 		this.isScrollBound = false;
 		this.animation = null; // Drives the parallax where the browser supports scroll timelines
@@ -46,10 +47,22 @@ class ImageHolder extends gia.Component {
 			this.listen(this.ref.img, "load", this.handleLoad);
 		}
 
-		this.initObservers();
-
 		if (this.options.parallaxSpeed !== 0) {
+			// Calls handleReducedMotion() right away, and again when the setting changes
+			this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+		}
+
+		this.initObservers();
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		if (!prefersReducedMotion) {
 			this.initParallax();
+			if (this.state.isNear) this.startParallax();
+		} else if (this.hasParallax) {
+			this.removeParallax();
+		} else if (this.options.parallaxCssVar) {
+			this.mutate(this.centerParallax);
 		}
 	}
 
@@ -72,6 +85,7 @@ class ImageHolder extends gia.Component {
 	}
 
 	initParallax() {
+		this.hasParallax = true;
 		const speed = this.options.parallaxSpeed;
 
 		// The image moves from -maxOffset to +maxOffset, in percent of its own size
@@ -84,6 +98,7 @@ class ImageHolder extends gia.Component {
 		const extraSpacePercent = Math.abs(speed) * 100;
 
 		this.mutate(() => {
+			if (!this.hasParallax) return;
 			const { style } = this.ref.img;
 			style[this.isHorizontal ? "width" : "height"] = `calc(100% + ${extraSpacePercent}%)`;
 			style[this.isHorizontal ? "left" : "top"] = `-${extraSpacePercent / 2}%`;
@@ -93,7 +108,31 @@ class ImageHolder extends gia.Component {
 		this.observeResize(document.body, this.handleBodyResize);
 		// Also listen to global programmatic resize events (e.g., from Accordion.js)
 		this.windowWidth = window.innerWidth;
-		this.listen(window, "resize", this.handleWindowResize);
+		this.stopResizeListener = this.listen(window, "resize", this.handleWindowResize);
+	}
+
+	/** Shows the image without parallax: still, centered and exactly as large as the element. */
+	removeParallax() {
+		this.stopParallax();
+		this.hasParallax = false;
+		this.unobserveResize(document.body, this.handleBodyResize);
+		this.stopResizeListener();
+
+		this.mutate(() => {
+			if (this.hasParallax) return;
+			const { style } = this.ref.img;
+			style[this.isHorizontal ? "width" : "height"] = "";
+			style[this.isHorizontal ? "left" : "top"] = "";
+			style.transform = "";
+			this._lastOffsetPercent = null;
+			if (this.options.parallaxCssVar) this.centerParallax();
+		});
+	}
+
+	/** With parallaxCssVar: the value in the middle of the viewport, where nothing is moved. */
+	centerParallax() {
+		this._lastParallaxProgress = null;
+		this.element.style.setProperty("--parallax-scroll-progress", 0.5);
 	}
 
 	handleBodyResize() {
@@ -161,7 +200,7 @@ class ImageHolder extends gia.Component {
 			isNear: entry.isIntersecting,
 		});
 
-		if (this.options.parallaxSpeed !== 0) {
+		if (this.hasParallax) {
 			// Started one screen early, so the image is in its place before it can be seen
 			if (entry.isIntersecting) this.startParallax();
 			else this.stopParallax();
@@ -236,7 +275,7 @@ class ImageHolder extends gia.Component {
 				let imgElWidth = w;
 				let imgElHeight = h;
 
-				if (this.options.parallaxSpeed !== 0) {
+				if (this.hasParallax) {
 					const speed = Math.abs(this.options.parallaxSpeed);
 					if (this.options.parallaxDirection === "vertical") {
 						imgElHeight *= 1 + speed;
@@ -426,6 +465,8 @@ EXPECTED HTML
   <img data-ref="img" src="fallback.jpg" srcset="..." sizes="100vw" alt="A nice image" loading="lazy" />
 </div>
 
+With prefers-reduced-motion there is no parallax: the image stays centered and fills the element.
+
 ========================================
 SUGGESTED SCSS
 ========================================
@@ -466,6 +507,7 @@ div[data-component="ImageHolder"] {
   // --- Advanced Usage: parallaxCssVar ---
   // If "parallaxCssVar": true is passed, JS will NOT apply inline transforms.
   // Instead it sets --parallax-scroll-progress (0.0000 to 1.0000) on the ImageHolder element.
+  // With prefers-reduced-motion it always is 0.5, like in the middle of the viewport.
   // You can use this to drive opacity, scale, rotations, etc:
   //
   // &[data-options*='"parallaxCssVar": true'] img,

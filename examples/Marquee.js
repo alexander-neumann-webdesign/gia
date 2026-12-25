@@ -44,6 +44,8 @@ class Marquee extends gia.Component {
 		this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 		// Drag state
+		this.dragStartX = 0;
+		this.hasDragged = false; // The pointer moved, so releasing it is not a click
 		this.lastDragX = 0;
 		this.lastDragTime = 0;
 		this.dragVelocity = 0;
@@ -188,6 +190,8 @@ class Marquee extends gia.Component {
 		// Vertical swipes scroll the page, horizontal ones drag the marquee
 		this.element.style.touchAction = "pan-y";
 		this.listen("pointerdown", this.onPointerDown);
+		// Captured, so it comes before the handlers of the items
+		this.listen("click", this.onClick, { capture: true });
 
 		// Prevent default drag behaviors on images and links within track
 		this.listen(this.ref.track, "dragstart", this.preventDrag);
@@ -203,7 +207,8 @@ class Marquee extends gia.Component {
 		if (this.state.isDragging) return; // Another finger
 
 		this.setState({ isDragging: true });
-		this.lastDragX = e.clientX;
+		this.dragStartX = this.lastDragX = e.clientX;
+		this.hasDragged = false;
 		this.lastDragTime = e.timeStamp;
 		this.dragVelocity = this.dragWeight = 0;
 		this.scrollVelocity = 0;
@@ -222,6 +227,9 @@ class Marquee extends gia.Component {
 	}
 
 	onPointerMove(e) {
+		// A few pixels are no drag, a hand is never perfectly still during a click
+		if (Math.abs(e.clientX - this.dragStartX) > 5) this.hasDragged = true;
+
 		const deltaX = e.clientX - this.lastDragX;
 		const elapsed = Math.max(e.timeStamp - this.lastDragTime, 1);
 
@@ -249,6 +257,15 @@ class Marquee extends gia.Component {
 			this.scrollVelocity = this.dragVelocity / this.dragWeight;
 		}
 		this.wake();
+	}
+
+	/** Releasing the pointer over a link after a drag must not open the link. */
+	onClick(e) {
+		// Clicks of the keyboard and of scripts have no count. They don't belong to the last drag.
+		if (!this.hasDragged || e.detail === 0) return;
+		this.hasDragged = false;
+		e.preventDefault();
+		e.stopPropagation();
 	}
 
 	handleResize(entries) {

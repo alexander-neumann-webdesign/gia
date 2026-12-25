@@ -1936,6 +1936,15 @@ div[data-component="VideoPlayer"] {
     }
   }
 
+  /* The video doesn't start by itself, so show how to start it */
+  @media (prefers-reduced-motion: reduce) {
+    button[data-ref="playPauseButton"].is-paused {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+  }
+
   /* Interactive states (placed after reveal to override transform) */
   button[data-ref="playPauseButton"]:hover,
   button[data-ref="subtitleButton"]:hover,

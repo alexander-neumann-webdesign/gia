@@ -40,14 +40,12 @@ class VideoHolder extends gia.Component {
 			threshold: 0.01,
 		});
 
-		if (!this.options.playOnHover) {
-			// Load the video one screen early, so it can start as soon as it scrolls into view
-			this.observeIntersection(this.element, this.handleNear, { rootMargin: "100% 0px 100% 0px", once: true });
-		}
-
 		this.listen(this.ref.video, "play", this.handleNativePlay);
 		this.listen(this.ref.video, "pause", this.handleNativePause);
 		this.setState({ isPlaying: !this.ref.video.paused });
+
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
 
 		if (this.options.playOnHover) {
 			this.listen("mouseenter", this.handleMouseEnter);
@@ -67,6 +65,24 @@ class VideoHolder extends gia.Component {
 		}
 	}
 
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+
+		if (prefersReducedMotion) {
+			this.ref.video.autoplay = false;
+			if (!this.hasInteracted) this.setState({ isPlaying: false });
+		} else if (!this.options.playOnHover) {
+			// Load the video one screen early, so it can start as soon as it scrolls into view
+			this.observeIntersection(this.element, this.handleNear, { rootMargin: "100% 0px 100% 0px", once: true });
+			if (this.state.isInViewport && this.canAutoplay()) this.setState({ isPlaying: true });
+		}
+	}
+
+	/** With prefers-reduced-motion the video never starts by itself, unless it was started with the button before. */
+	canAutoplay() {
+		return !this.state.isManuallyPaused && (!this.prefersReducedMotion || this.hasInteracted);
+	}
+
 	handleNear([entry]) {
 		if (entry.isIntersecting && this.ref.video.preload !== "auto") {
 			this.ref.video.preload = "auto";
@@ -79,7 +95,7 @@ class VideoHolder extends gia.Component {
 		// Changed together, so the video starts or stops with the next frame
 		if (!entry.isIntersecting) {
 			changes.isPlaying = false;
-		} else if (!this.state.isManuallyPaused && !this.options.playOnHover) {
+		} else if (!this.options.playOnHover && this.canAutoplay()) {
 			changes.isPlaying = true;
 		}
 
@@ -89,22 +105,20 @@ class VideoHolder extends gia.Component {
 	handleKeyDown(event) {
 		if (event.key === " " || event.code === "Space") {
 			event.preventDefault();
-			this.togglePlay();
+			if (!event.repeat) this.togglePlay();
 		}
 	}
 
 	handleMouseEnter() {
 		this.setState({ isHovered: true });
-		if (this.options.playOnHover && !this.state.isManuallyPaused) {
+		// Without a button, hovering is the only way to play it
+		if (this.canAutoplay() || !this.ref.playPauseButton) {
 			this.setState({ isPlaying: true });
 		}
 	}
 
 	handleMouseLeave() {
-		this.setState({ isHovered: false });
-		if (this.options.playOnHover) {
-			this.setState({ isPlaying: false });
-		}
+		this.setState({ isHovered: false, isPlaying: false });
 	}
 
 	handleFocusIn() {
@@ -140,6 +154,7 @@ class VideoHolder extends gia.Component {
 			event.preventDefault();
 			event.stopPropagation();
 		}
+		this.hasInteracted = true;
 		this.setState({
 			isPlaying: !this.state.isPlaying,
 			isManuallyPaused: this.state.isPlaying,
@@ -225,6 +240,8 @@ EXPECTED HTML
   </button>
 </div>
 
+With prefers-reduced-motion the video doesn't start by itself, only with the button.
+
 ========================================
 SUGGESTED SCSS
 ========================================
@@ -273,6 +290,15 @@ div[data-component="VideoHolder"] {
     opacity: 1;
     pointer-events: auto;
     transform: scale(1) translateZ(0);
+  }
+
+  // The video doesn't start by itself, so show how to start it
+  @media (prefers-reduced-motion: reduce) {
+    button[data-ref="playPauseButton"].is-paused {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
   }
 
   button[data-ref="playPauseButton"]:hover {

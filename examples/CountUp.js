@@ -22,43 +22,58 @@ class CountUp extends gia.Component {
 			isFinished: false,
 		});
 
+		// Respect prefers-reduced-motion: the final number is there from the start
+		this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 		this.startTime = null;
 		this.isTicking = false;
-		this.currentValue = this.options.start;
+		this.textNode = null;
 		this.lastRendered = "";
 
-		this.parseElementText();
+		// If end value is strictly defined in options, respect it
+		if (this.options.end === null) this.parseElementText();
+		else this.options.end = Number(this.options.end);
+
+		// Set initial layout value immediately to prevent FOUC (Flash of Unstyled Content)
+		this.currentValue = this.prefersReducedMotion ? this.options.end : this.options.start;
+		this.renderValue(this.currentValue);
 	}
 
 	parseElementText() {
-		// If end value is strictly defined in options, respect it
-		if (this.options.end !== null) return;
-
 		const text = this.element.textContent.trim();
 
-		// Match numbers with possible commas/decimals, and prefixes/suffixes
+		// Match numbers with possible separators/decimals, and prefixes/suffixes
 		// e.g. "$1,234.56+" -> Prefix: "$", Number: "1,234.56", Suffix: "+"
-		const match = text.match(/^([^\d-]*)([-]?[\d.,]+)([^\d]*)$/);
+		const match = text.match(/^([^\d-]*)(-?[\d.,](?:[\d.,'’\s]*\d)?)(\D*)$/);
 
 		if (match) {
 			if (!this.options.prefix && match[1]) this.options.prefix = match[1];
 			if (!this.options.suffix && match[3]) this.options.suffix = match[3];
 
-			const numStr = match[2].replace(/,/g, "");
-			const decimalIndex = numStr.indexOf(".");
-			if (decimalIndex > -1) {
-				this.options.decimals = Math.max(this.options.decimals, numStr.length - decimalIndex - 1);
-			}
-
-			this.options.end = parseFloat(numStr);
+			const number = this.parseNumber(match[2]);
+			this.options.decimals = Math.max(this.options.decimals, number.decimals);
+			this.options.end = number.value;
 		} else {
 			this.options.end = parseFloat(text) || 100;
 		}
+	}
 
-		this.groupingRegex = /\B(?=(\d{3})+(?!\d))/g;
+	/** Reads "1,234.56", or the same number written with the `separator` and `decimal` options ("1.234,56"). */
+	parseNumber(text) {
+		const read = (separator, decimal) => {
+			const digits = text.split(separator).join("").replace(decimal, ".");
+			const point = digits.indexOf(".");
+			return { value: parseFloat(digits), decimals: point > -1 ? digits.length - point - 1 : 0 };
+		};
 
-		// Set initial layout value immediately to prevent FOUC (Flash of Unstyled Content)
-		this.renderValue(this.options.start);
+		if (!/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) {
+			const number = read(this.options.separator, this.options.decimal);
+			// Only if these characters really are what they are in the options
+			if ([true, false].some((useGrouping) => this.formatNumber(number.value, number.decimals, useGrouping) === text)) {
+				return number;
+			}
+		}
+		return read(",", ".");
 	}
 
 	mount() {
@@ -88,7 +103,12 @@ class CountUp extends gia.Component {
 	}
 
 	startAnimation() {
-		this.startTime = performance.now();
+		if (this.prefersReducedMotion) {
+			this.setState({ isFinished: true });
+			return;
+		}
+
+		this.startTime = document.timeline.currentTime;
 		if (!this.isTicking) {
 			this.isTicking = true;
 			gia.mutate(this.tickUpdate);
@@ -100,10 +120,9 @@ class CountUp extends gia.Component {
 	}
 
 	tickUpdate() {
-		const timestamp = performance.now();
-		// Normalize progress from 0 to 1
-		let progress = (timestamp - this.startTime) / this.options.duration;
-		if (progress > 1) progress = 1;
+		// The time of this frame. Normalize progress from 0 to 1
+		let progress = (document.timeline.currentTime - this.startTime) / this.options.duration;
+		if (!(progress < 1)) progress = 1;
 
 		const easedProgress = this.options.easing ? this.easeOutExpo(progress) : progress;
 
@@ -119,22 +138,27 @@ class CountUp extends gia.Component {
 		}
 	}
 
+	formatNumber(value, decimals, useGrouping) {
+		const parts = value.toFixed(decimals).split(".");
+		// Fast regex for grouping the thousands
+		if (useGrouping) parts[0] = parts[0].replace(/\B(?=(\d{3})+$)/g, this.options.separator);
+		return parts.join(this.options.decimal);
+	}
+
 	renderValue(value) {
-		let formatted = value.toFixed(this.options.decimals);
-
-		if (this.options.useGrouping) {
-			const parts = formatted.split(".");
-			// Fast regex for comma grouping
-			parts[0] = parts[0].replace(this.groupingRegex, this.options.separator);
-			formatted = parts.join(this.options.decimal);
-		}
-
-		const finalString = this.options.prefix + formatted + this.options.suffix;
+		const { prefix, suffix, decimals, useGrouping } = this.options;
+		const finalString = prefix + this.formatNumber(value, decimals, useGrouping) + suffix;
 
 		// ⚡ BOLT OPTIMIZATION: Only update DOM if text actually changed to prevent thrashing
-		if (this.lastRendered !== finalString) {
+		if (this.lastRendered === finalString) return;
+		this.lastRendered = finalString;
+
+		// Changing the text of the same node is cheaper than replacing the node in every frame
+		if (this.textNode) {
+			this.textNode.data = finalString;
+		} else {
 			this.element.textContent = finalString;
-			this.lastRendered = finalString;
+			this.textNode = this.element.firstChild;
 		}
 	}
 
@@ -154,6 +178,9 @@ EXPECTED HTML
 <!-- Auto-parses value, suffix, and prefix from DOM! -->
 <div data-component="CountUp">1,500+</div>
 
+<!-- Other number formats: the text is read the same way -->
+<div data-component="CountUp" data-options='{"separator": ".", "decimal": ","}'>1.500,50 €</div>
+
 <!-- Manual options overriding via JSON -->
 <div data-component="CountUp" data-options='{"duration": 3000, "start": 50, "end": 250.50, "decimals": 2, "prefix": "$"}'>
   $250.50
@@ -165,6 +192,5 @@ SUGGESTED SCSS
 
 [data-component="CountUp"] {
   font-variant-numeric: tabular-nums; // Crucial: Prevents width jumping as digits cycle
-  will-change: contents; 
 }
 */

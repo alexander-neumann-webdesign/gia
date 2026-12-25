@@ -1685,6 +1685,16 @@ div[data-component=VideoPlayer]:focus-within button[data-ref=muteButton] {
   transform: scale(1) translateZ(0);
 }
 div[data-component=VideoPlayer] {
+  /* The video doesn't start by itself, so show how to start it */
+}
+@media (prefers-reduced-motion: reduce) {
+  div[data-component=VideoPlayer] button[data-ref=playPauseButton].is-paused {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+div[data-component=VideoPlayer] {
   /* Interactive states (placed after reveal to override transform) */
 }
 div[data-component=VideoPlayer] button[data-ref=playPauseButton]:hover,
