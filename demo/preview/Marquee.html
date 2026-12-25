@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Marquee.* and demo/src/components/Marquee.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marquee – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=Marquee] {
+  --marquee-gap: 3rem;
+  --marquee-fade: 10%;
+  display: flex;
+  width: 100%;
+  contain: layout paint style;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+  mask: linear-gradient(90deg, transparent, #000 var(--marquee-fade) calc(100% - var(--marquee-fade)), transparent);
+}
+[data-component=Marquee] .marquee-track {
+  display: flex;
+  will-change: transform;
+}
+[data-component=Marquee] .marquee-item {
+  flex-shrink: 0;
+  margin-right: var(--marquee-gap);
+}
+</style>
+<style>
+.marquee-item { font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 800; font-stretch: 125%; line-height: 1.2; }
+.marquee-item img { display: block; height: 200px; border-radius: 12px; }
+[data-component="Marquee"] { position: sticky; top: calc(50vh - 3.5rem); }
+.scroll-space { height: 150vh; }
+</style>
+</head>
+<body class="preview preview--middle">
+<div data-preview>
+<div data-component="Marquee">
+	<div class="marquee-track" data-ref="track">
+		<div class="marquee-item">Norholm</div>
+		<div class="marquee-item">Little Skerry</div>
+		<div class="marquee-item">Tangen</div>
+		<div class="marquee-item">Gull Rock</div>
+		<div class="marquee-item">Ytre Holme</div>
+	</div>
+</div>
+<div class="scroll-space"></div>
+</div>
+<script src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
+<script>if (window.Lenis) window.lenis = new Lenis({ autoRaf: true });</script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Marquee.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Marquee"></script>
+</body>
+</html>

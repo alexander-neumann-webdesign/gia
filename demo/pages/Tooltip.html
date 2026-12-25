@@ -1,99 +1,536 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tooltip - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <script id="floating-ui-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/core@1.6.0"></script>
-  <script id="floating-ui-dom-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.3"></script>
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Tooltip.* and demo/src/components/Tooltip.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooltip – Gia examples</title>
+<meta name="description" content="A tooltip that stays inside the window: Floating UI moves it to the other side where there is no room.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>Tooltip</h1>
-  <p>Demo showcasing all configuration options for <strong>Tooltip</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>No default options found.</code></pre>
-  
-  <section id="Tooltip">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <!-- Required External Script: -->
-      <!-- <script id="floating-ui-js" data-src="vendor/floating-ui.umd.js"></script> -->
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html" aria-current="page">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>Tooltip</h1>
+		<p class="lead">A tooltip that stays inside the window: Floating UI moves it to the other side where there is no room.</p>
+		<ul class="facts">
+			<li><strong>1.4 KB</strong> minified and gzipped</li>
+			<li>Loads <strong>Floating UI</strong> on demand</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/Tooltip.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 340px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/Tooltip.html" title="Preview of Tooltip" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Hover the button or reach it with the Tab key.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Attributes</h3>
+				<p class="panel__text">Part of the markup.</p>
+				<div class="control" data-ref="control" data-group="attributes" data-key="position">
+					<span class="control__name">position</span>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset position" title="Back to the default: top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><div class="segmented" role="radiogroup" aria-label="position" aria-describedby="attributes-position-text"><label><input type="radio" name="attributes-position" data-ref="input" value="&quot;top&quot;" checked><span>top</span></label><label><input type="radio" name="attributes-position" data-ref="input" value="&quot;right&quot;"><span>right</span></label><label><input type="radio" name="attributes-position" data-ref="input" value="&quot;bottom&quot;"><span>bottom</span></label><label><input type="radio" name="attributes-position" data-ref="input" value="&quot;left&quot;"><span>left</span></label></div></div>
+					<p class="control__text" id="attributes-position-text">The side it prefers.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="attributes" data-key="tooltip">
+					<label class="control__name" for="attributes-tooltip">tooltip</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset tooltip" title="Back to the default: Opens the timetable as a PDF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="text" id="attributes-tooltip" data-ref="input" value="Opens the timetable as a PDF" autocomplete="off" spellcheck="false" aria-describedby="attributes-tooltip-text"></div>
+					<p class="control__text" id="attributes-tooltip-text">What it says.</p>
+				</div>
+				<h3>Custom properties</h3>
+				<p class="panel__text">Set in the SCSS.</p>
+				<div class="control" data-ref="control" data-group="styles" data-key="--tooltip-duration">
+					<label class="control__name" for="styles-tooltip-duration">--tooltip-duration</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --tooltip-duration" title="Back to the default: 0.2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--tooltip-duration" aria-describedby="styles-tooltip-duration-text" min="0" max="1" step="0.05" value="0.2">
+					<span class="number"><input type="number" id="styles-tooltip-duration" data-ref="input" step="any" value="0.2"><span>s</span></span></div>
+					<p class="control__text" id="styles-tooltip-duration-text">Time it takes to appear.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1">Library</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;button type="button" class="btn" data-component="Tooltip" data-tooltip="Opens the timetable as a PDF" data-position="top">
+	Print
+&lt;/button></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Tooltip.php">examples/Tooltip.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Button with a tooltip. The two attributes work on every element that can have the focus.
+ *
+ * get_template_part('template-parts/tooltip-button', null, [
+ *     'text'    => 'Print',
+ *     'tooltip' => 'Opens the timetable as a PDF',
+ * ]);
+ */
 
-      <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; padding: 2rem;">
-        <button data-component="Tooltip" data-tooltip="Tooltip on Top" data-position="top">
-          Top
-        </button>
-        <button data-component="Tooltip" data-tooltip="Tooltip on Right" data-position="right">
-          Right
-        </button>
-        <button data-component="Tooltip" data-tooltip="Tooltip on Bottom" data-position="bottom">
-          Bottom
-        </button>
-        <button data-component="Tooltip" data-tooltip="Tooltip on Left" data-position="left">
-          Left
-        </button>
-      </div>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;!-- Required External Script: --&gt;
-      &lt;!-- &lt;script id="floating-ui-js" data-src="vendor/floating-ui.umd.js"&gt;&lt;/script&gt; --&gt;
+$text    = $args['text'] ?? '';
+$tooltip = $args['tooltip'] ?? '';
 
-      &lt;div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; padding: 2rem;"&gt;
-        &lt;button data-component="Tooltip" data-tooltip="Tooltip on Top" data-position="top"&gt;
-          Top
-        &lt;/button&gt;
-        &lt;button data-component="Tooltip" data-tooltip="Tooltip on Right" data-position="right"&gt;
-          Right
-        &lt;/button&gt;
-        &lt;button data-component="Tooltip" data-tooltip="Tooltip on Bottom" data-position="bottom"&gt;
-          Bottom
-        &lt;/button&gt;
-        &lt;button data-component="Tooltip" data-tooltip="Tooltip on Left" data-position="left"&gt;
-          Left
-        &lt;/button&gt;
-      &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+$position = 'top';
+?>
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/Tooltip.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+&lt;button type="button" class="btn" data-component="Tooltip" data-tooltip="&lt;?= esc_attr($tooltip) ?>" data-position="&lt;?= esc_attr($position) ?>">
+	&lt;?= esc_html($text) ?>
+&lt;/button></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Tooltip.scss">examples/Tooltip.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$tooltip: var(--color-text, #14232d);
+$on-tooltip: var(--color-bg, #fff);
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+// The component adds the popover to the end of &lt;body>
+.gia-tooltip-popover {
+	--tooltip-duration: 0.2s;
+
+	inset: auto;
+	margin: 0;
+	padding: 0.4rem 0.75rem;
+	border: 0;
+	border-radius: 6px;
+	color: $on-tooltip;
+	background: $tooltip;
+	font-size: 0.875rem;
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: visible; // Otherwise the arrow would be cut off
+	opacity: 0;
+	transform: scale(0.9);
+	transition: opacity var(--tooltip-duration) ease, transform var(--tooltip-duration) cubic-bezier(0.34, 1.56, 0.64, 1), overlay var(--tooltip-duration) allow-discrete, display var(--tooltip-duration) allow-discrete;
+
+	&amp;:popover-open {
+		opacity: 1;
+		transform: none;
+
+		@starting-style {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-property: opacity, overlay, display;
+	}
+
+	.gia-tooltip-arrow {
+		position: absolute;
+		width: 8px;
+		height: 8px;
+		background: inherit;
+		transform: rotate(45deg);
+	}
+}</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Tooltip.js">examples/Tooltip.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class Tooltip extends gia.Component {
+	constructor(element) {
+		super(element);
+
+		this.popoverElement = null;
+		this.arrowElement = null;
+		this.isOpen = false;
+		this.cleanupAutoUpdate = null;
+	}
+
+	async require() {
+		// Asynchronously load the Floating UI UMD script.
+		// Expected to be added to the bottom of your HTML:
+		// &lt;script id="floating-ui-js" data-src="vendor/floating-ui.umd.js">&lt;/script>
+		try {
+			// For this example we assume floating-ui-dom exposes window.FloatingUIDOM
+			await this.loadScript("floating-ui-js", "FloatingUICore");
+			await this.loadScript("floating-ui-dom-js", "FloatingUIDOM");
+		} catch (error) {
+			console.error("Tooltip: Failed to load Floating UI.", error);
+		}
+	}
+
+	mount() {
+		this.text = this.element.getAttribute("data-tooltip");
+		this.position = this.element.getAttribute("data-position") || "top";
+
+		if (!this.text) {
+			console.warn("Tooltip: No data-tooltip attribute found on element.");
+			return;
+		}
+
+		if (typeof window.FloatingUIDOM === "undefined") {
+			console.error("Tooltip: FloatingUIDOM is not defined on window.");
+			return;
+		}
+
+		// Destructure needed Floating UI methods
+		const { computePosition, autoUpdate } = window.FloatingUIDOM;
+		const { offset, flip, shift, arrow } = window.FloatingUICore;
+		this.computePosition = computePosition;
+		this.offset = offset;
+		this.flip = flip;
+		this.shift = shift;
+		this.autoUpdate = autoUpdate;
+		this.arrow = arrow;
+
+		// Create Popover
+		this.popoverElement = document.createElement("div");
+		this.popoverElement.popover = "manual";
+		this.popoverElement.className = "gia-tooltip-popover";
+		this.popoverElement.textContent = this.text;
+
+		// Create Arrow
+		this.arrowElement = document.createElement("div");
+		this.arrowElement.className = "gia-tooltip-arrow";
+		this.popoverElement.appendChild(this.arrowElement);
+
+		const tooltipId = `tooltip-${Math.random().toString(36).substr(2, 9)}`;
+		this.popoverElement.id = tooltipId;
+
+		// Accessibility: associate the trigger with the tooltip content
+		this.element.setAttribute("aria-describedby", tooltipId);
+
+		// Fallback styling for non-popover supported browsers
+		if (!("popover" in HTMLElement.prototype)) {
+			this.popoverElement.style.display = "none";
+			this.popoverElement.style.position = "fixed";
+		} else {
+			// Essential for popovers working with absolute positioning libs
+			this.popoverElement.style.position = "absolute";
+			this.popoverElement.style.margin = "0";
+			this.popoverElement.style.top = "0";
+			this.popoverElement.style.left = "0";
+		}
+
+		document.body.appendChild(this.popoverElement);
+
+		// Trigger events
+		this.listen("mouseenter", this.handleShow);
+		this.listen("focus", this.handleShow);
+
+		this.listen("mouseleave", this.handleHide);
+		this.listen("blur", this.handleHide);
+
+		// WCAG 1.4.13: Hoverable (keep open when moving over the tooltip itself)
+		this.listen(this.popoverElement, "mouseenter", this.handleTooltipEnter);
+		this.listen(this.popoverElement, "mouseleave", this.handleTooltipLeave);
+
+		// Compatibility: Swup page transitions
+		if (window.swup) {
+			window.swup.hooks.on("animation:out:start", this.closeTooltip);
+		}
+	}
+
+	unmount() {
+		if (window.swup) {
+			window.swup.hooks.off("animation:out:start", this.closeTooltip);
+		}
+
+		clearTimeout(this.hideTimeout);
+		this.removeGlobalListeners();
+
+		if (this.cleanupAutoUpdate) {
+			this.cleanupAutoUpdate();
+			this.cleanupAutoUpdate = null;
+		}
+
+		if (this.popoverElement &amp;&amp; this.popoverElement.parentNode) {
+			this.popoverElement.parentNode.removeChild(this.popoverElement);
+		}
+	}
+
+	handleShow() {
+		if (!this.computePosition) return;
+
+		clearTimeout(this.hideTimeout);
+
+		if (this.isOpen) return;
+		this.isOpen = true;
+
+		if (typeof this.popoverElement.showPopover === "function") {
+			// ⚡ BOLT OPTIMIZATION: Force layout recalculation before showing to ensure
+			// @starting-style CSS animations execute correctly on the very first render
+			this.popoverElement.style.display = "block";
+			this.popoverElement.clientWidth;
+			this.popoverElement.style.display = "";
+
+			this.popoverElement.showPopover();
+		} else {
+			this.popoverElement.style.display = "block";
+		}
+
+		// Initialize Floating UI autoUpdate with animationFrame for performance
+		this.cleanupAutoUpdate = this.autoUpdate(this.element, this.popoverElement, () => this.updatePosition(), { animationFrame: true });
+
+		// Add global listeners when open (for Escape key)
+		this.removeEscapeListener = this.listen(window, "keydown", this.handleEscape);
+
+		// Compatibility: Lenis smooth scrolling (requires manual position updates because standard scroll events are virtualized)
+		if (window.lenis) {
+			this.observeScroll(this.updatePosition);
+		}
+	}
+
+	handleHide() {
+		// Add a tiny delay to allow moving mouse from trigger to tooltip.
+		// Two events can come one after the other (blur and mouseleave): only one timer may run.
+		clearTimeout(this.hideTimeout);
+		this.hideTimeout = setTimeout(() => {
+			this.closeTooltip();
+		}, 100);
+	}
+
+	handleTooltipEnter() {
+		clearTimeout(this.hideTimeout);
+	}
+
+	handleTooltipLeave() {
+		this.handleHide();
+	}
+
+	closeTooltip() {
+		if (!this.isOpen) return;
+		this.isOpen = false;
+
+		// Not scheduled: it could be shown again before
+		if (typeof this.popoverElement.hidePopover === "function") {
+			this.popoverElement.hidePopover();
+		} else {
+			this.popoverElement.style.display = "none";
+		}
+
+		if (this.cleanupAutoUpdate) {
+			this.cleanupAutoUpdate();
+			this.cleanupAutoUpdate = null;
+		}
+
+		this.removeGlobalListeners();
+	}
+
+	removeGlobalListeners() {
+		if (this.removeEscapeListener) {
+			this.removeEscapeListener();
+			this.removeEscapeListener = null;
+		}
+
+		if (window.lenis) {
+			this.unobserveScroll(this.updatePosition);
+		}
+	}
+
+	handleEscape(e) {
+		// WCAG 1.4.13: Dismissible via Escape key
+		if (e.key === "Escape" || e.key === "Esc") {
+			this.closeTooltip();
+		}
+	}
+
+	updatePosition() {
+		this.computePosition(this.element, this.popoverElement, {
+			placement: this.position,
+			middleware: [this.offset(8), this.flip(), this.shift({ padding: 8 }), this.arrow({ element: this.arrowElement })],
+		}).then(({ x, y, placement, middlewareData }) => {
+			// Floating UI also asks for the position in its own animation frames. The promise resolves in the same
+			// frame, so written here the tooltip stays at a moving trigger. Scheduled, it would be one frame behind.
+			Object.assign(this.popoverElement.style, {
+				left: ((x + 0.5) | 0) + "px",
+				top: ((y + 0.5) | 0) + "px",
+			});
+
+			// Accessing the data
+			if (middlewareData.arrow) {
+				const { x: arrowX, y: arrowY } = middlewareData.arrow;
+
+				const staticSide = {
+					top: "bottom",
+					right: "left",
+					bottom: "top",
+					left: "right",
+				}[placement.split("-")[0]];
+
+				Object.assign(this.arrowElement.style, {
+					left: arrowX != null ? ((arrowX + 0.5) | 0) + "px" : "",
+					top: arrowY != null ? ((arrowY + 0.5) | 0) + "px" : "",
+					right: "",
+					bottom: "",
+					[staticSide]: "-4px", // 4px is half the width/height of the 8px arrow
+				});
+			}
+		});
+	}
+}
+
+gia.register(Tooltip, { priority: -75 });</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-library" aria-labelledby="tab-library" hidden>
+				<div class="code__note"><span>Once per page. Gia loads the files when the first component needs them.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;script id="floating-ui-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/core@1.6.0">&lt;/script>
+&lt;script id="floating-ui-dom-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.3">&lt;/script></code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"Tooltip","options":{},"attributes":{"position":{"default":"top","choices":["top","right","bottom","left"],"description":"The side it prefers."},"tooltip":{"default":"Opens the timetable as a PDF","description":"What it says."}},"styles":{"--tooltip-duration":{"default":0.2,"min":0,"max":1,"step":0.05,"unit":"s","description":"Time it takes to appear."}},"presets":[{"name":"Default","options":{}}],"html":"\u003cbutton type=\"button\" class=\"btn\" data-component=\"Tooltip\" data-tooltip=\"{{tooltip}}\" data-position=\"{{position}}\">\n\tPrint\n\u003c/button>","php":"\u003c?php\n/**\n * Button with a tooltip. The two attributes work on every element that can have the focus.\n *\n * get_template_part('template-parts/tooltip-button', null, [\n *     'text'    => 'Print',\n *     'tooltip' => 'Opens the timetable as a PDF',\n * ]);\n */\n\n$text    = $args['text'] ?? '';\n$tooltip = $args['tooltip'] ?? '';\n\n$position = 'top';\n?>\n\n\u003cbutton type=\"button\" class=\"btn\" data-component=\"Tooltip\" data-tooltip=\"\u003c?= esc_attr($tooltip) ?>\" data-position=\"\u003c?= esc_attr($position) ?>\">\n\t\u003c?= esc_html($text) ?>\n\u003c/button>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="Magnetic.html" rel="prev"><span>Previous</span>Magnetic</a>
+		<a href="TooltipNative.html" rel="next"><span>Next</span>TooltipNative</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+/**
+ * What the website around a component would bring along: colours, type, buttons and form fields.
+ * The component itself is styled by examples/<Name>.scss alone.
+ */
+
+@font-face {
+	font-family: "Archivo";
+	src: url("../fonts/archivo-variable.woff2") format("woff2");
+	font-weight: 400 800;
+	font-stretch: 100% 125%;
+	font-display: swap;
+}
+
+:root {
+	color-scheme: light;
+
+	--color-bg: #fff;
+	--color-text: #14232d;
+	--color-muted: #566873;
+	--color-line: #d3dee5;
+	--color-surface: #fff;
+	--color-soft: #edf3f6;
+	--color-accent: #0b6e99;
+	--color-on-accent: #fff;
+	--color-success: #1d7a46;
+	--color-danger: #b3261e;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+
+	--color-bg: #101f29;
+	--color-text: #e2ebf0;
+	--color-muted: #9bb0bc;
+	--color-line: #2a4250;
+	--color-surface: #182c38;
+	--color-soft: #20384a;
+	--color-accent: #63bce4;
+	--color-on-accent: #0b1a23;
+	--color-success: #6fcf97;
+	--color-danger: #ff8a80;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font: 1rem/1.55 "Archivo", system-ui, sans-serif;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	color: var(--color-text);
+	background: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+	margin: 0 0 0.5em;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: clamp(1.75rem, 6vw, 2.75rem);
+	letter-spacing: -0.02em;
+}
+
+h2 {
+	font-size: 1.375rem;
+}
+
+h3 {
+	font-size: 1.125rem;
+}
+
+p {
+	margin: 0 0 1em;
+	text-wrap: pretty;
+}
+
+img,
+video {
+	max-width: 100%;
+}
+
+a {
+	color: var(--color-accent);
+}
+
+[hidden] {
+	display: none !important;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Buttons and fields */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.65rem 1.25rem;
+	border: 0;
+	border-radius: 8px;
+	color: var(--color-on-accent);
+	background: var(--color-accent);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+
+	&:hover {
+		background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	&:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+}
+
+.btn--quiet {
+	color: var(--color-text);
+	background: var(--color-soft);
+
+	&:hover {
+		background: var(--color-line);
+	}
+}
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]), select, textarea) {
+	width: 100%;
+	padding: 0.6rem 0.75rem;
+	border: 1px solid color-mix(in srgb, var(--color-line), var(--color-muted) 45%);
+	border-radius: 8px;
+	color: inherit;
+	background: var(--color-surface);
+	font: inherit;
+
+	&:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 1px;
+	}
+}
+
+input {
+	accent-color: var(--color-accent);
+}
+
+/* How the component sits in the preview */
+.preview--center [data-preview] {
+	display: grid;
+	place-items: center;
+	place-content: center;
+	min-height: 100vh;
+	padding: 2rem;
+}
+
+/* Several elements next to each other */
+.preview--row [data-preview] {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: center;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	min-height: 100vh;
+	padding: 2rem;
+}
+
+.preview--wide [data-preview] {
+	max-width: 46rem;
+	margin-inline: auto;
+	padding: 2rem;
+}
+
+/* Across the whole width, in the middle of the height */
+.preview--middle [data-preview] {
+	padding-top: calc(50vh - 3.5rem);
+}
+
+/* Fields that open downwards */
+.preview--top [data-preview] {
+	max-width: 24rem;
+	margin-inline: auto;
+	padding: 2rem;
+}
+
+.preview--full [data-preview] {
+	padding: 1.5rem;
+}
+
+.scroll-hint {
+	display: grid;
+	place-items: center;
+	height: 55vh;
+	color: var(--color-muted);
+
+	&::after {
+		content: "";
+		width: 1px;
+		height: 20vh;
+		background: linear-gradient(currentColor, transparent);
+	}
+}
+
+/* A page to scroll through */
+.page {
+	max-width: 42rem;
+	margin-inline: auto;
+	padding: 6rem 1.5rem 4rem;
+
+	h2 {
+		margin-top: 2em;
+	}
+}
+
+.page__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 2 / 1;
+	margin-bottom: 2rem;
+	border-radius: 12px;
+	object-fit: cover;
+}

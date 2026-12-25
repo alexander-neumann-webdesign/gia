@@ -1,87 +1,901 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toaster - Gia Components Demo</title>
-  
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Toaster.* and demo/src/components/Toaster.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toaster – Gia examples</title>
+<meta name="description" content="Short messages that stack up in a corner and disappear on their own. Hover to spread them out, swipe to dismiss one.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>Toaster</h1>
-  <p>Demo showcasing a Sonner-inspired Toast notification system using Gia's <code>measure</code> and <code>mutate</code> for smooth, layout-thrashing-free animations.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	duration: 4000,
-	gap: 14,
-	maxVisible: 3,
-	expandOnHover: true,
-	swipeThreshold: 50,
-	swipeVelocity: 0.11
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html" aria-current="page">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>Toaster</h1>
+		<p class="lead">Short messages that stack up in a corner and disappear on their own. Hover to spread them out, swipe to dismiss one.</p>
+		<ul class="facts">
+			<li><strong>2.5 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Until closed</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/Toaster.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 440px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/Toaster.html" title="Preview of Toaster" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Options</h3>
+				<p class="panel__text">Passed to the component in data-options.</p>
+				<div class="control" data-ref="control" data-group="options" data-key="duration">
+					<label class="control__name" for="options-duration">duration</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset duration" title="Back to the default: 4000"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="duration" aria-describedby="options-duration-text" min="500" max="15000" step="500" value="4000">
+					<span class="number"><input type="number" id="options-duration" data-ref="input" step="any" value="4000"><span>ms</span></span></div>
+					<p class="control__text" id="options-duration-text">Time until a toast disappears. Each toast can set its own.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="maxVisible">
+					<label class="control__name" for="options-maxVisible">maxVisible</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset maxVisible" title="Back to the default: 3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="maxVisible" aria-describedby="options-maxVisible-text" min="1" max="8" step="1" value="3">
+					<span class="number"><input type="number" id="options-maxVisible" data-ref="input" step="any" value="3"></span></div>
+					<p class="control__text" id="options-maxVisible-text">How many can be seen at once.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="gap">
+					<label class="control__name" for="options-gap">gap</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset gap" title="Back to the default: 14"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="gap" aria-describedby="options-gap-text" min="0" max="48" step="1" value="14">
+					<span class="number"><input type="number" id="options-gap" data-ref="input" step="any" value="14"><span>px</span></span></div>
+					<p class="control__text" id="options-gap-text">Space between them while the list is spread out.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="expandOnHover">
+					<label class="control__name" for="options-expandOnHover">expandOnHover</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset expandOnHover" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-expandOnHover" data-ref="input" aria-describedby="options-expandOnHover-text" checked></div>
+					<p class="control__text" id="options-expandOnHover-text">Spreads the list out while the pointer or the focus is on it.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="closeButton">
+					<label class="control__name" for="options-closeButton">closeButton</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeButton" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-closeButton" data-ref="input" aria-describedby="options-closeButton-text"></div>
+					<p class="control__text" id="options-closeButton-text">Adds a button to close each toast.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="swipeThreshold">
+					<label class="control__name" for="options-swipeThreshold">swipeThreshold</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset swipeThreshold" title="Back to the default: 50"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="swipeThreshold" aria-describedby="options-swipeThreshold-text" min="10" max="300" step="10" value="50">
+					<span class="number"><input type="number" id="options-swipeThreshold" data-ref="input" step="any" value="50"><span>px</span></span></div>
+					<p class="control__text" id="options-swipeThreshold-text">How far a toast has to be swiped to go.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="swipeVelocity">
+					<label class="control__name" for="options-swipeVelocity">swipeVelocity</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset swipeVelocity" title="Back to the default: 0.11"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="swipeVelocity" aria-describedby="options-swipeVelocity-text" min="0.01" max="1" step="0.01" value="0.11">
+					<span class="number"><input type="number" id="options-swipeVelocity" data-ref="input" step="any" value="0.11"><span>px/ms</span></span></div>
+					<p class="control__text" id="options-swipeVelocity-text">Faster than that, and a shorter swipe is enough.</p>
+				</div>
+				<h3>Custom properties</h3>
+				<p class="panel__text">Set in the SCSS.</p>
+				<div class="control" data-ref="control" data-group="styles" data-key="--toaster-width">
+					<label class="control__name" for="styles-toaster-width">--toaster-width</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --toaster-width" title="Back to the default: 356"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--toaster-width" aria-describedby="styles-toaster-width-text" min="200" max="560" step="4" value="356">
+					<span class="number"><input type="number" id="styles-toaster-width" data-ref="input" step="any" value="356"><span>px</span></span></div>
+					<p class="control__text" id="styles-toaster-width-text">Width of the toasts.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--toaster-edge">
+					<label class="control__name" for="styles-toaster-edge">--toaster-edge</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --toaster-edge" title="Back to the default: 24"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--toaster-edge" aria-describedby="styles-toaster-edge-text" min="0" max="80" step="4" value="24">
+					<span class="number"><input type="number" id="styles-toaster-edge" data-ref="input" step="any" value="24"><span>px</span></span></div>
+					<p class="control__text" id="styles-toaster-edge-text">Distance from the corner.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--lift-amount">
+					<label class="control__name" for="styles-lift-amount">--lift-amount</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --lift-amount" title="Back to the default: 14"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--lift-amount" aria-describedby="styles-lift-amount-text" min="0" max="40" step="1" value="14">
+					<span class="number"><input type="number" id="styles-lift-amount" data-ref="input" step="any" value="14"><span>px</span></span></div>
+					<p class="control__text" id="styles-lift-amount-text">How far each toast in the stack looks out behind the one before.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;!-- Any script can add a toast -->
+&lt;button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'The 9:00 boat is on time' })">Message&lt;/button>
+&lt;button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Trip booked', description: 'Two adults to Norholm, Saturday at 9:00.', type: 'success' })">Success&lt;/button>
+&lt;button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Card declined', description: 'Try another card, or pay on board.', type: 'error' })">Error&lt;/button>
+
+&lt;!-- Once per page -->
+&lt;ol class="gia-toaster" data-component="Toaster">&lt;/ol></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Toaster.php">examples/Toaster.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * The list that all toasts of a page appear in. Once per page, e.g. in footer.php.
+ *
+ * Any script can add a toast:
+ * gia.eventbus.emit('toast', { title: 'Saved', description: 'Your trip is booked.', type: 'success' });
+ */
+
+$options = [];
+?>
+
+&lt;ol class="gia-toaster" data-component="Toaster" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">&lt;/ol></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Toaster.scss">examples/Toaster.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$muted: var(--color-muted, #566873);
+$surface: var(--color-surface, #fff);
+$soft: var(--color-soft, #edf3f6);
+$line: var(--color-line, #d3dee5);
+$success: var(--color-success, #1d7a46);
+$danger: var(--color-danger, #b3261e);
+
+.gia-toaster {
+	--toaster-width: 356px;
+	--toaster-edge: 24px;
+	// The toasts behind the first one: how much smaller each is, and how far it looks out
+	--scale-amount: 0.05;
+	--lift-amount: 14px;
+
+	position: fixed;
+	right: var(--toaster-edge);
+	bottom: var(--toaster-edge);
+	z-index: 9999;
+	width: min(var(--toaster-width), calc(100vw - 2 * var(--toaster-edge)));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	// Clicks go through, except on the toasts themselves
+	pointer-events: none;
+}
+
+.gia-toast {
+	--swipe-amount-x: 0px;
+	--swipe-amount-y: 0px;
+	--offset-y: 0px;
+
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	z-index: var(--z-index, 1);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	padding: 14px 16px;
+	border: 1px solid $line;
+	border-radius: 10px;
+	color: $text;
+	background: $surface;
+	box-shadow: 0 6px 20px rgb(9 24 34 / 0.12);
+	font-size: 0.875rem;
+	pointer-events: auto;
+	transform-origin: bottom center;
+	transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+	will-change: transform, opacity;
+
+	// Toasts only fade in and out, and take their place in the stack at once
+	@media (prefers-reduced-motion: reduce) {
+		transition-property: opacity;
+	}
+
+	&amp;[data-type="success"] .gia-toast-title {
+		color: $success;
+	}
+
+	&amp;[data-type="error"] .gia-toast-title {
+		color: $danger;
+	}
+
+	&amp;:has(.gia-toast-close) {
+		padding-right: 44px;
+	}
+}
+
+.gia-toast-title {
+	font-weight: 600;
+}
+
+.gia-toast-desc {
+	color: $muted;
+}
+
+.gia-toast-close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	color: $muted;
+	background: none;
+	cursor: pointer;
+
+	&amp;:hover {
+		color: $text;
+		background: $soft;
+	}
+}
+
+// Stacked behind each other
+.gia-toaster[data-is-expanded="false"] .gia-toast {
+	transform: translate(var(--swipe-amount-x), calc(var(--lift-amount) * var(--toasts-before) * -1 + var(--swipe-amount-y))) scale(calc(1 - var(--toasts-before) * var(--scale-amount)));
+}
+
+// Hovered: below each other
+.gia-toaster[data-is-expanded="true"] .gia-toast {
+	transform: translate(var(--swipe-amount-x), calc(var(--offset-y) + var(--swipe-amount-y)));
+
+	// Bridges the gaps, so the list doesn't collapse when the pointer is between two toasts
+	&amp;::before {
+		content: "";
+		position: absolute;
+		inset: -16px 0;
+		z-index: -1;
+	}
+}
+
+@starting-style {
+	.gia-toaster[data-is-expanded] .gia-toast {
+		opacity: 0;
+		transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y)));
+	}
+}
+
+// Dismissed automatically, by a key, or with a swipe down
+.gia-toast[data-removed="y"] {
+	opacity: 0 !important;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y))) !important;
+	}
+}
+
+// Swiped to the side: it keeps its place in the stack
+.gia-toast[data-removed="x"] {
+	opacity: 0 !important;
 }</code></pre>
-  
-  <section id="Toaster">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <button onclick="gia.eventbus.emit('toast', { title: 'Default Toast', description: 'This is a default toast notification.' })">
-        Add Default Toast
-      </button>
-      <button onclick="gia.eventbus.emit('toast', { title: 'Success', description: 'Your changes have been saved.', type: 'success' })">
-        Add Success Toast
-      </button>
-      <button class="btn btn-error" onclick="gia.eventbus.emit('toast', { title: 'Error', description: 'Failed to save the document. Please try again.', type: 'error' })">Error Toast</button>
-      <button class="btn btn-outline" onclick="gia.eventbus.emit('toast', { title: 'Long Description', description: 'This toast contains a lot of text to show how the container automatically adjusts its height dynamically during the measure phase!', duration: 8000 })">Long Description</button>
-      <button class="btn btn-outline" onclick="gia.eventbus.emit('toast', { title: 'Dismissable', description: 'This one has a close button!', closeButton: true, duration: Infinity })">With Close Button</button>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;button onclick="gia.eventbus.emit('toast', { title: 'Default Toast', description: 'This is a default toast notification.' })"&gt;
-        Add Default Toast
-      &lt;/button&gt;
-      &lt;button onclick="gia.eventbus.emit('toast', { title: 'Success', description: 'Your changes have been saved.', type: 'success' })"&gt;
-        Add Success Toast
-      &lt;/button&gt;
-      &lt;button class="btn btn-error" onclick="gia.eventbus.emit('toast', { title: 'Error', description: 'Failed to save the document. Please try again.', type: 'error' })"&gt;Error Toast&lt;/button&gt;
-      &lt;button class="btn btn-outline" onclick="gia.eventbus.emit('toast', { title: 'Long Description', description: 'This toast contains a lot of text to show how the container automatically adjusts its height dynamically during the measure phase!', duration: 8000 })"&gt;Long Description&lt;/button&gt;
-      &lt;button class="btn btn-outline" onclick="gia.eventbus.emit('toast', { title: 'Dismissable', description: 'This one has a close button!', closeButton: true, duration: Infinity })"&gt;With Close Button&lt;/button&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section></main>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Toaster.js">examples/Toaster.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class Toaster extends gia.Component {
+	constructor(element) {
+		super(element);
 
-  <ol class="gia-toaster" data-component="Toaster"></ol>
+		// Component options configurable via data-options
+		this.options = {
+			duration: 4000,
+			gap: 14,
+			maxVisible: 3,
+			expandOnHover: true,
+			swipeThreshold: 50,
+			swipeVelocity: 0.11,
+			closeButton: false,
+		};
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/Toaster.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		// State
+		this.toasts = []; // Array of toast objects
+		this.toastCounter = 0;
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
-</body></html>
+		// Leverage Gia's automatic state-to-attribute mapping on the root element
+		this.setState({
+			isExpanded: false,
+		});
+
+		// Swipe tracking
+		this.activeSwipeToast = null;
+		this.pointerStart = null;
+		this.swipeDirection = null;
+		this.swipeListeners = [];
+		this.collapseTimeout = null;
+		this.isPaused = false; // No toast is dismissed automatically while the list is hovered or focused
+		this.isDismissing = false;
+		this.dismissResetTimeout = null;
+
+		// Note: No manual .bind(this) needed! Gia automatically binds all custom methods.
+	}
+
+	mount() {
+		// Listen to global toast events
+		this.on("toast", this.handleToastEvent);
+
+		// Set up gesture and interaction listeners
+		this.listen("pointerdown", this.handlePointerDown);
+		this.listen("click", this.handleClick);
+
+		if (this.options.expandOnHover) {
+			this.listen("mouseenter", this.handleMouseEnter);
+			this.listen("mouseleave", this.handleMouseLeave);
+			this.listen(document, "mouseover", this.handleDocumentMouseOver);
+			// Accessibility for keyboard navigation
+			this.listen("focusin", this.handleFocusIn);
+			this.listen("focusout", this.handleMouseLeave);
+		}
+
+		// WCAG: allow dismissing via Escape key
+		this.listen(document, "keydown", this.handleKeyDown);
+
+		// Handle window resize for dynamic heights
+		this.observeWindowResize(this.handleResize);
+	}
+
+	unmount() {
+		// Cleanup timeouts
+		for (let i = 0; i &lt; this.toasts.length; i++) {
+			clearTimeout(this.toasts[i].timeout);
+		}
+		if (this.collapseTimeout) {
+			clearTimeout(this.collapseTimeout);
+		}
+		if (this.dismissResetTimeout) {
+			clearTimeout(this.dismissResetTimeout);
+		}
+
+		// Without the component nothing would remove them anymore
+		this.element.querySelectorAll(".gia-toast").forEach((toastEl) => toastEl.remove());
+	}
+
+	stateChange(changes) {
+		if ("isExpanded" in changes) {
+			this.updateToasts();
+		}
+	}
+
+	handleResize() {
+		this.mutate(this.updateToasts);
+	}
+
+	handleToastEvent(data) {
+		// Add default properties
+		const toastOptions = Object.assign(
+			{
+				title: "",
+				description: "",
+				type: "default", // default, success, error, info
+				duration: this.options.duration,
+				closeButton: this.options.closeButton,
+			},
+			data,
+		);
+
+		this.addToast(toastOptions);
+	}
+
+	addToast(options) {
+		const id = ++this.toastCounter;
+
+		// Create the DOM element
+		const toastEl = document.createElement("li");
+		toastEl.className = "gia-toast";
+		toastEl.setAttribute("data-id", id);
+		toastEl.setAttribute("data-type", options.type);
+		toastEl.style.touchAction = "none"; // Swipes move the toast, not the page
+
+		// WCAG: Semantic roles and live regions
+		if (options.type === "error") {
+			toastEl.setAttribute("role", "alert");
+			toastEl.setAttribute("aria-live", "assertive");
+		} else {
+			toastEl.setAttribute("role", "status");
+			toastEl.setAttribute("aria-live", "polite");
+		}
+
+		toastEl.setAttribute("data-removed", "false");
+		toastEl.setAttribute("data-front", "true");
+
+		// Build inner HTML markup safely
+		if (options.title) {
+			const titleEl = document.createElement("div");
+			titleEl.className = "gia-toast-title";
+			titleEl.textContent = options.title;
+			toastEl.appendChild(titleEl);
+		}
+		if (options.description) {
+			const descEl = document.createElement("div");
+			descEl.className = "gia-toast-desc";
+			descEl.textContent = options.description;
+			toastEl.appendChild(descEl);
+		}
+		if (options.closeButton) {
+			toastEl.insertAdjacentHTML('beforeend', `&lt;button class="gia-toast-close" aria-label="Close" title="Close">&lt;svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">&lt;line x1="18" y1="6" x2="6" y2="18">&lt;/line>&lt;line x1="6" y1="6" x2="18" y2="18">&lt;/line>&lt;/svg>&lt;/button>`);
+		}
+
+		const toast = {
+			id,
+			element: toastEl,
+			timeout: null,
+			startedAt: 0,
+			remaining: options.duration, // Milliseconds until it is dismissed automatically
+		};
+
+		if (!this.isPaused) this.startTimer(toast);
+
+		// Prepend to array (newest first/at index 0)
+		this.toasts.unshift(toast);
+
+		this.mutate(() => {
+			this.element.appendChild(toastEl);
+			this.updateToasts();
+		});
+	}
+
+	startTimer(toast) {
+		if (toast.timeout || toast.remaining === Infinity) return;
+		toast.startedAt = Date.now();
+		toast.timeout = setTimeout(() => this.dismissToast(toast.id), Math.max(toast.remaining, 0));
+	}
+
+	/** Can be called more than once, for example by the mouse and by the keyboard focus. */
+	pauseTimer(toast) {
+		if (!toast.timeout) return;
+		clearTimeout(toast.timeout);
+		toast.timeout = null;
+		toast.remaining -= Date.now() - toast.startedAt;
+	}
+
+	dismissToast(id, direction = "y") {
+		const index = this.toasts.findIndex((t) => t.id === id);
+		if (index === -1) return;
+
+		const toast = this.toasts[index];
+		clearTimeout(toast.timeout);
+		if (this.activeSwipeToast === toast) this.endSwipe();
+
+		// Set a flag so handleMouseLeave knows a toast was just dismissed
+		this.isDismissing = true;
+		if (this.dismissResetTimeout) clearTimeout(this.dismissResetTimeout);
+		this.dismissResetTimeout = setTimeout(() => {
+			this.isDismissing = false;
+		}, 50);
+
+		this.mutate(() => {
+			toast.element.setAttribute("data-removed", direction);
+			toast.element.style.pointerEvents = "none";
+			toast.element.style.opacity = "0";
+			toast.element.style.transition = ""; // Ensure transition is active
+
+			// Remove from DOM after transition completes (400ms matches CSS)
+			setTimeout(() => {
+				if (toast.element.parentNode) {
+					toast.element.parentNode.removeChild(toast.element);
+				}
+			}, 400);
+		});
+
+		// Remove from active tracking array
+		this.toasts.splice(index, 1);
+		this.releaseFocus(toast.element, this.toasts[Math.max(index - 1, 0)]);
+		if (!this.toasts.length) this.collapse(); // Nothing left to hover, also without a "mouseleave"
+		this.mutate(this.updateToasts);
+	}
+
+	/** The focus must not stay in a toast that disappears: it would keep the list expanded for good. */
+	releaseFocus(toastEl, nextToast) {
+		const { activeElement } = document;
+		if (!toastEl.contains(activeElement)) return;
+
+		// Keyboard users continue with the next toast, or where they came from
+		if (activeElement.matches(":focus-visible")) {
+			const target = nextToast?.element.querySelector("button, a") || this.previousFocus;
+			target?.focus({ preventScroll: true });
+		}
+		if (document.activeElement === activeElement) activeElement.blur();
+	}
+
+	/** Positions all toasts. Has to be called in the mutate phase. */
+	updateToasts() {
+		const { isExpanded } = this.state;
+		const { maxVisible, gap } = this.options;
+
+		// 1. Read from DOM. The heights only matter while the toasts are next to each other.
+		const heights = [];
+		for (let i = 0; isExpanded &amp;&amp; i &lt; this.toasts.length; i++) {
+			heights.push(this.toasts[i].element.offsetHeight);
+		}
+
+		// 2. Write to DOM
+		let currentOffset = 0;
+
+		for (let i = 0; i &lt; this.toasts.length; i++) {
+			const toast = this.toasts[i];
+			const el = toast.element;
+			const isFront = i === 0;
+
+			el.setAttribute("data-front", isFront.toString());
+
+			// Set CSS variables that control stacking math
+			el.style.setProperty("--index", i);
+			el.style.setProperty("--toasts-before", i);
+			el.style.setProperty("--z-index", this.toasts.length - i);
+
+			if (isExpanded) {
+				el.style.setProperty("--offset-y", `-${currentOffset}px`);
+				if (i &lt; maxVisible) {
+					currentOffset += heights[i] + gap;
+				}
+			} else {
+				el.style.setProperty("--offset-y", `0px`);
+			}
+
+			// Visibility logic applies to both expanded and collapsed states
+			if (i >= maxVisible) {
+				el.style.opacity = "0";
+				el.style.pointerEvents = "none";
+				el.inert = true; // WCAG: Remove from focus/screen-reader order
+			} else {
+				el.style.opacity = ""; // Not 1: a new toast couldn't fade in from its @starting-style
+				el.style.pointerEvents = "auto";
+				el.inert = false;
+			}
+		}
+	}
+
+	handleFocusIn(e) {
+		if (e.relatedTarget &amp;&amp; !this.element.contains(e.relatedTarget)) this.previousFocus = e.relatedTarget;
+		this.handleMouseEnter();
+	}
+
+	handleMouseEnter() {
+		if (this.collapseTimeout) {
+			clearTimeout(this.collapseTimeout);
+			this.collapseTimeout = null;
+		}
+
+		this.setState({ isExpanded: true });
+
+		// Pause auto-dismiss timeouts
+		this.isPaused = true;
+		for (let i = 0; i &lt; this.toasts.length; i++) {
+			this.pauseTimer(this.toasts[i]);
+		}
+	}
+
+	/** Browsers may send no "mouseleave" if the toast under the pointer was removed. */
+	handleDocumentMouseOver(e) {
+		if (this.isPaused &amp;&amp; !this.collapseTimeout &amp;&amp; !this.element.contains(e.target)) this.handleMouseLeave();
+	}
+
+	/** Stacks the toasts again, and lets their time go on. */
+	collapse() {
+		clearTimeout(this.collapseTimeout);
+		this.collapseTimeout = null;
+		this.isPaused = false;
+		this.setState({ isExpanded: false });
+
+		for (let i = 0; i &lt; this.toasts.length; i++) {
+			this.startTimer(this.toasts[i]);
+		}
+	}
+
+	handleMouseLeave() {
+		// Clear any existing timeout to prevent race conditions between focusout and mouseleave
+		if (this.collapseTimeout) {
+			clearTimeout(this.collapseTimeout);
+		}
+
+		// If a toast was just dismissed, the mouse hits empty space instantly, so we need a 450ms
+		// delay to allow the next toast to finish its 400ms slide-up animation and catch the mouse.
+		// If the user naturally moves their mouse away, we want it to be snappy (60ms).
+		const delay = this.isDismissing ? 450 : 60;
+
+		this.collapseTimeout = setTimeout(() => {
+			this.collapseTimeout = null;
+
+			// Double check if the user is still hovering or focused before actually collapsing.
+			// This prevents bugs where focusout triggers a collapse while the mouse is still hovering!
+			const isHovering = this.element.matches(":hover");
+			const isFocused = this.element.contains(document.activeElement);
+
+			if (isHovering || isFocused) {
+				return;
+			}
+
+			this.collapse();
+		}, delay);
+	}
+
+	handlePointerDown(e) {
+		// Only the primary button, and only one finger at a time
+		if (e.button !== 0 || this.activeSwipeToast) return;
+
+		const closeBtn = e.target.closest(".gia-toast-close");
+		if (closeBtn) return; // Let the click handler deal with the close button
+
+		const toastEl = e.target.closest(".gia-toast");
+		if (!toastEl) return;
+
+		this.activeSwipeToast = this.toasts.find((t) => t.element === toastEl);
+		if (this.activeSwipeToast) {
+			this.pauseTimer(this.activeSwipeToast);
+			this.pointerStart = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp };
+			this.swipeDirection = null;
+
+			// Attach global listeners only during active swipe
+			this.swipeListeners = [
+				this.listen(window, "pointermove", this.handlePointerMove),
+				this.listen(window, "pointerup", this.handlePointerUp),
+				this.listen(window, "pointercancel", this.handlePointerUp),
+			];
+
+			toastEl.style.transition = "none"; // Disable transition for 1:1 drag
+		}
+	}
+
+	handlePointerMove(e) {
+		if (!this.activeSwipeToast || e.pointerId !== this.pointerStart.id) return;
+
+		const deltaX = e.clientX - this.pointerStart.x;
+		const deltaY = e.clientY - this.pointerStart.y;
+
+		// Lock axis based on initial movement
+		if (!this.swipeDirection) {
+			if (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) {
+				this.swipeDirection = Math.abs(deltaX) > Math.abs(deltaY) ? "x" : "y";
+			} else {
+				return;
+			}
+		}
+
+		// Browsers send this event right before they render, so the toast moves in the same frame
+		const { style } = this.activeSwipeToast.element;
+		if (this.swipeDirection === "x") {
+			style.setProperty("--swipe-amount-x", `${deltaX}px`);
+		} else {
+			style.setProperty("--swipe-amount-y", `${Math.max(deltaY, 0)}px`); // Prevent swiping up
+		}
+	}
+
+	handlePointerUp(e) {
+		if (!this.activeSwipeToast || e.pointerId !== this.pointerStart.id) return;
+
+		const deltaX = e.clientX - this.pointerStart.x;
+		const deltaY = e.clientY - this.pointerStart.y;
+		const timeTaken = Math.max(e.timeStamp - this.pointerStart.time, 1);
+
+		const toast = this.activeSwipeToast;
+		const el = toast.element;
+		const direction = this.swipeDirection;
+
+		let dismiss = false;
+
+		if (e.type === "pointercancel") {
+			// The browser took over the pointer: snap back
+		} else if (direction === "x") {
+			const velocityX = Math.abs(deltaX) / timeTaken;
+			if (Math.abs(deltaX) > this.options.swipeThreshold || velocityX > this.options.swipeVelocity) {
+				dismiss = true;
+				if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					// Maintain trajectory off-screen for a smooth exit. Otherwise it fades out where it was released.
+					const sign = deltaX > 0 ? 1 : -1;
+					el.style.setProperty("--swipe-amount-x", `${sign * 100}%`);
+				}
+			}
+		} else if (direction === "y") {
+			const velocityY = deltaY / timeTaken; // Negative if it was swiped up
+			if (deltaY > this.options.swipeThreshold || velocityY > this.options.swipeVelocity) {
+				dismiss = true;
+			}
+		}
+
+		this.endSwipe();
+		el.style.transition = ""; // Restore CSS transition
+
+		if (dismiss) {
+			this.dismissToast(toast.id, direction);
+		} else {
+			// Snap back into place
+			el.style.setProperty("--swipe-amount-x", "0px");
+			el.style.setProperty("--swipe-amount-y", "0px");
+			if (!this.isPaused) this.startTimer(toast);
+		}
+	}
+
+	endSwipe() {
+		// Clean up global listeners
+		this.swipeListeners.forEach((remove) => remove());
+
+		this.activeSwipeToast = null;
+		this.pointerStart = null;
+		this.swipeDirection = null;
+	}
+
+	handleClick(e) {
+		const closeBtn = e.target.closest(".gia-toast-close");
+		if (closeBtn) {
+			const toastEl = closeBtn.closest(".gia-toast");
+			if (toastEl) {
+				const id = parseInt(toastEl.getAttribute("data-id"), 10);
+				this.dismissToast(id);
+			}
+		}
+	}
+
+	handleKeyDown(e) {
+		if (e.key === "Escape" &amp;&amp; this.toasts.length > 0) {
+			// Dismiss the focused toast, or the front-most toast if none are focused
+			const focusedToast = document.activeElement ? document.activeElement.closest(".gia-toast") : null;
+			if (focusedToast) {
+				const id = parseInt(focusedToast.getAttribute("data-id"), 10);
+				this.dismissToast(id);
+			} else {
+				this.dismissToast(this.toasts[0].id);
+			}
+		}
+	}
+}
+
+gia.register(Toaster, { priority: -100 });</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"Toaster","options":{"duration":{"default":4000,"min":500,"max":15000,"step":500,"unit":"ms","live":true,"description":"Time until a toast disappears. Each toast can set its own."},"maxVisible":{"default":3,"min":1,"max":8,"step":1,"live":true,"description":"How many can be seen at once."},"gap":{"default":14,"min":0,"max":48,"step":1,"unit":"px","live":true,"description":"Space between them while the list is spread out."},"expandOnHover":{"default":true,"description":"Spreads the list out while the pointer or the focus is on it."},"closeButton":{"default":false,"live":true,"description":"Adds a button to close each toast."},"swipeThreshold":{"default":50,"min":10,"max":300,"step":10,"unit":"px","live":true,"description":"How far a toast has to be swiped to go."},"swipeVelocity":{"default":0.11,"min":0.01,"max":1,"step":0.01,"unit":"px/ms","live":true,"description":"Faster than that, and a shorter swipe is enough."}},"attributes":{},"styles":{"--toaster-width":{"default":356,"min":200,"max":560,"step":4,"unit":"px","description":"Width of the toasts."},"--toaster-edge":{"default":24,"min":0,"max":80,"step":4,"unit":"px","description":"Distance from the corner."},"--lift-amount":{"default":14,"min":0,"max":40,"step":1,"unit":"px","description":"How far each toast in the stack looks out behind the one before."}},"presets":[{"name":"Default","options":{}},{"name":"Until closed","options":{"duration":15000,"closeButton":true}}],"html":"\u003c!-- Any script can add a toast -->\n\u003cbutton type=\"button\" class=\"btn\" onclick=\"gia.eventbus.emit('toast', { title: 'The 9:00 boat is on time' })\">Message\u003c/button>\n\u003cbutton type=\"button\" class=\"btn\" onclick=\"gia.eventbus.emit('toast', { title: 'Trip booked', description: 'Two adults to Norholm, Saturday at 9:00.', type: 'success' })\">Success\u003c/button>\n\u003cbutton type=\"button\" class=\"btn\" onclick=\"gia.eventbus.emit('toast', { title: 'Card declined', description: 'Try another card, or pay on board.', type: 'error' })\">Error\u003c/button>\n\n\u003c!-- Once per page -->\n\u003col class=\"gia-toaster\" data-component=\"Toaster\" {{options}}>\u003c/ol>","php":"\u003c?php\n/**\n * The list that all toasts of a page appear in. Once per page, e.g. in footer.php.\n *\n * Any script can add a toast:\n * gia.eventbus.emit('toast', { title: 'Saved', description: 'Your trip is booked.', type: 'success' });\n */\n\n$options = [];\n?>\n\n\u003col class=\"gia-toaster\" data-component=\"Toaster\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\u003c/ol>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="Modal.html" rel="prev"><span>Previous</span>Modal</a>
+		<a href="CustomCursor.html" rel="next"><span>Next</span>CustomCursor</a>
+	</nav>
+</main>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

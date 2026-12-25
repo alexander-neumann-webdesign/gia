@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/TodoApp.* and demo/src/components/TodoApp.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TodoApp – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.todo-app {
+  --todo-width: 30rem;
+  max-width: var(--todo-width);
+  margin-inline: auto;
+}
+.todo-app[data-has-tasks=true] .todo-empty {
+  display: none;
+}
+
+.todo-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.todo-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--color-line, #d3dee5);
+}
+.todo-item.is-completed .todo-text {
+  color: var(--color-muted, #566873);
+  text-decoration: line-through;
+}
+
+.todo-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.todo-text {
+  overflow-wrap: anywhere;
+}
+
+.todo-checkbox {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent, #0b6e99);
+}
+
+.todo-delete-btn {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text, #14232d);
+  background: var(--color-soft, #edf3f6);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.todo-delete-btn:focus-visible {
+  outline: 2px solid var(--color-accent, #0b6e99);
+  outline-offset: 2px;
+}
+
+.todo-empty {
+  margin: 0;
+  color: var(--color-muted, #566873);
+}
+
+.todo-app .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div class="todo-app" data-component="TodoApp">
+	<!-- Tells screen readers what has changed -->
+	<div class="visually-hidden" data-ref="announcer" aria-live="polite"></div>
+	<form class="todo-form" data-ref="form">
+		<label class="visually-hidden" for="new-todo">New task</label>
+		<input type="text" class="todo-input" id="new-todo" data-ref="input" placeholder="What needs to be done?" required>
+		<button type="submit" class="btn todo-submit-btn">Add</button>
+	</form>
+	<ul class="todo-list" data-ref="list" aria-label="Tasks"></ul>
+	<p class="todo-empty">Nothing to do.</p>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/TodoApp.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="TodoApp"></script>
+</body>
+</html>

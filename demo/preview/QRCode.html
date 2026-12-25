@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/QRCode.* and demo/src/components/QRCode.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QRCode – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=QRCode] {
+  --qr-size: 220px;
+  width: var(--qr-size);
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff;
+}
+[data-component=QRCode] svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<div data-component="QRCode" data-options='{"contents":"https://github.com/alexander-neumann-webdesign/gia","typeNumber":0}' role="img" aria-label="QR code"></div>
+</div>
+<script id="qrcode-generator-js" data-src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/QRCode.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="QRCode"></script>
+</body>
+</html>

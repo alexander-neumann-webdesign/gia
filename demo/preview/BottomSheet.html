@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/BottomSheet.* and demo/src/components/BottomSheet.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BottomSheet – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.bottom-sheet[data-component=BottomSheet] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.bottom-sheet[data-component=BottomSheet] [data-ref=overlay] {
+  --bs-opacity: 0.4;
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.bottom-sheet[data-component=BottomSheet] [data-ref=drawer] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 90vh;
+  border-radius: 16px 16px 0 0;
+  color: var(--color-text, #14232d);
+  background: var(--color-surface, #fff);
+  touch-action: none;
+  pointer-events: auto;
+  transform: translateY(100%);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-sheet[data-component=BottomSheet] [data-ref=drawer] {
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0s 0.3s;
+  }
+}
+.bottom-sheet[data-component=BottomSheet] [data-ref=drawer]:focus {
+  outline: none;
+}
+.bottom-sheet[data-component=BottomSheet] [data-ref=drawer]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 200vh;
+  background: inherit;
+}
+.bottom-sheet[data-component=BottomSheet] [data-ref=handle] {
+  flex-shrink: 0;
+  width: 36px;
+  height: 5px;
+  margin: 12px auto;
+  border-radius: 3px;
+  background: var(--color-line, #d3dee5);
+}
+.bottom-sheet[data-component=BottomSheet] [data-ref=scrollable] {
+  flex-grow: 1;
+  padding: 0.5rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.bottom-sheet[data-component=BottomSheet][data-is-open=true] {
+  pointer-events: auto;
+}
+.bottom-sheet[data-component=BottomSheet][data-is-open=true] [data-ref=overlay] {
+  opacity: var(--bs-opacity);
+  pointer-events: auto;
+}
+.bottom-sheet[data-component=BottomSheet][data-is-open=true] [data-ref=drawer] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.bottom-sheet[data-component=BottomSheet][data-is-dragging=true] :is([data-ref=drawer], [data-ref=overlay]) {
+  transition: none !important;
+}
+
+[data-bottom-sheet-wrapper] {
+  --bs-scale: 0.95;
+  --bs-radius: 12px;
+  --bs-offset: 14px;
+  min-height: 100vh;
+  background: var(--color-surface, #fff);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-bottom-sheet-wrapper][data-bottom-sheet-scaled=true] {
+  overflow: hidden;
+  border-radius: var(--bs-radius);
+  transform: scale(var(--bs-scale)) translateY(calc(env(safe-area-inset-top) + var(--bs-offset)));
+}
+
+body:has([data-bottom-sheet-scaled=true]) {
+  background: #000;
+}
+
+body:has(.bottom-sheet[data-is-dragging=true]) [data-bottom-sheet-wrapper] {
+  user-select: none;
+  transition: none !important;
+}
+</style>
+<style>
+[data-bottom-sheet-wrapper] { display: grid; place-items: center; }
+.bottom-sheet ul { margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.bottom-sheet li { padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
+.bottom-sheet strong { display: inline-block; width: 5rem; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body class="preview preview--bare">
+<div data-preview>
+<!-- For scaleBackground: everything that moves back while the sheet is open -->
+<div data-bottom-sheet-wrapper>
+	<button type="button" class="btn" data-bottom-sheet-target="my-sheet" aria-expanded="false" aria-controls="my-sheet">Show departures</button>
+</div>
+
+<div class="bottom-sheet" data-component="BottomSheet" id="my-sheet" data-options='{"scaleBackground":true}' role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+	<div data-ref="overlay" aria-hidden="true"></div>
+	<div data-ref="drawer" tabindex="-1">
+		<div data-ref="handle" aria-hidden="true"></div>
+		<div data-ref="scrollable">
+			<h2 id="sheet-title">Departures today</h2>
+			<ul>
+				<li><strong>06:00</strong> Norholm</li>
+				<li><strong>06:35</strong> Little Skerry</li>
+				<li><strong>07:00</strong> Tangen</li>
+				<!--more-->
+				<li><strong>07:20</strong> Norholm</li>
+				<li><strong>08:00</strong> Ytre Holme</li>
+				<li><strong>08:15</strong> Vannøy</li>
+				<li><strong>09:00</strong> Norholm</li>
+				<li><strong>09:40</strong> Little Skerry</li>
+				<li><strong>10:00</strong> Tangen</li>
+				<li><strong>10:30</strong> Gull Rock</li>
+				<li><strong>11:00</strong> Norholm</li>
+				<li><strong>11:45</strong> Ytre Holme</li>
+				<!--/more-->
+			</ul>
+			<button type="button" class="btn" data-ref="closeBtn">Close</button>
+		</div>
+	</div>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/BottomSheet.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="BottomSheet"></script>
+</body>
+</html>

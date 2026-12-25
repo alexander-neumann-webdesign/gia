@@ -1,570 +1,763 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Slider - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <script id="vendor/embla/embla-carousel.umd-js" data-src="https://unpkg.com/embla-carousel/embla-carousel.umd.js"></script>
-  <script id="vendor/embla/embla-carousel-wheel-gestures.anweb.umd-js" data-src="https://unpkg.com/embla-carousel-wheel-gestures/dist/embla-carousel-wheel-gestures.umd.js"></script>
-  <script id="embla-carousel-js" data-src="vendor/embla/embla-carousel.umd.js"></script>
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Slider.* and demo/src/components/Slider.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider – Gia examples</title>
+<meta name="description" content="A slider that can be swiped, dragged and moved with a trackpad, with dots, buttons and two effects.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>Slider</h1>
-  <p>Demo showcasing all configuration options for <strong>Slider</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	loop: true,
-	align: "center",
-	skipSnaps: true,
-	tween: false,
-	parallax: false,
-	wheelGestures: true,
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html" aria-current="page">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>Slider</h1>
+		<p class="lead">A slider that can be swiped, dragged and moved with a trackpad, with dots, buttons and two effects.</p>
+		<ul class="facts">
+			<li><strong>1.8 KB</strong> minified and gzipped</li>
+			<li>Loads <strong>Embla Carousel</strong> on demand</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Tween</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Parallax</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Three in a row</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/Slider.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 430px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/Slider.html" title="Preview of Slider" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Options</h3>
+				<p class="panel__text">Passed to the component in data-options.</p>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="loop">
+					<label class="control__name" for="options-loop">loop</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset loop" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-loop" data-ref="input" aria-describedby="options-loop-text" checked></div>
+					<p class="control__text" id="options-loop-text">The first slide follows the last one.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="align">
+					<span class="control__name">align</span>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset align" title="Back to the default: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><div class="segmented" role="radiogroup" aria-label="align" aria-describedby="options-align-text"><label><input type="radio" name="options-align" data-ref="input" value="&quot;start&quot;"><span>start</span></label><label><input type="radio" name="options-align" data-ref="input" value="&quot;center&quot;" checked><span>center</span></label><label><input type="radio" name="options-align" data-ref="input" value="&quot;end&quot;"><span>end</span></label></div></div>
+					<p class="control__text" id="options-align-text">Where the selected slide stops.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="skipSnaps">
+					<label class="control__name" for="options-skipSnaps">skipSnaps</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset skipSnaps" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-skipSnaps" data-ref="input" aria-describedby="options-skipSnaps-text" checked></div>
+					<p class="control__text" id="options-skipSnaps-text">A strong swipe may pass several slides.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="tween">
+					<label class="control__name" for="options-tween">tween</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset tween" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-tween" data-ref="input" aria-describedby="options-tween-text"></div>
+					<p class="control__text" id="options-tween-text">Slides fade and shrink the further they are from the middle.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="parallax">
+					<label class="control__name" for="options-parallax">parallax</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset parallax" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-parallax" data-ref="input" aria-describedby="options-parallax-text"></div>
+					<p class="control__text" id="options-parallax-text">The images move more slowly than their slides.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="wheelGestures">
+					<label class="control__name" for="options-wheelGestures">wheelGestures</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset wheelGestures" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-wheelGestures" data-ref="input" aria-describedby="options-wheelGestures-text" checked></div>
+					<p class="control__text" id="options-wheelGestures-text">Also moves with a trackpad or a horizontal wheel.</p>
+				</div>
+				<h3>Custom properties</h3>
+				<p class="panel__text">Set in the SCSS.</p>
+				<div class="control" data-ref="control" data-group="styles" data-key="--slide-size">
+					<label class="control__name" for="styles-slide-size">--slide-size</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --slide-size" title="Back to the default: 62"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--slide-size" aria-describedby="styles-slide-size-text" min="20" max="100" step="1" value="62">
+					<span class="number"><input type="number" id="styles-slide-size" data-ref="input" step="any" value="62"><span>%</span></span></div>
+					<p class="control__text" id="styles-slide-size-text">Width of a slide. 100 % shows one at a time.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--slide-gap">
+					<label class="control__name" for="styles-slide-gap">--slide-gap</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --slide-gap" title="Back to the default: 1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--slide-gap" aria-describedby="styles-slide-gap-text" min="0" max="4" step="0.25" value="1">
+					<span class="number"><input type="number" id="styles-slide-gap" data-ref="input" step="any" value="1"><span>rem</span></span></div>
+					<p class="control__text" id="styles-slide-gap-text">Space between the slides.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1">Library</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div class="slider-wrapper" data-component="Slider">
+	&lt;div class="embla" data-ref="viewport">
+		&lt;div class="embla__container" data-ref="container">
+			&lt;div class="embla__slide" data-ref="slide">
+				&lt;figure>&lt;img src="img/gallery-1.jpg" alt="" width="1200" height="800">&lt;/figure>
+			&lt;/div>
+			&lt;div class="embla__slide" data-ref="slide">
+				&lt;figure>&lt;img src="img/gallery-6.jpg" alt="" width="1200" height="800">&lt;/figure>
+			&lt;/div>
+			&lt;!-- … -->
+		&lt;/div>
+	&lt;/div>
+	&lt;div class="slider-controls">
+		&lt;button type="button" class="slider-btn" data-ref="prevBtn" aria-label="Previous slide">
+			&lt;svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">&lt;path d="M15 18l-6-6 6-6"/>&lt;/svg>
+		&lt;/button>
+		&lt;div class="embla__dots" data-ref="dotsContainer">&lt;/div>
+		&lt;button type="button" class="slider-btn" data-ref="nextBtn" aria-label="Next slide">
+			&lt;svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">&lt;path d="M9 18l6-6-6-6"/>&lt;/svg>
+		&lt;/button>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Slider.php">examples/Slider.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Slider for images
+ *
+ * get_template_part('template-parts/slider', null, [
+ *     'images' => [13, 14, 15], // IDs of the attachments
+ * ]);
+ */
+
+$images = $args['images'] ?? [];
+
+$options = [];
+?>
+
+&lt;div class="slider-wrapper" data-component="Slider" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">
+	&lt;div class="embla" data-ref="viewport">
+		&lt;div class="embla__container" data-ref="container">
+			&lt;?php foreach ($images as $image) : ?>
+				&lt;div class="embla__slide" data-ref="slide">
+					&lt;figure>&lt;?= wp_get_attachment_image($image, 'large') ?>&lt;/figure>
+				&lt;/div>
+			&lt;?php endforeach ?>
+		&lt;/div>
+	&lt;/div>
+	&lt;div class="slider-controls">
+		&lt;button type="button" class="slider-btn" data-ref="prevBtn" aria-label="&lt;?= esc_attr__('Previous slide', 'anweb') ?>">
+			&lt;svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">&lt;path d="M15 18l-6-6 6-6"/>&lt;/svg>
+		&lt;/button>
+		&lt;div class="embla__dots" data-ref="dotsContainer">&lt;/div>
+		&lt;button type="button" class="slider-btn" data-ref="nextBtn" aria-label="&lt;?= esc_attr__('Next slide', 'anweb') ?>">
+			&lt;svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">&lt;path d="M9 18l6-6-6-6"/>&lt;/svg>
+		&lt;/button>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Slider.scss">examples/Slider.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$soft: var(--color-soft, #edf3f6);
+$line: var(--color-line, #d3dee5);
+$accent: var(--color-accent, #0b6e99);
+
+.slider-wrapper[data-component="Slider"] {
+	--slide-size: 62%;
+	--slide-gap: 1rem;
+
+	.embla {
+		overflow: hidden;
+	}
+
+	.embla__container {
+		display: flex;
+		margin-left: calc(var(--slide-gap) * -1);
+		touch-action: pan-y pinch-zoom;
+	}
+
+	.embla__slide {
+		flex: 0 0 var(--slide-size);
+		min-width: 0;
+		padding-left: var(--slide-gap);
+
+		// Only changes with the option "tween"
+		> * {
+			opacity: calc(0.25 + 0.75 * var(--card-slide-visibility, 1));
+			scale: calc(0.9 + 0.1 * var(--card-slide-visibility, 1));
+		}
+	}
+
+	figure {
+		position: relative;
+		margin: 0;
+		aspect-ratio: 3 / 2;
+		border-radius: 12px;
+		overflow: hidden;
+	}
+
+	// Wider than the slide, so there is something left to move with the option "parallax"
+	img {
+		position: absolute;
+		inset: 0 -10%;
+		width: 120%;
+		max-width: none;
+		height: 100%;
+		object-fit: cover;
+		transform: translateX(var(--slide-parallax-x, 0%));
+	}
+
+	.slider-controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+
+	.slider-btn {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: $text;
+		background: $soft;
+		cursor: pointer;
+
+		&amp;:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+	}
+
+	.embla__dots {
+		display: flex;
+	}
+
+	// The component adds one for every position
+	.embla__dot {
+		width: 24px;
+		height: 24px;
+		padding: 8px;
+		border: 0;
+		border-radius: 50%;
+		background: $line content-box;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+
+		&amp;.is-selected {
+			background-color: $accent;
+		}
+	}
+
+	:is(.slider-btn, .embla__dot):focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: 1px;
+	}
 }</code></pre>
-  
-  <section id="Slider">
-    
-    <h3>Default Slider (Loop: true, Align: center)</h3><div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Default Slider (Loop: true, Align: center) Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-1" id="tab-preview-1">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-1" id="tab-html-1" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-1" id="tab-css-1" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-1" aria-labelledby="tab-preview-1">
-            <div class="slider-wrapper" data-component="Slider">
-          <div class="embla" data-ref="viewport">
-            <div class="embla__container" data-ref="container">
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-1.jpg" alt="Gallery Image 1" loading="lazy">
-                  <div class="card-caption">Slide 1</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-2.jpg" alt="Gallery Image 2" loading="lazy">
-                  <div class="card-caption">Slide 2</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-3.jpg" alt="Gallery Image 3" loading="lazy">
-                  <div class="card-caption">Slide 3</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-4.jpg" alt="Gallery Image 4" loading="lazy">
-                  <div class="card-caption">Slide 4</div>
-                </div>
-              </div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Slider.js">examples/Slider.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class Slider extends gia.Component {
+	constructor(element) {
+		super(element);
 
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-1.jpg" alt="Gallery Image 5" loading="lazy">
-                  <div class="card-caption">Slide 5</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-2.jpg" alt="Gallery Image 6" loading="lazy">
-                  <div class="card-caption">Slide 6</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-3.jpg" alt="Gallery Image 7" loading="lazy">
-                  <div class="card-caption">Slide 7</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-4.jpg" alt="Gallery Image 8" loading="lazy">
-                  <div class="card-caption">Slide 8</div>
-                </div>
-              </div>
+		this.options = {
+			loop: true,
+			align: "center",
+			skipSnaps: true,
+			tween: false,
+			parallax: false,
+			wheelGestures: true,
+		};
 
-            </div>
-          </div>
+		this.ref = {
+			viewport: null, // The embla viewport
+			container: null, // The embla container holding the slides
+			slide: [], // The slides
+			prevBtn: null, // Optional
+			nextBtn: null, // Optional
+			dotsContainer: null, // Optional container for dots
+			dot: [], // Dynamically generated dots
+		};
 
-          <div class="slider-controls">
-            <button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6"></path>
-              </svg>
-            </button>
-            <div class="embla__dots" data-ref="dotsContainer"></div>
-            <button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-1" aria-labelledby="tab-html-1" hidden="">
-            <pre class="options-pre"><code>&lt;div class="slider-wrapper" data-component="Slider"&gt;
-          &lt;div class="embla" data-ref="viewport"&gt;
-            &lt;div class="embla__container" data-ref="container"&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-1.jpg" alt="Gallery Image 1" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 1&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-2.jpg" alt="Gallery Image 2" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 2&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-3.jpg" alt="Gallery Image 3" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 3&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-4.jpg" alt="Gallery Image 4" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 4&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
+		this.emblaApi = null;
+		this._slideNodes = [];
+		this._tweenFactor = 0;
+		this._parallaxMultiplier = 0;
 
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-1.jpg" alt="Gallery Image 5" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 5&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-2.jpg" alt="Gallery Image 6" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 6&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-3.jpg" alt="Gallery Image 7" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 7&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-4.jpg" alt="Gallery Image 8" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide 8&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
+		this.setState({
+			canScrollPrev: false,
+			canScrollNext: false,
+		});
+	}
 
-            &lt;/div&gt;
-          &lt;/div&gt;
+	async require() {
+		// Asynchronously load the Embla Carousel UMD script.
+		// Fallback to loading from unpkg if you don't host it locally yet,
+		// but ideally you'd serve it from your vendor directory as requested.
 
-          &lt;div class="slider-controls"&gt;
-            &lt;button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M15 18l-6-6 6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-            &lt;div class="embla__dots" data-ref="dotsContainer"&gt;&lt;/div&gt;
-            &lt;button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M9 18l6-6-6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-1" aria-labelledby="tab-css-1" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div><h3>Tween Slider (Loop: true, Align: center, Tween: true)</h3><div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Tween Slider (Loop: true, Align: center, Tween: true) Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-2" id="tab-preview-2">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-2" id="tab-html-2" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-2" id="tab-css-2" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-2" aria-labelledby="tab-preview-2">
-            <div class="slider-wrapper" data-component="Slider" data-options="{&quot;loop&quot;: true, &quot;align&quot;: &quot;center&quot;, &quot;tween&quot;: true}">
-          <div class="embla" data-ref="viewport">
-            <div class="embla__container" data-ref="container">
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-8.jpg" alt="Gallery Image 8" loading="lazy">
-                  <div class="card-caption">Tween Slide 1</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-9.jpg" alt="Gallery Image 9" loading="lazy">
-                  <div class="card-caption">Tween Slide 2</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-10.jpg" alt="Gallery Image 10" loading="lazy">
-                  <div class="card-caption">Tween Slide 3</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-11.jpg" alt="Gallery Image 11" loading="lazy">
-                  <div class="card-caption">Tween Slide 4</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-12.jpg" alt="Gallery Image 12" loading="lazy">
-                  <div class="card-caption">Tween Slide 5</div>
-                </div>
-              </div>
-            </div>
-          </div>
+		// This uses gia's built-in loadScript helper, assuming you've added
+		// &lt;script id="embla-carousel-js" data-src="vendor/embla/embla-carousel.umd.js">&lt;/script>
+		// to the bottom of your HTML.
+		const scripts = [
+			this.loadScript("vendor/embla/embla-carousel.umd-js", "EmblaCarousel").catch((error) => {
+				console.error("Slider: Failed to load Embla Carousel.", error);
+			}),
+		];
 
-          <div class="slider-controls">
-            <button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6"></path>
-              </svg>
-            </button>
-            <div class="embla__dots" data-ref="dotsContainer"></div>
-            <button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-2" aria-labelledby="tab-html-2" hidden="">
-            <pre class="options-pre"><code>&lt;div class="slider-wrapper" data-component="Slider" data-options="{"loop": true, "align": "center", "tween": true}"&gt;
-          &lt;div class="embla" data-ref="viewport"&gt;
-            &lt;div class="embla__container" data-ref="container"&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-8.jpg" alt="Gallery Image 8" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Tween Slide 1&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-9.jpg" alt="Gallery Image 9" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Tween Slide 2&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-10.jpg" alt="Gallery Image 10" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Tween Slide 3&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-11.jpg" alt="Gallery Image 11" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Tween Slide 4&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-12.jpg" alt="Gallery Image 12" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Tween Slide 5&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
+		// The plugin only needs Embla once it is used, so both can load at the same time
+		if (this.options.wheelGestures) {
+			scripts.push(
+				this.loadScript("vendor/embla/embla-carousel-wheel-gestures.anweb.umd-js", "EmblaCarouselWheelGestures").catch((error) => {
+					console.error("Slider: Failed to load Embla Carousel Wheel Gestures.", error);
+				}),
+			);
+		}
 
-          &lt;div class="slider-controls"&gt;
-            &lt;button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M15 18l-6-6 6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-            &lt;div class="embla__dots" data-ref="dotsContainer"&gt;&lt;/div&gt;
-            &lt;button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M9 18l6-6-6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-2" aria-labelledby="tab-css-2" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div><h3>Parallax Slider (Loop: true, Align: center, Parallax: true)</h3><div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Parallax Slider (Loop: true, Align: center, Parallax: true) Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-3" id="tab-preview-3">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-3" id="tab-html-3" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-3" id="tab-css-3" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-3" aria-labelledby="tab-preview-3">
-            <div class="slider-wrapper" data-component="Slider" data-options="{&quot;loop&quot;: true, &quot;align&quot;: &quot;center&quot;, &quot;parallax&quot;: true}">
-          <div class="embla" data-ref="viewport">
-            <div class="embla__container" data-ref="container">
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <div class="embla__parallax">
-                    <img class="embla__parallax-img" src="../assets/img/gallery-1.jpg" alt="Gallery Image 1" loading="lazy">
-                  </div>
-                  <div class="card-caption">Parallax Slide 1</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <div class="embla__parallax">
-                    <img class="embla__parallax-img" src="../assets/img/gallery-2.jpg" alt="Gallery Image 2" loading="lazy">
-                  </div>
-                  <div class="card-caption">Parallax Slide 2</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <div class="embla__parallax">
-                    <img class="embla__parallax-img" src="../assets/img/gallery-3.jpg" alt="Gallery Image 3" loading="lazy">
-                  </div>
-                  <div class="card-caption">Parallax Slide 3</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <div class="embla__parallax">
-                    <img class="embla__parallax-img" src="../assets/img/gallery-4.jpg" alt="Gallery Image 4" loading="lazy">
-                  </div>
-                  <div class="card-caption">Parallax Slide 4</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <div class="embla__parallax">
-                    <img class="embla__parallax-img" src="../assets/img/gallery-5.jpg" alt="Gallery Image 5" loading="lazy">
-                  </div>
-                  <div class="card-caption">Parallax Slide 5</div>
-                </div>
-              </div>
-            </div>
-          </div>
+		await Promise.all(scripts);
+	}
 
-          <div class="slider-controls">
-            <button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6"></path>
-              </svg>
-            </button>
-            <div class="embla__dots" data-ref="dotsContainer"></div>
-            <button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-3" aria-labelledby="tab-html-3" hidden="">
-            <pre class="options-pre"><code>&lt;div class="slider-wrapper" data-component="Slider" data-options="{"loop": true, "align": "center", "parallax": true}"&gt;
-          &lt;div class="embla" data-ref="viewport"&gt;
-            &lt;div class="embla__container" data-ref="container"&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;div class="embla__parallax"&gt;
-                    &lt;img class="embla__parallax-img" src="../assets/img/gallery-1.jpg" alt="Gallery Image 1" loading="lazy"&gt;
-                  &lt;/div&gt;
-                  &lt;div class="card-caption"&gt;Parallax Slide 1&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;div class="embla__parallax"&gt;
-                    &lt;img class="embla__parallax-img" src="../assets/img/gallery-2.jpg" alt="Gallery Image 2" loading="lazy"&gt;
-                  &lt;/div&gt;
-                  &lt;div class="card-caption"&gt;Parallax Slide 2&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;div class="embla__parallax"&gt;
-                    &lt;img class="embla__parallax-img" src="../assets/img/gallery-3.jpg" alt="Gallery Image 3" loading="lazy"&gt;
-                  &lt;/div&gt;
-                  &lt;div class="card-caption"&gt;Parallax Slide 3&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;div class="embla__parallax"&gt;
-                    &lt;img class="embla__parallax-img" src="../assets/img/gallery-4.jpg" alt="Gallery Image 4" loading="lazy"&gt;
-                  &lt;/div&gt;
-                  &lt;div class="card-caption"&gt;Parallax Slide 4&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;div class="embla__parallax"&gt;
-                    &lt;img class="embla__parallax-img" src="../assets/img/gallery-5.jpg" alt="Gallery Image 5" loading="lazy"&gt;
-                  &lt;/div&gt;
-                  &lt;div class="card-caption"&gt;Parallax Slide 5&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
+	mount() {
+		if (!this.ref.viewport) {
+			console.warn("Slider: Missing data-ref='viewport' element.");
+			return;
+		}
 
-          &lt;div class="slider-controls"&gt;
-            &lt;button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M15 18l-6-6 6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-            &lt;div class="embla__dots" data-ref="dotsContainer"&gt;&lt;/div&gt;
-            &lt;button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M9 18l6-6-6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-3" aria-labelledby="tab-css-3" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div><h3>Custom Slider (Loop: false, Align: start)</h3><div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Custom Slider (Loop: false, Align: start) Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-4" id="tab-preview-4">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-4" id="tab-html-4" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-4" id="tab-css-4" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-4" aria-labelledby="tab-preview-4">
-            <div class="slider-wrapper" data-component="Slider" data-options="{&quot;loop&quot;: false, &quot;align&quot;: &quot;start&quot;}">
-          <div class="embla" data-ref="viewport">
-            <div class="embla__container" data-ref="container">
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-5.jpg" alt="Gallery Image 5" loading="lazy">
-                  <div class="card-caption">Slide A</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-6.jpg" alt="Gallery Image 6" loading="lazy">
-                  <div class="card-caption">Slide B</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-7.jpg" alt="Gallery Image 7" loading="lazy">
-                  <div class="card-caption">Slide C</div>
-                </div>
-              </div>
-              <div class="embla__slide" data-ref="slide">
-                <div class="card-content">
-                  <img src="../assets/img/gallery-8.jpg" alt="Gallery Image 8" loading="lazy">
-                  <div class="card-caption">Slide D</div>
-                </div>
-              </div>
-            </div>
-          </div>
+		if (typeof window.EmblaCarousel === "undefined") {
+			console.error("Slider: EmblaCarousel is not defined on window.");
+			return;
+		}
 
-          <div class="slider-controls">
-            <button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6"></path>
-              </svg>
-            </button>
-            <div class="embla__dots" data-ref="dotsContainer"></div>
-            <button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-4" aria-labelledby="tab-html-4" hidden="">
-            <pre class="options-pre"><code>&lt;div class="slider-wrapper" data-component="Slider" data-options="{"loop": false, "align": "start"}"&gt;
-          &lt;div class="embla" data-ref="viewport"&gt;
-            &lt;div class="embla__container" data-ref="container"&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-5.jpg" alt="Gallery Image 5" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide A&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-6.jpg" alt="Gallery Image 6" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide B&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-7.jpg" alt="Gallery Image 7" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide C&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class="embla__slide" data-ref="slide"&gt;
-                &lt;div class="card-content"&gt;
-                  &lt;img src="../assets/img/gallery-8.jpg" alt="Gallery Image 8" loading="lazy"&gt;
-                  &lt;div class="card-caption"&gt;Slide D&lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
+		// Plugins
+		const plugins = [];
+		if (this.options.wheelGestures &amp;&amp; typeof window.EmblaCarouselWheelGestures !== "undefined") {
+			plugins.push(window.EmblaCarouselWheelGestures());
+		}
 
-          &lt;div class="slider-controls"&gt;
-            &lt;button data-ref="prevBtn" class="slider-btn slider-btn--prev" aria-label="Previous slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M15 18l-6-6 6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-            &lt;div class="embla__dots" data-ref="dotsContainer"&gt;&lt;/div&gt;
-            &lt;button data-ref="nextBtn" class="slider-btn slider-btn--next" aria-label="Next slide"&gt;
-              &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;
-                &lt;path d="M9 18l6-6-6-6"&gt;&lt;/path&gt;
-              &lt;/svg&gt;
-            &lt;/button&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-4" aria-labelledby="tab-css-4" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+		// Initialize Embla
+		this.emblaApi = window.EmblaCarousel(
+			this.ref.viewport,
+			{
+				loop: this.options.loop,
+				align: this.options.align,
+				skipSnaps: this.options.skipSnaps,
+			},
+			plugins,
+		);
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/Slider.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		// Setup Buttons
+		this.listen(this.ref.prevBtn, "click", this.scrollPrev);
+		this.listen(this.ref.nextBtn, "click", this.scrollNext);
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+		// Listen to embla events to update button states
+		this.emblaApi.on("select", this.onSelect);
+		this.emblaApi.on("reInit", this.onSelect);
+
+		if (this.ref.dotsContainer) {
+			this.setupDots();
+		}
+
+		if (this.options.tween) {
+			this.setupTween();
+		}
+
+		if (this.options.parallax) {
+			this.setupParallax();
+		}
+
+		// Initial state
+		this.onSelect();
+	}
+
+	_applyEmblaEffect(embla, eventName, applyCallback) {
+		const engine = embla.internalEngine();
+		const scrollProgress = embla.scrollProgress();
+		const slidesInView = embla.slidesInView();
+		const isScrollEvent = eventName === "scroll";
+
+		const scrollSnapList = embla.scrollSnapList();
+		const loopPoints = engine.options.loop ? engine.slideLooper.loopPoints : null;
+
+		for (let snapIndex = 0; snapIndex &lt; scrollSnapList.length; snapIndex++) {
+			const scrollSnap = scrollSnapList[snapIndex];
+			const slidesInSnap = engine.slideRegistry[snapIndex];
+
+			for (let i = 0; i &lt; slidesInSnap.length; i++) {
+				const slideIndex = slidesInSnap[i];
+
+				if (isScrollEvent &amp;&amp; !slidesInView.includes(slideIndex)) continue;
+
+				let diffToTarget = scrollSnap - scrollProgress;
+
+				if (loopPoints) {
+					for (let j = 0; j &lt; loopPoints.length; j++) {
+						const loopItem = loopPoints[j];
+						const target = loopItem.target();
+
+						if (slideIndex === loopItem.index &amp;&amp; target !== 0) {
+							const sign = Math.sign(target);
+
+							if (sign === -1) {
+								diffToTarget = scrollSnap - (1 + scrollProgress);
+							} else if (sign === 1) {
+								diffToTarget = scrollSnap + (1 - scrollProgress);
+							}
+						}
+					}
+				}
+
+				applyCallback(slideIndex, diffToTarget);
+			}
+		}
+	}
+
+	setSlideNodes() {
+		if (this.emblaApi) this._slideNodes = this.emblaApi.slideNodes();
+	}
+
+	setTweenFactor() {
+		if (this.emblaApi) this._tweenFactor = 0.8 * this.emblaApi.scrollSnapList().length;
+	}
+
+	tweenOpacityCallback(slideIndex, diffToTarget) {
+		const tweenValue = 1 - Math.abs(diffToTarget * this._tweenFactor);
+		const opacity = Math.max(0, Math.min(tweenValue, 1));
+
+		// Bitwise truncation to 4 decimal places for high performance caching
+		const roundedOpacity = ((opacity * 10000) | 0) / 10000;
+		this._slideNodes[slideIndex].style.setProperty("--card-slide-visibility", roundedOpacity);
+	}
+
+	tweenOpacity(embla, eventName) {
+		this._applyEmblaEffect(embla, eventName, this.tweenOpacityCallback);
+	}
+
+	setupTween() {
+		if (!this.emblaApi) return;
+
+		this.setSlideNodes();
+		this.setTweenFactor();
+		this.tweenOpacity(this.emblaApi);
+
+		this.emblaApi
+			.on("reInit", this.setSlideNodes)
+			.on("reInit", this.setTweenFactor)
+			.on("reInit", this.tweenOpacity)
+			.on("scroll", this.tweenOpacity)
+			.on("slideFocus", this.tweenOpacity);
+	}
+
+	setParallaxMultiplier() {
+		// Precompute the -1 and 100 multiplication here so we don't do it 60fps per slide
+		if (this.emblaApi) this._parallaxMultiplier = -20 * this.emblaApi.scrollSnapList().length;
+	}
+
+	applyParallaxCallback(slideIndex, diffToTarget) {
+		const translate = ((diffToTarget * this._parallaxMultiplier * 1000) | 0) / 1000;
+		this._slideNodes[slideIndex].style.setProperty("--slide-parallax-x", translate + "%");
+	}
+
+	applyParallax(embla, eventName) {
+		this._applyEmblaEffect(embla, eventName, this.applyParallaxCallback);
+	}
+
+	setupParallax() {
+		if (!this.emblaApi) return;
+
+		this.setSlideNodes();
+		this.setParallaxMultiplier();
+		this.applyParallax(this.emblaApi);
+
+		this.emblaApi
+			.on("reInit", this.setSlideNodes)
+			.on("reInit", this.setParallaxMultiplier)
+			.on("reInit", this.applyParallax)
+			.on("scroll", this.applyParallax)
+			.on("slideFocus", this.applyParallax);
+	}
+
+	handleDotClick(e) {
+		const dot = e.target.closest(".embla__dot");
+		if (dot &amp;&amp; this.emblaApi) this.emblaApi.scrollTo(parseInt(dot.getAttribute("data-index"), 10));
+	}
+
+	setupDots() {
+		if (!this.emblaApi) return;
+
+		this.listen(this.ref.dotsContainer, "click", this.handleDotClick);
+		this.emblaApi.on("scroll", this.updateDots);
+		this.emblaApi.on("select", this.updateDots);
+		// The number of snaps can be different at another width of the slider
+		this.emblaApi.on("reInit", this.createDots);
+		this.createDots();
+	}
+
+	createDots() {
+		const count = this.emblaApi.scrollSnapList().length;
+
+		if (this.ref.dot.length !== count) {
+			this.removeDots();
+			for (let index = 0; index &lt; count; index++) {
+				const dot = document.createElement("button");
+				dot.type = "button";
+				dot.classList.add("embla__dot");
+				dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
+				dot.setAttribute("data-index", index);
+				this.ref.dotsContainer.appendChild(dot);
+				this.ref.dot.push(dot);
+			}
+		}
+		this.updateDots();
+	}
+
+	removeDots() {
+		for (let i = 0; i &lt; this.ref.dot.length; i++) {
+			this.ref.dot[i].remove();
+		}
+		this.ref.dot = [];
+		this._lastSelectedDot = null;
+	}
+
+	updateDots() {
+		if (!this.emblaApi || !this.ref.dot) return;
+
+		let selected = this.emblaApi.selectedScrollSnap();
+		const progress = this.emblaApi.scrollProgress();
+		const snapList = this.emblaApi.scrollSnapList();
+
+		if (snapList &amp;&amp; snapList.length > 0 &amp;&amp; typeof progress === "number") {
+			let minDiff = Infinity;
+			for (let i = 0; i &lt; snapList.length; i++) {
+				const diff = Math.abs(snapList[i] - progress);
+				if (diff &lt; minDiff) {
+					minDiff = diff;
+					selected = i;
+				}
+			}
+		}
+
+		// ⚡ BOLT OPTIMIZATION: Only touch the DOM if the active dot actually changed
+		if (this._lastSelectedDot === selected) return;
+		this._lastSelectedDot = selected;
+
+		// Embla calls this in its own animation frame, together with the movement of the slides
+		for (let index = 0; index &lt; this.ref.dot.length; index++) {
+			const dot = this.ref.dot[index];
+			if (index === selected) {
+				dot.classList.add("is-selected");
+				dot.setAttribute("aria-current", "true");
+				dot.tabIndex = -1;
+			} else {
+				dot.classList.remove("is-selected");
+				dot.removeAttribute("aria-current");
+				dot.tabIndex = 0;
+			}
+		}
+	}
+
+	unmount() {
+		if (this.emblaApi) {
+			this.emblaApi.destroy();
+		}
+
+		this.removeDots();
+	}
+
+	scrollPrev(e) {
+		if (e) e.preventDefault();
+		if (this.emblaApi) this.emblaApi.scrollPrev();
+	}
+
+	scrollNext(e) {
+		if (e) e.preventDefault();
+		if (this.emblaApi) this.emblaApi.scrollNext();
+	}
+
+	onSelect() {
+		if (!this.emblaApi) return;
+
+		this.setState({
+			canScrollPrev: this.emblaApi.canScrollPrev(),
+			canScrollNext: this.emblaApi.canScrollNext(),
+		});
+	}
+
+	stateChange(stateChanges) {
+		if ("canScrollPrev" in stateChanges &amp;&amp; this.ref.prevBtn) {
+			this.ref.prevBtn.disabled = !this.state.canScrollPrev;
+		}
+
+		if ("canScrollNext" in stateChanges &amp;&amp; this.ref.nextBtn) {
+			this.ref.nextBtn.disabled = !this.state.canScrollNext;
+		}
+	}
+}
+
+gia.register(Slider, { priority: -50 });</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-library" aria-labelledby="tab-library" hidden>
+				<div class="code__note"><span>Once per page. Gia loads the files when the first component needs them.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;script id="vendor/embla/embla-carousel.umd-js" data-src="https://unpkg.com/embla-carousel@8.6.0/embla-carousel.umd.js">&lt;/script>
+&lt;script id="vendor/embla/embla-carousel-wheel-gestures.anweb.umd-js" data-src="https://unpkg.com/embla-carousel-wheel-gestures@8.1.0/dist/embla-carousel-wheel-gestures.umd.js">&lt;/script></code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"Slider","options":{"loop":{"default":true,"description":"The first slide follows the last one."},"align":{"default":"center","choices":["start","center","end"],"description":"Where the selected slide stops."},"skipSnaps":{"default":true,"description":"A strong swipe may pass several slides."},"tween":{"default":false,"description":"Slides fade and shrink the further they are from the middle."},"parallax":{"default":false,"description":"The images move more slowly than their slides."},"wheelGestures":{"default":true,"description":"Also moves with a trackpad or a horizontal wheel."}},"attributes":{},"styles":{"--slide-size":{"default":62,"min":20,"max":100,"step":1,"unit":"%","description":"Width of a slide. 100 % shows one at a time."},"--slide-gap":{"default":1,"min":0,"max":4,"step":0.25,"unit":"rem","description":"Space between the slides."}},"presets":[{"name":"Default","options":{}},{"name":"Tween","options":{"tween":true}},{"name":"Parallax","options":{"parallax":true},"styles":{"--slide-size":86}},{"name":"Three in a row","options":{"loop":false,"align":"start"},"styles":{"--slide-size":33}}],"html":"\u003cdiv class=\"slider-wrapper\" data-component=\"Slider\" {{options}}>\n\t\u003cdiv class=\"embla\" data-ref=\"viewport\">\n\t\t\u003cdiv class=\"embla__container\" data-ref=\"container\">\n\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\u003cfigure>\u003cimg src=\"../assets/img/gallery-1.jpg\" alt=\"\" width=\"1200\" height=\"800\">\u003c/figure>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\u003cfigure>\u003cimg src=\"../assets/img/gallery-6.jpg\" alt=\"\" width=\"1200\" height=\"800\">\u003c/figure>\n\t\t\t\u003c/div>\n\t\t\t\u003c!--more-->\n\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\u003cfigure>\u003cimg src=\"../assets/img/gallery-4.jpg\" alt=\"\" width=\"1200\" height=\"800\">\u003c/figure>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\u003cfigure>\u003cimg src=\"../assets/img/gallery-7.jpg\" alt=\"\" width=\"1200\" height=\"800\">\u003c/figure>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\u003cfigure>\u003cimg src=\"../assets/img/gallery-12.jpg\" alt=\"\" width=\"1200\" height=\"800\">\u003c/figure>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\u003cfigure>\u003cimg src=\"../assets/img/gallery-9.jpg\" alt=\"\" width=\"1200\" height=\"800\">\u003c/figure>\n\t\t\t\u003c/div>\n\t\t\t\u003c!--/more-->\n\t\t\u003c/div>\n\t\u003c/div>\n\t\u003cdiv class=\"slider-controls\">\n\t\t\u003cbutton type=\"button\" class=\"slider-btn\" data-ref=\"prevBtn\" aria-label=\"Previous slide\">\n\t\t\t\u003csvg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M15 18l-6-6 6-6\"/>\u003c/svg>\n\t\t\u003c/button>\n\t\t\u003cdiv class=\"embla__dots\" data-ref=\"dotsContainer\">\u003c/div>\n\t\t\u003cbutton type=\"button\" class=\"slider-btn\" data-ref=\"nextBtn\" aria-label=\"Next slide\">\n\t\t\t\u003csvg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M9 18l6-6-6-6\"/>\u003c/svg>\n\t\t\u003c/button>\n\t\u003c/div>\n\u003c/div>","php":"\u003c?php\n/**\n * Slider for images\n *\n * get_template_part('template-parts/slider', null, [\n *     'images' => [13, 14, 15], // IDs of the attachments\n * ]);\n */\n\n$images = $args['images'] ?? [];\n\n$options = [];\n?>\n\n\u003cdiv class=\"slider-wrapper\" data-component=\"Slider\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003cdiv class=\"embla\" data-ref=\"viewport\">\n\t\t\u003cdiv class=\"embla__container\" data-ref=\"container\">\n\t\t\t\u003c?php foreach ($images as $image) : ?>\n\t\t\t\t\u003cdiv class=\"embla__slide\" data-ref=\"slide\">\n\t\t\t\t\t\u003cfigure>\u003c?= wp_get_attachment_image($image, 'large') ?>\u003c/figure>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c?php endforeach ?>\n\t\t\u003c/div>\n\t\u003c/div>\n\t\u003cdiv class=\"slider-controls\">\n\t\t\u003cbutton type=\"button\" class=\"slider-btn\" data-ref=\"prevBtn\" aria-label=\"\u003c?= esc_attr__('Previous slide', 'anweb') ?>\">\n\t\t\t\u003csvg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M15 18l-6-6 6-6\"/>\u003c/svg>\n\t\t\u003c/button>\n\t\t\u003cdiv class=\"embla__dots\" data-ref=\"dotsContainer\">\u003c/div>\n\t\t\u003cbutton type=\"button\" class=\"slider-btn\" data-ref=\"nextBtn\" aria-label=\"\u003c?= esc_attr__('Next slide', 'anweb') ?>\">\n\t\t\t\u003csvg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\u003cpath d=\"M9 18l6-6-6-6\"/>\u003c/svg>\n\t\t\u003c/button>\n\t\u003c/div>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="LightboxGallery.html" rel="prev"><span>Previous</span>LightboxGallery</a>
+		<a href="VideoHolder.html" rel="next"><span>Next</span>VideoHolder</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

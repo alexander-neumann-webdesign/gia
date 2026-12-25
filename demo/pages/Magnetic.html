@@ -1,95 +1,554 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Magnetic - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Magnetic.* and demo/src/components/Magnetic.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic – Gia examples</title>
+<meta name="description" content="Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>Magnetic</h1>
-  <p>Demo showcasing all configuration options for <strong>Magnetic</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	strength: 0.6, // How much the element moves relative to the mouse (0.5 = 50%)
-	textStrength: 0.075, // Move a child text element even further for a 3D parallax effect
-	lerp: 0.1, // Smoothing interpolation when hovered (0.01 to 1)
-	spring: 0.1, // Spring stiffness when snapping back (lower = looser spring)
-	friction: 0.5, // Spring damping when snapping back (0 to 1, lower = more bounce)
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html" aria-current="page">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>Magnetic</h1>
+		<p class="lead">Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.</p>
+		<ul class="facts">
+			<li><strong>1.3 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Heavy</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Wobbly</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/Magnetic.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 400px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/Magnetic.html" title="Preview of Magnetic" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Move the mouse over the button and away again. The options change while it moves.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Options</h3>
+				<p class="panel__text">Passed to the component in data-options.</p>
+				<div class="control" data-ref="control" data-group="options" data-key="strength">
+					<label class="control__name" for="options-strength">strength</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset strength" title="Back to the default: 0.6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="strength" aria-describedby="options-strength-text" min="0" max="1.5" step="0.05" value="0.6">
+					<span class="number"><input type="number" id="options-strength" data-ref="input" step="any" value="0.6"></span></div>
+					<p class="control__text" id="options-strength-text">How far the button follows the mouse. 1 stays right under it.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="textStrength" data-changed>
+					<label class="control__name" for="options-textStrength">textStrength</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset textStrength" title="Back to the default: 0.075"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="textStrength" aria-describedby="options-textStrength-text" min="0" max="1" step="0.025" value="0.25">
+					<span class="number"><input type="number" id="options-textStrength" data-ref="input" step="any" value="0.25"></span></div>
+					<p class="control__text" id="options-textStrength-text">How much further the text moves.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="lerp">
+					<label class="control__name" for="options-lerp">lerp</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset lerp" title="Back to the default: 0.1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="lerp" aria-describedby="options-lerp-text" min="0.01" max="1" step="0.01" value="0.1">
+					<span class="number"><input type="number" id="options-lerp" data-ref="input" step="any" value="0.1"></span></div>
+					<p class="control__text" id="options-lerp-text">How quickly it gets there. 1 is at once.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="spring">
+					<label class="control__name" for="options-spring">spring</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset spring" title="Back to the default: 0.1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="spring" aria-describedby="options-spring-text" min="0.01" max="0.5" step="0.01" value="0.1">
+					<span class="number"><input type="number" id="options-spring" data-ref="input" step="any" value="0.1"></span></div>
+					<p class="control__text" id="options-spring-text">How hard it is pulled back when the mouse leaves.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="friction">
+					<label class="control__name" for="options-friction">friction</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset friction" title="Back to the default: 0.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="friction" aria-describedby="options-friction-text" min="0.1" max="0.98" step="0.02" value="0.5">
+					<span class="number"><input type="number" id="options-friction" data-ref="input" step="any" value="0.5"></span></div>
+					<p class="control__text" id="options-friction-text">How long it swings: closer to 1 is longer.</p>
+				</div>
+				<h3>Custom properties</h3>
+				<p class="panel__text">Set in the SCSS.</p>
+				<div class="control" data-ref="control" data-group="styles" data-key="--magnetic-reach">
+					<label class="control__name" for="styles-magnetic-reach">--magnetic-reach</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --magnetic-reach" title="Back to the default: 2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--magnetic-reach" aria-describedby="styles-magnetic-reach-text" min="0" max="8" step="0.5" value="2">
+					<span class="number"><input type="number" id="styles-magnetic-reach" data-ref="input" step="any" value="2"><span>rem</span></span></div>
+					<p class="control__text" id="styles-magnetic-reach-text">How far around the button it already reacts.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div class="magnetic-wrap" data-component="Magnetic" data-options='{"textStrength":0.25}'>
+	&lt;button type="button" class="btn" data-ref="element">
+		&lt;!-- Optional: moves further than the button -->
+		&lt;span data-ref="text">Book a trip&lt;/span>
+	&lt;/button>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Magnetic.php">examples/Magnetic.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Magnetic button
+ *
+ * get_template_part('template-parts/magnetic-button', null, [
+ *     'text' => 'Book a trip',
+ *     'url'  => get_permalink($page_id),
+ * ]);
+ */
+
+$text = $args['text'] ?? '';
+$url  = $args['url'] ?? '#';
+
+$options = [
+	'textStrength' => 0.25,
+];
+?>
+
+&lt;div class="magnetic-wrap" data-component="Magnetic" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">
+	&lt;a class="btn" data-ref="element" href="&lt;?= esc_url($url) ?>">
+		&lt;span data-ref="text">&lt;?= esc_html($text) ?>&lt;/span>
+	&lt;/a>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Magnetic.scss">examples/Magnetic.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// The component only reacts to the mouse on this element, which itself never moves.
+// More padding means that the element inside is attracted from further away.
+.magnetic-wrap {
+	--magnetic-reach: 2rem;
+
+	display: inline-block;
+	padding: var(--magnetic-reach);
+
+	[data-ref="element"] {
+		// No transition of the transform: the component calculates every frame
+		will-change: transform;
+	}
+
+	[data-ref="text"] {
+		display: inline-block;
+		pointer-events: none;
+		will-change: transform;
+	}
 }</code></pre>
-  
-  <section id="Magnetic">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div style="text-align: center; padding: 4rem;">
-              <p>A physics-based component that pulls elements and their inner text toward the cursor on hover.</p>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Magnetic.js">examples/Magnetic.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class Magnetic extends gia.Component {
+	constructor(element) {
+		super(element);
 
-      <div class="magnetic-wrap" data-component="Magnetic" style="display: inline-block; padding: 2rem; cursor: pointer; margin-right: 2rem;">
-        <button data-ref="element" class="magnetic-element" style="display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2rem; border-radius: 9999px; background: #333; color: #fff; border: none; font-size: 1.1rem; transition: background-color 0.3s ease; will-change: transform;">
-          <span data-ref="text" class="magnetic-text" style="display: inline-block; pointer-events: none; will-change: transform;">Hover Me!</span>
-        </button>
-      </div>
+		this.options = {
+			strength: 0.6, // How much the element moves relative to the mouse (0.5 = 50%)
+			textStrength: 0.075, // Move a child text element even further for a 3D parallax effect
+			lerp: 0.1, // Smoothing interpolation when hovered (0.01 to 1)
+			spring: 0.1, // Spring stiffness when snapping back (lower = looser spring)
+			friction: 0.5, // Spring damping when snapping back (0 to 1, lower = more bounce)
+		};
 
-      <div class="magnetic-wrap" data-component="Magnetic" data-options="{&quot;strength&quot;: 0.3, &quot;textStrength&quot;: 0.1}" style="display: inline-block; padding: 2rem; cursor: pointer;">
-        <button data-ref="element" class="magnetic-element" style="display: inline-flex; align-items: center; justify-content: center; padding: 1.5rem 3rem; border-radius: 9999px; background: #007bff; color: #fff; border: none; font-size: 1.1rem; transition: background-color 0.3s ease; will-change: transform;">
-          <span data-ref="text" class="magnetic-text" style="display: inline-block; pointer-events: none; will-change: transform;">Parallax Hover</span>
-        </button>
-      </div>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;p&gt;A physics-based component that pulls elements and their inner text toward the cursor on hover.&lt;/p&gt;
+		this.ref = {
+			element: null, // The actual physical button/element to move
+			text: null, // Inner text for parallax (optional)
+		};
 
-      &lt;div class="magnetic-wrap" data-component="Magnetic" style="display: inline-block; padding: 2rem; cursor: pointer; margin-right: 2rem;"&gt;
-        &lt;button data-ref="element" class="magnetic-element" style="display: inline-flex; align-items: center; justify-content: center; padding: 1rem 2rem; border-radius: 9999px; background: #333; color: #fff; border: none; font-size: 1.1rem; transition: background-color 0.3s ease; will-change: transform;"&gt;
-          &lt;span data-ref="text" class="magnetic-text" style="display: inline-block; pointer-events: none; will-change: transform;"&gt;Hover Me!&lt;/span&gt;
-        &lt;/button&gt;
-      &lt;/div&gt;
+		this.mouse = { x: 0, y: 0 };
+		this.target = { x: 0, y: 0 };
+		this.current = { x: 0, y: 0 };
+		this.velocity = { x: 0, y: 0 };
 
-      &lt;div class="magnetic-wrap" data-component="Magnetic" data-options="{"strength": 0.3, "textStrength": 0.1}" style="display: inline-block; padding: 2rem; cursor: pointer;"&gt;
-        &lt;button data-ref="element" class="magnetic-element" style="display: inline-flex; align-items: center; justify-content: center; padding: 1.5rem 3rem; border-radius: 9999px; background: #007bff; color: #fff; border: none; font-size: 1.1rem; transition: background-color 0.3s ease; will-change: transform;"&gt;
-          &lt;span data-ref="text" class="magnetic-text" style="display: inline-block; pointer-events: none; will-change: transform;"&gt;Parallax Hover&lt;/span&gt;
-        &lt;/button&gt;
-      &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+		this.textTarget = { x: 0, y: 0 };
+		this.textCurrent = { x: 0, y: 0 };
+		this.textVelocity = { x: 0, y: 0 };
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/Magnetic.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		this.boundingRect = { width: 0, height: 0, left: 0, top: 0 };
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+		this.isTicking = false;
+		this.lastTime = 0;
+
+		this.setState({
+			isHovered: false,
+		});
+	}
+
+	mount() {
+		if (!this.ref.element) {
+			console.warn(`Magnetic: No data-ref="element" found.`);
+			return;
+		}
+
+		// Use pointer events for mouse and touch unification
+		// We attach listeners to `this.element` (the wrapper) which acts as the stable bounding area.
+		// If we attached to this.ref.element, the bounding rect would drift as the element moves!
+		this.listen("pointerenter", this.handlePointerEnter);
+		this.listen("pointermove", this.handlePointerMove);
+		this.listen("pointerleave", this.handlePointerLeave);
+
+		// Update bounds if the window resizes
+		this.observeResize(this.element, this.updateBounds);
+	}
+
+	unmount() {
+		this.isTicking = false;
+		gia.clear(this.tickUpdate);
+	}
+
+	updateBounds() {
+		// Since this.element is NEVER transformed, getting its rect is always accurate
+		const rect = this.element.getBoundingClientRect();
+		// We MUST use viewport-relative coordinates (rect.top/left and clientX/Y)
+		// rather than document-relative (pageY). If we used pageY, position:fixed elements
+		// (like sticky header buttons) would have their distance math explode when scrolled!
+		this.boundingRect = {
+			width: rect.width,
+			height: rect.height,
+			left: rect.left,
+			top: rect.top,
+		};
+	}
+
+	handlePointerEnter(e) {
+		// Ignore on touch devices where "hovering" physics don't translate well
+		if (e.pointerType === "touch") return;
+
+		this.setState({ isHovered: true });
+		this.updateBounds(); // Always get fresh bounds on enter
+
+		if (!this.isTicking) {
+			this.isTicking = true;
+			this.lastTime = document.timeline.currentTime;
+			gia.mutate(this.tickUpdate);
+		}
+	}
+
+	handlePointerMove(e) {
+		if (!this.state.isHovered) return;
+
+		// Use clientX/Y to match the viewport-relative bounding rect cache
+		this.mouse.x = e.clientX;
+		this.mouse.y = e.clientY;
+
+		const centerX = this.boundingRect.left + this.boundingRect.width / 2;
+		const centerY = this.boundingRect.top + this.boundingRect.height / 2;
+
+		const distX = this.mouse.x - centerX;
+		const distY = this.mouse.y - centerY;
+
+		this.target.x = distX * this.options.strength;
+		this.target.y = distY * this.options.strength;
+
+		if (this.ref.text) {
+			this.textTarget.x = distX * this.options.textStrength;
+			this.textTarget.y = distY * this.options.textStrength;
+		}
+	}
+
+	handlePointerLeave(e) {
+		this.setState({ isHovered: false });
+
+		// Target returns to origin
+		this.target.x = 0;
+		this.target.y = 0;
+		this.textTarget.x = 0;
+		this.textTarget.y = 0;
+	}
+
+	tickUpdate() {
+		// ⚡ BOLT OPTIMIZATION: Zero closure allocations in hot physics loop
+		const { isHovered } = this.state;
+		const { lerp } = this.options;
+
+		// All options describe one frame of a 60Hz display. `frames` is how many of those have passed since the
+		// last call (a sixth of one at 360Hz), so the element feels the same on every display.
+		const time = document.timeline.currentTime;
+		const frames = Math.max(0, time - this.lastTime) * 0.06;
+		this.lastTime = time;
+
+		if (isHovered) {
+			const amount = 1 - Math.pow(1 - lerp, frames);
+			this.follow(this.current, this.velocity, this.target, amount, frames);
+			if (this.ref.text) this.follow(this.textCurrent, this.textVelocity, this.textTarget, amount, frames);
+		} else {
+			// Spring physics when snapping back
+			this.prepareSpring(frames);
+			this.springBack(this.current, this.velocity, this.target);
+			if (this.ref.text) this.springBack(this.textCurrent, this.textVelocity, this.textTarget);
+		}
+
+		// Calculate total energy to know when to stop
+		const dx = this.target.x - this.current.x;
+		const dy = this.target.y - this.current.y;
+		const energy = (dx * dx) + (dy * dy) + (this.velocity.x * this.velocity.x) + (this.velocity.y * this.velocity.y);
+
+		this.renderPosition();
+
+		// Check if we can stop ticking (not hovered and energy is near zero)
+		if (!isHovered &amp;&amp; energy &lt; 0.05) {
+			// Snap to exact 0 to clean up floating point errors
+			this.current.x = 0;
+			this.current.y = 0;
+			this.velocity.x = 0;
+			this.velocity.y = 0;
+
+			if (this.ref.text) {
+				this.textCurrent.x = 0;
+				this.textCurrent.y = 0;
+				this.textVelocity.x = 0;
+				this.textVelocity.y = 0;
+			}
+			this.renderPosition();
+			this.isTicking = false; // Stop RAF loop
+		} else {
+			gia.mutate(this.tickUpdate);
+		}
+	}
+
+	follow(current, velocity, target, amount, frames) {
+		const dx = (target.x - current.x) * amount;
+		const dy = (target.y - current.y) * amount;
+		current.x += dx;
+		current.y += dy;
+
+		// The spring inherits this momentum on leave
+		if (frames > 0) {
+			velocity.x = dx / frames;
+			velocity.y = dy / frames;
+		}
+	}
+
+	/**
+	 * In one 60Hz frame the spring does `velocity = (velocity + distance * spring) * friction` and then
+	 * `position += velocity`. This is a linear step, so any fraction of it can be calculated exactly (as a power
+	 * of its matrix M): M^frames = a * M + b, where a and b follow from the eigenvalues of M.
+	 */
+	prepareSpring(frames) {
+		const { spring, friction } = this.options;
+		const half = (1 + friction - friction * spring) / 2;
+		const disc = half * half - friction;
+
+		if (Math.abs(disc) &lt; 1e-6) {
+			this.stepA = frames * Math.pow(half, frames - 1);
+			this.stepB = (1 - frames) * Math.pow(half, frames);
+		} else if (disc > 0) {
+			const root = Math.sqrt(disc);
+			const slow = Math.pow(half + root, frames);
+			this.stepA = (slow - Math.pow(Math.max(0, half - root), frames)) / (2 * root);
+			this.stepB = slow - this.stepA * (half + root);
+		} else {
+			// Loose springs swing past the target
+			const radius = Math.sqrt(friction);
+			const angle = Math.acos(half / radius);
+			const scale = Math.pow(radius, frames);
+			this.stepA = (scale * Math.sin(frames * angle)) / (radius * Math.sin(angle));
+			this.stepB = scale * Math.cos(frames * angle) - this.stepA * half;
+		}
+	}
+
+	springBack(current, velocity, target) {
+		const { spring, friction } = this.options;
+		const { stepA: a, stepB: b } = this;
+
+		const distX = current.x - target.x;
+		const nextX = (velocity.x - distX * spring) * friction;
+		current.x = target.x + a * (distX + nextX) + b * distX;
+		velocity.x = a * nextX + b * velocity.x;
+
+		const distY = current.y - target.y;
+		const nextY = (velocity.y - distY * spring) * friction;
+		current.y = target.y + a * (distY + nextY) + b * distY;
+		velocity.y = a * nextY + b * velocity.y;
+	}
+
+	renderPosition() {
+		if (!this.ref.element) return;
+
+		// Bitwise truncation is vastly faster than Math.round and works perfectly for physics
+		const roundedX = (this.current.x * 1000 | 0) / 1000;
+		const roundedY = (this.current.y * 1000 | 0) / 1000;
+		
+		// String concatenation is faster than template literals
+		const transformStr = 'translate3d(' + roundedX + 'px, ' + roundedY + 'px, 0)';
+
+		// String caching to prevent DOM writes if the transform hasn't changed
+		if (this._lastTransform !== transformStr) {
+			this.ref.element.style.transform = transformStr;
+			this._lastTransform = transformStr;
+		}
+
+		if (this.ref.text) {
+			const roundedTextX = (this.textCurrent.x * 1000 | 0) / 1000;
+			const roundedTextY = (this.textCurrent.y * 1000 | 0) / 1000;
+			const textTransformStr = 'translate3d(' + roundedTextX + 'px, ' + roundedTextY + 'px, 0)';
+
+			if (this._lastTextTransform !== textTransformStr) {
+				this.ref.text.style.transform = textTransformStr;
+				this._lastTextTransform = textTransformStr;
+			}
+		}
+	}
+}
+
+gia.register(Magnetic);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"Magnetic","options":{"strength":{"default":0.6,"min":0,"max":1.5,"step":0.05,"live":true,"description":"How far the button follows the mouse. 1 stays right under it."},"textStrength":{"default":0.075,"min":0,"max":1,"step":0.025,"live":true,"description":"How much further the text moves."},"lerp":{"default":0.1,"min":0.01,"max":1,"step":0.01,"live":true,"description":"How quickly it gets there. 1 is at once."},"spring":{"default":0.1,"min":0.01,"max":0.5,"step":0.01,"live":true,"description":"How hard it is pulled back when the mouse leaves."},"friction":{"default":0.5,"min":0.1,"max":0.98,"step":0.02,"live":true,"description":"How long it swings: closer to 1 is longer."}},"attributes":{},"styles":{"--magnetic-reach":{"default":2,"min":0,"max":8,"step":0.5,"unit":"rem","description":"How far around the button it already reacts."}},"presets":[{"name":"Default","options":{"textStrength":0.25}},{"name":"Heavy","options":{"strength":0.3,"lerp":0.05,"spring":0.03,"friction":0.7}},{"name":"Wobbly","options":{"strength":0.9,"textStrength":0.4,"spring":0.12,"friction":0.88}}],"html":"\u003cdiv class=\"magnetic-wrap\" data-component=\"Magnetic\" {{options}}>\n\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"element\">\n\t\t\u003c!-- Optional: moves further than the button -->\n\t\t\u003cspan data-ref=\"text\">Book a trip\u003c/span>\n\t\u003c/button>\n\u003c/div>","php":"\u003c?php\n/**\n * Magnetic button\n *\n * get_template_part('template-parts/magnetic-button', null, [\n *     'text' => 'Book a trip',\n *     'url'  => get_permalink($page_id),\n * ]);\n */\n\n$text = $args['text'] ?? '';\n$url  = $args['url'] ?? '#';\n\n$options = [\n\t'textStrength' => 0.25,\n];\n?>\n\n\u003cdiv class=\"magnetic-wrap\" data-component=\"Magnetic\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003ca class=\"btn\" data-ref=\"element\" href=\"\u003c?= esc_url($url) ?>\">\n\t\t\u003cspan data-ref=\"text\">\u003c?= esc_html($text) ?>\u003c/span>\n\t\u003c/a>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="CustomCursor.html" rel="prev"><span>Previous</span>CustomCursor</a>
+		<a href="Tooltip.html" rel="next"><span>Next</span>Tooltip</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

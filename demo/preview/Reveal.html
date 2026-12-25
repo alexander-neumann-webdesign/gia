@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Reveal.* and demo/src/components/Reveal.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reveal – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=Reveal] {
+  --reveal-distance: 30px;
+  --reveal-duration: 0.8s;
+  --reveal-stagger: 0.12s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-component=Reveal] .reveal-item {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+    transition: opacity var(--reveal-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--reveal-duration) cubic-bezier(0.25, 1, 0.5, 1);
+    transition-delay: calc(var(--i, 0) * var(--reveal-stagger));
+  }
+  [data-component=Reveal][data-is-inview=true] .reveal-item {
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+<style>
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+.cards article { padding: 1.5rem; border-radius: 12px; background: var(--color-soft); }
+.cards p { margin: 0; color: var(--color-muted); }
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div class="scroll-hint">Scroll down</div>
+<div class="cards" data-component="Reveal">
+	<article class="reveal-item" style="--i: 0">
+		<h3>Norholm</h3>
+		<p>35 minutes</p>
+	</article>
+	<article class="reveal-item" style="--i: 1">
+		<h3>Little Skerry</h3>
+		<p>50 minutes</p>
+	</article>
+	<!--more-->
+	<article class="reveal-item" style="--i: 2">
+		<h3>Tangen</h3>
+		<p>1 hour 10</p>
+	</article>
+	<article class="reveal-item" style="--i: 3">
+		<h3>Gull Rock</h3>
+		<p>On request</p>
+	</article>
+	<article class="reveal-item" style="--i: 4">
+		<h3>Ytre Holme</h3>
+		<p>1 hour 25</p>
+	</article>
+	<article class="reveal-item" style="--i: 5">
+		<h3>Vannøy</h3>
+		<p>2 hours</p>
+	</article>
+	<!--/more-->
+</div>
+<div class="scroll-hint">And back up again</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Reveal.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Reveal"></script>
+</body>
+</html>

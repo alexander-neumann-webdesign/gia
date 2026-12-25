@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Magnetic.* and demo/src/components/Magnetic.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Magnetic – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.magnetic-wrap {
+  --magnetic-reach: 2rem;
+  display: inline-block;
+  padding: var(--magnetic-reach);
+}
+.magnetic-wrap [data-ref=element] {
+  will-change: transform;
+}
+.magnetic-wrap [data-ref=text] {
+  display: inline-block;
+  pointer-events: none;
+  will-change: transform;
+}
+</style>
+<style>
+.btn { padding: 1.5rem 3rem; border-radius: 100px; font-size: 1.25rem; }
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<div class="magnetic-wrap" data-component="Magnetic" data-options='{"textStrength":0.25}'>
+	<button type="button" class="btn" data-ref="element">
+		<!-- Optional: moves further than the button -->
+		<span data-ref="text">Book a trip</span>
+	</button>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Magnetic.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Magnetic"></script>
+</body>
+</html>

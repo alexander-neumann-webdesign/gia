@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ClipboardCopy.* and demo/src/components/ClipboardCopy.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ClipboardCopy – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+button[data-component=ClipboardCopy] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 2px dashed var(--color-muted, #566873);
+  border-radius: 10px;
+  color: var(--color-text, #14232d);
+  background: var(--color-soft, #edf3f6);
+  font: 600 1.25rem/1.2 ui-monospace, Menlo, Consolas, monospace;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+button[data-component=ClipboardCopy]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+button[data-component=ClipboardCopy][data-status=copied] {
+  border-color: var(--color-success, #1d7a46);
+  color: var(--color-success, #1d7a46);
+}
+button[data-component=ClipboardCopy][data-status=error] {
+  border-color: var(--color-danger, #b3261e);
+  color: var(--color-danger, #b3261e);
+}
+button[data-component=ClipboardCopy] .stack-children {
+  display: grid;
+  justify-items: center;
+}
+button[data-component=ClipboardCopy] .stack-children > * {
+  grid-area: 1/1;
+}
+button[data-component=ClipboardCopy] .stack-children .sizer {
+  visibility: hidden;
+}
+button[data-component=ClipboardCopy] svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+button[data-component=ClipboardCopy] .copy-icon {
+  transition: opacity 0.2s ease;
+}
+button[data-component=ClipboardCopy] .check-icon {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button[data-component=ClipboardCopy] .check-icon {
+    transition: stroke-dashoffset 0.4s ease;
+  }
+}
+button[data-component=ClipboardCopy][data-status=copied] .copy-icon {
+  opacity: 0;
+}
+button[data-component=ClipboardCopy][data-status=copied] .check-icon {
+  stroke-dashoffset: 0;
+}
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<button type="button" data-component="ClipboardCopy" data-copy-text="SAVE20">
+	<span class="stack-children">
+		<!-- The two texts the label changes between. They keep the button as wide as the longer one. -->
+		<span class="sizer" aria-hidden="true">SAVE20</span>
+		<span class="sizer" aria-hidden="true">Copied!</span>
+		<span data-ref="buttonText">SAVE20</span>
+	</span>
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<rect x="9" y="9" width="13" height="13" rx="2" class="copy-icon"/>
+		<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" class="copy-icon"/>
+		<path d="M20 6L9 17l-5-5" class="check-icon"/>
+	</svg>
+</button>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ClipboardCopy.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="ClipboardCopy"></script>
+</body>
+</html>

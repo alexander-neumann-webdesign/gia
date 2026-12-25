@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Accordion.* and demo/src/components/Accordion.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Accordion – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+:root {
+  interpolate-size: allow-keywords;
+}
+
+details[data-component=Accordion] {
+  --accordion-duration: 0.4s;
+  border-bottom: 1px solid var(--color-line, #d3dee5);
+}
+@supports (interpolate-size: allow-keywords) {
+  details[data-component=Accordion]::details-content {
+    display: block;
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[data-component=Accordion]::details-content {
+      transition: height var(--accordion-duration) ease, opacity var(--accordion-duration) ease, content-visibility var(--accordion-duration) allow-discrete;
+    }
+  }
+  details[data-component=Accordion][open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+details[data-component=Accordion] summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+details[data-component=Accordion] summary::-webkit-details-marker {
+  display: none;
+}
+details[data-component=Accordion] summary:hover {
+  color: var(--color-accent, #0b6e99);
+}
+details[data-component=Accordion] summary:focus-visible {
+  outline: 2px solid var(--color-accent, #0b6e99);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+details[data-component=Accordion] .content {
+  max-width: 60ch;
+  padding-bottom: 1.25rem;
+}
+details[data-component=Accordion] .content > :first-child {
+  margin-top: 0;
+}
+details[data-component=Accordion] .content > :last-child {
+  margin-bottom: 0;
+}
+details[data-component=Accordion] .accordion-icon {
+  flex-shrink: 0;
+  color: var(--color-accent, #0b6e99);
+}
+details[data-component=Accordion] .accordion-icon,
+details[data-component=Accordion] .accordion-icon .vertical-line {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details[data-component=Accordion] .accordion-icon,
+  details[data-component=Accordion] .accordion-icon .vertical-line {
+    transition: transform var(--accordion-duration) ease;
+  }
+}
+details[data-component=Accordion][open] .accordion-icon--arrow {
+  transform: rotate(180deg);
+}
+details[data-component=Accordion][open] .accordion-icon--plus .vertical-line {
+  transform: rotate(90deg);
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div class="accordion">
+	<details data-component="Accordion" id="faq-1" open>
+		<summary>Can I bring my bike?</summary>
+		<div class="content">
+			<p>Yes, on every boat and without a ticket of its own. In summer there is room for twelve, so be there a little earlier.</p>
+		</div>
+	</details>
+	<details data-component="Accordion" id="faq-2">
+		<summary>What happens if the weather is bad?</summary>
+		<div class="content">
+			<p>Tickets for a cancelled crossing stay valid for a year. If you would rather have the money back, tell us within 14 days.</p>
+		</div>
+	</details>
+	<details data-component="Accordion" id="faq-3">
+		<summary>Is there anything to eat on board?</summary>
+		<div class="content">
+			<p>Coffee, soup and buns on the car ferry. The small boats only have a view.</p>
+		</div>
+	</details>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Accordion.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Accordion"></script>
+</body>
+</html>

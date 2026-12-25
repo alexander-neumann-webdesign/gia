@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/SplitText.* and demo/src/components/SplitText.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SplitText – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=SplitText] {
+  --split-distance: 0.6em;
+  --split-duration: 0.6s;
+  --split-stagger: 0.04s;
+}
+[data-component=SplitText]:not([data-initialized=true]) {
+  visibility: hidden;
+}
+[data-component=SplitText] .split-word {
+  white-space: nowrap;
+}
+[data-component=SplitText] .split-char,
+[data-component=SplitText] .split-word:not(:has(.split-char)) {
+  opacity: 0;
+  transform: translateY(var(--split-distance));
+  transition: opacity var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1);
+  transition-delay: calc(var(--word-index) * var(--split-stagger));
+}
+[data-component=SplitText] .split-char {
+  transition-delay: calc(var(--char-index) * var(--split-stagger));
+}
+[data-component=SplitText] .split-word[style*="--line-index"]:not(:has(.split-char)) {
+  transition-delay: calc(var(--line-index) * var(--split-stagger) * 4);
+}
+[data-component=SplitText] .split-line {
+  overflow: hidden;
+}
+[data-component=SplitText][data-is-inview=true] :is(.split-char, .split-word:not(:has(.split-char))) {
+  opacity: 1;
+  transform: none;
+}
+</style>
+<style>
+h2 { max-width: 20ch; margin: 0; font-size: clamp(1.75rem, 6vw, 3rem); }
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<h2 data-component="SplitText">The sea is <em>closer</em> than you think, and the last boat always waits a little longer than it says</h2>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/SplitText.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="SplitText"></script>
+</body>
+</html>

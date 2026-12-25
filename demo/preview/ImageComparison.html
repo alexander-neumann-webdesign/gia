@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ImageComparison.* and demo/src/components/ImageComparison.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ImageComparison – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.image-comparison {
+  --handle-size: 44px;
+  --handle-line: 2px;
+  position: relative;
+  display: grid;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+}
+.image-comparison__before, .image-comparison__after {
+  grid-area: 1/1;
+}
+.image-comparison__before :is(img, video), .image-comparison__after :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.image-comparison__after {
+  clip-path: inset(0 0 0 var(--exposure, 50%));
+}
+.image-comparison__slider {
+  grid-area: 1/1;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: col-resize;
+}
+.image-comparison__slider::-webkit-slider-thumb {
+  width: var(--handle-size);
+  height: 100%;
+  appearance: none;
+}
+.image-comparison__slider::-moz-range-thumb {
+  width: var(--handle-size);
+  height: 100%;
+  border: 0;
+}
+.image-comparison__handle {
+  position: absolute;
+  inset: 0 auto 0 var(--exposure, 50%);
+  z-index: 1;
+  width: var(--handle-line);
+  margin-left: calc(var(--handle-line) / -2);
+  background: var(--color-surface, #fff);
+  pointer-events: none;
+}
+.image-comparison__handle-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--handle-size);
+  height: var(--handle-size);
+  border-radius: 50%;
+  color: var(--color-text, #14232d);
+  background: var(--color-surface, #fff);
+  translate: -50% -50%;
+}
+.image-comparison__handle-button svg {
+  width: 55%;
+}
+.image-comparison__slider:focus-visible ~ .image-comparison__handle .image-comparison__handle-button {
+  outline: 3px solid var(--color-accent, #0b6e99);
+  outline-offset: 2px;
+}
+.image-comparison--transitioning .image-comparison__after, .image-comparison--transitioning .image-comparison__handle {
+  transition: clip-path 0.15s ease-out, left 0.15s ease-out;
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div class="image-comparison" data-component="ImageComparison">
+	<div class="image-comparison__before"><img src="../assets/img/gallery-1.jpg" alt="Chairlift above the clouds, in black and white" width="1200" height="800" style="filter: grayscale(1) contrast(1.1)"></div>
+	<div class="image-comparison__after"><img src="../assets/img/gallery-1.jpg" alt="The same chairlift in colour" width="1200" height="800"></div>
+	<input type="range" class="image-comparison__slider" data-ref="slider" min="0" max="100" step="any" value="50" aria-label="Move to compare the images">
+	<div class="image-comparison__handle" aria-hidden="true">
+		<div class="image-comparison__handle-button">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+		</div>
+	</div>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ImageComparison.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="ImageComparison"></script>
+</body>
+</html>

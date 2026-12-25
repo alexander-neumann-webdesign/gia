@@ -1,140 +1,692 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PongGame - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/PongGame.* and demo/src/components/PongGame.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PongGame – Gia examples</title>
+<meta name="description" content="Pong against the computer, drawn on a canvas. It runs at the same speed on every display.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>PongGame</h1>
-  <p>Demo showcasing all configuration options for <strong>PongGame</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-            paddleWidth: 10,
-            paddleHeight: 100,
-            ballSize: 10,
-            ballSpeed: 5,
-            aiSpeed: 4,
-            paddlePadding: 20
-        }</code></pre>
-  
-  <section id="PongGame">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <section class="pong-section" data-component="PongGame">
-        <!-- The canvas sits in the background -->
-        <canvas class="pong-canvas" data-ref="PongGame:canvas" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html" aria-current="page">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>PongGame</h1>
+		<p class="lead">Pong against the computer, drawn on a canvas. It runs at the same speed on every display.</p>
+		<ul class="facts">
+			<li><strong>1.8 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Normal</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Unfair</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/PongGame.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 480px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/PongGame.html" title="Preview of PongGame" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Move the mouse up and down over the preview. All options change during the game.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Options</h3>
+				<p class="panel__text">Passed to the component in data-options.</p>
+				<div class="control" data-ref="control" data-group="options" data-key="ballSpeed">
+					<label class="control__name" for="options-ballSpeed">ballSpeed</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset ballSpeed" title="Back to the default: 5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="ballSpeed" aria-describedby="options-ballSpeed-text" min="1" max="20" step="0.5" value="5">
+					<span class="number"><input type="number" id="options-ballSpeed" data-ref="input" step="any" value="5"><span>px</span></span></div>
+					<p class="control__text" id="options-ballSpeed-text">Distance in a sixtieth of a second. Counts from the next serve.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="aiSpeed">
+					<label class="control__name" for="options-aiSpeed">aiSpeed</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset aiSpeed" title="Back to the default: 4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="aiSpeed" aria-describedby="options-aiSpeed-text" min="0.5" max="20" step="0.5" value="4">
+					<span class="number"><input type="number" id="options-aiSpeed" data-ref="input" step="any" value="4"><span>px</span></span></div>
+					<p class="control__text" id="options-aiSpeed-text">How fast the computer moves. As fast as the ball, and it never misses.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="paddleHeight">
+					<label class="control__name" for="options-paddleHeight">paddleHeight</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddleHeight" title="Back to the default: 100"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="paddleHeight" aria-describedby="options-paddleHeight-text" min="20" max="300" step="10" value="100">
+					<span class="number"><input type="number" id="options-paddleHeight" data-ref="input" step="any" value="100"><span>px</span></span></div>
+					<p class="control__text" id="options-paddleHeight-text">Length of both paddles.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="paddleWidth">
+					<label class="control__name" for="options-paddleWidth">paddleWidth</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddleWidth" title="Back to the default: 10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="paddleWidth" aria-describedby="options-paddleWidth-text" min="4" max="40" step="2" value="10">
+					<span class="number"><input type="number" id="options-paddleWidth" data-ref="input" step="any" value="10"><span>px</span></span></div>
+					<p class="control__text" id="options-paddleWidth-text">Their thickness.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="paddlePadding">
+					<label class="control__name" for="options-paddlePadding">paddlePadding</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddlePadding" title="Back to the default: 20"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="paddlePadding" aria-describedby="options-paddlePadding-text" min="0" max="120" step="5" value="20">
+					<span class="number"><input type="number" id="options-paddlePadding" data-ref="input" step="any" value="20"><span>px</span></span></div>
+					<p class="control__text" id="options-paddlePadding-text">Their distance from the edge.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="ballSize">
+					<label class="control__name" for="options-ballSize">ballSize</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset ballSize" title="Back to the default: 10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="ballSize" aria-describedby="options-ballSize-text" min="4" max="60" step="2" value="10">
+					<span class="number"><input type="number" id="options-ballSize" data-ref="input" step="any" value="10"><span>px</span></span></div>
+					<p class="control__text" id="options-ballSize-text">Diameter of the ball.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;section class="pong-section" data-component="PongGame">
+	&lt;canvas class="pong-canvas" data-ref="canvas" aria-hidden="true">&lt;/canvas>
+	&lt;div class="pong-content">
+		&lt;div class="pong-scoreboard">
+			&lt;div>&lt;span>You&lt;/span> &lt;span class="score" data-ref="playerScoreDisplay">0&lt;/span>&lt;/div>
+			&lt;div>&lt;span>Computer&lt;/span> &lt;span class="score" data-ref="aiScoreDisplay">0&lt;/span>&lt;/div>
+		&lt;/div>
+		&lt;button type="button" class="pong-pause-btn" data-ref="pauseToggle" aria-label="Pause the game">
+			&lt;svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">&lt;path style="transition: d 0.3s ease" d="M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z"/>&lt;/svg>
+		&lt;/button>
+	&lt;/div>
+&lt;/section></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/PongGame.php">examples/PongGame.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Pong against the computer. The mouse or a finger moves the left paddle.
+ *
+ * get_template_part('template-parts/pong');
+ */
 
-        <!-- Content overlay -->
-        <div class="pong-content">
-          <h2>Interactive Background</h2>
-          <p>The canvas runs a Pong simulation you can interact with!</p>
+$options = [];
+?>
 
-          <div class="pong-scoreboard">
-            <div class="score-card">
-              <span>Player</span>
-              <span class="score" data-ref="PongGame:playerScoreDisplay">0</span>
-            </div>
-            <div class="score-card">
-              <span>AI</span>
-              <span class="score" data-ref="PongGame:aiScoreDisplay">0</span>
-            </div>
-          </div>
+&lt;section class="pong-section" data-component="PongGame" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">
+	&lt;canvas class="pong-canvas" data-ref="canvas" aria-hidden="true">&lt;/canvas>
+	&lt;div class="pong-content">
+		&lt;div class="pong-scoreboard">
+			&lt;div>&lt;span>&lt;?= esc_html__('You', 'anweb') ?>&lt;/span> &lt;span class="score" data-ref="playerScoreDisplay">0&lt;/span>&lt;/div>
+			&lt;div>&lt;span>&lt;?= esc_html__('Computer', 'anweb') ?>&lt;/span> &lt;span class="score" data-ref="aiScoreDisplay">0&lt;/span>&lt;/div>
+		&lt;/div>
+		&lt;button type="button" class="pong-pause-btn" data-ref="pauseToggle" aria-label="&lt;?= esc_attr__('Pause the game', 'anweb') ?>">
+			&lt;svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">&lt;path style="transition: d 0.3s ease" d="M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z"/>&lt;/svg>
+		&lt;/button>
+	&lt;/div>
+&lt;/section></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/PongGame.scss">examples/PongGame.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// The component draws a dark field, so these colours are the same in every theme
+.pong-section {
+	--pong-height: 60vh;
 
-          <button type="button" class="pong-pause-btn" data-ref="PongGame:pauseToggle" aria-label="Pause Background Animation" title="Pause Background Animation">
-            <!-- Icon will be injected by component state -->
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
-            </svg>
-          </button>
-        </div>
-  </section>
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	min-height: var(--pong-height);
+	color: #fff;
+	background: #111827;
+	overflow: hidden;
+	touch-action: none; // The page doesn't scroll while playing
+}
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/PongGame.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+.pong-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;section class="pong-section" data-component="PongGame"&gt;
-        &lt;!-- The canvas sits in the background --&gt;
-        &lt;canvas class="pong-canvas" data-ref="PongGame:canvas" aria-hidden="true"&gt;&lt;/canvas&gt;
+.pong-content {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 1rem;
+	text-align: center;
+}
 
-        &lt;!-- Content overlay --&gt;
-        &lt;div class="pong-content"&gt;
-          &lt;h2&gt;Interactive Background&lt;/h2&gt;
-          &lt;p&gt;The canvas runs a Pong simulation you can interact with!&lt;/p&gt;
+.pong-scoreboard {
+	display: flex;
+	gap: 5rem;
 
-          &lt;div class="pong-scoreboard"&gt;
-            &lt;div class="score-card"&gt;
-              &lt;span&gt;Player&lt;/span&gt;
-              &lt;span class="score" data-ref="PongGame:playerScoreDisplay"&gt;0&lt;/span&gt;
-            &lt;/div&gt;
-            &lt;div class="score-card"&gt;
-              &lt;span&gt;AI&lt;/span&gt;
-              &lt;span class="score" data-ref="PongGame:aiScoreDisplay"&gt;0&lt;/span&gt;
-            &lt;/div&gt;
-          &lt;/div&gt;
+	div {
+		display: flex;
+		flex-direction: column;
+	}
 
-          &lt;button type="button" class="pong-pause-btn" data-ref="PongGame:pauseToggle" aria-label="Pause Background Animation" title="Pause Background Animation"&gt;
-            &lt;!-- Icon will be injected by component state --&gt;
-            &lt;svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"&gt;
-              &lt;path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"&gt;&lt;/path&gt;
-            &lt;/svg&gt;
-          &lt;/button&gt;
-        &lt;/div&gt;
-  &lt;/section&gt;
+	span:first-child {
+		color: rgb(255 255 255 / 0.65);
+		font-size: 0.875rem;
+	}
 
-  &lt;!-- Core library --&gt;
-  &lt;script src="../../dist/gia.full.umd.js"&gt;&lt;/script&gt;
-  
-  &lt;!-- Component scripts --&gt;
-  &lt;script src="../../examples/PongGame.js"&gt;&lt;/script&gt;
+	.score {
+		font-size: 4rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+}
 
-  &lt;!-- Initialization --&gt;
-  &lt;script&gt;
-    document.addEventListener('DOMContentLoaded', () =&gt; {
-        if (window.gia &amp;&amp; window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  &lt;/script&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section></main>
+.pong-pause-btn {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 1px solid rgb(255 255 255 / 0.3);
+	border-radius: 50%;
+	color: inherit;
+	background: rgb(255 255 255 / 0.1);
+	cursor: pointer;
 
-</body></html>
+	&amp;:hover {
+		background: rgb(255 255 255 / 0.2);
+	}
+
+	&amp;:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 2px;
+	}
+}</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/PongGame.js">examples/PongGame.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class PongGame extends gia.Component {
+	constructor(element) {
+		super(element);
+
+		this.ref = {
+			canvas: null,
+			playerScoreDisplay: null,
+			aiScoreDisplay: null,
+			pauseToggle: null,
+		};
+
+		this.options = {
+			paddleWidth: 10,
+			paddleHeight: 100,
+			ballSize: 10,
+			ballSpeed: 5,
+			aiSpeed: 4,
+			paddlePadding: 20,
+		};
+
+		this.setState({
+			playerScore: 0,
+			aiScore: 0,
+			isPaused: false,
+		});
+
+		// Game state
+		this.ctx = null;
+		this.width = 0;
+		this.height = 0;
+		this.playerY = 0;
+		this.aiY = 0;
+		this.ballX = 0;
+		this.ballY = 0;
+		this.ballVelocityX = 0;
+		this.ballVelocityY = 0;
+		this.animationFrameId = null;
+		this.isVisible = false;
+
+		// Check for reduced motion preference
+		this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	}
+
+	mount() {
+		if (!this.ref.canvas) {
+			console.error("PongGame requires a canvas element ref.");
+			return;
+		}
+
+		this.ctx = this.ref.canvas.getContext("2d", { alpha: false }); // alpha false for performance, we'll draw background manually
+
+		// Initial setup
+		this.setState({ isPaused: this.prefersReducedMotion });
+
+		// Use ResizeObserver for responsive canvas sizing
+		this.observeResize(this.element, this.handleResize);
+
+		// Also observe body to catch layout shifts from above elements (like Accordions)
+		this.observeResize(document.body, this.handleBodyResize);
+
+		// Use IntersectionObserver to pause when off-screen
+		this.observeIntersection(this.element, this.handleIntersection, { threshold: 0 });
+
+		// Event listeners (methods are bound automatically, and the listeners are removed on destroy)
+		this.listen("pointermove", this.handlePointerMove);
+		this.listen(this.ref.pauseToggle, "click", this.togglePause);
+
+		// Initialize state
+		this.resetBall();
+	}
+
+	unmount() {
+		this.stopGameLoop();
+	}
+
+	handleResize(entries) {
+		const entry = entries[0];
+		const isFirst = this.width === 0;
+		// Cache layout dimensions to avoid getBoundingClientRect in hot paths
+		this.width = entry.contentRect.width;
+		this.height = entry.contentRect.height;
+		this.offsetTop = this.element.getBoundingClientRect().top + window.scrollY;
+
+		// Reset paddles and ball to new dimensions if they go out of bounds
+		this.playerY = Math.min(this.playerY, this.height - this.options.paddleHeight);
+		this.aiY = Math.min(this.aiY, this.height - this.options.paddleHeight);
+
+		if (isFirst || this.ballX > this.width || this.ballY > this.height) {
+			this.resetBall();
+		}
+
+		// Sharp on every display: the canvas has as many pixels as the screen, the game keeps using CSS pixels.
+		// Resizing clears the canvas, so it is drawn again right away, before the browser paints.
+		const pixelRatio = window.devicePixelRatio || 1;
+		this.ref.canvas.width = Math.round(this.width * pixelRatio);
+		this.ref.canvas.height = Math.round(this.height * pixelRatio);
+		this.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+		this.draw(); // Force a draw on resize even if paused
+	}
+
+	handleBodyResize() {
+		// Update offsetTop when body size changes (e.g. accordion opens above us)
+		this.offsetTop = this.element.getBoundingClientRect().top + window.scrollY;
+	}
+
+	handleIntersection(entries) {
+		const entry = entries[0];
+		this.isVisible = entry.isIntersecting;
+		this.updateGameLoopState();
+	}
+
+	handlePointerMove(e) {
+		let y = e.pageY - this.offsetTop;
+
+		y = y - this.options.paddleHeight / 2;
+
+		// Clamp to screen bounds
+		y = Math.max(0, Math.min(y, this.height - this.options.paddleHeight));
+		this.playerY = y;
+	}
+
+	togglePause() {
+		this.setState({ isPaused: !this.state.isPaused });
+	}
+
+	stateChange(stateChanges) {
+		if ("isPaused" in stateChanges) {
+			this.updateGameLoopState();
+
+			// Update aria labels / button text
+			if (this.ref.pauseToggle) {
+				const label = this.state.isPaused ? "Play Background Animation" : "Pause Background Animation";
+				const svgPath = this.ref.pauseToggle.querySelector("path");
+				const playD = "M 8 5 V 19 L 19 12 Z M 8 5 V 19 L 19 12 Z";
+				const pauseD = "M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z";
+				const d = this.state.isPaused ? playD : pauseD;
+
+				this.ref.pauseToggle.setAttribute("aria-label", label);
+				this.ref.pauseToggle.setAttribute("title", label);
+				if (svgPath) {
+					svgPath.setAttribute("d", d);
+				}
+			}
+		}
+
+		if ("playerScore" in stateChanges &amp;&amp; this.ref.playerScoreDisplay) {
+			this.ref.playerScoreDisplay.textContent = stateChanges.playerScore;
+		}
+
+		if ("aiScore" in stateChanges &amp;&amp; this.ref.aiScoreDisplay) {
+			this.ref.aiScoreDisplay.textContent = stateChanges.aiScore;
+		}
+	}
+
+	updateGameLoopState() {
+		if (this.isVisible &amp;&amp; !this.state.isPaused) {
+			if (!this.animationFrameId) {
+				this.lastTime = null;
+				this.animationFrameId = requestAnimationFrame(this.gameLoop);
+			}
+		} else {
+			this.stopGameLoop();
+		}
+	}
+
+	stopGameLoop() {
+		if (this.animationFrameId) {
+			cancelAnimationFrame(this.animationFrameId);
+			this.animationFrameId = null;
+		}
+	}
+
+	resetBall() {
+		this.ballX = this.width / 2;
+		this.ballY = this.height / 2;
+
+		// Send ball towards the player who just got scored on (or random at start)
+		const dirX = Math.random() > 0.5 ? 1 : -1;
+		const dirY = Math.random() > 0.5 ? 1 : -1;
+
+		this.ballVelocityX = this.options.ballSpeed * dirX;
+		this.ballVelocityY = this.options.ballSpeed * 0.75 * dirY;
+	}
+
+	gameLoop(currentTime) {
+		// Calculate delta time for smooth movement regardless of framerate, normalized to ~60fps.
+		// Limited, or the ball would jump after a long pause (e.g. the page was in the background).
+		const timeScale = this.lastTime === null ? 0 : Math.min((currentTime - this.lastTime) / 16.666, 4);
+		this.lastTime = currentTime;
+
+		// The ball gets faster with every hit: in steps shorter than a paddle it can't jump over it
+		const distance = Math.abs(this.ballVelocityX) * timeScale;
+		const steps = Math.max(1, Math.ceil(distance / Math.max(this.options.paddleWidth, 1)));
+		for (let i = 0; i &lt; steps; i++) {
+			this.update(timeScale / steps);
+		}
+		this.draw();
+
+		this.animationFrameId = requestAnimationFrame(this.gameLoop);
+	}
+
+	update(timeScale) {
+		// Move ball
+		this.ballX += this.ballVelocityX * timeScale;
+		this.ballY += this.ballVelocityY * timeScale;
+
+		this._updateAIPosition(timeScale);
+		this._handleWallCollisions();
+		this._handlePaddleCollisions();
+		this._handleScoring();
+	}
+
+	_updateAIPosition(timeScale) {
+		// AI Logic: follow the ball
+		const aiCenter = this.aiY + this.options.paddleHeight / 2;
+
+		// Frame-rate independent exponential smoothing for AI tracking
+		const interpolationFactor = 1 - Math.pow(1 - 0.1, timeScale);
+		const targetAiY = this.ballY - this.options.paddleHeight / 2;
+		this.aiY += (targetAiY - this.aiY) * interpolationFactor;
+
+		// Apply constant speed limit to AI after exponential smoothing to make it beatable
+		const maxMove = this.options.aiSpeed * timeScale;
+		const actualMove = this.aiY - (aiCenter - this.options.paddleHeight / 2);
+
+		if (Math.abs(actualMove) > maxMove) {
+			this.aiY = aiCenter - this.options.paddleHeight / 2 + Math.sign(actualMove) * maxMove;
+		}
+
+		// Clamp AI paddle
+		this.aiY = Math.max(0, Math.min(this.aiY, this.height - this.options.paddleHeight));
+	}
+
+	_handleWallCollisions() {
+		// Top/Bottom wall collision
+		if (this.ballY &lt;= 0 || this.ballY >= this.height - this.options.ballSize) {
+			this.ballVelocityY *= -1;
+			// Keep ball in bounds
+			this.ballY = this.ballY &lt;= 0 ? 0 : this.height - this.options.ballSize;
+		}
+	}
+
+	_handlePaddleCollisions() {
+		// Paddle collision
+		const hitPlayer =
+			this.ballX &lt;= this.options.paddlePadding + this.options.paddleWidth &amp;&amp;
+			this.ballX >= this.options.paddlePadding &amp;&amp;
+			this.ballY + this.options.ballSize >= this.playerY &amp;&amp;
+			this.ballY &lt;= this.playerY + this.options.paddleHeight;
+
+		const hitAI =
+			this.ballX + this.options.ballSize >= this.width - this.options.paddlePadding - this.options.paddleWidth &amp;&amp;
+			this.ballX &lt;= this.width - this.options.paddlePadding &amp;&amp;
+			this.ballY + this.options.ballSize >= this.aiY &amp;&amp;
+			this.ballY &lt;= this.aiY + this.options.paddleHeight;
+
+		if (hitPlayer || hitAI) {
+			this.ballVelocityX *= -1;
+
+			// Add some "english" (spin) based on where it hit the paddle
+			const paddleY = hitPlayer ? this.playerY : this.aiY;
+			const hitFactor =
+				(this.ballY + this.options.ballSize / 2 - (paddleY + this.options.paddleHeight / 2)) / (this.options.paddleHeight / 2);
+
+			this.ballVelocityY = hitFactor * this.options.ballSpeed;
+
+			// Increase speed slightly
+			this.ballVelocityX *= 1.05;
+
+			// Keep ball out of paddle
+			if (hitPlayer) {
+				this.ballX = this.options.paddlePadding + this.options.paddleWidth;
+			} else {
+				this.ballX = this.width - this.options.paddlePadding - this.options.paddleWidth - this.options.ballSize;
+			}
+		}
+	}
+
+	_handleScoring() {
+		// Scoring
+		if (this.ballX &lt; 0) {
+			// AI Scored
+			this.setState({ aiScore: this.state.aiScore + 1 });
+			this.resetBall();
+		} else if (this.ballX > this.width) {
+			// Player Scored
+			this.setState({ playerScore: this.state.playerScore + 1 });
+			this.resetBall();
+		}
+	}
+
+	draw() {
+		if (!this.ctx) return;
+
+		// Clear background
+		this.ctx.fillStyle = "#111827"; // Dark background
+		this.ctx.fillRect(0, 0, this.width, this.height);
+
+		// Draw center dashed line
+		this.ctx.beginPath();
+		this.ctx.setLineDash([10, 15]);
+		this.ctx.moveTo(this.width / 2, 0);
+		this.ctx.lineTo(this.width / 2, this.height);
+		this.ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+		this.ctx.lineWidth = 2;
+		this.ctx.stroke();
+
+		this.ctx.fillStyle = "#f3f4f6"; // Light elements
+
+		// Draw Player Paddle
+		this.ctx.fillRect(this.options.paddlePadding, this.playerY, this.options.paddleWidth, this.options.paddleHeight);
+
+		// Draw AI Paddle
+		this.ctx.fillRect(
+			this.width - this.options.paddlePadding - this.options.paddleWidth,
+			this.aiY,
+			this.options.paddleWidth,
+			this.options.paddleHeight,
+		);
+
+		// Draw Ball
+		this.ctx.beginPath();
+		// Adjust x,y to draw from center for a circle
+		this.ctx.arc(
+			this.ballX + this.options.ballSize / 2,
+			this.ballY + this.options.ballSize / 2,
+			this.options.ballSize / 2,
+			0,
+			Math.PI * 2,
+		);
+		this.ctx.fill();
+	}
+}
+
+gia.register(PongGame, { priority: -50 });</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"PongGame","options":{"ballSpeed":{"default":5,"min":1,"max":20,"step":0.5,"unit":"px","live":true,"description":"Distance in a sixtieth of a second. Counts from the next serve."},"aiSpeed":{"default":4,"min":0.5,"max":20,"step":0.5,"unit":"px","live":true,"description":"How fast the computer moves. As fast as the ball, and it never misses."},"paddleHeight":{"default":100,"min":20,"max":300,"step":10,"unit":"px","live":true,"description":"Length of both paddles."},"paddleWidth":{"default":10,"min":4,"max":40,"step":2,"unit":"px","live":true,"description":"Their thickness."},"paddlePadding":{"default":20,"min":0,"max":120,"step":5,"unit":"px","live":true,"description":"Their distance from the edge."},"ballSize":{"default":10,"min":4,"max":60,"step":2,"unit":"px","live":true,"description":"Diameter of the ball."}},"attributes":{},"styles":{},"presets":[{"name":"Normal","options":{}},{"name":"Unfair","options":{"ballSpeed":11,"aiSpeed":9,"paddleHeight":70}}],"html":"\u003csection class=\"pong-section\" data-component=\"PongGame\" {{options}}>\n\t\u003ccanvas class=\"pong-canvas\" data-ref=\"canvas\" aria-hidden=\"true\">\u003c/canvas>\n\t\u003cdiv class=\"pong-content\">\n\t\t\u003cdiv class=\"pong-scoreboard\">\n\t\t\t\u003cdiv>\u003cspan>You\u003c/span> \u003cspan class=\"score\" data-ref=\"playerScoreDisplay\">0\u003c/span>\u003c/div>\n\t\t\t\u003cdiv>\u003cspan>Computer\u003c/span> \u003cspan class=\"score\" data-ref=\"aiScoreDisplay\">0\u003c/span>\u003c/div>\n\t\t\u003c/div>\n\t\t\u003cbutton type=\"button\" class=\"pong-pause-btn\" data-ref=\"pauseToggle\" aria-label=\"Pause the game\">\n\t\t\t\u003csvg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\u003cpath style=\"transition: d 0.3s ease\" d=\"M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z\"/>\u003c/svg>\n\t\t\u003c/button>\n\t\u003c/div>\n\u003c/section>","php":"\u003c?php\n/**\n * Pong against the computer. The mouse or a finger moves the left paddle.\n *\n * get_template_part('template-parts/pong');\n */\n\n$options = [];\n?>\n\n\u003csection class=\"pong-section\" data-component=\"PongGame\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003ccanvas class=\"pong-canvas\" data-ref=\"canvas\" aria-hidden=\"true\">\u003c/canvas>\n\t\u003cdiv class=\"pong-content\">\n\t\t\u003cdiv class=\"pong-scoreboard\">\n\t\t\t\u003cdiv>\u003cspan>\u003c?= esc_html__('You', 'anweb') ?>\u003c/span> \u003cspan class=\"score\" data-ref=\"playerScoreDisplay\">0\u003c/span>\u003c/div>\n\t\t\t\u003cdiv>\u003cspan>\u003c?= esc_html__('Computer', 'anweb') ?>\u003c/span> \u003cspan class=\"score\" data-ref=\"aiScoreDisplay\">0\u003c/span>\u003c/div>\n\t\t\u003c/div>\n\t\t\u003cbutton type=\"button\" class=\"pong-pause-btn\" data-ref=\"pauseToggle\" aria-label=\"\u003c?= esc_attr__('Pause the game', 'anweb') ?>\">\n\t\t\t\u003csvg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\">\u003cpath style=\"transition: d 0.3s ease\" d=\"M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z\"/>\u003c/svg>\n\t\t\u003c/button>\n\t\u003c/div>\n\u003c/section>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="MatterPhysicsBackground.html" rel="prev"><span>Previous</span>MatterPhysicsBackground</a>
+		<a href="TodoApp.html" rel="next"><span>Next</span>TodoApp</a>
+	</nav>
+</main>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

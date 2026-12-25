@@ -1,170 +1,471 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ClipboardCopy.* and demo/src/components/ClipboardCopy.mjs -->
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ClipboardCopy - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <script id="floating-ui-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/core@1.6.0"></script>
-  <script id="floating-ui-dom-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.3"></script>
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipboardCopy – Gia examples</title>
+<meta name="description" content="A button that copies a text and says so. It keeps its width while the label changes.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">&larr; Back to all components</a>
-  </nav>
-  
-  <h1>ClipboardCopy</h1>
-  <p>Demo showcasing all configuration options for <strong>ClipboardCopy</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	successDuration: 2000,
-	successText: "Copied!",
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html" aria-current="page">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>ClipboardCopy</h1>
+		<p class="lead">A button that copies a text and says so. It keeps its width while the label changes.</p>
+		<ul class="facts">
+			<li><strong>0.8 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/ClipboardCopy.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 280px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/ClipboardCopy.html" title="Preview of ClipboardCopy" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Options</h3>
+				<p class="panel__text">Passed to the component in data-options.</p>
+				<div class="control" data-ref="control" data-group="options" data-key="successText">
+					<label class="control__name" for="options-successText">successText</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset successText" title="Back to the default: Copied!"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="text" id="options-successText" data-ref="input" value="Copied!" autocomplete="off" spellcheck="false" aria-describedby="options-successText-text"></div>
+					<p class="control__text" id="options-successText-text">Replaces the label for a moment. Empty leaves it as it is.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="successDuration">
+					<label class="control__name" for="options-successDuration">successDuration</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset successDuration" title="Back to the default: 2000"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="successDuration" aria-describedby="options-successDuration-text" min="200" max="8000" step="100" value="2000">
+					<span class="number"><input type="number" id="options-successDuration" data-ref="input" step="any" value="2000"><span>ms</span></span></div>
+					<p class="control__text" id="options-successDuration-text">How long that lasts.</p>
+				</div>
+				<h3>Attributes</h3>
+				<p class="panel__text">Part of the markup.</p>
+				<div class="control" data-ref="control" data-group="attributes" data-key="text">
+					<label class="control__name" for="attributes-text">text</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset text" title="Back to the default: SAVE20"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="text" id="attributes-text" data-ref="input" value="SAVE20" autocomplete="off" spellcheck="false" aria-describedby="attributes-text-text"></div>
+					<p class="control__text" id="attributes-text-text">What is copied.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;button type="button" data-component="ClipboardCopy" data-copy-text="SAVE20">
+	&lt;span class="stack-children">
+		&lt;!-- The two texts the label changes between. They keep the button as wide as the longer one. -->
+		&lt;span class="sizer" aria-hidden="true">SAVE20&lt;/span>
+		&lt;span class="sizer" aria-hidden="true">Copied!&lt;/span>
+		&lt;span data-ref="buttonText">SAVE20&lt;/span>
+	&lt;/span>
+	&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		&lt;rect x="9" y="9" width="13" height="13" rx="2" class="copy-icon"/>
+		&lt;path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" class="copy-icon"/>
+		&lt;path d="M20 6L9 17l-5-5" class="check-icon"/>
+	&lt;/svg>
+&lt;/button></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ClipboardCopy.php">examples/ClipboardCopy.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Button that copies a text, e.g. a voucher code
+ *
+ * get_template_part('template-parts/clipboard-copy', null, ['text' => 'SAVE20']);
+ */
+
+$text = $args['text'] ?? '';
+
+$options = [];
+?>
+
+&lt;button type="button" data-component="ClipboardCopy" data-copy-text="&lt;?= esc_attr($text) ?>" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">
+	&lt;span class="stack-children">
+		&lt;span class="sizer" aria-hidden="true">&lt;?= esc_html($text) ?>&lt;/span>
+		&lt;span class="sizer" aria-hidden="true">&lt;?= esc_html($options['successText'] ?? 'Copied!') ?>&lt;/span>
+		&lt;span data-ref="buttonText">&lt;?= esc_html($text) ?>&lt;/span>
+	&lt;/span>
+	&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		&lt;rect x="9" y="9" width="13" height="13" rx="2" class="copy-icon"/>
+		&lt;path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" class="copy-icon"/>
+		&lt;path d="M20 6L9 17l-5-5" class="check-icon"/>
+	&lt;/svg>
+&lt;/button></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ClipboardCopy.scss">examples/ClipboardCopy.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$line: var(--color-muted, #566873);
+$soft: var(--color-soft, #edf3f6);
+$success: var(--color-success, #1d7a46);
+$danger: var(--color-danger, #b3261e);
+
+button[data-component="ClipboardCopy"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem 1.25rem;
+	border: 2px dashed $line;
+	border-radius: 10px;
+	color: $text;
+	background: $soft;
+	font: 600 1.25rem/1.2 ui-monospace, Menlo, Consolas, monospace;
+	cursor: pointer;
+	transition: color 0.2s ease, border-color 0.2s ease;
+
+	&amp;:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+
+	&amp;[data-status="copied"] {
+		border-color: $success;
+		color: $success;
+	}
+
+	&amp;[data-status="error"] {
+		border-color: $danger;
+		color: $danger;
+	}
+
+	// Both texts lie on top of each other, so the button is always as wide as the longer one
+	.stack-children {
+		display: grid;
+		justify-items: center;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		.sizer {
+			visibility: hidden;
+		}
+	}
+
+	svg {
+		width: 1.2em;
+		height: 1.2em;
+	}
+
+	.copy-icon {
+		transition: opacity 0.2s ease;
+	}
+
+	.check-icon {
+		stroke-dasharray: 24;
+		stroke-dashoffset: 24;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: stroke-dashoffset 0.4s ease;
+		}
+	}
+
+	&amp;[data-status="copied"] {
+		.copy-icon {
+			opacity: 0;
+		}
+
+		.check-icon {
+			stroke-dashoffset: 0;
+		}
+	}
 }</code></pre>
-  
-  <section id="ClipboardCopy">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <span data-component="Tooltip" data-tooltip="Click to copy" data-position="top">
-              <button data-component="ClipboardCopy" data-copy-text="SAVE20" class="coupon-btn">
-                <span class="stack-children">
-                  <span class="sizer" aria-hidden="true">SAVE20</span>
-                  <span class="sizer" aria-hidden="true">Copied!</span>
-                  <span data-ref="buttonText">SAVE20</span>
-                </span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="clipboard-icon" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" class="copy-icon"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" class="copy-icon"></path>
-                  <path d="M20 6L9 17l-5-5" class="check-icon" stroke-dasharray="24" stroke-dashoffset="24"></path>
-                </svg>
-              </button>
-            </span>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden>
-            <pre class="options-pre"><code>&lt;span data-component="Tooltip" data-tooltip="Click to copy" data-position="top"&gt;
-  &lt;button data-component="ClipboardCopy" data-copy-text="SAVE20" class="coupon-btn"&gt;
-    &lt;span class="stack-children"&gt;
-      &lt;span class="sizer" aria-hidden="true"&gt;SAVE20&lt;/span&gt;
-      &lt;span class="sizer" aria-hidden="true"&gt;Copied!&lt;/span&gt;
-      &lt;span data-ref="buttonText"&gt;SAVE20&lt;/span&gt;
-    &lt;/span&gt;
-    &lt;svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="clipboard-icon" aria-hidden="true"&gt;
-      &lt;rect x="9" y="9" width="13" height="13" rx="2" ry="2" class="copy-icon"&gt;&lt;/rect&gt;
-      &lt;path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" class="copy-icon"&gt;&lt;/path&gt;
-      &lt;path d="M20 6L9 17l-5-5" class="check-icon" stroke-dasharray="24" stroke-dashoffset="24"&gt;&lt;/path&gt;
-    &lt;/svg&gt;
-  &lt;/button&gt;
-&lt;/span&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden>
-            <pre class="options-pre"><code class="language-css">button[data-component="ClipboardCopy"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  font-family: monospace;
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: #333;
-  background-color: #f9f9f9;
-  border: 2px dashed #ccc;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-  justify-content: center;
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ClipboardCopy.js">examples/ClipboardCopy.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class ClipboardCopy extends gia.Component {
+	constructor(element) {
+		super(element);
 
-  &amp;:focus-visible {
-    outline: 2px solid var(--form-control-color, #007bff);
-    outline-offset: 2px;
-  }
+		this.options = {
+			successDuration: 2000,
+			successText: "Copied!",
+		};
 
-  .stack-children {
-    display: grid;
-    grid-template-columns: 1fr;
-    justify-items: center;
+		this.ref = {
+			buttonText: null // looks for data-ref="buttonText", falls back to element.textContent if not found
+		};
 
-    &gt;* {
-      grid-row-start: 1;
-      grid-column-start: 1;
-    }
+		this.originalText = "";
+		this.copyTimeout = null;
 
-    .sizer {
-      visibility: hidden;
-      pointer-events: none;
-    }
-  }
+		this.setState({
+			status: 'idle' // 'idle', 'copied', 'error'
+		});
+	}
 
-  svg {
-    width: 1.25em;
-    height: 1.25em;
-  }
+	mount() {
+		this.listen("click", this.handleClick);
 
-  .copy-icon {
-    transition: opacity 0.3s ease;
-    opacity: 1;
-  }
+		if (this.ref.buttonText) {
+			this.originalText = this.ref.buttonText.textContent;
+		} else {
+			this.originalText = this.element.textContent;
+		}
+	}
 
-  .check-icon {
-    transition: stroke-dashoffset 0.4s ease;
-    stroke-dasharray: 24;
-    stroke-dashoffset: 24;
-    stroke: #4caf50;
-  }
+	unmount() {
+		if (this.copyTimeout) {
+			clearTimeout(this.copyTimeout);
+		}
+		this.restoreText();
+	}
 
-  &amp;[data-status="copied"] {
-    background-color: #e8f5e9;
-    border-color: #4caf50;
-    color: #4caf50;
+	async handleClick(event) {
+		event.preventDefault();
 
-    .copy-icon {
-      opacity: 0;
-    }
+		const textToCopy = this.element.getAttribute("data-copy-text");
 
-    .check-icon {
-      stroke-dashoffset: 0;
-    }
-  }
+		if (!textToCopy) {
+			console.warn("ClipboardCopy: No data-copy-text attribute found on the element.");
+			return;
+		}
 
-  &amp;[data-status="error"] {
-    background-color: #ffebee;
-    border-color: #f44336;
-    color: #f44336;
-  }
-}</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+		const normalizedText = textToCopy
+			.replace(/&lt;br\s*\/?>/gi, "\n")
+			.replace(/\r\n/g, "\n")
+			.replace(/\r/g, "\n");
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/ClipboardCopy.js"></script>
-  <script src="../../examples/Tooltip.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		try {
+			await navigator.clipboard.writeText(normalizedText);
+			this.setState({ status: 'copied' });
+		} catch (err) {
+			console.error("ClipboardCopy: Failed to copy text: ", err);
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+			try {
+				const textArea = document.createElement("textarea");
+				textArea.value = normalizedText;
+				textArea.style.position = "fixed";
+				textArea.style.left = "-999999px";
+				document.body.appendChild(textArea);
+				textArea.select();
+				const isCopied = document.execCommand("copy");
+				document.body.removeChild(textArea);
+				if (!isCopied) throw new Error("The browser refused to copy.");
+				console.log("ClipboardCopy: Text copied to clipboard (fallback method)");
+				this.setState({ status: 'copied' });
+			} catch (fallbackErr) {
+				console.error("ClipboardCopy: Fallback method also failed: ", fallbackErr);
+				this.setState({ status: 'error' });
+			}
+		}
+	}
+
+	/** Changes the text of the button, but none of its other content if it has a buttonText. */
+	setText(text) {
+		(this.ref.buttonText || this.element).textContent = text;
+	}
+
+	showSuccessText() {
+		if (!this.options.successText) return;
+		this.isTextReplaced = true;
+		this.originalLabel = this.element.getAttribute("aria-label");
+		this.element.setAttribute("aria-label", this.options.successText);
+		this.setText(this.options.successText);
+	}
+
+	restoreText() {
+		if (!this.isTextReplaced) return;
+		this.isTextReplaced = false;
+		if (this.originalLabel === null) this.element.removeAttribute("aria-label");
+		else this.element.setAttribute("aria-label", this.originalLabel);
+		this.setText(this.originalText);
+	}
+
+	stateChange(stateChanges) {
+		if ('status' in stateChanges) {
+			const { status } = stateChanges;
+
+			// Clear existing timeout
+			if (this.copyTimeout) {
+				clearTimeout(this.copyTimeout);
+				this.copyTimeout = null;
+			}
+
+			// Apply DOM changes based on status
+			if (status === 'copied') {
+				this.showSuccessText();
+
+				this.copyTimeout = setTimeout(() => {
+					this.setState({ status: 'idle' });
+				}, this.options.successDuration);
+
+			} else if (status === 'error') {
+				this.copyTimeout = setTimeout(() => {
+					this.setState({ status: 'idle' });
+				}, this.options.successDuration);
+
+			} else if (status === 'idle') {
+				this.restoreText();
+			}
+		}
+	}
+}
+
+gia.register(ClipboardCopy);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"ClipboardCopy","options":{"successText":{"default":"Copied!","description":"Replaces the label for a moment. Empty leaves it as it is."},"successDuration":{"default":2000,"min":200,"max":8000,"step":100,"unit":"ms","live":true,"description":"How long that lasts."}},"attributes":{"text":{"default":"SAVE20","description":"What is copied."}},"styles":{},"presets":[{"name":"Default","options":{}}],"html":"\u003cbutton type=\"button\" data-component=\"ClipboardCopy\" data-copy-text=\"{{text}}\" {{options}}>\n\t\u003cspan class=\"stack-children\">\n\t\t\u003c!-- The two texts the label changes between. They keep the button as wide as the longer one. -->\n\t\t\u003cspan class=\"sizer\" aria-hidden=\"true\">{{text}}\u003c/span>\n\t\t\u003cspan class=\"sizer\" aria-hidden=\"true\">{{successText}}\u003c/span>\n\t\t\u003cspan data-ref=\"buttonText\">{{text}}\u003c/span>\n\t\u003c/span>\n\t\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n\t\t\u003crect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" class=\"copy-icon\"/>\n\t\t\u003cpath d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\" class=\"copy-icon\"/>\n\t\t\u003cpath d=\"M20 6L9 17l-5-5\" class=\"check-icon\"/>\n\t\u003c/svg>\n\u003c/button>","php":"\u003c?php\n/**\n * Button that copies a text, e.g. a voucher code\n *\n * get_template_part('template-parts/clipboard-copy', null, ['text' => 'SAVE20']);\n */\n\n$text = $args['text'] ?? '';\n\n$options = [];\n?>\n\n\u003cbutton type=\"button\" data-component=\"ClipboardCopy\" data-copy-text=\"\u003c?= esc_attr($text) ?>\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003cspan class=\"stack-children\">\n\t\t\u003cspan class=\"sizer\" aria-hidden=\"true\">\u003c?= esc_html($text) ?>\u003c/span>\n\t\t\u003cspan class=\"sizer\" aria-hidden=\"true\">\u003c?= esc_html($options['successText'] ?? 'Copied!') ?>\u003c/span>\n\t\t\u003cspan data-ref=\"buttonText\">\u003c?= esc_html($text) ?>\u003c/span>\n\t\u003c/span>\n\t\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n\t\t\u003crect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" class=\"copy-icon\"/>\n\t\t\u003cpath d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\" class=\"copy-icon\"/>\n\t\t\u003cpath d=\"M20 6L9 17l-5-5\" class=\"check-icon\"/>\n\t\u003c/svg>\n\u003c/button>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="TooltipNative.html" rel="prev"><span>Previous</span>TooltipNative</a>
+		<a href="CountUp.html" rel="next"><span>Next</span>CountUp</a>
+	</nav>
 </main>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
 </body>
 </html>

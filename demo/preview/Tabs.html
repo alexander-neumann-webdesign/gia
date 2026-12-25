@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Tabs.* and demo/src/components/Tabs.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tabs – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+div[data-component=Tabs] {
+  --tabs-duration: 0.3s;
+}
+div[data-component=Tabs] [role=tablist] {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--color-soft, #edf3f6);
+}
+div[data-component=Tabs] [role=tablist]::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: var(--indicator-left, 4px);
+  width: var(--indicator-width, 0);
+  border-radius: 7px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 1px 3px rgba(9, 24, 34, 0.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  div[data-component=Tabs] [role=tablist]::before {
+    transition: left var(--tabs-duration) ease, width var(--tabs-duration) ease;
+  }
+}
+div[data-component=Tabs] [role=tab] {
+  position: relative;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-muted, #566873);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+div[data-component=Tabs] [role=tab]:hover, div[data-component=Tabs] [role=tab][aria-selected=true] {
+  color: var(--color-text, #14232d);
+}
+div[data-component=Tabs] [role=tab]:focus-visible {
+  outline: 2px solid var(--color-accent, #0b6e99);
+  outline-offset: 2px;
+}
+div[data-component=Tabs] .tab-panels {
+  display: grid;
+  padding-top: 1.25rem;
+}
+div[data-component=Tabs] .tab-panels > * {
+  grid-area: 1/1;
+  min-width: 0;
+}
+div[data-component=Tabs] [role=tabpanel][hidden] {
+  display: none;
+}
+div[data-component=Tabs]:has([aria-orientation=vertical]) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tablist] {
+  flex-direction: column;
+}
+div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tablist]::before {
+  display: none;
+}
+div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tab] {
+  text-align: start;
+}
+div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tab][aria-selected=true] {
+  background: var(--color-surface, #fff);
+  box-shadow: 0 1px 3px rgba(9, 24, 34, 0.18);
+}
+div[data-component=Tabs]:has([aria-orientation=vertical]) .tab-panels {
+  padding-top: 0.25rem;
+}
+
+html[data-tabs-direction]::view-transition-old(tab-panels), html[data-tabs-direction]::view-transition-new(tab-panels) {
+  height: 100%;
+}
+html[data-tabs-direction]::view-transition-old(tabs-panel-old) {
+  animation: tabs-out 0.3s ease forwards;
+}
+html[data-tabs-direction]::view-transition-new(tabs-panel-new) {
+  animation: tabs-in 0.3s ease forwards;
+}
+
+html[data-tabs-direction=forward] {
+  --tabs-shift: 20px;
+}
+
+html[data-tabs-direction=backward] {
+  --tabs-shift: -20px;
+}
+
+@keyframes tabs-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--tabs-shift) * -1));
+  }
+}
+@keyframes tabs-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tabs-shift));
+  }
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div data-component="Tabs">
+	<div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Your trip">
+		<button type="button" data-ref="tab" role="tab" id="tab-timetable" aria-controls="panel-timetable" aria-selected="true">Timetable</button>
+		<button type="button" data-ref="tab" role="tab" id="tab-fares" aria-controls="panel-fares" aria-selected="false" tabindex="-1">Fares</button>
+		<button type="button" data-ref="tab" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">On board</button>
+	</div>
+	<div class="tab-panels">
+		<div data-ref="panel" role="tabpanel" id="panel-timetable" aria-labelledby="tab-timetable">
+			<h3>Every hour from 6 am</h3>
+			<p>The first boat leaves Aldersund at six, the last one comes back at eleven at night. On Sundays everything starts two hours later.</p>
+			<p>The crossing takes 35 minutes, or 50 if the car ferry is running instead.</p>
+		</div>
+		<div data-ref="panel" role="tabpanel" id="panel-fares" aria-labelledby="tab-fares" hidden>
+			<h3>One fare for every island</h3>
+			<p>9 euros there and back. Children under twelve and dogs travel free.</p>
+		</div>
+		<div data-ref="panel" role="tabpanel" id="panel-board" aria-labelledby="tab-board" hidden>
+			<h3>Sit outside</h3>
+			<p>There are 40 seats on the upper deck, blankets in the box next to the stairs, and coffee as soon as the boat has left the harbour.</p>
+		</div>
+	</div>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Tabs.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Tabs"></script>
+</body>
+</html>

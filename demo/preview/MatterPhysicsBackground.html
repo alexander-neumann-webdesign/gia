@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/MatterPhysicsBackground.* and demo/src/components/MatterPhysicsBackground.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MatterPhysicsBackground – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.physics-section {
+  --physics-height: 60vh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--physics-height);
+  padding: 2rem;
+  background: var(--color-soft, #edf3f6);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.physics-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.physics-content {
+  position: relative;
+  max-width: 26rem;
+  padding: 2rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-surface, #fff) 85%, transparent);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  pointer-events: none;
+}
+.physics-content :is(a, button) {
+  pointer-events: auto;
+}
+</style>
+<style>
+.physics-section { min-height: 100vh; }
+</style>
+</head>
+<body class="preview preview--bare">
+<div data-preview>
+<section class="physics-section" data-component="MatterPhysicsBackground">
+	<canvas class="physics-canvas" data-ref="canvas" aria-hidden="true"></canvas>
+	<div class="physics-content">
+		<h2>Everything floats</h2>
+		<p>Except for what we have forgotten to tie down.</p>
+		<!-- WCAG 2.2.2: everything that moves for longer than five seconds can be stopped -->
+		<button type="button" class="btn" data-ref="pauseToggle">Pause</button>
+	</div>
+</section>
+</div>
+<script id="matter-js-script" data-src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/MatterPhysicsBackground.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="MatterPhysicsBackground"></script>
+</body>
+</html>

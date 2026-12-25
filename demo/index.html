@@ -1,285 +1,400 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Built by scripts/demo.mjs from demo/src -->
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gia Components - All Pages</title>
-  
-  <link rel="stylesheet" href="assets/css/demo.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gia examples</title>
+<meta name="description" content="39 components for server-rendered pages, each with a preview, its options and code to copy.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <h1>Gia Components Library</h1>
-  <p>Select a component to view its demo and configuration options.</p>
-    <div class="category-grid">
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Navigation & Layout</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/Header.html">
-        <div class="component-info">
-          <span class="component-name">Header</span>
-          <span class="component-desc">A scroll-aware site header caching layout dimensions to apply CSS transforms via <code>requestAnimationFrame</code> without layout thrashing.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/OffCanvasMenu.html">
-        <div class="component-info">
-          <span class="component-name">OffCanvasMenu</span>
-          <span class="component-desc">A slide-out navigation menu demonstrating state-based class toggling, inert trapping for accessibility, and click-outside handling.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Accordions & Tabs</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/Accordion.html">
-        <div class="component-info">
-          <span class="component-name">Accordion</span>
-          <span class="component-desc">Semantic, accessible accordion utilizing <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code>. Manages state to auto-close sibling panels and syncs with the URL hash.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Tabs.html">
-        <div class="component-info">
-          <span class="component-name">Tabs</span>
-          <span class="component-desc">A modern tabbed interface powered by the View Transitions API for seamless cross-fading and sliding animations. Handles ARIA attributes and URL syncing automatically.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Overlays & Notifications</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/BottomSheet.html">
-        <div class="component-info">
-          <span class="component-name">BottomSheet</span>
-          <span class="component-desc">A highly interactive, touch-friendly bottom sheet (drawer) inspired by Vaul. It features responsive CSS variable-driven physics, a "mid-air catch" gesture engine, focus-trapping for WCAG accessibility, and full compatibility with Lenis smooth scrolling.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Modal.html">
-        <div class="component-info">
-          <span class="component-name">Modal</span>
-          <span class="component-desc">An accessible dialog leveraging the native <code>&lt;dialog&gt;</code> element. Supports complex triggering, click-outside logic, and URL hash syncing.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Toaster.html">
-        <div class="component-info">
-          <span class="component-name">Toaster</span>
-          <span class="component-desc">A highly optimized, Sonner-inspired toast notification system featuring physics-based swipe-to-dismiss gestures, dynamic hover expansion, smooth height recalculation, and comprehensive WCAG accessibility.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Mouse & Interaction</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/CustomCursor.html">
-        <div class="component-info">
-          <span class="component-name">CustomCursor</span>
-          <span class="component-desc">A performant custom cursor replacement featuring frame-rate independent exponential smoothing for magnetic snapping and morphing.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Magnetic.html">
-        <div class="component-info">
-          <span class="component-name">Magnetic</span>
-          <span class="component-desc">A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Tooltip.html">
-        <div class="component-info">
-          <span class="component-name">Tooltip</span>
-          <span class="component-desc">A robust tooltip component asynchronously importing the Floating UI library via <code>require()</code> for collision-aware positioning.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/TooltipNative.html">
-        <div class="component-info">
-          <span class="component-name">TooltipNative</span>
-          <span class="component-desc">A modern native tooltip component utilizing HTML Popover API and CSS Anchor Positioning, replicating Tippy.js singleton morphing behavior.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>UI Elements</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/ClipboardCopy.html">
-        <div class="component-info">
-          <span class="component-name">ClipboardCopy</span>
-          <span class="component-desc">A utility component that copies text to the clipboard and provides temporary UI feedback based on state transitions.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/CountUp.html">
-        <div class="component-info">
-          <span class="component-name">CountUp</span>
-          <span class="component-desc">An auto-parsing counting animation that triggers when scrolled into view, optimized for zero garbage collection during its loop.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/ThemeToggle.html">
-        <div class="component-info">
-          <span class="component-name">ThemeToggle</span>
-          <span class="component-desc">A dark/light mode toggle switch interacting with <code>localStorage</code> and mutating global document state.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/QRCode.html">
-        <div class="component-info">
-          <span class="component-name">QRCode</span>
-          <span class="component-desc">A dynamic QR code generator that asynchronously loads dependencies to render customizable, reactive QR codes based on element attributes.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Media & Galleries</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/ImageComparison.html">
-        <div class="component-info">
-          <span class="component-name">ImageComparison</span>
-          <span class="component-desc">A responsive, fluid before/after comparison component utilizing CSS Grid stacking and a visually hidden range slider to dynamically adjust a <code>clip-path</code> mask via CSS variables.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/ImageHolder.html">
-        <div class="component-info">
-          <span class="component-name">ImageHolder</span>
-          <span class="component-desc">A highly optimized image component providing smooth parallax, viewport entrance tracking, and dynamic <code>sizes</code> calculations.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/LightboxGallery.html">
-        <div class="component-info">
-          <span class="component-name">LightboxGallery</span>
-          <span class="component-desc">A fully-featured gallery demonstrating dynamic script loading by pulling in the PhotoSwipe library only when actually clicked.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Slider.html">
-        <div class="component-info">
-          <span class="component-name">Slider</span>
-          <span class="component-desc">A swipeable, touch-friendly content slider demonstrating advanced pointer event handling and batched hardware-accelerated CSS transforms.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/VideoHolder.html">
-        <div class="component-info">
-          <span class="component-name">VideoHolder</span>
-          <span class="component-desc">A highly optimized, lightweight background video player acting as a rich GIF replacement. Uses IntersectionObserver to pause when out of view to save CPU/GPU.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/VideoPlayer.html">
-        <div class="component-info">
-          <span class="component-name">VideoPlayer</span>
-          <span class="component-desc">A custom-styled video player featuring an animated expandable volume slider, scrubbable timeline, and IntersectionObserver logic that automatically pauses playback when out of view.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Scroll & Visual Effects</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/Marquee.html">
-        <div class="component-info">
-          <span class="component-name">Marquee</span>
-          <span class="component-desc">An infinite-scrolling marquee that automatically clones elements and handles continuous, sub-pixel perfect <code>requestAnimationFrame</code> updates.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/Reveal.html">
-        <div class="component-info">
-          <span class="component-name">Reveal</span>
-          <span class="component-desc">A stagger-ready scroll-reveal component leveraging the globally shared Intersection Observer to handle hundreds of elements without memory leaks.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/ScrollEffect.html">
-        <div class="component-info">
-          <span class="component-name">ScrollEffect</span>
-          <span class="component-desc">A versatile scroll tracking component that maps viewport scroll progress to CSS variables, enabling complex animations like staggered grids and sticky stacked cards.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/SplitText.html">
-        <div class="component-info">
-          <span class="component-name">SplitText</span>
-          <span class="component-desc">A specialized typography component that intelligently divides text into lines, words, and characters using the native <code>Intl.Segmenter</code> API.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/TextFit.html">
-        <div class="component-info">
-          <span class="component-name">TextFit</span>
-          <span class="component-desc">A typography utility integrating the <code>fitty</code> library to seamlessly scale text to fit its container perfectly.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Forms & Selection</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/Form.html">
-        <div class="component-info">
-          <span class="component-name">Form</span>
-          <span class="component-desc">An AJAX-powered form component with built-in HTML5 validation handling, animated loading spinners, and state-driven success/error messaging.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/MultiStepForm.html">
-        <div class="component-info">
-          <span class="component-name">MultiStepForm</span>
-          <span class="component-desc">A robust multi-step form manager coordinating validation, step indicators, and smooth back/forward navigation.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/MultipleSelect.html">
-        <div class="component-info">
-          <span class="component-name">MultipleSelect</span>
-          <span class="component-desc">A wrapper for <code>multiple-select-vanilla</code> dynamically loading its dependencies and exposing standard value getters/setters.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/RangeSlider.html">
-        <div class="component-info">
-          <span class="component-name">RangeSlider</span>
-          <span class="component-desc">A flexible range slider wrapping the <code>noUiSlider</code> library, implementing two-way data binding with native hidden inputs.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/UploadField.html">
-        <div class="component-info">
-          <span class="component-name">UploadField</span>
-          <span class="component-desc">An accessible, drag-and-drop file upload field supporting multiple files, custom labels, and comprehensive keyboard interaction.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-  <section class="demo-category">
-    <div class="category-header">
-      <h2>Complex Interactivity</h2>
-      
-    </div>
-    <ul class="demo-index-grid">
-      <li><a href="pages/FilterableList.html">
-        <div class="component-info">
-          <span class="component-name">FilterableList</span>
-          <span class="component-desc">A filtering and sorting component synchronizing state with URL parameters and utilizing the modern View Transitions API.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/FilterableListClassic.html">
-        <div class="component-info">
-          <span class="component-name">FilterableListClassic</span>
-          <span class="component-desc">A filtering and sorting component using native DOM manipulations without the View Transitions API, ideal for legacy browser support.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/FilterableListGSAP.html">
-        <div class="component-info">
-          <span class="component-name">FilterableListGSAP</span>
-          <span class="component-desc">A filtering and sorting component utilizing GSAP's Flip plugin for complex, hardware-accelerated grid reordering animations.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/MapLibreMap.html">
-        <div class="component-info">
-          <span class="component-name">MapLibreMap</span>
-          <span class="component-desc">An interactive WebGL map component loading maplibre-gl asynchronously. Features dynamic marker plotting from live Google Sheets CSV data, interactive popups, and custom map layers.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/OpenStreetMap.html">
-        <div class="component-info">
-          <span class="component-name">OpenStreetMap</span>
-          <span class="component-desc">A Leaflet-based interactive map component asynchronously loading dependencies to plot markers dynamically.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/MatterPhysicsBackground.html">
-        <div class="component-info">
-          <span class="component-name">MatterPhysicsBackground</span>
-          <span class="component-desc">An interactive physics-based canvas utilizing Matter.js, including automatic pausing via IntersectionObserver to save CPU.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/PongGame.html">
-        <div class="component-info">
-          <span class="component-name">PongGame</span>
-          <span class="component-desc">A complete, playable Pong game running a custom loop within <code>requestAnimationFrame</code>, demonstrating canvas drawing and input handling.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-      <li><a href="pages/TodoApp.html">
-        <div class="component-info">
-          <span class="component-name">TodoApp</span>
-          <span class="component-desc">A fully-featured todo application highlighting complex state arrays, local storage syncing, and accessible ARIA live regions.</span>
-        </div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></li>
-    </ul>
-  </section>
-</div>
+<a class="skip-link" href="#main">Skip to the components</a>
+<header class="topbar">
+	<a class="brand" href="index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="overview" id="main">
+	<header class="hero">
+		<h1>Islands of interactivity</h1>
+		<p class="lead">39 components for pages that come from the server. Try every option in the preview, then copy the HTML, PHP, SCSS and JS.</p>
+		<div class="chart" aria-hidden="true">
+			<svg viewBox="0 0 1200 680">
+				<path class="chart__depth-1" d="M907 0q-5 0 -8 2q-3 2 -11 4q-8 3 -14 6q-6 4 -8 6q-2 2 -8 8q-5 6 -8 7q-2 1 -10 1q-8 0 -10-1q-3-1 -8-3q-6-2 -14-4q-8-1 -16 0q-8 1 -16 2q-8 1 -16 1q-8 0 -16-3q-8-3 -15-6q-7-4 -8-5q-1 0 -9-2q-8-3 -16-2q-8 0 -16 1q-8 2 -16 2q-8 0 -16-2q-8-2 -16-3q-8-1 -16 2q-8 2 -10 4q-2 1 -8 5q-6 5 -14 8q-8 3 -9 4q-1 0 -8 7q-7 8 -7 8q-1 1 -8 7q-8 6 -16 7q-8 1 -16 1q-8 0 -16 0q-8 0 -16-1q-8-2 -16-5q-8-3 -16-4q-8-2 -13-3q-5-1 -8-1q-3-1 -11-2q-8 0 -16 0q-8 0 -16 1q-8 0 -16 0q-8 0 -16 0q-8 0 -11 1q-3 0 -8 1q-5 1 -13 5q-8 4 -16 7q-8 2 -16 2q-8 0 -16-3q-8-2 -16-6q-8-4 -12-5q-5-1 -8-2q-4 0 -12 0q-8 1 -10 1q-1 0 -8 0q-6 0 -7 0q0 0 -8-2q-7-1 -15-4q-8-3 -16-6q-8-2 -16 0q-8 1 -16 5q-8 3 -14 5q-5 2 -8 3q-2 0 -10 3q-8 2 -16 7q-8 5 -8 5q-1 0 -8 3q-8 4 -16 5q-8 2 -16 4q-8 2 -11 3q-2 1 -8 5q-5 4 -13 7q-8 3 -8 4q0 1 0 9q0 8 0 16q0 8 0 16q0 8 0 16q0 8 0 16q0 8 0 13q0 5 3 8q2 3 8 6q5 2 13 5q8 3 12 6q4 2 8 5q4 3 12 7q8 5 11 5q3 1 8 4q5 3 13 3q8 1 16-3q8-3 8-3q0 0 8-1q8-2 16-1q8 0 11 1q2 1 8 7q5 6 13 8q8 1 14 2q6 0 0 0q-6 0 -14 1q-8 0 -16 0q-8 0 -16 0q-8 0 -16 1q-8 0 -16 1q-8 1 -16 1q-8 0 -16-1q-8-2 -16-2q-8-1 -16 2q-8 3 -15 8q-6 5 -8 6q-1 1 -9 6q-8 5 -8 7q0 2 0 10q-1 8 -1 16q0 8 0 16q1 8 1 16q0 8 0 16q0 8 0 16q0 8 0 16q0 8 0 10q0 3 8 7q8 5 11 6q2 1 8 4q5 3 10 8q4 5 2 13q-3 8 -5 12q-2 4 -6 8q-3 4 -8 8q-4 4 -7 8q-3 4 -6 12q-4 8 -5 11q-2 2 -2 8q0 5 0 13q0 8 -1 16q0 8 0 16q0 8 1 16q0 8 0 16q0 8 0 16q0 8 0 16q0 8 0 16q0 8 0 10q0 1 8 7q8 6 9 7q0 0 8 8q7 7 7 8q0 0 8 7q8 8 12 8q5 1 8 1q4 1 5 0q1 0 8-3q7-4 15-5q8-2 16 0q8 2 13 5q5 3 8 6q3 3 9 8q6 5 8 6q2 1 10 2q8 2 16 0q8-2 9-3q1 0 8-2q7-1 15 0q8 1 9 2q1 0 8 3q7 3 15 3q8 0 14-3q7-3 8-4q2-1 10-5q8-5 16-7q8-3 8-3q0 0 8-4q8-3 13-8q5-4 8-7q3-3 10-8q7-5 8-6q1-1 7-8q6-7 8-15q2-8 2-8q0 0 5-8q5-8 8-11q3-3 7-8q4-5 8-13q4-8 4-8q0-1 6-8q6-8 8-9q2-2 10-7q8-5 10-7q1-1 8-6q6-4 14-7q8-2 14-3q7-1 8-1q2-1 10-4q8-3 16-7q7-5 8-5q0 0 0 0q1 0 8 6q8 7 9 8q1 2 8 9q7 7 9 8q1 1 8 4q6 2 14 7q8 4 9 5q1 1 8 8q7 7 9 8q1 1 8 3q6 2 14 1q8-1 10-2q2-1 8-5q6-4 14-5q8-2 16 0q8 2 13 5q5 4 8 7q3 3 10 8q8 5 8 5q1 0 9 0q8 0 8 0q0 0 8-4q8-5 16-6q8-1 16 2q8 2 12 5q4 3 8 6q4 4 12 7q8 3 16 2q8-1 16-4q8-3 16-2q8 1 15 5q6 5 8 7q1 2 6 8q5 6 8 8q3 2 11 6q8 4 12 6q3 2 8 7q4 4 6 8q2 3 4 11q2 8 6 13q4 6 12 7q8 1 16 2q8 0 16-2q8-2 13-7q5-5 8-7q3-1 11-1q8 0 13 1q5 2 8 3q3 1 11 2q8 0 12-1q3-2 8-4q4-3 12-6q8-3 16-4q8 0 16 0q8 1 16 2q8 2 16 5q8 3 16 2q8-1 16-1q8-1 16-2q8-1 16-5q8-4 9-4q0-1 6-9q5-8 7-10q2-2 10-7q8-6 8-7q0 0 0-8q0-8 0-16q0-8 0-16q0-8 0-16q1-8 1-16q0-8 0-16q0-8 0-16q0-8 0-16q0-8 0-16q0-8 0-16q0-8 0-16q0-8 0-16q-1-8 -1-16q0-8 1-16q0-8 0-16q0-8 0-16q0-8 0-16q-1-8 -1-16q0-8 0-8q0 0 -6-8q-6-8 -8-16q-1-8 -1-16q0-8 -1-9q0-1 -8-4q-8-3 -16-2q-8 1 -16-1q-8-2 -12-5q-4-3 -1-11q3-8 4-8q1-1 9-4q8-3 11-7q3-5 6-13q3-8 5-13q2-4 4-8q3-3 5-11q3-8 -1-16q-3-8 -5-9q-1-2 -8-8q-8-7 -8-8q-1-1 -3-8q-3-7 -4-15q-1-8 -2-16q0-8 -1-16q-2-8 -4-13q-3-4 -4-8q-1-3 -4-11q-2-8 -5-16q-3-8 -4-11q-2-3 -7-8q-4-5 -8-7q-3-2 -11-5q-8-3 -16-5q-8-1 -12-3q-5-1 -8-1q-4 0 -12 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -16 0q-8 0 -13 0zM200 238q8-2 16-4q8-2 16-1q8 1 16 3q8 3 10 3q2 1 8 7q6 5 14 3q8-2 16-3q8-1 16 0q8 1 16 5q8 4 8 5q1 0 0 1q0 0 -8 4q-8 4 -15 8q-7 3 -8 4q-1 0 -9 1q-8 1 -10 0q-3-2 -8-8q-6-7 -8-8q-2-2 -8-9q-6-6 -14-5q-8 1 -16 0q-8 0 -16-1q-8-1 -16-2q-7-1 0-3z"/>
+				<path class="chart__depth-2" d="M1019 14q-5 2 -8 4q-3 1 -11 3q-8 3 -16 4q-8 1 -16 4q-8 2 -9 3q0 0 -8 5q-7 4 -15 4q-8 0 -16-3q-8-3 -16-4q-8 0 -16 6q-8 5 -10 7q-1 1 -8 4q-6 4 -14 5q-8 2 -16 3q-8 0 -16 0q-8 0 -16-3q-8-2 -16-5q-8-2 -10-3q-2 0 -8-1q-6-1 -14-1q-8-1 -16-1q-8-1 -16-1q-8 0 -16-1q-8-2 -16-4q-8-3 -16-4q-8-1 -16-1q-8 0 -16 2q-8 3 -14 7q-5 5 -8 7q-2 1 -10 4q-8 3 -16 7q-7 3 -8 3q0 1 -5 8q-5 8 -8 11q-3 3 -11 4q-8 1 -16-1q-8-3 -16-4q-8-2 -8-2q0 0 0 0q0 0 -8 1q-8 0 -16 1q-8 1 -16 0q-8-1 -10-1q-2-1 -8-4q-6-2 -14-6q-8-4 -14-5q-6-2 -8-2q-2-1 -7 0q-5 0 -8 0q-3 1 -11 2q-8 2 -16 2q-8 1 -16 0q-8-1 -16-1q-8 0 -16 4q-8 4 -14 7q-6 2 -8 3q-2 1 -10 1q-8 0 -16-1q-8 0 -16 1q-8 0 -16 0q-8 0 -11-1q-3-1 -8-3q-5-2 -13-6q-8-3 -16-5q-8-1 -14-2q-6-1 -8-1q-2-1 -10-1q-8 0 -14 1q-5 0 -8 0q-2 0 -6 0q-4 0 -8 0q-4 0 -12-1q-8 0 -14 0q-7 1 -8 1q-2 0 -10 4q-8 4 -15 8q-7 4 -8 4q-1 1 -9 4q-8 2 -16 6q-8 3 -10 4q-3 2 -8 8q-6 6 -8 8q-2 2 -8 8q-6 6 -7 8q-2 2 -3 10q-1 8 2 16q2 8 2 8q0 1 6 8q7 8 8 9q2 1 10 6q8 5 11 7q4 2 8 5q5 4 13 8q8 5 11 5q2 0 8 0q5 1 7 0q2 0 8-1q6-1 14-2q8 0 16 0q8 1 12 2q4 1 8 2q4 1 12 3q8 2 16 2q8 1 16 0q8-1 16-1q8-1 16 0q8 0 16 1q8 1 16 1q8 1 16 1q8 1 16 2q8 1 16 3q8 2 9 3q1 0 8 3q7 2 15 7q8 5 9 5q1 1 8 5q7 3 15 4q8 2 16 1q8 0 16 1q8 1 13 4q6 2 1 10q-4 8 -5 8q-1 0 -9 3q-8 2 -15 8q-7 5 -8 6q-1 1 -9 4q-8 2 -16 3q-8 0 -16 0q-8 0 -16 3q-8 4 -10 4q-1 1 -8 3q-6 1 -14 0q-8-2 -8-2q0 0 -8-5q-8-5 -11-8q-3-3 -8-9q-5-5 -8-8q-2-2 -8-5q-5-4 -13-6q-8-2 -16-2q-8 0 -16 1q-8 1 -16 0q-8-1 -16-2q-8-2 -14-3q-6-1 -8-1q-2-1 -10 0q-8 0 -8 0q0 0 -8 2q-8 2 -16 4q-8 2 -16 2q-8 0 -16-1q-8 0 -16 1q-8 2 -13 5q-5 3 -8 6q-3 2 -11 6q-8 4 -10 6q-2 1 -4 9q-2 8 1 16q3 8 4 10q1 3 3 8q2 6 4 14q1 8 5 16q5 8 5 8q0 0 8 3q8 3 16 6q8 3 11 5q4 2 8 6q5 4 9 8q4 4 6 12q1 8 -5 11q-5 3 -13 7q-8 5 -9 5q0 1 -4 9q-4 8 -7 16q-4 8 -4 8q0 0 -8 7q-8 8 -9 8q0 1 -3 9q-2 8 -5 16q-3 8 -5 11q-2 2 -8 8q-6 5 -5 13q0 8 2 16q2 8 4 16q2 8 4 12q1 4 3 8q2 4 8 10q6 6 10 8q5 2 8 4q4 2 12 7q8 6 9 6q0 1 8 7q7 5 15 8q7 2 8 2q0 0 8 1q8 0 13 0q5-1 8-1q3-1 7 0q5 0 8 1q4 0 12 5q8 5 13 8q6 2 8 3q3 1 11 2q8 2 16 3q8 0 16 0q8-1 16-3q8-2 16-2q8 0 16 0q8 0 11 0q3-1 8-3q5-2 11-8q6-6 8-8q2-3 9-8q7-6 8-7q1-1 6-8q4-7 5-15q1-8 3-16q1-8 2-9q1-2 9-8q8-7 8-8q0 0 2-8q1-7 2-15q0-8 3-16q3-8 6-10q3-2 11-6q8-4 11-6q3-2 8-5q5-2 13-3q8-1 16 0q8 1 16 0q8-1 16-5q8-5 8-5q0 0 8-3q8-3 16-5q8-1 16-2q8-1 16-2q8-1 13 5q4 7 8 14q3 6 4 8q2 1 8 4q7 2 15 3q8 1 16 3q8 2 13 4q5 3 8 5q3 2 11 6q8 4 16 5q8 1 16 0q8-1 16-3q8-2 16-1q8 1 14 4q7 3 8 4q2 1 10 5q8 4 16 5q8 1 16 1q8-1 16-4q8-3 16-3q8 0 16 6q8 5 8 5q0 0 8 4q8 5 16 7q8 2 16 3q8 2 8 2q0 0 8 3q8 4 12 8q4 5 8 9q4 4 12 7q8 3 16 4q8 1 8 1q0 0 8 5q8 5 11 8q3 3 8 9q5 5 11 8q7 2 8 2q2 1 10 1q8 1 16 1q8-1 10-1q2-1 8-3q6-2 14-4q8-2 16-1q8 1 16 3q8 1 16 1q8-1 16-5q8-5 10-7q3-1 8-4q6-2 14-4q8-2 13-5q6-4 8-12q2-8 3-9q0 0 8-6q8-6 12-8q5-1 8-2q4-2 10-8q5-7 8-9q2-3 10-6q8-3 16-2q8 1 8-3q0-3 0-11q0-8 0-16q0-8 0-16q0-8 0-16q0-8 0-16q0-8 0-15q0-7 -2-8q-1-1 -5-9q-4-8 -4-16q0-8 3-16q3-8 5-12q3-4 3-8q0-4 0-12q0-8 0-8q0 0 -8-6q-8-6 -10-8q-2-2 -7-10q-6-8 -6-9q-1-1 -5-8q-5-7 -8-11q-4-3 -12-6q-8-3 -16-3q-8-1 -16 0q-8 1 -16-1q-7-2 -8-2q0 0 -8-4q-8-4 -16-6q-8-2 -16-4q-8-1 -11-2q-4 0 -7-8q-3-8 2-16q6-8 7-9q1-1 9-4q8-3 16-7q8-3 9-4q0 0 7-8q7-8 8-8q0-1 8-4q8-3 16-6q8-3 9-5q0-1 0-2q-1-2 -2-8q-2-7 -3-15q-1-8 -1-16q0-8 1-16q1-8 0-16q-2-8 -6-16q-5-8 -5-9q-1-2 -3-8q-3-7 -4-15q-2-8 -4-16q-2-8 -4-11q-2-3 -10-7q-8-5 -10-5q-2-1 -8-3q-6-2 -14-6q-8-4 -11-6q-4-2 -8-4q-5-2 -13-2q-8 0 -13 2zM543 223q1-1 9-5q8-4 16-3q8 1 14 5q6 4 8 5q2 2 10 4q8 3 16 3q8 1 16 2q8 1 12 4q5 2 6 10q1 8 -5 10q-5 1 -13 6q-8 4 -10 6q-2 2 -8 6q-6 4 -14 6q-8 2 -16 2q-8 1 -15 2q-6 2 -7 10q-1 8 -1 11q-1 3 -9 2q-8-1 -9-3q-1-2 -8-8q-7-5 -12-8q-4-2 -8-3q-3-2 -11-6q-8-5 -11-7q-2-2 0-10q3-8 3-8q0 0 8-4q8-3 16-7q8-4 8-5q1 0 7-8q7-8 8-9zM846 222q2-3 10-6q8-4 13 2q5 6 7 14q1 8 1 16q0 8 1 16q1 8 1 11q1 3 3 8q1 5 2 13q0 8 -2 11q-2 2 -10 4q-8 1 -16 0q-8-1 -16-1q-8 0 -16 1q-8 1 -16 0q-8-2 -13-4q-4-3 -8-7q-3-4 -5-8q-3-4 -5-12q-2-8 2-12q5-3 8-8q3-4 8-8q5-4 9-8q4-4 8-6q4-2 12-5q8-3 14-6q6-3 8-5zM222 399q2-1 10-5q8-3 16-3q8 0 14 4q6 5 8 9q2 5 3 8q1 4 0 11q-1 7 -2 8q-1 1 -8 1q-7 1 -9 0q-1 0 -8-3q-6-2 -13-8q-7-5 -8-9q-1-3 -3-8q-1-4 0-5z"/>
+				<path class="chart__depth-3" d="M975 47q-1 1 -8 6q-7 4 -15 6q-8 3 -16 4q-8 1 -9 1q-1 0 -8 2q-7 2 -15 7q-8 4 -16 4q-8-1 -16-2q-8-1 -16 1q-8 1 -12 3q-4 1 -8 3q-4 2 -12 2q-8-1 -11-3q-3-1 -8-3q-5-2 -13-7q-8-5 -10-6q-2-1 -8-3q-6-3 -14-3q-8-1 -16 1q-8 2 -11 3q-3 1 -8 2q-5 2 -13 1q-8 0 -10-1q-2-1 -8-4q-6-3 -14-6q-8-4 -16-2q-8 1 -14 6q-6 5 -8 6q-2 2 -10 5q-8 3 -15 6q-8 4 -8 4q-1 1 -7 8q-7 8 -8 9q-2 2 -10 6q-8 3 -16 5q-8 1 -16-1q-8-2 -16-5q-8-4 -16-5q-8-1 -8-1q0 0 -8-1q-8 0 -16-1q-8-2 -16-4q-8-2 -16-5q-8-3 -12-4q-3-1 -8-2q-4-1 -12 0q-8 1 -9 1q-2 0 -8 1q-7 0 -15 1q-8 0 -16 2q-8 1 -15 6q-7 6 -8 7q-1 1 -9 6q-8 5 -16 5q-8 1 -16-2q-8-3 -16-4q-8 0 -16 0q-8 1 -16 0q-8-1 -15-3q-7-3 -8-3q-1-1 -9-6q-8-5 -14-7q-6-3 -8-4q-2 0 -10-1q-8 0 -13 1q-5 1 -8 2q-3 0 -11 1q-8 0 -14-1q-7-1 -8-1q-2-1 -10-2q-8-2 -16-1q-8 1 -10 2q-3 1 -8 4q-6 2 -14 5q-8 4 -15 6q-6 2 -8 3q-1 0 -9 7q-8 6 -9 7q-1 1 -6 9q-6 8 -8 11q-1 3 -3 8q-2 5 0 13q2 8 2 8q0 0 8 6q8 5 12 8q4 2 8 4q4 2 12 7q8 5 11 6q3 1 8 2q5 1 13 1q8 1 16 1q8 0 16 1q8 0 16 1q8 1 16 2q8 1 16 2q8 0 16 0q8 1 16 1q8 0 16 0q8-1 16-3q8-2 15-4q6-3 8-4q1 0 9 0q8 1 8 1q0 0 8 4q8 5 14 8q7 4 8 5q2 0 10 2q8 1 16 3q8 2 15 6q8 4 8 4q1 1 9 3q8 3 16 4q8 1 16 3q8 1 16 3q8 3 8 3q0 0 8 4q8 4 16 6q8 2 16-2q8-3 14-6q5-2 8-3q2 0 10-3q8-3 13-8q5-4 8-7q3-3 8-8q5-5 8-7q3-2 11-6q8-4 13-6q5-2 8-4q3-2 11-1q8 1 9 2q1 1 8 7q7 6 10 8q2 2 8 5q5 2 13 5q8 2 15 5q6 3 8 4q1 1 9 7q8 6 9 7q2 1 8 7q7 6 15 7q8 1 16-2q8-4 16-7q8-3 16-3q8-1 16-1q8 0 8 0q0 0 8-4q8-4 14-8q6-4 8-5q2-2 10-5q8-4 12-7q4-3 4-11q1-8 1-16q-1-8 2-16q3-8 4-10q1-1 8-8q6-6 7-14q2-8 2-9q0 0 2 0q2 1 5 9q3 8 2 16q-1 8 3 16q3 8 4 8q0 1 8 8q8 7 8 8q1 0 7 8q6 8 7 12q2 5 3 8q1 4 5 12q3 8 7 11q3 4 11 7q8 4 10 5q3 1 8 5q6 4 10 8q4 4 1 12q-2 8 -4 9q-1 1 -9 5q-8 3 -14 6q-5 4 -8 7q-2 3 -5 8q-2 5 -8 10q-5 4 -13 8q-8 3 -8 3q-1 0 -8 4q-8 4 -12 8q-5 4 -8 7q-4 2 -12 0q-8-2 -8-2q-1-1 -8-8q-8-8 -9-8q0-1 -8-5q-7-4 -15-8q-8-4 -8-4q0 0 -8-8q-8-8 -8-8q0 0 -7-8q-6-8 -8-9q-1-2 -9-5q-8-4 -16-5q-8-2 -16-2q-8 0 -16 0q-8 0 -16-1q-8-1 -16-1q-8 0 -16 2q-8 2 -16 8q-7 5 -8 5q0 1 -8 5q-8 4 -16 7q-7 4 -8 4q0 1 -5 8q-4 8 -7 16q-4 8 -4 8q0 1 -8 8q-8 8 -8 8q0 0 -5 8q-6 8 -8 11q-3 4 -11 1q-8-3 -9-3q0-1 -5-9q-4-8 -5-16q-1-8 0-16q0-8 -3-12q-2-3 -10-7q-8-5 -16-5q-8 1 -9 0q-1 0 -8-3q-7-3 -15-7q-8-4 -11-5q-3-1 -8-2q-5-1 -12 0q-8 1 -8 1q-1 0 -9 5q-8 4 -13 8q-5 3 -8 4q-3 2 -11 4q-8 1 -16 4q-8 2 -12 5q-5 2 -8 4q-4 3 -12 6q-8 3 -16 2q-8 0 -16-2q-8-1 -11-5q-3-3 -8-6q-5-3 -10-8q-4-5 -8-8q-3-4 -7-8q-3-5 -8-9q-4-4 -12-7q-8-4 -16-4q-8 1 -16 1q-8 0 -16-1q-8 0 -9-1q-2 0 -8-2q-7-1 -15-2q-8-2 -16-1q-8 1 -16 3q-7 2 -8 2q0 0 -8 2q-8 1 -16 2q-8 2 -16 6q-8 4 -9 5q-1 1 -7 9q-5 8 -7 10q-1 2 -5 8q-5 6 -5 14q1 8 4 16q4 8 4 9q1 0 9 5q8 5 13 7q5 3 8 5q3 1 10 8q8 6 8 7q1 0 9 6q8 5 16 6q8 0 16-1q8-2 16-2q8-1 16-1q8 1 16 0q8 0 16-4q8-4 9-5q0 0 8-2q7-3 15-5q8-1 16-5q8-3 9-4q1 0 8-8q7-7 15-5q8 1 10 7q3 6 4 14q1 8 0 16q-1 8 -1 16q1 8 4 16q4 8 5 10q2 2 9 8q7 6 8 7q1 1 5 8q4 7 4 15q1 8 -4 9q-4 2 -8 0q-5-1 -8-2q-4-1 -12-7q-8-5 -10-7q-1-1 -8-6q-6-5 -13-8q-8-3 -8-3q-1 0 -9-2q-8-2 -16-4q-8-2 -15-6q-6-4 -8-5q-1-1 -9-5q-8-4 -16-4q-8-1 -16-1q-8 0 -16 0q-8 0 -16 2q-8 1 -13 5q-6 4 -8 6q-3 1 -11 4q-8 3 -16 6q-8 3 -8 4q-1 0 -2 8q-2 8 -4 16q-2 8 -6 12q-4 5 -8 8q-5 4 -8 9q-4 6 -5 8q-1 3 -4 11q-3 8 -7 14q-4 7 -5 8q-1 2 -3 10q-2 8 -1 16q2 8 4 10q1 3 7 8q6 6 8 7q2 1 10 6q8 4 12 6q4 3 8 6q4 4 12 8q8 4 16 4q8 0 16-1q8 0 16 0q8 1 9 2q1 0 8 3q7 3 14 8q8 5 8 5q1 1 9 4q8 2 16 2q8-1 16-3q7-3 8-3q0 0 8-1q8-2 16-1q8 0 16-1q8-1 13-7q5-6 8-12q3-6 5-8q2-2 8-8q6-5 7-8q1-2 2-10q1-8 3-16q2-8 6-13q4-4 8-8q4-3 8-10q4-8 4-8q0-1 1-9q1-8 1-16q0-8 7-12q7-4 15-7q8-2 10-4q2-1 8-4q6-3 14-5q8-2 16-2q8 0 16-1q8 0 15-3q7-2 8-2q1-1 9-2q8-2 16-3q8 0 16-2q8-1 15-5q7-4 8-5q1-1 9-5q8-4 16-2q8 2 10 5q2 3 7 11q4 8 5 10q2 3 8 8q5 6 8 7q2 2 10 5q8 3 16 6q8 4 8 4q1 0 8 4q8 4 16 6q8 2 16 1q8-2 16-3q8-1 16 0q8 0 16 3q8 2 11 3q3 2 8 5q5 2 13 4q8 1 16-1q8-2 16-4q8-2 8-2q1 0 8-1q8 0 16-1q8-1 12 1q4 1 8 7q4 6 5 8q0 2 8 5q7 2 15 1q8-1 16-1q8 0 16 4q8 3 11 6q2 3 8 11q5 7 5 8q1 0 8 6q8 6 12 8q5 2 8 4q4 1 12 7q8 5 9 6q1 1 8 8q7 6 11 8q3 1 8 2q4 1 9 0q5-1 8-2q3-1 11-4q8-3 16-5q8-1 16-1q8-1 15-3q8-2 8-3q1 0 7-8q6-7 8-8q2-1 10 0q8 0 16-4q8-5 9-8q1-3 0-11q0-8 8-11q7-3 15-3q8 0 16-2q8-2 11-5q2-3 8-9q5-6 12-8q7-2 8-2q1-1 9-6q8-5 9-7q2-3 0-9q-1-5 -2-8q-1-2 -8-8q-7-6 -9-8q-1-2 -6-10q-4-8 -5-16q-1-8 3-16q3-8 6-16q2-8 1-16q-2-8 -7-16q-5-8 -6-9q0 0 -3-8q-2-7 -4-15q-1-8 -3-16q-3-8 -4-9q-2-1 -10-3q-8-1 -16-2q-8-1 -16-3q-8-1 -14-4q-6-3 -8-4q-2-1 -10-4q-8-3 -16-3q-8 1 -16 4q-8 3 -16 3q-8 1 -16-1q-8-3 -14-8q-5-6 -8-12q-2-5 -4-8q-1-2 0-5q2-3 8-8q5-5 8-6q2 0 10-4q8-3 12-7q3-4 8-8q4-5 9-8q6-4 8-5q3-1 11-5q8-4 12-7q3-3 8-8q4-6 7-8q3-3 8-7q5-5 9-8q4-4 5-12q2-8 1-16q-2-8 -6-16q-4-7 -4-8q0 0 -5-8q-4-8 -6-16q-1-8 0-16q1-8 1-16q-1-8 -4-12q-2-3 -9-8q-7-4 -8-4q-1-1 -9-1q-8 1 -9 1q-1 0 -8 1q-7 2 -15 1q-8-2 -8-2q0 0 -8-3q-8-3 -16-3q-8-1 -16 2q-8 3 -9 3z"/>
+				<path class="chart__land" d="M985 61q-6 3 -8 4q-1 0 -9 2q-8 3 -16 4q-8 1 -16 4q-8 3 -10 4q-2 1 -8 6q-6 5 -12 8q-7 3 -8 4q-2 1 -10 7q-8 5 -8 7q-1 1 0 6q0 4 0 8q0 3 2 11q1 8 3 16q3 8 7 13q4 4 7 8q4 3 8 11q5 8 5 8q0 0 0 1q0 2 0 8q-1 7 0 10q0 4 1 8q1 5 8 12q7 6 15 7q8 1 16-2q8-2 16-2q8 0 16 2q8 1 16 2q8 0 16-5q8-6 10-7q1-2 8-6q6-3 14-6q8-3 11-4q3-2 8-6q5-5 8-8q3-4 8-10q5-6 7-8q3-2 8-10q4-8 2-16q-2-8 -7-16q-5-8 -5-8q0 0 -4-8q-4-8 -6-16q-3-8 -4-14q-2-6 -3-8q-1-2 -8-6q-7-4 -15-5q-8-1 -16-3q-8-2 -11-3q-4-1 -8-3q-5-2 -13-3q-8-1 -15 2zM697 80q-6 0 -8 0q-1 0 -9 3q-8 4 -16 4q-8 1 -16 0q-8-1 -16 0q-8 2 -13 5q-5 4 -8 7q-3 4 -9 8q-5 5 -8 6q-2 2 -10 5q-8 3 -15 7q-8 3 -8 4q-1 1 -9 0q-8 0 -8-1q-1 0 -8-6q-8-5 -11-8q-3-2 -8-4q-5-3 -13-5q-8-2 -16-3q-8-1 -16-2q-8-1 -16-2q-8-1 -10-2q-2 0 -8-1q-6-1 -14-2q-8-1 -16-2q-8 0 -16 1q-8 1 -12 2q-4 2 -8 6q-4 3 -8 8q-4 4 -8 8q-4 3 -10 8q-6 4 -8 7q-2 3 -4 8q-3 5 -4 13q-2 8 -6 16q-3 8 3 16q6 8 8 8q1 0 3 0q2 0 8 0q6 0 6 0q1 0 8 4q8 3 13 8q5 4 8 6q3 3 11 7q8 4 14 5q6 2 8 2q2 1 10 2q8 0 16 0q8-1 14-1q7-1 8-1q2 0 3 0q0 0 8 1q7 1 15 1q8 0 11-1q3-1 8-4q5-3 9-8q5-5 8-8q4-4 12-8q8-4 9-5q0 0 8-6q7-7 9-8q3-2 8-7q6-5 14-3q8 3 11 5q3 3 8 7q5 5 8 8q3 4 8 8q5 4 12 8q8 4 8 4q1 1 9 3q8 3 16 8q8 4 9 4q1 1 8 6q7 4 15 6q8 1 16 0q8-1 16-2q8-1 16-2q8-1 16-4q8-3 8-3q0 0 8-7q8-7 10-8q2-1 8-5q6-4 9-8q3-4 5-12q1-8 2-16q2-8 4-13q2-4 4-8q3-3 7-11q4-8 4-16q-1-8 -7-15q-6-6 -8-8q-2-1 -8-4q-6-2 -14-7q-8-5 -9-5q-1-1 -8-4q-7-4 -15-4q-8-1 -16 1q-8 3 -16 4q-8 1 -16 1q-8 0 -15 1zM96 96q-1 0 -8 2q-8 2 -16 6q-8 3 -11 6q-2 2 -7 10q-4 8 -5 11q-1 4 -2 8q-2 5 0 8q1 3 6 8q4 5 8 7q3 1 11 6q8 5 10 6q2 2 8 5q6 3 14 5q8 2 16 3q8 1 16 2q8 0 16 0q8 0 16 0q8 0 16 1q8 1 11 1q4 1 8 2q5 0 13 1q8 0 15-1q8-1 8-1q1 0 9-5q8-5 14-8q7-3 8-4q2-1 10-6q8-4 9-7q2-2 1-10q0-8 -1-11q-1-4 -3-8q-1-5 -8-10q-6-5 -14-8q-8-2 -9-3q-1 0 -8-3q-7-2 -15-6q-8-5 -10-6q-2-1 -8-3q-6-3 -14-4q-8 0 -16 1q-8 0 -16 0q-8 0 -16-1q-8-1 -16-2q-8-1 -16 1q-8 1 -16 4q-8 3 -8 3zM89 286q-7 2 -8 3q-1 0 -7 8q-5 7 -8 12q-2 5 -4 8q-2 3 -4 11q-1 8 2 13q4 5 8 8q4 3 8 5q4 1 12 6q8 4 11 6q2 2 8 6q5 5 13 8q8 2 16 3q8 0 16 0q8 0 16 0q8 0 16-2q8-3 16-6q8-3 16-5q8-1 10-2q1 0 8-2q6-3 12-8q5-6 7-14q2-8 1-16q-1-8 -5-16q-4-8 -6-11q-3-4 -8-8q-4-5 -8-7q-3-1 -11-2q-8-2 -16-2q-8-1 -16-1q-8-1 -16-3q-8-1 -16-1q-8-1 -16 0q-8 1 -16 3q-8 1 -16 2q-8 1 -15 4zM651 286q-5 2 -8 4q-3 1 -11 7q-8 5 -10 6q-3 1 -8 4q-6 2 -12 8q-5 5 -8 12q-2 8 -2 8q0 1 -4 9q-3 8 -8 13q-4 5 -6 8q-2 3 -3 11q-1 8 -1 16q1 8 -2 16q-2 8 -5 16q-2 8 -1 16q1 8 5 16q4 8 7 10q2 3 10 7q8 4 14 6q6 1 8 2q2 0 10 2q8 1 16 4q8 2 16 3q8 2 16 2q8 1 16 1q8 1 16 0q8-1 16-3q8-2 16-2q8 1 16 5q8 3 8 3q0 0 8 1q8 1 11 0q3-1 8-5q5-4 7-8q2-4 4-12q2-8 6-11q4-3 12-6q8-3 11-5q3-2 7-10q3-8 5-10q1-1 4 0q3 2 8 4q5 1 13 7q8 7 8 7q0 0 1 8q1 8 0 10q-1 1 -7 8q-6 6 -7 14q-1 8 6 16q7 8 7 8q0 0 8 1q8 2 16 2q8 1 9 7q2 6 4 14q3 8 7 13q4 5 7 8q4 3 8 5q5 3 13 5q8 3 14 6q5 3 8 5q2 2 10 8q8 6 16 4q8-1 16-2q8-1 16-2q8-1 16-6q7-4 8-4q0-1 6-8q6-8 8-9q2-2 10-5q8-4 12-7q3-3 8-9q4-7 5-8q1-2 8-6q7-4 15-7q8-2 11-4q3-1 8-8q5-8 5-8q1-1 8-9q6-8 7-9q1-1 5-8q3-7 3-15q-1-8 -2-16q-2-8 -3-15q-2-6 -3-8q0-1 -4-9q-4-8 -4-16q0-8 2-16q2-8 1-16q-1-8 -4-16q-3-8 -5-9q-1-1 -9-5q-8-3 -16-4q-8-1 -16 2q-8 2 -14 5q-6 3 -8 4q-2 0 -4 0q-1-1 -8-5q-6-3 -14-7q-8-3 -15-4q-6-1 -8-1q-1 0 -2 0q0 0 -8 4q-7 4 -11 8q-3 4 -8 6q-4 3 -12 3q-8 0 -16-2q-7-3 -8-3q0-1 -7-8q-7-8 -8-9q-1 0 -5 0q-4 1 -8 3q-4 1 -8 8q-3 6 -8 8q-4 3 -12 5q-8 2 -16 4q-8 3 -9 4q-1 1 -8 8q-7 8 -8 8q-1 1 -8 5q-7 4 -15 5q-8 1 -13-4q-5-5 -8-9q-3-4 -5-8q-2-4 -8-9q-6-5 -12-8q-5-3 -8-4q-2-1 -10-5q-8-4 -11-7q-2-3 -8-11q-5-8 -5-8q0 0 -8-5q-8-5 -16-5q-8-1 -16 0q-8 0 -16-1q-8-2 -14-3q-5-2 -8-3q-2-1 -10-2q-8 0 -13 1zM415 303q-2 1 -8 4q-7 4 -15 6q-8 3 -16 5q-8 2 -8 2q0 0 -8 4q-8 5 -13 8q-5 4 -8 6q-3 2 -11 6q-8 4 -11 6q-4 2 -6 10q-2 8 -2 16q0 8 1 16q0 8 3 16q3 8 5 10q2 3 10 8q8 6 8 6q0 0 6 8q6 8 8 12q2 5 10 7q8 3 16 2q8 0 16-1q8 0 16-1q8-1 16-4q8-3 14-5q6-2 8-3q2 0 10 0q8 0 16 0q8 1 16-3q8-3 13-8q6-4 8-6q3-3 11-6q8-4 13-6q5-2 5-10q-1-8 -5-13q-5-4 -8-8q-2-3 -8-9q-5-6 -6-8q-1-2 -4-10q-3-8 -7-16q-4-8 -4-8q0 0 -8-6q-8-6 -12-8q-5-2 -8-4q-4-1 -12-6q-8-4 -12-6q-4-2 -8-4q-4-1 -12 0q-8 0 -9 1zM157 432q-2 0 -8 1q-5 1 -13 6q-8 6 -10 7q-3 2 -8 5q-6 3 -14 8q-8 5 -8 5q0 0 -4 8q-3 8 -8 16q-4 8 -4 8q0 0 -8 6q-8 7 -9 8q-2 2 -5 10q-4 8 -7 16q-3 8 -3 8q0 0 -4 8q-3 8 -1 16q2 8 3 9q2 2 10 6q8 3 15 6q7 3 8 3q1 1 9 6q8 5 14 8q7 2 8 2q2 1 10 2q8 1 16 2q8 1 16 3q8 2 15 6q6 3 8 4q1 1 9 4q8 2 16 2q8-1 16-2q8-2 16-3q8 0 12-1q4-1 8-3q4-1 9-8q5-6 8-11q3-6 5-8q3-3 8-8q6-5 8-8q2-3 4-11q3-8 6-16q4-7 4-8q1 0 8-7q8-7 9-8q0-1 1-9q1-8 0-11q-2-3 -7-8q-6-5 -8-6q-3-2 -11-6q-8-4 -11-6q-3-3 -8-8q-5-4 -9-8q-4-3 -8-5q-4-2 -12-3q-8-1 -16-1q-8 0 -16-3q-8-2 -11-5q-4-2 -8-5q-5-4 -13-8q-8-3 -14-4q-5-1 -8-1q-2-1 -5 0z"/>
+				<path class="chart__grid" d="M100 0V680M300 0V680M500 0V680M700 0V680M900 0V680M1100 0V680M0 140H1200M0 340H1200M0 540H1200"/>
+				<g class="chart__rose" transform="translate(575 590)">
+					<circle r="52"/><circle class="ticks" r="47"/><circle r="30"/>
+					<path d="M0-62 6-30H-6zM0-26V26M-26 0H26"/><text y="-68">N</text>
+				</g>
+				<a class="chart__sea" href="#navigation-layout" tabindex="-1"><text x="175" y="68">Navigation &amp; layout</text></a><a href="pages/Header.html" tabindex="-1"><circle cx="122" cy="128" r="3.5"/><text x="132" y="132.5">Header</text></a><a href="pages/OffCanvasMenu.html" tabindex="-1"><circle cx="129" cy="152" r="3.5"/><text x="139" y="156.5">OffCanvasMenu</text></a>
+				<a class="chart__sea" href="#accordions-tabs" tabindex="-1"><text x="150" y="258">Accordions &amp; tabs</text></a><a href="pages/Accordion.html" tabindex="-1"><circle cx="93" cy="318" r="3.5"/><text x="103" y="322.5">Accordion</text></a><a href="pages/Tabs.html" tabindex="-1"><circle cx="119" cy="342" r="3.5"/><text x="129" y="346.5">Tabs</text></a>
+				<a class="chart__sea" href="#overlays-notifications" tabindex="-1"><text x="440" y="73">Overlays &amp; notifications</text></a><a href="pages/BottomSheet.html" tabindex="-1"><circle cx="379" cy="136" r="3.5"/><text x="389" y="140.5">BottomSheet</text></a><a href="pages/Modal.html" tabindex="-1"><circle cx="407" cy="160" r="3.5"/><text x="417" y="164.5">Modal</text></a><a href="pages/Toaster.html" tabindex="-1"><circle cx="386" cy="184" r="3.5"/><text x="396" y="188.5">Toaster</text></a>
+				<a class="chart__sea" href="#mouse-interaction" tabindex="-1"><text x="415" y="284">Mouse &amp; interaction</text></a><a href="pages/CustomCursor.html" tabindex="-1"><circle cx="353" cy="349" r="3.5"/><text x="363" y="353.5">CustomCursor</text></a><a href="pages/Magnetic.html" tabindex="-1"><circle cx="377" cy="373" r="3.5"/><text x="387" y="377.5">Magnetic</text></a><a href="pages/Tooltip.html" tabindex="-1"><circle cx="361" cy="397" r="3.5"/><text x="371" y="401.5">Tooltip</text></a><a href="pages/TooltipNative.html" tabindex="-1"><circle cx="369" cy="421" r="3.5"/><text x="379" y="425.5">TooltipNative</text></a>
+				<a class="chart__sea" href="#ui-elements" tabindex="-1"><text x="705" y="49">UI elements</text></a><a href="pages/ClipboardCopy.html" tabindex="-1"><circle cx="641" cy="114" r="3.5"/><text x="651" y="118.5">ClipboardCopy</text></a><a href="pages/CountUp.html" tabindex="-1"><circle cx="669" cy="138" r="3.5"/><text x="679" y="142.5">CountUp</text></a><a href="pages/ThemeToggle.html" tabindex="-1"><circle cx="644" cy="162" r="3.5"/><text x="654" y="166.5">ThemeToggle</text></a><a href="pages/QRCode.html" tabindex="-1"><circle cx="670" cy="186" r="3.5"/><text x="680" y="190.5">QRCode</text></a>
+				<a class="chart__sea" href="#media-galleries" tabindex="-1"><text x="690" y="265">Media &amp; galleries</text></a><a href="pages/ImageComparison.html" tabindex="-1"><circle cx="623" cy="335" r="3.5"/><text x="633" y="339.5">ImageComparison</text></a><a href="pages/ImageHolder.html" tabindex="-1"><circle cx="647" cy="359" r="3.5"/><text x="657" y="363.5">ImageHolder</text></a><a href="pages/LightboxGallery.html" tabindex="-1"><circle cx="623" cy="383" r="3.5"/><text x="633" y="387.5">LightboxGallery</text></a><a href="pages/Slider.html" tabindex="-1"><circle cx="655" cy="407" r="3.5"/><text x="665" y="411.5">Slider</text></a><a href="pages/VideoHolder.html" tabindex="-1"><circle cx="629" cy="431" r="3.5"/><text x="639" y="435.5">VideoHolder</text></a><a href="pages/VideoPlayer.html" tabindex="-1"><circle cx="647" cy="455" r="3.5"/><text x="657" y="459.5">VideoPlayer</text></a>
+				<a class="chart__sea" href="#scroll-visual-effects" tabindex="-1"><text x="985" y="29">Scroll &amp; visual effects</text></a><a href="pages/Marquee.html" tabindex="-1"><circle cx="931" cy="97" r="3.5"/><text x="941" y="101.5">Marquee</text></a><a href="pages/Reveal.html" tabindex="-1"><circle cx="950" cy="121" r="3.5"/><text x="960" y="125.5">Reveal</text></a><a href="pages/ScrollEffect.html" tabindex="-1"><circle cx="923" cy="145" r="3.5"/><text x="933" y="149.5">ScrollEffect</text></a><a href="pages/SplitText.html" tabindex="-1"><circle cx="946" cy="169" r="3.5"/><text x="956" y="173.5">SplitText</text></a><a href="pages/TextFit.html" tabindex="-1"><circle cx="931" cy="193" r="3.5"/><text x="941" y="197.5">TextFit</text></a>
+				<a class="chart__sea" href="#forms-selection" tabindex="-1"><text x="180" y="419">Forms &amp; selection</text></a><a href="pages/Form.html" tabindex="-1"><circle cx="131" cy="487" r="3.5"/><text x="141" y="491.5">Form</text></a><a href="pages/MultiStepForm.html" tabindex="-1"><circle cx="134" cy="511" r="3.5"/><text x="144" y="515.5">MultiStepForm</text></a><a href="pages/MultipleSelect.html" tabindex="-1"><circle cx="115" cy="535" r="3.5"/><text x="125" y="539.5">MultipleSelect</text></a><a href="pages/RangeSlider.html" tabindex="-1"><circle cx="137" cy="559" r="3.5"/><text x="147" y="563.5">RangeSlider</text></a><a href="pages/UploadField.html" tabindex="-1"><circle cx="119" cy="583" r="3.5"/><text x="129" y="587.5">UploadField</text></a>
+				<a class="chart__sea" href="#complex-interactivity" tabindex="-1"><text x="1010" y="285">Complex interactivity</text></a><a href="pages/FilterableList.html" tabindex="-1"><circle cx="945" cy="361" r="3.5"/><text x="955" y="365.5">FilterableList</text></a><a href="pages/FilterableListClassic.html" tabindex="-1"><circle cx="951" cy="385" r="3.5"/><text x="961" y="389.5">FilterableListClassic</text></a><a href="pages/FilterableListGSAP.html" tabindex="-1"><circle cx="938" cy="409" r="3.5"/><text x="948" y="413.5">FilterableListGSAP</text></a><a href="pages/MapLibreMap.html" tabindex="-1"><circle cx="967" cy="433" r="3.5"/><text x="977" y="437.5">MapLibreMap</text></a><a href="pages/OpenStreetMap.html" tabindex="-1"><circle cx="946" cy="457" r="3.5"/><text x="956" y="461.5">OpenStreetMap</text></a><a href="pages/MatterPhysicsBackground.html" tabindex="-1"><circle cx="948" cy="481" r="3.5"/><text x="958" y="485.5">MatterPhysicsBackground</text></a><a href="pages/PongGame.html" tabindex="-1"><circle cx="954" cy="505" r="3.5"/><text x="964" y="509.5">PongGame</text></a><a href="pages/TodoApp.html" tabindex="-1"><circle cx="974" cy="529" r="3.5"/><text x="984" y="533.5">TodoApp</text></a>
+			</svg>
+		</div>
+	</header>
+	<section class="category" id="navigation-layout">
+		<h2>Navigation &amp; layout</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/Header.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="8" width="68" height="48" rx="3"/><path class="af" d="M14 11a3 3 0 0 1 3-3h62a3 3 0 0 1 3 3v9H14z"/><path d="M24 30h48M24 38h48M24 46h28"/><path class="a" d="M88 34v14m-4-4 4 4 4-4M88 30V16m-4 4 4-4 4 4"/></svg>
+				<strong>Header</strong>
+				<span>A site header that gets out of the way while scrolling down and comes back as soon as the visitor scrolls up.</span>
+			</a></li>
+			<li><a class="card" href="pages/OffCanvasMenu.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="8" width="68" height="48" rx="3"/><path class="af" d="M17 8h25v48H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path class="i" d="M21 20h14M21 28h14M21 36h9"/><path d="M52 20h20M52 28h20M52 36h12"/></svg>
+				<strong>OffCanvasMenu</strong>
+				<span>A menu that slides in from the side. Until it is closed, neither the mouse nor the keyboard reaches the page behind it.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="accordions-tabs">
+		<h2>Accordions &amp; tabs</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/Accordion.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M14 10h68M14 54h68"/><path class="soft" d="M14 24h68v18H14z"/><path d="M14 24h68M14 42h68M20 17h30M20 48h24"/><path d="M20 31h44M20 36h30"/><path class="a" d="M74 14v6m-3-3h6M71 48h6"/></svg>
+				<strong>Accordion</strong>
+				<span>Questions and answers in native details elements, animated to their real height. A link with the ID of an item opens it.</span>
+			</a></li>
+			<li><a class="card" href="pages/Tabs.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="22" width="68" height="34" rx="3"/><path class="af" d="M14 12a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v13H14z"/><path d="M43 14h14M64 14h12M22 34h50M22 42h34"/></svg>
+				<strong>Tabs</strong>
+				<span>Tabs with arrow key navigation. The panels change in a view transition, and a link with the ID of a tab opens it.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="overlays-notifications">
+		<h2>Overlays &amp; notifications</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/BottomSheet.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="32" y="4" width="32" height="56" rx="5"/><path class="af" d="M32 32a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v23a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5z"/><path class="i" d="M44 33h8M38 42h20M38 48h14"/><path class="a" d="M76 44V28m-4 4 4-4 4 4"/></svg>
+				<strong>BottomSheet</strong>
+				<span>A sheet that comes up from the bottom edge and can be dragged, thrown and caught halfway, like in a native app.</span>
+			</a></li>
+			<li><a class="card" href="pages/Modal.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="soft" x="14" y="8" width="68" height="48" rx="3"/><rect class="p" x="28" y="18" width="40" height="28" rx="3"/><path d="M34 27h22M34 33h16"/><rect class="af" x="50" y="37" width="13" height="5" rx="1"/></svg>
+				<strong>Modal</strong>
+				<span>A native dialog that fades in and out, with a link of its own: the ID in the URL opens it, and the back button closes it.</span>
+			</a></li>
+			<li><a class="card" href="pages/Toaster.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="8" width="68" height="48" rx="3"/><rect class="soft" x="46" y="26" width="26" height="8" rx="2"/><rect class="soft" x="43" y="31" width="32" height="8" rx="2"/><rect class="af" x="40" y="37" width="38" height="14" rx="2"/><path class="i" d="M45 42h18M45 46h26"/></svg>
+				<strong>Toaster</strong>
+				<span>Short messages that stack up in a corner and disappear on their own. Hover to spread them out, swipe to dismiss one.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="mouse-interaction">
+		<h2>Mouse &amp; interaction</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/CustomCursor.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="16" width="34" height="32" rx="3"/><path d="M20 26h20M20 32h14"/><circle class="af" cx="64" cy="34" r="19"/><path class="i" d="M55 31h18M58 37h12"/></svg>
+				<strong>CustomCursor</strong>
+				<span>Replaces the mouse cursor with one that shows text, images or icons, and that snaps to buttons.</span>
+			</a></li>
+			<li><a class="card" href="pages/Magnetic.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M20 20v14a14 14 0 0 0 28 0V20" stroke-width="7"/><path class="a" d="M20 20v-6M48 20v-6" stroke-width="7" stroke-linecap="butt"/><path class="a" d="m62 40 14 12-7 1-3 6zM60 16h10M58 24h14"/></svg>
+				<strong>Magnetic</strong>
+				<span>Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.</span>
+			</a></li>
+			<li><a class="card" href="pages/Tooltip.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="soft" x="32" y="40" width="32" height="14" rx="3"/><rect x="32" y="40" width="32" height="14" rx="3"/><path class="af" d="M22 10h52a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H53l-5 6-5-6H22a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path class="i" d="M28 19h40"/></svg>
+				<strong>Tooltip</strong>
+				<span>A tooltip that stays inside the window: Floating UI moves it to the other side where there is no room.</span>
+			</a></li>
+			<li><a class="card" href="pages/TooltipNative.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="soft" x="12" y="42" width="20" height="12" rx="3"/><rect x="12" y="42" width="20" height="12" rx="3"/><rect x="38" y="42" width="20" height="12" rx="3"/><rect x="64" y="42" width="20" height="12" rx="3"/><path class="af" d="M34 10h28a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-9l-5 6-5-6h-9a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path class="a" d="M26 19H12m4-4-4 4 4 4M70 19h14m-4-4 4 4-4 4"/></svg>
+				<strong>TooltipNative</strong>
+				<span>A tooltip without a library, placed by CSS anchor positioning. In a group, one tooltip glides from element to element.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="ui-elements">
+		<h2>UI elements</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/ClipboardCopy.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="soft" x="14" y="18" width="68" height="28" rx="4"/><rect x="14" y="18" width="68" height="28" rx="4" stroke-dasharray="5 4"/><path d="M24 32h28"/><path class="a" d="m62 32 4 5 9-10"/></svg>
+				<strong>ClipboardCopy</strong>
+				<span>A button that copies a text and says so. It keeps its width while the label changes.</span>
+			</a></li>
+			<li><a class="card" href="pages/CountUp.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M14 54h68"/><path class="soft" d="M18 44h10v10H18zM34 36h10v18H34zM50 26h10v28H50z"/><path d="M18 54V44h10v10M34 54V36h10v18M50 54V26h10v28"/><path class="af" d="M66 12h10v42H66z"/><path class="a" d="m18 32 26-16m-8 0 8 0 0 0-3 7"/></svg>
+				<strong>CountUp</strong>
+				<span>Counts up to a number as soon as it can be seen. It reads the number, its unit and its format from the text.</span>
+			</a></li>
+			<li><a class="card" href="pages/ThemeToggle.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="p" d="M17 8h31v48H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path class="f" d="M48 8h31a3 3 0 0 1 3 3v42a3 3 0 0 1-3 3H48z"/><circle class="af" cx="48" cy="32" r="12"/></svg>
+				<strong>ThemeToggle</strong>
+				<span>Switches between a light and a dark theme and remembers the choice. Until there is one, it follows the system.</span>
+			</a></li>
+			<li><a class="card" href="pages/QRCode.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M28 12h12v12H28zM56 12h12v12H56zM28 40h12v12H28z"/><path class="f" d="M32 16h4v4h-4zM60 16h4v4h-4zM32 44h4v4h-4z" stroke="none"/><path class="af" d="M46 12h4v8h-4zM46 26h8v4h-8zM28 30h8v4h-8zM56 30h12v4H56zM46 38h4v8h-4zM54 40h6v4h-6zM64 40h4v12h-4zM54 48h6v4h-6z"/></svg>
+				<strong>QRCode</strong>
+				<span>Draws a QR code as an SVG in the browser, so nothing has to be generated on the server.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="media-galleries">
+		<h2>Media &amp; galleries</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/ImageComparison.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="10" width="68" height="44" rx="3"/><path class="soft" d="M17 10h31v44H17a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path d="m14 46 16-16 12 12 10-10 30 22"/><path class="a" d="M48 6v52"/><circle class="af" cx="48" cy="32" r="8"/><path class="i" d="m46 29-3 3 3 3M50 29l3 3-3 3"/></svg>
+				<strong>ImageComparison</strong>
+				<span>Two images on top of each other and a handle between them. Underneath is a range input, so it works with the keyboard too.</span>
+			</a></li>
+			<li><a class="card" href="pages/ImageHolder.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="26" y="16" width="44" height="32" rx="3"/><path class="soft" d="M26 40 40 26l12 12 6-6 12 12v1a3 3 0 0 1-3 3H29a3 3 0 0 1-3-3z"/><path d="M26 40 40 26l12 12 6-6 12 12"/><path class="a" d="M82 14v36m-4-4 4 4 4-4M78 18l4-4 4 4"/></svg>
+				<strong>ImageHolder</strong>
+				<span>An image that moves more slowly than the page. The browser drives the parallax itself where it can, so it never lags behind.</span>
+			</a></li>
+			<li><a class="card" href="pages/LightboxGallery.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="soft" d="M14 10h18v18H14zM39 10h18v18H39zM64 10h18v18H64zM14 36h18v18H14z"/><path d="M14 10h18v18H14zM39 10h18v18H39zM64 10h18v18H64zM14 36h18v18H14z"/><rect class="af" x="39" y="36" width="43" height="18"/><path class="i" d="m43 50 8-8 7 7 5-5 8 6"/></svg>
+				<strong>LightboxGallery</strong>
+				<span>Opens the images of a gallery in PhotoSwipe, growing out of their thumbnails. Pinch, swipe and keyboard work, and so does the back button.</span>
+			</a></li>
+			<li><a class="card" href="pages/Slider.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="soft" x="8" y="16" width="16" height="26" rx="2"/><rect class="soft" x="72" y="16" width="16" height="26" rx="2"/><rect x="28" y="10" width="40" height="36" rx="3"/><path d="m28 38 12-12 10 10 7-7 11 11"/><circle class="af" cx="48" cy="55" r="3"/><circle cx="38" cy="55" r="2"/><circle cx="58" cy="55" r="2"/></svg>
+				<strong>Slider</strong>
+				<span>A slider that can be swiped, dragged and moved with a trackpad, with dots, buttons and two effects.</span>
+			</a></li>
+			<li><a class="card" href="pages/VideoHolder.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="10" width="68" height="44" rx="3"/><path class="soft" d="M14 40c12-8 20 4 34-2s22-8 34 0v13a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z"/><path d="M14 40c12-8 20 4 34-2s22-8 34 0"/><circle class="af" cx="48" cy="29" r="10"/><path class="i" d="M45.500 25v8M50.500 25v8"/></svg>
+				<strong>VideoHolder</strong>
+				<span>A muted video in a loop, as a replacement for GIFs. It only runs while it can be seen.</span>
+			</a></li>
+			<li><a class="card" href="pages/VideoPlayer.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="14" y="8" width="68" height="48" rx="3"/><path class="af" d="m41 18 17 10-17 10z"/><path d="M22 47h34"/><path class="a" d="M22 47h14"/><circle class="af" cx="36" cy="47" r="3"/><path d="M64 43v8M70 43v8"/></svg>
+				<strong>VideoPlayer</strong>
+				<span>A video with controls of its own: timeline, volume and subtitles. It pauses as soon as it can't be seen any more.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="scroll-visual-effects">
+		<h2>Scroll &amp; visual effects</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/Marquee.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M4 20h88M4 44h88"/><path class="soft" d="M4 20h88v24H4z"/><path d="M4 20h88M4 44h88M12 32h14M36 32h22M68 32h16"/><path class="a" d="M30 54H14m4-4-4 4 4 4"/></svg>
+				<strong>Marquee</strong>
+				<span>Items that pass by without end. It can be dragged and thrown, and at a constant speed the browser animates it without any JavaScript.</span>
+			</a></li>
+			<li><a class="card" href="pages/Reveal.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M14 12h68" stroke-dasharray="3 5"/><path class="soft" d="M16 34h18v18H16z"/><path d="M16 34h18v18H16z"/><path d="M40 28h18v18H40z"/><path class="af" d="M64 20h18v18H64z"/><path class="a" d="M73 56V46m-4 4 4-4 4 4"/></svg>
+				<strong>Reveal</strong>
+				<span>Tells the styles when an element scrolls into view. Hundreds of them share one observer.</span>
+			</a></li>
+			<li><a class="card" href="pages/ScrollEffect.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="soft" d="M20 26h16v24H20zM40 14h16v24H40zM60 20h16v24H60z"/><path d="M20 26h16v24H20zM40 14h16v24H40z"/><path class="af" d="M60 20h16v24H60z"/><path class="a" d="M88 10v44m-4-4 4 4 4-4"/></svg>
+				<strong>ScrollEffect</strong>
+				<span>Writes the scroll position of an element into a CSS variable, from 0 to 1. The effect itself is a line of SCSS.</span>
+			</a></li>
+			<li><a class="card" href="pages/SplitText.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M14 18h16M36 14h22M64 10h18"/><path class="soft" d="M14 30h14v12H14z"/><path d="M14 30h14v12H14zM34 28h14v12H34z"/><path class="af" d="M54 26h12v12H54z"/><path class="a" d="M72 24h10v12H72z" stroke-dasharray="3 3"/><path d="M14 54h40"/></svg>
+				<strong>SplitText</strong>
+				<span>Splits a text into lines, words or characters that can be animated one by one. Bold words, links and emoji survive it.</span>
+			</a></li>
+			<li><a class="card" href="pages/TextFit.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="soft" d="M14 10h68v32H14z"/><path d="M14 10h68v32H14z" stroke-dasharray="4 4"/><path d="m18 38 11-24 11 24m-18-8h14M46 38l11-24 11 24m-18-8h14M78 14v24" stroke-width="3"/><path class="a" d="M14 52h68M18 48l-4 4 4 4M78 48l4 4-4 4"/></svg>
+				<strong>TextFit</strong>
+				<span>Makes a text exactly as wide as the element around it, at every size of the window.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="forms-selection">
+		<h2>Forms &amp; selection</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/Form.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="22" y="6" width="52" height="52" rx="3"/><rect class="soft" x="29" y="13" width="38" height="8" rx="1.500"/><rect x="29" y="13" width="38" height="8" rx="1.500"/><rect x="29" y="27" width="38" height="13" rx="1.500"/><rect class="af" x="29" y="46" width="18" height="7" rx="1.500"/></svg>
+				<strong>Form</strong>
+				<span>Sends a form without leaving the page: with validation, fields that depend on others, a spinner, and a message at the end.</span>
+			</a></li>
+			<li><a class="card" href="pages/MultiStepForm.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="a" d="M14 12h20" stroke-width="4"/><path d="M38 12h20M62 12h20" stroke-width="4"/><rect class="soft" x="14" y="22" width="68" height="9" rx="1.500"/><rect x="14" y="22" width="68" height="9" rx="1.500"/><rect x="14" y="36" width="68" height="9" rx="1.500"/><rect class="af" x="62" y="50" width="20" height="8" rx="1.500"/></svg>
+				<strong>MultiStepForm</strong>
+				<span>Splits a form into steps. The next one opens once the fields before it are valid, and the Form component sends it.</span>
+			</a></li>
+			<li><a class="card" href="pages/MultipleSelect.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect x="20" y="8" width="56" height="14" rx="3"/><path d="M26 15h22M66 13l3 4 3-4"/><path class="soft" d="M20 26h56v32H20z"/><path d="M20 26h56v32H20zM40 33h26M40 42h20M40 51h24"/><path class="af" d="M26 30h7v7h-7zM26 48h7v7h-7z"/><path d="M26 39h7v7h-7z"/></svg>
+				<strong>MultipleSelect</strong>
+				<span>Turns a select with several choices into a list of checkboxes, with a search field if there are many.</span>
+			</a></li>
+			<li><a class="card" href="pages/RangeSlider.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M14 26h68" stroke-width="4"/><path class="a" d="M32 26h32" stroke-width="4"/><circle class="af" cx="32" cy="26" r="7"/><circle class="af" cx="64" cy="26" r="7"/><rect class="soft" x="14" y="42" width="30" height="12" rx="2"/><rect x="14" y="42" width="30" height="12" rx="2"/><rect x="52" y="42" width="30" height="12" rx="2"/></svg>
+				<strong>RangeSlider</strong>
+				<span>A slider with one or two handles that stays in step with number inputs, so forms and filters can use it like any other field.</span>
+			</a></li>
+			<li><a class="card" href="pages/UploadField.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="soft" x="16" y="10" width="64" height="44" rx="4"/><rect x="16" y="10" width="64" height="44" rx="4" stroke-dasharray="5 4"/><path class="a" d="M48 42V22m-8 8 8-8 8 8"/><path d="M36 46h24"/></svg>
+				<strong>UploadField</strong>
+				<span>A field that files can be dropped onto. They are listed below each other, and each can be removed again before the form is sent.</span>
+			</a></li>
+		</ul>
+	</section>
+	<section class="category" id="complex-interactivity">
+		<h2>Complex interactivity</h2>
+		<ul class="cards">
+			<li><a class="card" href="pages/FilterableList.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="af" x="14" y="8" width="18" height="8" rx="4"/><rect x="36" y="8" width="18" height="8" rx="4"/><rect x="58" y="8" width="18" height="8" rx="4"/><path class="soft" d="M14 24h20v14H14zM38 24h20v14H38z"/><path d="M14 24h20v14H14zM38 24h20v14H38zM14 43h20v14H14z"/><path d="M62 24h20v14H62zM38 43h20v14H38z" stroke-dasharray="2 4"/><path class="a" d="M72 42c0 6-4 9-10 9m3-3-3 3 3 3"/></svg>
+				<strong>FilterableList</strong>
+				<span>Filters, searches and sorts a list. The items glide to their new place in a view transition, and the filters are part of the URL.</span>
+			</a></li>
+			<li><a class="card" href="pages/FilterableListClassic.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="af" x="14" y="8" width="18" height="8" rx="4"/><rect x="36" y="8" width="18" height="8" rx="4"/><rect x="58" y="8" width="18" height="8" rx="4"/><path class="soft" d="M14 24h20v14H14zM38 24h20v14H38zM62 24h20v14H62z"/><path d="M14 24h20v14H14zM38 24h20v14H38zM62 24h20v14H62zM14 43h20v14H14zM38 43h20v14H38z"/></svg>
+				<strong>FilterableListClassic</strong>
+				<span>The same list for browsers without view transitions: the component measures and moves every item itself.</span>
+			</a></li>
+			<li><a class="card" href="pages/FilterableListGSAP.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="af" x="14" y="8" width="18" height="8" rx="4"/><rect x="36" y="8" width="18" height="8" rx="4"/><rect x="58" y="8" width="18" height="8" rx="4"/><path class="soft" d="M14 24h20v14H14z"/><path d="M14 24h20v14H14zM14 43h20v14H14z"/><path class="soft" d="m44 27 19-6 4 13-19 6z"/><path d="m44 27 19-6 4 13-19 6z"/><path d="M60 43h20v14H60z" stroke-dasharray="2 4"/><path class="a" d="M42 50c-4-2-5-8-2-12m-4 2 4-2 1 4"/></svg>
+				<strong>FilterableListGSAP</strong>
+				<span>The same list for sites that use GSAP anyway: its Flip plugin moves the items.</span>
+			</a></li>
+			<li><a class="card" href="pages/MapLibreMap.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><circle class="soft" cx="48" cy="32" r="24"/><circle cx="48" cy="32" r="24"/><path d="M24 32h48M48 8c-14 14-14 34 0 48M48 8c14 14 14 34 0 48M28 19c12 6 28 6 40 0M28 45c12-6 28-6 40 0"/><path class="af" d="M62 14a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z"/></svg>
+				<strong>MapLibreMap</strong>
+				<span>A map that is drawn by the graphics card, flat or as a globe, with markers and popups.</span>
+			</a></li>
+			<li><a class="card" href="pages/OpenStreetMap.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="soft" d="m14 14 22-6 24 6 22-6v42l-22 6-24-6-22 6z"/><path d="m14 14 22-6 24 6 22-6v42l-22 6-24-6-22 6zM36 8v42M60 14v42"/><path d="M14 38c10-8 16 4 22-2s12-10 24-2 14 0 22-4" stroke-dasharray="3 4"/><path class="af" d="M50 16a8 8 0 0 1 8 8c0 6-8 13-8 13s-8-7-8-13a8 8 0 0 1 8-8z"/></svg>
+				<strong>OpenStreetMap</strong>
+				<span>A light map made of images, with markers and popups. Works without WebGL.</span>
+			</a></li>
+			<li><a class="card" href="pages/MatterPhysicsBackground.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path d="M14 54h68"/><circle class="soft" cx="28" cy="45" r="9"/><circle cx="28" cy="45" r="9"/><path d="m42 54 9-16 9 16z"/><path class="soft" d="m62 40 12-5 5 12-12 5z"/><path d="m62 40 12-5 5 12-12 5z"/><circle class="af" cx="46" cy="16" r="7"/><path class="a" d="M34 8c-4 4-6 10-6 16M58 8c3 4 5 9 5 14"/></svg>
+				<strong>MatterPhysicsBackground</strong>
+				<span>Shapes that fall, bounce and can be thrown around behind the content of a section. It rests while it can't be seen.</span>
+			</a></li>
+			<li><a class="card" href="pages/PongGame.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><rect class="f" x="14" y="8" width="68" height="48" rx="3" stroke="none"/><path d="M48 12v40" stroke="var(--paper)" stroke-dasharray="4 5"/><path d="M22 20v16M74 28v16" stroke="var(--paper)" stroke-width="4"/><circle class="af" cx="60" cy="24" r="5"/></svg>
+				<strong>PongGame</strong>
+				<span>Pong against the computer, drawn on a canvas. It runs at the same speed on every display.</span>
+			</a></li>
+			<li><a class="card" href="pages/TodoApp.html">
+				<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true"><path class="af" d="M18 10h9v9h-9z"/><path class="i" d="m20 14.500 2 2 3-4"/><path d="M34 14.500h44" stroke-dasharray="none"/><path class="soft" d="M18 28h9v9h-9zM18 46h9v9h-9z"/><path d="M18 28h9v9h-9zM18 46h9v9h-9zM34 32.500h32M34 50.500h38"/></svg>
+				<strong>TodoApp</strong>
+				<span>A list of tasks that is still there after a reload, and that tells screen readers what has changed.</span>
+			</a></li>
+		</ul>
+	</section>
+	<footer class="overview__foot">
+		<p>Every example runs with the Full and the Mini build of Gia. <a href="https://github.com/alexander-neumann-webdesign/gia#readme">Read the documentation</a></p>
+	</footer>
 </main>
+<script src="../dist/gia.full.umd.js"></script>
+<script src="../examples/ThemeToggle.js"></script>
+<script src="assets/js/shared.js"></script>
+<script src="assets/js/demo.js"></script>
 </body>
 </html>

@@ -1,82 +1,543 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Header - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Header.* and demo/src/components/Header.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Header – Gia examples</title>
+<meta name="description" content="A site header that gets out of the way while scrolling down and comes back as soon as the visitor scrolls up.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>Header</h1>
-  <p>Demo showcasing all configuration options for <strong>Header</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	scrollEvents: false,
-	scrollThreshold: 50, // Distance over which to scrub
-	scrubTransition: false,
-	hideOnScroll: true,
-	hideThreshold: 50, // Minimum scroll amount before hiding/showing
-	showAtBottom: false,
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html" aria-current="page">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>Header</h1>
+		<p class="lead">A site header that gets out of the way while scrolling down and comes back as soon as the visitor scrolls up.</p>
+		<ul class="facts">
+			<li><strong>0.8 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Hide on scroll</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Always visible</button>
+					<button type="button" data-ref="preset" aria-pressed="false">Scrubbed</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/Header.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 460px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/Header.html" title="Preview of Header" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Scroll inside the preview, down and up again.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Options</h3>
+				<p class="panel__text">Passed to the component in data-options.</p>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="scrollEvents" data-changed>
+					<label class="control__name" for="options-scrollEvents">scrollEvents</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset scrollEvents" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-scrollEvents" data-ref="input" aria-describedby="options-scrollEvents-text" checked></div>
+					<p class="control__text" id="options-scrollEvents-text">Follows the scroll position. Everything below needs it.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="hideOnScroll">
+					<label class="control__name" for="options-hideOnScroll">hideOnScroll</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset hideOnScroll" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-hideOnScroll" data-ref="input" aria-describedby="options-hideOnScroll-text" checked></div>
+					<p class="control__text" id="options-hideOnScroll-text">Hides the header while scrolling down.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="hideThreshold">
+					<label class="control__name" for="options-hideThreshold">hideThreshold</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset hideThreshold" title="Back to the default: 50"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="hideThreshold" aria-describedby="options-hideThreshold-text" min="0" max="400" step="10" value="50">
+					<span class="number"><input type="number" id="options-hideThreshold" data-ref="input" step="any" value="50"><span>px</span></span></div>
+					<p class="control__text" id="options-hideThreshold-text">How far the page has to be scrolled before the header may hide.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="showAtBottom">
+					<label class="control__name" for="options-showAtBottom">showAtBottom</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset showAtBottom" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-showAtBottom" data-ref="input" aria-describedby="options-showAtBottom-text"></div>
+					<p class="control__text" id="options-showAtBottom-text">Shows the header again at the very end of the page.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="scrubTransition">
+					<label class="control__name" for="options-scrubTransition">scrubTransition</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset scrubTransition" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-scrubTransition" data-ref="input" aria-describedby="options-scrubTransition-text"></div>
+					<p class="control__text" id="options-scrubTransition-text">Sets --header-progress from 0 to 1, so the styles follow the scroll position.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="scrollThreshold">
+					<label class="control__name" for="options-scrollThreshold">scrollThreshold</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset scrollThreshold" title="Back to the default: 50"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="scrollThreshold" aria-describedby="options-scrollThreshold-text" min="10" max="400" step="10" value="50">
+					<span class="number"><input type="number" id="options-scrollThreshold" data-ref="input" step="any" value="50"><span>px</span></span></div>
+					<p class="control__text" id="options-scrollThreshold-text">The distance over which --header-progress runs from 0 to 1.</p>
+				</div>
+				<h3>Custom properties</h3>
+				<p class="panel__text">Set in the SCSS.</p>
+				<div class="control" data-ref="control" data-group="styles" data-key="--header-padding">
+					<label class="control__name" for="styles-header-padding">--header-padding</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --header-padding" title="Back to the default: 1.75"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--header-padding" aria-describedby="styles-header-padding-text" min="0.5" max="4" step="0.25" value="1.75">
+					<span class="number"><input type="number" id="styles-header-padding" data-ref="input" step="any" value="1.75"><span>rem</span></span></div>
+					<p class="control__text" id="styles-header-padding-text">Height at the top of the page.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--header-padding-scrolled">
+					<label class="control__name" for="styles-header-padding-scrolled">--header-padding-scrolled</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --header-padding-scrolled" title="Back to the default: 0.75"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--header-padding-scrolled" aria-describedby="styles-header-padding-scrolled-text" min="0" max="2" step="0.25" value="0.75">
+					<span class="number"><input type="number" id="styles-header-padding-scrolled" data-ref="input" step="any" value="0.75"><span>rem</span></span></div>
+					<p class="control__text" id="styles-header-padding-scrolled-text">Height once the page is scrolled.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;header data-component="Header" id="main-header" data-options='{"scrollEvents":true}'>
+	&lt;div class="header-inner">
+		&lt;a class="logo" href="/">Skerry Line&lt;/a>
+		&lt;nav aria-label="Main">
+			&lt;a href="/timetable">Timetable&lt;/a>
+			&lt;a href="/islands">Islands&lt;/a>
+			&lt;a href="/tickets">Tickets&lt;/a>
+		&lt;/nav>
+	&lt;/div>
+&lt;/header></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Header.php">examples/Header.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Header that hides while scrolling down and comes back while scrolling up
+ *
+ * get_template_part('template-parts/header-bar');
+ */
+
+$options = [
+	'scrollEvents' => true,
+];
+?>
+
+&lt;header data-component="Header" id="main-header" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">
+	&lt;div class="header-inner">
+		&lt;a class="logo" href="&lt;?= esc_url(home_url('/')) ?>">&lt;?= esc_html(get_bloginfo('name')) ?>&lt;/a>
+		&lt;?php wp_nav_menu([
+			'theme_location' => 'primary',
+			'container'      => 'nav',
+			'fallback_cb'    => false,
+		]) ?>
+	&lt;/div>
+&lt;/header></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Header.scss">examples/Header.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$surface: var(--color-surface, #fff);
+$line: var(--color-line, #d3dee5);
+
+header[data-component="Header"] {
+	--header-padding: 1.75rem;
+	--header-padding-scrolled: 0.75rem;
+
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 100;
+	padding-block: var(--header-padding);
+	color: $text;
+	// Stays above the elements that a view transition moves
+	view-transition-name: main-header;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: transform 0.3s ease, padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+	}
+
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		max-width: 72rem;
+		margin-inline: auto;
+		padding-inline: 1.5rem;
+	}
+
+	nav {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+
+		&amp;:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.3em;
+		}
+	}
+
+	.logo {
+		font-weight: 700;
+	}
+
+	&amp;[data-is-scrolled="true"] {
+		padding-block: var(--header-padding-scrolled);
+		background-color: $surface;
+		box-shadow: 0 1px 0 $line;
+	}
+
+	&amp;[data-is-hidden="true"] {
+		transform: translateY(-100%);
+	}
+
+	// With scrubTransition the component sets --header-progress (0 to 1), and the header follows the
+	// scroll position instead of switching between two states
+	&amp;[style*="--header-progress"] {
+		padding-block: calc(var(--header-padding) + (var(--header-padding-scrolled) - var(--header-padding)) * var(--header-progress));
+		background-color: color-mix(in srgb, #{$surface} calc(var(--header-progress) * 100%), transparent);
+		box-shadow: 0 1px 0 color-mix(in srgb, #{$line} calc(var(--header-progress) * 100%), transparent);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: transform 0.3s ease;
+		}
+	}
+}
+
+::view-transition-group(main-header) {
+	z-index: 100;
 }</code></pre>
-  
-  <section id="Header">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <header data-component="Header" id="main-header">
-        <div class="header-inner">
-          <div class="logo">Logo</div>
-          <nav>Nav Items</nav>
-        </div>
-      </header>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;header data-component="Header" id="main-header"&gt;
-        &lt;div class="header-inner"&gt;
-          &lt;div class="logo"&gt;Logo&lt;/div&gt;
-          &lt;nav&gt;Nav Items&lt;/nav&gt;
-        &lt;/div&gt;
-      &lt;/header&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Header.js">examples/Header.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class Header extends gia.Component {
+	constructor(element) {
+		super(element);
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/Header.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		this.options = {
+			scrollEvents: false,
+			scrollThreshold: 50, // Distance over which to scrub
+			scrubTransition: false,
+			hideOnScroll: true,
+			hideThreshold: 50, // Minimum scroll amount before hiding/showing
+			showAtBottom: false,
+		};
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+		this.lastScrollY = 0;
+		this.currentScrollY = 0;
+		this._maxScrollY = 0;
+
+		this.setState({
+			isHidden: false,
+			isScrolled: false,
+		});
+	}
+
+	mount() {
+		if (this.options.scrollEvents) {
+			// Precompute inverse threshold for faster math in render loop
+			this._invScrollThreshold = 1 / this.options.scrollThreshold;
+
+			// Observe layout shifts instead of polling documentHeight during scroll
+			this.observeResize(document.body, this.handleBodyResize);
+			this.observeWindowResize(this.handleBodyResize);
+			this.handleBodyResize();
+
+			this.observeScroll(this.handleScroll);
+
+			// Initial check
+			this.measure(() => {
+				this.currentScrollY = window.scrollY || window.pageYOffset;
+				this.mutate(() => {
+					this.update();
+				});
+			});
+
+			// Swup integration: reset header when navigating
+			if (window.swup) {
+				try {
+					window.swup.hooks.on("page:view", this.handleSwupPageChange);
+				} catch (e) {}
+			}
+		}
+	}
+
+	unmount() {
+		if (this.options.scrollEvents) {
+			this.unobserveResize(document.body, this.handleBodyResize);
+			this.unobserveWindowResize(this.handleBodyResize);
+			this.unobserveScroll(this.handleScroll);
+
+			if (window.swup) {
+				try {
+					window.swup.hooks.off("page:view", this.handleSwupPageChange);
+				} catch (e) {}
+			}
+		}
+	}
+
+	handleBodyResize() {
+		// Cache expensive layout reads to keep them out of the 60fps scroll loop
+		this.measure(this.cacheMaxScroll);
+	}
+
+	cacheMaxScroll() {
+		// Lenis can be set up to scroll a wrapper instead of the window
+		const page = document.documentElement;
+		const scroller = window.lenis?.rootElement || page;
+		this._maxScrollY = scroller.scrollHeight - (scroller === page ? window.innerHeight : scroller.clientHeight);
+	}
+
+	handleScroll(payload) {
+		if (payload &amp;&amp; typeof payload.scroll === "number") {
+			this.currentScrollY = payload.scroll;
+		} else {
+			this.currentScrollY = window.scrollY || window.pageYOffset;
+		}
+
+		// Execute synchronously to eliminate 1-frame latency.
+		// Modern browsers throttle scroll events natively to the display refresh rate.
+		// DOM writes inside update() are batched by setState's internal rAF.
+		this.update();
+	}
+
+	handleSwupPageChange() {
+		// Reset state because Swup scrolls to top
+		this.lastScrollY = 0;
+		this.currentScrollY = 0;
+		if (this.options.scrubTransition) {
+			if (this._lastHeaderProgress !== 0) {
+				this.mutate(() => {
+					this.element.style.setProperty("--header-progress", "0");
+				});
+				this._lastHeaderProgress = 0;
+			}
+		}
+		this.setState({
+			isHidden: false,
+			isScrolled: false,
+		});
+
+		// Refresh bounds since the page content just changed completely
+		this.handleBodyResize();
+	}
+
+	update() {
+		// iOS scrolls past both ends of the page and bounces back: that is no change of direction.
+		// The page may also have become longer without a resize of the body.
+		if (this.currentScrollY > this._maxScrollY) this.cacheMaxScroll();
+		this.currentScrollY = Math.max(0, Math.min(this.currentScrollY, this._maxScrollY));
+
+		const isScrolled = this.currentScrollY > 0;
+
+		// Handle scrub transition manually via CSS custom property
+		// to guarantee high performance updates (avoiding setState here)
+		if (this.options.scrubTransition) {
+			// Clamp progress between 0 and 1 using precomputed multiplier
+			let progress = this.currentScrollY * this._invScrollThreshold;
+			if (progress &lt; 0) progress = 0;
+			if (progress > 1) progress = 1;
+
+			// Bitwise truncation to 4 decimal places for high performance caching
+			const roundedProgress = (progress * 10000 | 0) / 10000;
+			if (this._lastHeaderProgress !== roundedProgress) {
+				this.element.style.setProperty("--header-progress", roundedProgress);
+				this._lastHeaderProgress = roundedProgress;
+			}
+		}
+
+		// Determine direction and hide
+		let isHidden = this.state.isHidden;
+
+		if (this.options.hideOnScroll) {
+			if (this.currentScrollY > this.lastScrollY &amp;&amp; this.currentScrollY > this.options.hideThreshold) {
+				// Scrolling down past threshold
+				isHidden = true;
+			} else if (this.currentScrollY &lt; this.lastScrollY) {
+				// Scrolling up
+				isHidden = false;
+			}
+
+			// Show at bottom if option is enabled
+			if (this.options.showAtBottom &amp;&amp; this.currentScrollY >= this._maxScrollY - 1) {
+				isHidden = false;
+			}
+		} else {
+			isHidden = false;
+		}
+
+		this.lastScrollY = this.currentScrollY;
+
+		// Batch state update
+		if (this.state.isScrolled !== isScrolled || this.state.isHidden !== isHidden) {
+			this.setState({
+				isScrolled,
+				isHidden,
+			});
+		}
+	}
+
+	stateChange(stateChanges) {
+		// Classes are now automatically mapped to data-is-hidden and data-is-scrolled by BaseComponent
+	}
+}
+
+gia.register(Header);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"Header","options":{"scrollEvents":{"default":false,"description":"Follows the scroll position. Everything below needs it."},"hideOnScroll":{"default":true,"live":true,"description":"Hides the header while scrolling down."},"hideThreshold":{"default":50,"min":0,"max":400,"step":10,"unit":"px","live":true,"description":"How far the page has to be scrolled before the header may hide."},"showAtBottom":{"default":false,"live":true,"description":"Shows the header again at the very end of the page."},"scrubTransition":{"default":false,"description":"Sets --header-progress from 0 to 1, so the styles follow the scroll position."},"scrollThreshold":{"default":50,"min":10,"max":400,"step":10,"unit":"px","description":"The distance over which --header-progress runs from 0 to 1."}},"attributes":{},"styles":{"--header-padding":{"default":1.75,"min":0.5,"max":4,"step":0.25,"unit":"rem","description":"Height at the top of the page."},"--header-padding-scrolled":{"default":0.75,"min":0,"max":2,"step":0.25,"unit":"rem","description":"Height once the page is scrolled."}},"presets":[{"name":"Hide on scroll","options":{"scrollEvents":true}},{"name":"Always visible","options":{"scrollEvents":true,"hideOnScroll":false}},{"name":"Scrubbed","options":{"scrollEvents":true,"hideOnScroll":false,"scrubTransition":true,"scrollThreshold":200}}],"html":"\u003cheader data-component=\"Header\" id=\"main-header\" {{options}}>\n\t\u003cdiv class=\"header-inner\">\n\t\t\u003ca class=\"logo\" href=\"/\">Skerry Line\u003c/a>\n\t\t\u003cnav aria-label=\"Main\">\n\t\t\t\u003ca href=\"/timetable\">Timetable\u003c/a>\n\t\t\t\u003ca href=\"/islands\">Islands\u003c/a>\n\t\t\t\u003ca href=\"/tickets\">Tickets\u003c/a>\n\t\t\u003c/nav>\n\t\u003c/div>\n\u003c/header>","after":"\u003carticle class=\"page\">\n\t\u003cimg class=\"page__image\" src=\"../assets/img/gallery-6.jpg\" alt=\"\" width=\"1200\" height=\"800\">\n\t\u003ch1>Out to the islands and back\u003c/h1>\n\t\u003ch2>Where the boats go\u003c/h2>\n\t\u003cp>Eleven islands, one timetable. The small boats run all year, the car ferry from April to October.\u003c/p>\n\t\u003cp>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.\u003c/p>\n\t\u003ch2>Before you board\u003c/h2>\n\t\u003cp>Be at the pier ten minutes before departure. Bikes go on last and come off first.\u003c/p>\n\t\u003cp>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.\u003c/p>\n\t\u003ch2>When the wind picks up\u003c/h2>\n\t\u003cp>Above force seven the outer islands are cut off. The timetable shows it within a minute.\u003c/p>\n\t\u003cp>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.\u003c/p>\n\t\u003ch2>Staying overnight\u003c/h2>\n\t\u003cp>Nine of the islands have rooms. In July they are full by March, so book the bed before the boat.\u003c/p>\n\t\u003cp>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.\u003c/p>\n\t\u003ch2>Coming back\u003c/h2>\n\t\u003cp>The last boat waits for nobody except the school class from Norholm. They know who they are.\u003c/p>\n\t\u003cp>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.\u003c/p>\n\u003c/article>","php":"\u003c?php\n/**\n * Header that hides while scrolling down and comes back while scrolling up\n *\n * get_template_part('template-parts/header-bar');\n */\n\n$options = [\n\t'scrollEvents' => true,\n];\n?>\n\n\u003cheader data-component=\"Header\" id=\"main-header\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003cdiv class=\"header-inner\">\n\t\t\u003ca class=\"logo\" href=\"\u003c?= esc_url(home_url('/')) ?>\">\u003c?= esc_html(get_bloginfo('name')) ?>\u003c/a>\n\t\t\u003c?php wp_nav_menu([\n\t\t\t'theme_location' => 'primary',\n\t\t\t'container'      => 'nav',\n\t\t\t'fallback_cb'    => false,\n\t\t]) ?>\n\t\u003c/div>\n\u003c/header>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<span></span>
+		<a href="OffCanvasMenu.html" rel="next"><span>Next</span>OffCanvasMenu</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

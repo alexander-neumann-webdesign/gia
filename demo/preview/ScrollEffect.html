@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ScrollEffect.* and demo/src/components/ScrollEffect.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ScrollEffect – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.scroll-crossing {
+  padding-block: 3rem;
+  overflow: hidden;
+}
+.scroll-crossing > * {
+  width: max-content;
+  transform: translateX(calc(-100% + var(--scroll-progress, 0.5) * (100vw + 100%)));
+  will-change: transform;
+}
+
+.scroll-columns {
+  --columns-shift: 160px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.scroll-columns > * {
+  transform: translateY(calc((var(--scroll-progress, 0.5) - 0.5) * var(--columns-shift) * var(--speed, 1)));
+  will-change: transform;
+}
+.scroll-columns > *:nth-child(3n+1) {
+  --speed: -1;
+}
+.scroll-columns > *:nth-child(3n+2) {
+  --speed: 0.4;
+}
+.scroll-columns > *:nth-child(3n) {
+  --speed: 1.6;
+}
+
+.scroll-stack {
+  position: sticky;
+  top: 2rem;
+  min-height: 70vh;
+  transform: scale(calc(1 - var(--scroll-progress, 0) * 0.12));
+  transform-origin: top;
+  will-change: transform;
+}
+</style>
+<style>
+.scroll-columns img { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 10px; object-fit: cover; }
+.scroll-crossing { margin-inline: -1.5rem; border-bottom: 2px solid var(--color-line); padding-bottom: 0; }
+.scroll-stack { display: grid; place-content: center; margin-bottom: 2rem; border-radius: 16px; background: var(--color-soft); box-shadow: 0 -8px 30px rgb(9 24 34 / 0.12); text-align: center; }
+.scroll-stack h2 { font-size: 4rem; font-stretch: 125%; }
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div class="scroll-hint">Scroll down</div>
+<div class="scroll-columns" data-component="ScrollEffect" data-options='{"reducedMotionProgress":0.5}'>
+	<img src="../assets/img/gallery-1.jpg" alt="" width="1200" height="800">
+	<img src="../assets/img/gallery-6.jpg" alt="" width="1200" height="800">
+	<img src="../assets/img/gallery-12.jpg" alt="" width="1200" height="800">
+	<!--more-->
+	<img src="../assets/img/gallery-4.jpg" alt="" width="1200" height="800">
+	<img src="../assets/img/gallery-7.jpg" alt="" width="1200" height="800">
+	<img src="../assets/img/gallery-9.jpg" alt="" width="1200" height="800">
+	<!--/more-->
+</div>
+<div class="scroll-hint">And back up again</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ScrollEffect.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="ScrollEffect"></script>
+</body>
+</html>

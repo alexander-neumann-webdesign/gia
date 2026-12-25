@@ -1,97 +1,466 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ImageComparison - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ImageComparison.* and demo/src/components/ImageComparison.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImageComparison – Gia examples</title>
+<meta name="description" content="Two images on top of each other and a handle between them. Underneath is a range input, so it works with the keyboard too.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
 <body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>ImageComparison</h1>
-  <p>Demo showcasing all configuration options for <strong>ImageComparison</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>No default options found.</code></pre>
-  
-  <section id="ImageComparison">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <div class="image-comparison" data-component="ImageComparison" style="--exposure: 50%;">
-          <!-- Left/Before side -->
-          <div class="image-comparison__before">
-            <img src="../assets/img/sample-image.jpg" alt="Before" style="filter: grayscale(100%);">
-          </div>
-          <!-- Right/After side -->
-          <div class="image-comparison__after">
-            <img src="../assets/img/sample-image.jpg" alt="After">
-          </div>
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="topbar">
+	<a class="brand" href="../index.html">Gia <span>examples</span></a>
+	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<div class="sidebar__head">
+		<a class="brand" href="../index.html">Gia <span>examples</span></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+	</div>
+	<label class="search">
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation &amp; layout</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays &amp; notifications</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse &amp; interaction</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media &amp; galleries</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html" aria-current="page">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; visual effects</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms &amp; selection</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex interactivity</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>ImageComparison</h1>
+		<p class="lead">Two images on top of each other and a handle between them. Underneath is a range input, so it works with the keyboard too.</p>
+		<ul class="facts">
+			<li><strong>0.7 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<section class="stage" aria-label="Preview">
+			<div class="stage__bar">
+				<div class="presets" role="group" aria-label="Variants">
+					<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+				</div>
+				<div class="stage__tools">
+					<div class="widths" role="group" aria-label="Width of the preview">
+						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+					</div>
+					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+					<a class="icon-button" href="../preview/ImageComparison.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+				</div>
+			</div>
+			<div class="stage__view" data-ref="view" style="--stage-height: 500px">
+				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
+				<iframe data-ref="frame" src="../preview/ImageComparison.html" title="Preview of ImageComparison" allow="clipboard-write; fullscreen"></iframe>
+			</div>
+			<div class="stage__foot">
+				
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Options">
+			<div class="panel__head">
+				<h2>Adjust</h2>
+				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+			</div>
+			<div class="panel__body">
+				<h3>Attributes</h3>
+				<p class="panel__text">Part of the markup.</p>
+				<div class="control" data-ref="control" data-group="attributes" data-key="start">
+					<label class="control__name" for="attributes-start">start</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset start" title="Back to the default: 50"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="start" aria-describedby="attributes-start-text" min="0" max="100" step="1" value="50">
+					<span class="number"><input type="number" id="attributes-start" data-ref="input" step="any" value="50"><span>%</span></span></div>
+					<p class="control__text" id="attributes-start-text">Where the handle is at the beginning.</p>
+				</div>
+				<h3>Custom properties</h3>
+				<p class="panel__text">Set in the SCSS.</p>
+				<div class="control" data-ref="control" data-group="styles" data-key="--handle-size">
+					<label class="control__name" for="styles-handle-size">--handle-size</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --handle-size" title="Back to the default: 44"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--handle-size" aria-describedby="styles-handle-size-text" min="24" max="96" step="2" value="44">
+					<span class="number"><input type="number" id="styles-handle-size" data-ref="input" step="any" value="44"><span>px</span></span></div>
+					<p class="control__text" id="styles-handle-size-text">Size of the handle.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--handle-line">
+					<label class="control__name" for="styles-handle-line">--handle-line</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --handle-line" title="Back to the default: 2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--handle-line" aria-describedby="styles-handle-line-text" min="0" max="12" step="1" value="2">
+					<span class="number"><input type="number" id="styles-handle-line" data-ref="input" step="any" value="2"><span>px</span></span></div>
+					<p class="control__text" id="styles-handle-line-text">Width of the line.</p>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div class="image-comparison" data-component="ImageComparison">
+	&lt;div class="image-comparison__before">&lt;img src="img/gallery-1.jpg" alt="Chairlift above the clouds, in black and white" width="1200" height="800" style="filter: grayscale(1) contrast(1.1)">&lt;/div>
+	&lt;div class="image-comparison__after">&lt;img src="img/gallery-1.jpg" alt="The same chairlift in colour" width="1200" height="800">&lt;/div>
+	&lt;input type="range" class="image-comparison__slider" data-ref="slider" min="0" max="100" step="any" value="50" aria-label="Move to compare the images">
+	&lt;div class="image-comparison__handle" aria-hidden="true">
+		&lt;div class="image-comparison__handle-button">
+			&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">&lt;path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>&lt;/svg>
+		&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ImageComparison.php">examples/ImageComparison.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Comparison of two images of the same size
+ *
+ * get_template_part('template-parts/image-comparison', null, [
+ *     'before' => 13, // IDs of the attachments
+ *     'after'  => 14,
+ * ]);
+ */
 
-          <input type="range" class="image-comparison__slider" min="0" max="100" step="any" value="50" aria-label="Image comparison slider" data-ref="slider">
+$before = $args['before'] ?? 0;
+$after  = $args['after'] ?? 0;
 
-          <div class="image-comparison__handle" aria-hidden="true" data-ref="handle">
-            <div class="image-comparison__handle-line"></div>
-            <div class="image-comparison__handle-button"></div>
-          </div>
-        </div>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;div class="image-comparison" data-component="ImageComparison" style="--exposure: 50%;"&gt;
-          &lt;!-- Left/Before side --&gt;
-          &lt;div class="image-comparison__before"&gt;
-            &lt;img src="../assets/img/sample-image.jpg" alt="Before" style="filter: grayscale(100%);"&gt;
-          &lt;/div&gt;
-          &lt;!-- Right/After side --&gt;
-          &lt;div class="image-comparison__after"&gt;
-            &lt;img src="../assets/img/sample-image.jpg" alt="After"&gt;
-          &lt;/div&gt;
+$start = 50;
+?>
 
-          &lt;input type="range" class="image-comparison__slider" min="0" max="100" step="any" value="50" aria-label="Image comparison slider" data-ref="slider"&gt;
+&lt;div class="image-comparison" data-component="ImageComparison">
+	&lt;div class="image-comparison__before">&lt;?= wp_get_attachment_image($before, 'large') ?>&lt;/div>
+	&lt;div class="image-comparison__after">&lt;?= wp_get_attachment_image($after, 'large') ?>&lt;/div>
+	&lt;input type="range" class="image-comparison__slider" data-ref="slider" min="0" max="100" step="any" value="&lt;?= esc_attr($start) ?>" aria-label="&lt;?= esc_attr__('Move to compare the images', 'anweb') ?>">
+	&lt;div class="image-comparison__handle" aria-hidden="true">
+		&lt;div class="image-comparison__handle-button">
+			&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">&lt;path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>&lt;/svg>
+		&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ImageComparison.scss">examples/ImageComparison.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$handle: var(--color-surface, #fff);
+$on-handle: var(--color-text, #14232d);
+$accent: var(--color-accent, #0b6e99);
 
-          &lt;div class="image-comparison__handle" aria-hidden="true" data-ref="handle"&gt;
-            &lt;div class="image-comparison__handle-line"&gt;&lt;/div&gt;
-            &lt;div class="image-comparison__handle-button"&gt;&lt;/div&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+.image-comparison {
+	--handle-size: 44px;
+	--handle-line: 2px;
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/ImageComparison.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+	position: relative;
+	display: grid;
+	width: 100%;
+	border-radius: 12px;
+	overflow: hidden;
+	isolation: isolate;
+	user-select: none;
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
+	// Both images lie on top of each other
+	&amp;__before,
+	&amp;__after {
+		grid-area: 1 / 1;
+
+		:is(img, video) {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			pointer-events: none;
+		}
+	}
+
+	// The component sets --exposure, the position of the handle
+	&amp;__after {
+		clip-path: inset(0 0 0 var(--exposure, 50%));
+	}
+
+	// Invisible, but it does all the work: mouse, touch and keyboard
+	&amp;__slider {
+		grid-area: 1 / 1;
+		z-index: 2;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		appearance: none;
+		cursor: col-resize;
+
+		&amp;::-webkit-slider-thumb {
+			width: var(--handle-size);
+			height: 100%;
+			appearance: none;
+		}
+
+		&amp;::-moz-range-thumb {
+			width: var(--handle-size);
+			height: 100%;
+			border: 0;
+		}
+	}
+
+	&amp;__handle {
+		position: absolute;
+		inset: 0 auto 0 var(--exposure, 50%);
+		z-index: 1;
+		width: var(--handle-line);
+		margin-left: calc(var(--handle-line) / -2);
+		background: $handle;
+		pointer-events: none;
+	}
+
+	&amp;__handle-button {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		display: grid;
+		place-items: center;
+		width: var(--handle-size);
+		height: var(--handle-size);
+		border-radius: 50%;
+		color: $on-handle;
+		background: $handle;
+		translate: -50% -50%;
+
+		svg {
+			width: 55%;
+		}
+	}
+
+	&amp;__slider:focus-visible ~ &amp;__handle &amp;__handle-button {
+		outline: 3px solid $accent;
+		outline-offset: 2px;
+	}
+
+	// After a click next to the handle
+	&amp;--transitioning &amp;__after,
+	&amp;--transitioning &amp;__handle {
+		transition: clip-path 0.15s ease-out, left 0.15s ease-out;
+	}
+}</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ImageComparison.js">examples/ImageComparison.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class ImageComparison extends gia.Component {
+    constructor(element) {
+        super(element);
+
+        this.ref = {
+            slider: null
+        };
+
+        this.ticking = false;
+        this.isDragging = false;
+        this.transitionTimeout = null;
+
+        this.dragStartX = null;
+    }
+
+    mount() {
+        if (this.ref.slider) {
+            this.listen(this.ref.slider, 'input', this.handleInput);
+            this.listen(this.ref.slider, 'pointerdown', this.handlePointerDown);
+            this.listen(this.ref.slider, 'pointerup', this.handlePointerUp);
+            this.listen(this.ref.slider, 'pointercancel', this.handlePointerUp);
+            this.listen(this.ref.slider, 'pointermove', this.handlePointerMove);
+
+            if (!this.ref.slider.hasAttribute('aria-label') &amp;&amp; !this.ref.slider.hasAttribute('aria-labelledby')) {
+                this.ref.slider.setAttribute('aria-label', 'Image comparison slider');
+            }
+
+            // Set initial state
+            this.updateExposure();
         }
-    });
-  </script>
-</main>
+    }
 
-</body></html>
+    unmount() {
+        if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+        }
+        if (this.transitionTimeout) {
+            clearTimeout(this.transitionTimeout);
+        }
+    }
+
+    handlePointerDown(e) {
+        if (this.ref.slider) {
+            this.dragStartX = e.clientX;
+            
+            this.measure(() => {
+                const currentValStr = this.element.style.getPropertyValue('--exposure');
+                const currentVal = currentValStr ? parseFloat(currentValStr) : 50;
+                const rect = this.ref.slider.getBoundingClientRect();
+                const clickPct = ((e.clientX - rect.left) / rect.width) * 100;
+                const isCurrentlyTransitioning = this.element.classList.contains('image-comparison--transitioning');
+
+                if (Math.abs(clickPct - currentVal) > 3 || isCurrentlyTransitioning) {
+                    this.mutate(() => {
+                        this.element.classList.add('image-comparison--transitioning');
+                        if (this.transitionTimeout) {
+                            clearTimeout(this.transitionTimeout);
+                        }
+                        this.transitionTimeout = setTimeout(() => {
+                            this.element.classList.remove('image-comparison--transitioning');
+                        }, 150);
+                    });
+                }
+            });
+        }
+        this.isDragging = true;
+    }
+
+    handlePointerUp() {
+        this.isDragging = false;
+        this.dragStartX = null;
+    }
+
+    handlePointerMove(e) {
+        if (this.isDragging) {
+            if (this.dragStartX !== null &amp;&amp; Math.abs(e.clientX - this.dragStartX) > 2) {
+                this.element.classList.remove('image-comparison--transitioning');
+                if (this.transitionTimeout) {
+                    clearTimeout(this.transitionTimeout);
+                }
+            }
+        }
+    }
+
+    handleInput() {
+        if (!this.ticking) {
+            this.rafId = requestAnimationFrame(() => {
+                this.updateExposure();
+                this.ticking = false;
+            });
+            this.ticking = true;
+        }
+    }
+
+    updateExposure() {
+        if (this.ref.slider) {
+            const val = this.ref.slider.value;
+            this.element.style.setProperty('--exposure', `${val}%`);
+        }
+    }
+}
+gia.register(ImageComparison);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"ImageComparison","options":{},"attributes":{"start":{"default":50,"min":0,"max":100,"step":1,"unit":"%","description":"Where the handle is at the beginning."}},"styles":{"--handle-size":{"default":44,"min":24,"max":96,"step":2,"unit":"px","description":"Size of the handle."},"--handle-line":{"default":2,"min":0,"max":12,"step":1,"unit":"px","description":"Width of the line."}},"presets":[{"name":"Default","options":{}}],"html":"\u003cdiv class=\"image-comparison\" data-component=\"ImageComparison\">\n\t\u003cdiv class=\"image-comparison__before\">\u003cimg src=\"../assets/img/gallery-1.jpg\" alt=\"Chairlift above the clouds, in black and white\" width=\"1200\" height=\"800\" style=\"filter: grayscale(1) contrast(1.1)\">\u003c/div>\n\t\u003cdiv class=\"image-comparison__after\">\u003cimg src=\"../assets/img/gallery-1.jpg\" alt=\"The same chairlift in colour\" width=\"1200\" height=\"800\">\u003c/div>\n\t\u003cinput type=\"range\" class=\"image-comparison__slider\" data-ref=\"slider\" min=\"0\" max=\"100\" step=\"any\" value=\"{{start}}\" aria-label=\"Move to compare the images\">\n\t\u003cdiv class=\"image-comparison__handle\" aria-hidden=\"true\">\n\t\t\u003cdiv class=\"image-comparison__handle-button\">\n\t\t\t\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"m8 6-6 6 6 6M16 6l6 6-6 6\"/>\u003c/svg>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>","php":"\u003c?php\n/**\n * Comparison of two images of the same size\n *\n * get_template_part('template-parts/image-comparison', null, [\n *     'before' => 13, // IDs of the attachments\n *     'after'  => 14,\n * ]);\n */\n\n$before = $args['before'] ?? 0;\n$after  = $args['after'] ?? 0;\n\n$start = 50;\n?>\n\n\u003cdiv class=\"image-comparison\" data-component=\"ImageComparison\">\n\t\u003cdiv class=\"image-comparison__before\">\u003c?= wp_get_attachment_image($before, 'large') ?>\u003c/div>\n\t\u003cdiv class=\"image-comparison__after\">\u003c?= wp_get_attachment_image($after, 'large') ?>\u003c/div>\n\t\u003cinput type=\"range\" class=\"image-comparison__slider\" data-ref=\"slider\" min=\"0\" max=\"100\" step=\"any\" value=\"\u003c?= esc_attr($start) ?>\" aria-label=\"\u003c?= esc_attr__('Move to compare the images', 'anweb') ?>\">\n\t\u003cdiv class=\"image-comparison__handle\" aria-hidden=\"true\">\n\t\t\u003cdiv class=\"image-comparison__handle-button\">\n\t\t\t\u003csvg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003cpath d=\"m8 6-6 6 6 6M16 6l6 6-6 6\"/>\u003c/svg>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="QRCode.html" rel="prev"><span>Previous</span>QRCode</a>
+		<a href="ImageHolder.html" rel="next"><span>Next</span>ImageHolder</a>
+	</nav>
+</main>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>
