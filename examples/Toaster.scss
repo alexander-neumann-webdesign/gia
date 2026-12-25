@@ -1,0 +1,138 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$muted: var(--color-muted, #566873);
+$surface: var(--color-surface, #fff);
+$soft: var(--color-soft, #edf3f6);
+$line: var(--color-line, #d3dee5);
+$success: var(--color-success, #1d7a46);
+$danger: var(--color-danger, #b3261e);
+
+.gia-toaster {
+	--toaster-width: 356px;
+	--toaster-edge: 24px;
+	// The toasts behind the first one: how much smaller each is, and how far it looks out
+	--scale-amount: 0.05;
+	--lift-amount: 14px;
+
+	position: fixed;
+	right: var(--toaster-edge);
+	bottom: var(--toaster-edge);
+	z-index: 9999;
+	width: min(var(--toaster-width), calc(100vw - 2 * var(--toaster-edge)));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	// Clicks go through, except on the toasts themselves
+	pointer-events: none;
+}
+
+.gia-toast {
+	--swipe-amount-x: 0px;
+	--swipe-amount-y: 0px;
+	--offset-y: 0px;
+
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	z-index: var(--z-index, 1);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	padding: 14px 16px;
+	border: 1px solid $line;
+	border-radius: 10px;
+	color: $text;
+	background: $surface;
+	box-shadow: 0 6px 20px rgb(9 24 34 / 0.12);
+	font-size: 0.875rem;
+	pointer-events: auto;
+	transform-origin: bottom center;
+	transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+	will-change: transform, opacity;
+
+	// Toasts only fade in and out, and take their place in the stack at once
+	@media (prefers-reduced-motion: reduce) {
+		transition-property: opacity;
+	}
+
+	&[data-type="success"] .gia-toast-title {
+		color: $success;
+	}
+
+	&[data-type="error"] .gia-toast-title {
+		color: $danger;
+	}
+
+	&:has(.gia-toast-close) {
+		padding-right: 44px;
+	}
+}
+
+.gia-toast-title {
+	font-weight: 600;
+}
+
+.gia-toast-desc {
+	color: $muted;
+}
+
+.gia-toast-close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	color: $muted;
+	background: none;
+	cursor: pointer;
+
+	&:hover {
+		color: $text;
+		background: $soft;
+	}
+}
+
+// Stacked behind each other
+.gia-toaster[data-is-expanded="false"] .gia-toast {
+	transform: translate(var(--swipe-amount-x), calc(var(--lift-amount) * var(--toasts-before) * -1 + var(--swipe-amount-y))) scale(calc(1 - var(--toasts-before) * var(--scale-amount)));
+}
+
+// Hovered: below each other
+.gia-toaster[data-is-expanded="true"] .gia-toast {
+	transform: translate(var(--swipe-amount-x), calc(var(--offset-y) + var(--swipe-amount-y)));
+
+	// Bridges the gaps, so the list doesn't collapse when the pointer is between two toasts
+	&::before {
+		content: "";
+		position: absolute;
+		inset: -16px 0;
+		z-index: -1;
+	}
+}
+
+@starting-style {
+	.gia-toaster[data-is-expanded] .gia-toast {
+		opacity: 0;
+		transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y)));
+	}
+}
+
+// Dismissed automatically, by a key, or with a swipe down
+.gia-toast[data-removed="y"] {
+	opacity: 0 !important;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translate(var(--swipe-amount-x), calc(100% + var(--swipe-amount-y))) !important;
+	}
+}
+
+// Swiped to the side: it keeps its place in the stack
+.gia-toast[data-removed="x"] {
+	opacity: 0 !important;
+}

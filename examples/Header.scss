@@ -1,0 +1,76 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$surface: var(--color-surface, #fff);
+$line: var(--color-line, #d3dee5);
+
+header[data-component="Header"] {
+	--header-padding: 1.75rem;
+	--header-padding-scrolled: 0.75rem;
+
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 100;
+	padding-block: var(--header-padding);
+	color: $text;
+	// Stays above the elements that a view transition moves
+	view-transition-name: main-header;
+
+	@media (prefers-reduced-motion: no-preference) {
+		transition: transform 0.3s ease, padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+	}
+
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		max-width: 72rem;
+		margin-inline: auto;
+		padding-inline: 1.5rem;
+	}
+
+	nav {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.3em;
+		}
+	}
+
+	.logo {
+		font-weight: 700;
+	}
+
+	&[data-is-scrolled="true"] {
+		padding-block: var(--header-padding-scrolled);
+		background-color: $surface;
+		box-shadow: 0 1px 0 $line;
+	}
+
+	&[data-is-hidden="true"] {
+		transform: translateY(-100%);
+	}
+
+	// With scrubTransition the component sets --header-progress (0 to 1), and the header follows the
+	// scroll position instead of switching between two states
+	&[style*="--header-progress"] {
+		padding-block: calc(var(--header-padding) + (var(--header-padding-scrolled) - var(--header-padding)) * var(--header-progress));
+		background-color: color-mix(in srgb, #{$surface} calc(var(--header-progress) * 100%), transparent);
+		box-shadow: 0 1px 0 color-mix(in srgb, #{$line} calc(var(--header-progress) * 100%), transparent);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: transform 0.3s ease;
+		}
+	}
+}
+
+::view-transition-group(main-header) {
+	z-index: 100;
+}

@@ -1,0 +1,104 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$surface: var(--color-surface, #fff);
+$soft: var(--color-soft, #edf3f6);
+$accent: var(--color-accent, #0b6e99);
+
+[data-component="OffCanvasMenu"] {
+	--off-canvas-width: 340px;
+	--off-canvas-duration: 0.4s;
+
+	position: fixed;
+	inset: 0 auto 0 0;
+	z-index: 1000;
+	width: min(var(--off-canvas-width), 88vw);
+	color: $text;
+	background: $surface;
+	visibility: hidden;
+	transform: translateX(-100%);
+	// Only the transform is animated, so the browser can run it without the main thread.
+	// The visibility switches once: right away when opening, after the animation when closing.
+	transition: transform var(--off-canvas-duration) cubic-bezier(0.32, 0.72, 0, 1), visibility 0s var(--off-canvas-duration);
+
+	// It fades in and out at its place instead of sliding
+	@media (prefers-reduced-motion: reduce) {
+		transform: none;
+		opacity: 0;
+		transition: opacity 0.3s ease, visibility 0s 0.3s;
+	}
+
+	&.is-open {
+		transform: none;
+		opacity: 1;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	.offcanvas-content {
+		height: 100%;
+		padding: 1.25rem 1.5rem 2rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	ul {
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li a {
+		display: block;
+		margin-inline: -0.75rem;
+		padding: 0.6rem 0.75rem;
+		border-radius: 8px;
+		color: inherit;
+		font-size: 1.25rem;
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover {
+			background: $soft;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $accent;
+		}
+	}
+}
+
+// The button that opens the menu, and the one that closes it
+[data-offcanvas-target],
+[data-component="OffCanvasMenu"] [data-ref="closeButtons"] {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: inherit;
+	background: $soft;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: 2px;
+	}
+}
+
+// The page behind the menu
+html.off-canvas-menu-open::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 999;
+	background: rgb(9 24 34 / 0.5);
+	animation: off-canvas-backdrop 0.4s ease;
+}
+
+@keyframes off-canvas-backdrop {
+	from {
+		opacity: 0;
+	}
+}

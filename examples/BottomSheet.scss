@@ -1,0 +1,123 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$surface: var(--color-surface, #fff);
+$line: var(--color-line, #d3dee5);
+
+.bottom-sheet[data-component="BottomSheet"] {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	pointer-events: none;
+
+	[data-ref="overlay"] {
+		--bs-opacity: 0.4;
+
+		position: absolute;
+		inset: 0;
+		background: #000;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+	}
+
+	[data-ref="drawer"] {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		max-height: 90vh;
+		border-radius: 16px 16px 0 0;
+		color: $text;
+		background: $surface;
+		touch-action: none;
+		pointer-events: auto;
+		transform: translateY(100%);
+		transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+		will-change: transform;
+
+		// It fades in and out at its place instead of sliding. scaleBackground does nothing then.
+		@media (prefers-reduced-motion: reduce) {
+			opacity: 0;
+			transition: opacity 0.3s ease, transform 0s 0.3s;
+		}
+
+		&:focus {
+			outline: none;
+		}
+
+		// Hides the gap below the sheet while it is dragged up
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 100% 0 auto;
+			height: 200vh;
+			background: inherit;
+		}
+	}
+
+	[data-ref="handle"] {
+		flex-shrink: 0;
+		width: 36px;
+		height: 5px;
+		margin: 12px auto;
+		border-radius: 3px;
+		background: $line;
+	}
+
+	[data-ref="scrollable"] {
+		flex-grow: 1;
+		padding: 0.5rem 1.5rem 1.5rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		touch-action: pan-y;
+	}
+
+	&[data-is-open="true"] {
+		pointer-events: auto;
+
+		[data-ref="overlay"] {
+			opacity: var(--bs-opacity);
+			pointer-events: auto;
+		}
+
+		[data-ref="drawer"] {
+			opacity: 1;
+			transform: none;
+			transition-delay: 0s;
+		}
+	}
+
+	&[data-is-dragging="true"] :is([data-ref="drawer"], [data-ref="overlay"]) {
+		transition: none !important;
+	}
+}
+
+// Only for scaleBackground: everything that moves back while the sheet is open.
+// The component reads these three values, so a dragged sheet and its animation agree.
+[data-bottom-sheet-wrapper] {
+	--bs-scale: 0.95;
+	--bs-radius: 12px;
+	--bs-offset: 14px;
+
+	min-height: 100vh;
+	background: $surface;
+	transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+
+	&[data-bottom-sheet-scaled="true"] {
+		overflow: hidden;
+		border-radius: var(--bs-radius);
+		transform: scale(var(--bs-scale)) translateY(calc(env(safe-area-inset-top) + var(--bs-offset)));
+	}
+}
+
+body:has([data-bottom-sheet-scaled="true"]) {
+	background: #000;
+}
+
+body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
+	user-select: none;
+	transition: none !important;
+}

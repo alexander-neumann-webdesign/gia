@@ -54,22 +54,3 @@ class MultipleSelect extends gia.Component {
 }
 
 gia.register(MultipleSelect);
-
-/*
-========================================
-EXPECTED HTML
-========================================
-
-<!-- Add the vendor script/styles to the page. The script is an ES module, so it needs type="module".
-     Version 5 no longer sets the window.multipleSelect global that this component uses. -->
-<link rel="stylesheet" id="multiple-select-css" data-href="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/styles/css/multiple-select.css">
-<script type="module" id="multiple-select-js" data-src="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/browser/multiple-select.js"></script>
-
-<label for="fruits">Favourite fruits</label>
-<select id="fruits" multiple data-component="MultipleSelect" data-options='{"placeholder": "Choose some fruits", "filter": true, "width": 240}'>
-  <option value="apple" selected>Apple</option>
-  <option value="banana">Banana</option>
-  <option value="cherry">Cherry</option>
-  <option value="mango">Mango</option>
-</select>
-*/

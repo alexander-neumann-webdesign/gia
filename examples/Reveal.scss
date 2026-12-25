@@ -1,0 +1,22 @@
+// The component only sets data-is-inview. What happens then is up to the styles.
+[data-component="Reveal"] {
+	--reveal-distance: 30px;
+	--reveal-duration: 0.8s;
+	--reveal-stagger: 0.12s;
+
+	// Without the media query, elements that are visible from the start would still move
+	@media (prefers-reduced-motion: no-preference) {
+		.reveal-item {
+			opacity: 0;
+			transform: translateY(var(--reveal-distance));
+			transition: opacity var(--reveal-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--reveal-duration) cubic-bezier(0.25, 1, 0.5, 1);
+			// Every item starts a little later than the one before: style="--i: 1"
+			transition-delay: calc(var(--i, 0) * var(--reveal-stagger));
+		}
+
+		&[data-is-inview="true"] .reveal-item {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}

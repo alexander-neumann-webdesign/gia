@@ -1,0 +1,99 @@
+// Colours: set the custom properties on :root, or replace the values here
+$handle: var(--color-surface, #fff);
+$on-handle: var(--color-text, #14232d);
+$accent: var(--color-accent, #0b6e99);
+
+.image-comparison {
+	--handle-size: 44px;
+	--handle-line: 2px;
+
+	position: relative;
+	display: grid;
+	width: 100%;
+	border-radius: 12px;
+	overflow: hidden;
+	isolation: isolate;
+	user-select: none;
+
+	// Both images lie on top of each other
+	&__before,
+	&__after {
+		grid-area: 1 / 1;
+
+		:is(img, video) {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			pointer-events: none;
+		}
+	}
+
+	// The component sets --exposure, the position of the handle
+	&__after {
+		clip-path: inset(0 0 0 var(--exposure, 50%));
+	}
+
+	// Invisible, but it does all the work: mouse, touch and keyboard
+	&__slider {
+		grid-area: 1 / 1;
+		z-index: 2;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		appearance: none;
+		cursor: col-resize;
+
+		&::-webkit-slider-thumb {
+			width: var(--handle-size);
+			height: 100%;
+			appearance: none;
+		}
+
+		&::-moz-range-thumb {
+			width: var(--handle-size);
+			height: 100%;
+			border: 0;
+		}
+	}
+
+	&__handle {
+		position: absolute;
+		inset: 0 auto 0 var(--exposure, 50%);
+		z-index: 1;
+		width: var(--handle-line);
+		margin-left: calc(var(--handle-line) / -2);
+		background: $handle;
+		pointer-events: none;
+	}
+
+	&__handle-button {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		display: grid;
+		place-items: center;
+		width: var(--handle-size);
+		height: var(--handle-size);
+		border-radius: 50%;
+		color: $on-handle;
+		background: $handle;
+		translate: -50% -50%;
+
+		svg {
+			width: 55%;
+		}
+	}
+
+	&__slider:focus-visible ~ &__handle &__handle-button {
+		outline: 3px solid $accent;
+		outline-offset: 2px;
+	}
+
+	// After a click next to the handle
+	&--transitioning &__after,
+	&--transitioning &__handle {
+		transition: clip-path 0.15s ease-out, left 0.15s ease-out;
+	}
+}

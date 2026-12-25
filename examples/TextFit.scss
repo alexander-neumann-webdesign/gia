@@ -1,0 +1,6 @@
+[data-component="TextFit"] {
+	// The library measures the text, so it has to be as wide as its content
+	display: inline-block;
+	line-height: 1.1;
+	white-space: nowrap;
+}

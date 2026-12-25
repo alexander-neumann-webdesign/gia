@@ -1,0 +1,84 @@
+// Colours: set the custom properties on :root, or replace the values here
+$muted: var(--color-muted, #566873);
+$success: var(--color-success, #1d7a46);
+$danger: var(--color-danger, #b3261e);
+
+[data-component="Form"] {
+	--form-gap: 1.25rem;
+
+	form {
+		display: grid;
+		gap: var(--form-gap);
+		transition: opacity 0.2s ease;
+
+		// While it waits for the server
+		&.is-submitting {
+			opacity: 0.6;
+			pointer-events: none;
+		}
+	}
+
+	// Fields that don't meet their data-condition
+	[hidden] {
+		display: none !important;
+	}
+
+	.form-group > label:first-child {
+		display: block;
+		margin-bottom: 0.35rem;
+		font-weight: 600;
+	}
+
+	.form-check {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		cursor: pointer;
+	}
+
+	// Required, but still empty after it was visited. Before that it only has the class .input-missing.
+	[aria-invalid="true"] {
+		border-color: $danger;
+	}
+
+	[data-ref="submitBtn"] {
+		justify-self: start;
+	}
+
+	.form-success,
+	.form-error {
+		margin-top: var(--form-gap);
+		padding: 0.9rem 1.1rem;
+		border-radius: 8px;
+		font-weight: 600;
+	}
+
+	.form-success {
+		color: $success;
+		background: color-mix(in srgb, #{$success} 12%, transparent);
+	}
+
+	.form-error {
+		color: $danger;
+		background: color-mix(in srgb, #{$danger} 12%, transparent);
+	}
+
+	.form-hint {
+		margin: 0.35rem 0 0;
+		color: $muted;
+		font-size: 0.875rem;
+	}
+}
+
+// The component puts it into the button
+.form-spinner-icon {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: form-spin 1s linear infinite;
+	}
+}
+
+@keyframes form-spin {
+	to {
+		rotate: 360deg;
+	}
+}

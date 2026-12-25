@@ -1,0 +1,44 @@
+// The component wraps the words and the characters in elements, and numbers them. Whichever is the
+// smallest piece appears one after the other.
+[data-component="SplitText"] {
+	--split-distance: 0.6em;
+	--split-duration: 0.6s;
+	--split-stagger: 0.04s;
+
+	// Hidden until it is split, so the text isn't seen in one piece before
+	&:not([data-initialized="true"]) {
+		visibility: hidden;
+	}
+
+	// No line break within a word
+	.split-word {
+		white-space: nowrap;
+	}
+
+	.split-char,
+	.split-word:not(:has(.split-char)) {
+		opacity: 0;
+		transform: translateY(var(--split-distance));
+		transition: opacity var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1);
+		transition-delay: calc(var(--word-index) * var(--split-stagger));
+	}
+
+	.split-char {
+		transition-delay: calc(var(--char-index) * var(--split-stagger));
+	}
+
+	// Split into lines, all words of a line start together
+	.split-word[style*="--line-index"]:not(:has(.split-char)) {
+		transition-delay: calc(var(--line-index) * var(--split-stagger) * 4);
+	}
+
+	// With wrapLines each line has an element of its own, and its words rise from behind the edge
+	.split-line {
+		overflow: hidden;
+	}
+
+	&[data-is-inview="true"] :is(.split-char, .split-word:not(:has(.split-char))) {
+		opacity: 1;
+		transform: none;
+	}
+}

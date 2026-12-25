@@ -1,0 +1,69 @@
+[data-component="VideoHolder"] {
+	--video-button: 48px;
+
+	position: relative;
+	border-radius: 12px;
+	overflow: hidden;
+
+	video {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	[data-ref="playPauseButton"] {
+		position: absolute;
+		right: 16px;
+		bottom: 16px;
+		display: grid;
+		place-items: center;
+		width: var(--video-button);
+		height: var(--video-button);
+		padding: 0;
+		border: 1px solid rgb(255 255 255 / 0.25);
+		border-radius: 50%;
+		color: #fff;
+		background: rgb(0 0 0 / 0.35);
+		backdrop-filter: blur(10px);
+		cursor: pointer;
+		opacity: 0;
+		transform: scale(0.8);
+		// No will-change for the backdrop: it is blurred again for every frame of the video
+		transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+
+		&:hover {
+			background: rgb(0 0 0 / 0.55);
+		}
+
+		&:focus-visible {
+			outline: 2px solid #fff;
+			outline-offset: 2px;
+		}
+
+		// The icon changes its shape from play to pause
+		.icon-shape {
+			transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+		}
+	}
+
+	&:is(:hover, :focus-within) [data-ref="playPauseButton"] {
+		opacity: 1;
+		transform: none;
+	}
+
+	// The video doesn't start by itself then, so show how to start it
+	@media (prefers-reduced-motion: reduce) {
+		[data-ref="playPauseButton"].is-paused {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	// Without a mouse there is nothing to hover
+	@media (hover: none) {
+		[data-ref="playPauseButton"] {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}

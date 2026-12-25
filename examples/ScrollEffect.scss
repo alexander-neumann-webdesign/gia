@@ -1,0 +1,51 @@
+// The component sets --scroll-progress from 0 (the element enters the window at the bottom) to 1
+// (it leaves at the top). Three examples of what can be done with it:
+
+// 1. Something crosses the page
+.scroll-crossing {
+	padding-block: 3rem;
+	overflow: hidden;
+
+	> * {
+		width: max-content;
+		// From outside on the left to outside on the right
+		transform: translateX(calc(-100% + var(--scroll-progress, 0.5) * (100vw + 100%)));
+		will-change: transform;
+	}
+}
+
+// 2. Columns that move at a different speed. In the middle of the window they are aligned.
+.scroll-columns {
+	--columns-shift: 160px;
+
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1rem;
+
+	> * {
+		transform: translateY(calc((var(--scroll-progress, 0.5) - 0.5) * var(--columns-shift) * var(--speed, 1)));
+		will-change: transform;
+
+		&:nth-child(3n + 1) {
+			--speed: -1;
+		}
+
+		&:nth-child(3n + 2) {
+			--speed: 0.4;
+		}
+
+		&:nth-child(3n) {
+			--speed: 1.6;
+		}
+	}
+}
+
+// 3. Cards that stack up: each is a component of its own, with the option startFromTop
+.scroll-stack {
+	position: sticky;
+	top: 2rem;
+	min-height: 70vh;
+	transform: scale(calc(1 - var(--scroll-progress, 0) * 0.12));
+	transform-origin: top;
+	will-change: transform;
+}

@@ -1,0 +1,33 @@
+// The element needs a size of its own, e.g. an aspect-ratio
+[data-component="ImageHolder"] {
+	--image-fade: 0.9s;
+
+	position: relative;
+	overflow: hidden;
+	contain: strict;
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		// Not quite 0, so the browser already prepares the image while it is still out of sight
+		opacity: 0.001;
+		transition: opacity var(--image-fade) ease;
+	}
+
+	&[data-is-near="true"] img {
+		will-change: transform;
+	}
+
+	&[data-is-visible="true"][data-is-loaded="true"] img {
+		opacity: 1;
+	}
+
+	// With parallaxCssVar the component doesn't move the image. It only sets --parallax-scroll-progress
+	// (0 to 1) for effects of your own, here a slow zoom.
+	&[data-options*='"parallaxCssVar":true'] img {
+		transform: scale(calc(1 + var(--parallax-scroll-progress, 0) * 0.5));
+	}
+}

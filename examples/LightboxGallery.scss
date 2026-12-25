@@ -1,0 +1,55 @@
+// Colours: set the custom properties on :root, or replace the values here
+$accent: var(--color-accent, #0b6e99);
+
+[data-component="LightboxGallery"] {
+	--gallery-item: 160px;
+	--gallery-gap: 0.75rem;
+
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-item)), 1fr));
+	gap: var(--gallery-gap);
+
+	a {
+		display: block;
+		aspect-ratio: 1;
+		border-radius: 8px;
+		overflow: hidden;
+
+		&:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 2px;
+		}
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: scale 0.4s ease;
+		}
+	}
+
+	a:hover img {
+		scale: 1.05;
+	}
+}
+
+// The lightbox itself. PhotoSwipe loads its styles later, so the rule has to be more specific than those.
+// The default icons of the component are black: for a dark background, set light ones in its options.
+.pswp.pswp {
+	--pswp-bg: #fff;
+	--pswp-icon-color: #000;
+	--pswp-icon-color-secondary: #000;
+
+	.pswp__counter {
+		text-shadow: none;
+	}
+
+	.pswp__button:focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: -4px;
+	}
+}

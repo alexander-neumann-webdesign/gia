@@ -174,10 +174,6 @@ class UploadField extends gia.Component {
 
 				const fileList = document.createElement('div');
 				fileList.className = 'form-file-list';
-				fileList.style.marginTop = '1rem';
-				fileList.style.textAlign = 'left';
-				fileList.style.position = 'relative';
-				fileList.style.zIndex = '10';
 
 				for (let i = 0; i < fileInput.files.length; i++) {
 					const fileItem = this._createFileItem(fileInput.files[i], dropzone, fileInput);
@@ -205,11 +201,6 @@ class UploadField extends gia.Component {
 		addMoreBtn.type = 'button';
 		addMoreBtn.className = 'add-more-files-btn';
 		addMoreBtn.textContent = this.options.addMoreFilesText;
-		addMoreBtn.style.marginTop = '1rem';
-		addMoreBtn.style.padding = '0.5rem 1rem';
-		addMoreBtn.style.cursor = 'pointer';
-		addMoreBtn.style.position = 'relative';
-		addMoreBtn.style.zIndex = '10';
 
 		addMoreBtn.addEventListener('click', (e) => {
 			e.preventDefault();
@@ -229,22 +220,15 @@ class UploadField extends gia.Component {
 	_createFileItem(file, dropzone, fileInput) {
 		const fileItem = document.createElement('div');
 		fileItem.className = 'form-file-item';
-		fileItem.style.display = 'flex';
-		fileItem.style.justifyContent = 'space-between';
-		fileItem.style.alignItems = 'center';
-		fileItem.style.padding = '0.5rem';
-		fileItem.style.borderBottom = '1px solid #ccc';
 
 		const fileInfo = document.createElement('div');
 		fileInfo.className = 'form-file-info';
 
 		const fileName = document.createElement('strong');
 		fileName.textContent = file.name;
-		fileName.style.display = 'block';
 
 		const fileMeta = document.createElement('small');
 		fileMeta.textContent = `${file.type || 'Unknown type'} • ${this.formatFileSize(file.size)}`;
-		fileMeta.style.color = '#666';
 
 		fileInfo.appendChild(fileName);
 		fileInfo.appendChild(fileMeta);
@@ -253,10 +237,6 @@ class UploadField extends gia.Component {
 		removeBtn.type = 'button';
 		removeBtn.className = 'remove-file-btn';
 		removeBtn.textContent = this.options.removeFileText;
-		removeBtn.style.background = 'none';
-		removeBtn.style.border = 'none';
-		removeBtn.style.cursor = 'pointer';
-		removeBtn.style.fontSize = '1.2rem';
 		removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
 		removeBtn.setAttribute('title', `Remove ${file.name}`);
 

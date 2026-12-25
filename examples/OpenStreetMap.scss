@@ -1,0 +1,95 @@
+// Colours: set the custom properties on :root, or replace the values here
+$accent: var(--color-accent, #0b6e99);
+
+[data-component="OpenStreetMap"] {
+	--map-height: 400px;
+
+	// The map needs a height, otherwise nothing can be seen
+	height: var(--map-height);
+	border-radius: 12px;
+	background: var(--color-soft, #edf3f6);
+	// Keeps the controls of the map below the header and the menu of the page
+	isolation: isolate;
+
+	// The attribution is behind a small button until it is opened
+	.leaflet-control-attribution {
+		margin: 0 8px 8px 0;
+		padding: 0;
+		border-radius: 100px;
+		background: rgb(255 255 255 / 0.85);
+	}
+
+	.osm-attribution-details {
+		display: flex;
+		align-items: center;
+
+		&[open] {
+			padding-right: 10px;
+		}
+	}
+
+	.osm-attribution-summary {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		list-style: none;
+		cursor: pointer;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+	}
+}
+
+// The markers with the option useAnimatedDot
+.animated-dot {
+	--dot-size: 16px;
+
+	// Its middle is the place on the map
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--dot-size);
+	height: var(--dot-size);
+	translate: -50% -50%;
+
+	> * {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: $accent;
+	}
+
+	.middle-dot {
+		border: 2px solid #fff;
+	}
+
+	.signal,
+	.signal2 {
+		inset: calc(var(--dot-size) * -1);
+		opacity: 0;
+		pointer-events: none;
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: dot-signal 2s cubic-bezier(0, 0.55, 0.55, 1) infinite;
+		}
+	}
+
+	.signal2 {
+		animation-delay: 0.3s;
+	}
+}
+
+@keyframes dot-signal {
+	from {
+		opacity: 0.35;
+		scale: 0;
+	}
+
+	60%,
+	to {
+		opacity: 0;
+		scale: 1;
+	}
+}

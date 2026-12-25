@@ -169,28 +169,3 @@ class CountUp extends gia.Component {
 }
 
 gia.register(CountUp);
-
-/*
-========================================
-EXPECTED HTML
-========================================
-
-<!-- Auto-parses value, suffix, and prefix from DOM! -->
-<div data-component="CountUp">1,500+</div>
-
-<!-- Other number formats: the text is read the same way -->
-<div data-component="CountUp" data-options='{"separator": ".", "decimal": ","}'>1.500,50 €</div>
-
-<!-- Manual options overriding via JSON -->
-<div data-component="CountUp" data-options='{"duration": 3000, "start": 50, "end": 250.50, "decimals": 2, "prefix": "$"}'>
-  $250.50
-</div>
-
-========================================
-SUGGESTED SCSS
-========================================
-
-[data-component="CountUp"] {
-  font-variant-numeric: tabular-nums; // Crucial: Prevents width jumping as digits cycle
-}
-*/

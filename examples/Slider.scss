@@ -1,0 +1,102 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$soft: var(--color-soft, #edf3f6);
+$line: var(--color-line, #d3dee5);
+$accent: var(--color-accent, #0b6e99);
+
+.slider-wrapper[data-component="Slider"] {
+	--slide-size: 62%;
+	--slide-gap: 1rem;
+
+	.embla {
+		overflow: hidden;
+	}
+
+	.embla__container {
+		display: flex;
+		margin-left: calc(var(--slide-gap) * -1);
+		touch-action: pan-y pinch-zoom;
+	}
+
+	.embla__slide {
+		flex: 0 0 var(--slide-size);
+		min-width: 0;
+		padding-left: var(--slide-gap);
+
+		// Only changes with the option "tween"
+		> * {
+			opacity: calc(0.25 + 0.75 * var(--card-slide-visibility, 1));
+			scale: calc(0.9 + 0.1 * var(--card-slide-visibility, 1));
+		}
+	}
+
+	figure {
+		position: relative;
+		margin: 0;
+		aspect-ratio: 3 / 2;
+		border-radius: 12px;
+		overflow: hidden;
+	}
+
+	// Wider than the slide, so there is something left to move with the option "parallax"
+	img {
+		position: absolute;
+		inset: 0 -10%;
+		width: 120%;
+		max-width: none;
+		height: 100%;
+		object-fit: cover;
+		transform: translateX(var(--slide-parallax-x, 0%));
+	}
+
+	.slider-controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+
+	.slider-btn {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: $text;
+		background: $soft;
+		cursor: pointer;
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+	}
+
+	.embla__dots {
+		display: flex;
+	}
+
+	// The component adds one for every position
+	.embla__dot {
+		width: 24px;
+		height: 24px;
+		padding: 8px;
+		border: 0;
+		border-radius: 50%;
+		background: $line content-box;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+
+		&.is-selected {
+			background-color: $accent;
+		}
+	}
+
+	:is(.slider-btn, .embla__dot):focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: 1px;
+	}
+}

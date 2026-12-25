@@ -1,0 +1,81 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$bg: var(--color-bg, #fff);
+$line: var(--color-line, #d3dee5);
+$accent: var(--color-accent, #0b6e99);
+
+// noUiSlider brings its own styles. They are loaded later than this file, so the rules need to be more
+// specific than those.
+[data-component="RangeSlider"] {
+	--range-track: 6px;
+	--range-handle: 24px;
+
+	.noUi-target.noUi-horizontal {
+		height: var(--range-track);
+		// Space for the handles, which are higher than the track
+		margin: calc((var(--range-handle) - var(--range-track)) / 2) calc(var(--range-handle) / 2);
+		border: 0;
+		border-radius: 100px;
+		background: $line;
+		box-shadow: none;
+	}
+
+	.noUi-connects {
+		border-radius: 100px;
+	}
+
+	.noUi-connect {
+		background: $accent;
+	}
+
+	.noUi-horizontal .noUi-handle {
+		top: calc((var(--range-track) - var(--range-handle)) / 2);
+		right: calc(var(--range-handle) / -2);
+		width: var(--range-handle);
+		height: var(--range-handle);
+		border: 3px solid $bg;
+		border-radius: 50%;
+		background: $accent;
+		box-shadow: 0 0 0 1px $accent;
+		cursor: grab;
+
+		&:active {
+			cursor: grabbing;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 4px;
+		}
+
+		// The two lines of the original handle
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+
+	.noUi-tooltip {
+		bottom: calc(100% + 8px);
+		padding: 0.1rem 0.5rem;
+		border: 0;
+		border-radius: 5px;
+		color: $bg;
+		background: $text;
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	// Room for the tooltips
+	&:has(.noUi-tooltip) {
+		padding-top: 2.25rem;
+	}
+
+	.range-inputs {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		gap: 1rem;
+		margin-top: 1.5rem;
+	}
+}

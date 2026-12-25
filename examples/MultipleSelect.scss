@@ -1,0 +1,60 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #14232d);
+$muted: var(--color-muted, #566873);
+$line: var(--color-line, #d3dee5);
+$surface: var(--color-surface, #fff);
+$soft: var(--color-soft, #edf3f6);
+$accent: var(--color-accent, #0b6e99);
+
+// multiple-select-vanilla puts .ms-parent next to the select. Most of its look can be set with custom properties.
+.ms-parent {
+	--select-height: 46px;
+
+	--ms-choice-height: var(--select-height);
+	--ms-choice-line-height: var(--select-height);
+	--ms-choice-bgcolor: #{$surface};
+	--ms-choice-color: #{$text};
+	--ms-choice-border: 1px solid color-mix(in srgb, #{$line}, #{$muted} 45%);
+	--ms-choice-border-radius: 8px;
+	--ms-choice-focus-border-color: #{$accent};
+	--ms-placeholder-color: #{$muted};
+	--ms-icon-color: #{$muted};
+	--ms-icon-color-hover: #{$text};
+	--ms-checkbox-color: #{$accent};
+	--ms-checkbox-hover-color: #{$accent};
+	--ms-drop-background: #{$surface};
+	--ms-drop-border: 1px solid #{$line};
+	--ms-drop-border-radius: 8px;
+	--ms-drop-color: #{$text};
+	--ms-drop-hide-radio-hover-bgcolor: #{$soft};
+	--ms-option-highlight-bg-color: #{$soft};
+	--ms-search-input-bg-color: #{$surface};
+	--ms-search-input-border: 1px solid #{$line};
+	--ms-search-input-color: #{$text};
+	--ms-search-input-border-radius: 6px;
+	--ms-search-input-min-height: 38px;
+	--ms-search-min-height: 46px;
+	--ms-select-all-text-color: #{$accent};
+
+	max-width: 100%;
+	// The library uses the fonts of the operating system for its field and its list
+	font: inherit;
+
+	// Twice, to be more specific than the styles of the library, which are loaded later
+	&.ms-parent .ms-choice {
+		box-sizing: border-box;
+		height: var(--select-height);
+		border: 1px solid color-mix(in srgb, #{$line}, #{$muted} 45%);
+		border-radius: 8px;
+		font: inherit;
+
+		&:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 1px;
+		}
+	}
+
+	&.ms-parent .ms-drop {
+		box-shadow: 0 12px 32px rgb(9 24 34 / 0.18);
+	}
+}

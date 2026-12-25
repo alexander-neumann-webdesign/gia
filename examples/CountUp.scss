@@ -1,0 +1,4 @@
+[data-component="CountUp"] {
+	// Every digit is equally wide, so the number doesn't jitter while it counts
+	font-variant-numeric: tabular-nums;
+}
