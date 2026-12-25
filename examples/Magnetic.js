@@ -27,6 +27,7 @@ class Magnetic extends gia.Component {
 		this.boundingRect = { width: 0, height: 0, left: 0, top: 0 };
 
 		this.isTicking = false;
+		this.lastTime = 0;
 
 		this.setState({
 			isHovered: false,
@@ -78,6 +79,7 @@ class Magnetic extends gia.Component {
 
 		if (!this.isTicking) {
 			this.isTicking = true;
+			this.lastTime = document.timeline.currentTime;
 			gia.mutate(this.tickUpdate);
 		}
 	}
@@ -117,47 +119,23 @@ class Magnetic extends gia.Component {
 	tickUpdate() {
 		// ⚡ BOLT OPTIMIZATION: Zero closure allocations in hot physics loop
 		const { isHovered } = this.state;
+		const { lerp } = this.options;
+
+		// All options describe one frame of a 60Hz display. `frames` is how many of those have passed since the
+		// last call (a sixth of one at 360Hz), so the element feels the same on every display.
+		const time = document.timeline.currentTime;
+		const frames = Math.max(0, time - this.lastTime) * 0.06;
+		this.lastTime = time;
 
 		if (isHovered) {
-			// Calculate velocity during lerp so the spring inherits momentum on leave
-			const prevX = this.current.x;
-			const prevY = this.current.y;
-
-			this.current.x += (this.target.x - this.current.x) * this.options.lerp;
-			this.current.y += (this.target.y - this.current.y) * this.options.lerp;
-
-			this.velocity.x = this.current.x - prevX;
-			this.velocity.y = this.current.y - prevY;
-
-			if (this.ref.text) {
-				const prevTextX = this.textCurrent.x;
-				const prevTextY = this.textCurrent.y;
-
-				this.textCurrent.x += (this.textTarget.x - this.textCurrent.x) * this.options.lerp;
-				this.textCurrent.y += (this.textTarget.y - this.textCurrent.y) * this.options.lerp;
-
-				this.textVelocity.x = this.textCurrent.x - prevTextX;
-				this.textVelocity.y = this.textCurrent.y - prevTextY;
-			}
+			const amount = 1 - Math.pow(1 - lerp, frames);
+			this.follow(this.current, this.velocity, this.target, amount, frames);
+			if (this.ref.text) this.follow(this.textCurrent, this.textVelocity, this.textTarget, amount, frames);
 		} else {
 			// Spring physics when snapping back
-			this.velocity.x += (this.target.x - this.current.x) * this.options.spring;
-			this.velocity.y += (this.target.y - this.current.y) * this.options.spring;
-			this.velocity.x *= this.options.friction;
-			this.velocity.y *= this.options.friction;
-
-			this.current.x += this.velocity.x;
-			this.current.y += this.velocity.y;
-
-			if (this.ref.text) {
-				this.textVelocity.x += (this.textTarget.x - this.textCurrent.x) * this.options.spring;
-				this.textVelocity.y += (this.textTarget.y - this.textCurrent.y) * this.options.spring;
-				this.textVelocity.x *= this.options.friction;
-				this.textVelocity.y *= this.options.friction;
-
-				this.textCurrent.x += this.textVelocity.x;
-				this.textCurrent.y += this.textVelocity.y;
-			}
+			this.prepareSpring(frames);
+			this.springBack(this.current, this.velocity, this.target);
+			if (this.ref.text) this.springBack(this.textCurrent, this.textVelocity, this.textTarget);
 		}
 
 		// Calculate total energy to know when to stop
@@ -186,6 +164,62 @@ class Magnetic extends gia.Component {
 		} else {
 			gia.mutate(this.tickUpdate);
 		}
+	}
+
+	follow(current, velocity, target, amount, frames) {
+		const dx = (target.x - current.x) * amount;
+		const dy = (target.y - current.y) * amount;
+		current.x += dx;
+		current.y += dy;
+
+		// The spring inherits this momentum on leave
+		if (frames > 0) {
+			velocity.x = dx / frames;
+			velocity.y = dy / frames;
+		}
+	}
+
+	/**
+	 * In one 60Hz frame the spring does `velocity = (velocity + distance * spring) * friction` and then
+	 * `position += velocity`. This is a linear step, so any fraction of it can be calculated exactly (as a power
+	 * of its matrix M): M^frames = a * M + b, where a and b follow from the eigenvalues of M.
+	 */
+	prepareSpring(frames) {
+		const { spring, friction } = this.options;
+		const half = (1 + friction - friction * spring) / 2;
+		const disc = half * half - friction;
+
+		if (Math.abs(disc) < 1e-6) {
+			this.stepA = frames * Math.pow(half, frames - 1);
+			this.stepB = (1 - frames) * Math.pow(half, frames);
+		} else if (disc > 0) {
+			const root = Math.sqrt(disc);
+			const slow = Math.pow(half + root, frames);
+			this.stepA = (slow - Math.pow(Math.max(0, half - root), frames)) / (2 * root);
+			this.stepB = slow - this.stepA * (half + root);
+		} else {
+			// Loose springs swing past the target
+			const radius = Math.sqrt(friction);
+			const angle = Math.acos(half / radius);
+			const scale = Math.pow(radius, frames);
+			this.stepA = (scale * Math.sin(frames * angle)) / (radius * Math.sin(angle));
+			this.stepB = scale * Math.cos(frames * angle) - this.stepA * half;
+		}
+	}
+
+	springBack(current, velocity, target) {
+		const { spring, friction } = this.options;
+		const { stepA: a, stepB: b } = this;
+
+		const distX = current.x - target.x;
+		const nextX = (velocity.x - distX * spring) * friction;
+		current.x = target.x + a * (distX + nextX) + b * distX;
+		velocity.x = a * nextX + b * velocity.x;
+
+		const distY = current.y - target.y;
+		const nextY = (velocity.y - distY * spring) * friction;
+		current.y = target.y + a * (distY + nextY) + b * distY;
+		velocity.y = a * nextY + b * velocity.y;
 	}
 
 	renderPosition() {

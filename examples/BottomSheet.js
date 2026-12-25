@@ -38,6 +38,7 @@ class BottomSheet extends gia.Component {
 			lastY: 0,
 			lastTime: 0,
 			velocity: 0,
+			velocityWeight: 0,
 			activePointerId: null,
 		};
 		this.dragListeners = []; // Remove functions of the listeners that are only needed during a drag
@@ -228,7 +229,7 @@ class BottomSheet extends gia.Component {
 			this.dragState.currentY = currentY;
 			this.dragState.lastY = e.clientY;
 			this.dragState.lastTime = e.timeStamp;
-			this.dragState.velocity = 0;
+			this.dragState.velocity = this.dragState.velocityWeight = 0;
 
 			this.setState({ isDragging: true });
 
@@ -276,7 +277,11 @@ class BottomSheet extends gia.Component {
 		const now = e.timeStamp;
 		const dt = now - this.dragState.lastTime;
 		if (dt > 0) {
-			this.dragState.velocity = (e.clientY - this.dragState.lastY) / dt;
+			// Averaged over the last ~40ms: on a fast display a single event covers only a pixel or two,
+			// far too little to tell the speed. handlePointerUp() divides by the weight.
+			const keep = Math.exp(-dt / 40);
+			this.dragState.velocity = this.dragState.velocity * keep + ((e.clientY - this.dragState.lastY) / dt) * (1 - keep);
+			this.dragState.velocityWeight = this.dragState.velocityWeight * keep + 1 - keep;
 		}
 		this.dragState.lastY = e.clientY;
 		this.dragState.lastTime = now;
@@ -320,7 +325,9 @@ class BottomSheet extends gia.Component {
 		this.setState({ isDragging: false });
 
 		const draggedRatio = this.dragState.currentY / this.dragState.drawerHeight;
-		const isFastFlick = this.dragState.velocity > this.options.velocityThreshold;
+		// Not a flick if the pointer was held still before it was released
+		const wasMoving = e.timeStamp - this.dragState.lastTime < 100;
+		const isFastFlick = wasMoving && this.dragState.velocity > this.options.velocityThreshold * this.dragState.velocityWeight;
 		const isDraggedFarEnough = draggedRatio > this.options.closeThreshold;
 
 		if (this.dragState.currentY > 0 && (isFastFlick || isDraggedFarEnough)) {
@@ -350,16 +357,20 @@ class BottomSheet extends gia.Component {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
 
-				if (this.wrapper) {
-					this.wrapper.setAttribute("inert", ""); // Traps focus and screen readers in drawer
-				}
-
 				if (this.options.preventScroll) {
 					// Lock background scrolling (works natively and stops Lenis)
 					document.body.style.overflow = "hidden";
 				}
 
+				// One frame later, when the drawer is already moving
 				this.mutate(() => {
+					if (!this.isPageLocked) return; // Closed again in the meantime
+
+					if (this.wrapper) {
+						// Traps focus and screen readers in drawer. This recalculates the styles of the
+						// whole page, which takes several frames on a large one.
+						this.wrapper.setAttribute("inert", "");
+					}
 					if (this.ref.drawer) this.ref.drawer.focus();
 					this._setExpanded(true);
 
