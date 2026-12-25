@@ -9,7 +9,7 @@ class ScrollEffect extends gia.Component {
 			cssVar: "--scroll-progress", // The CSS variable to update
 		};
 
-		this.ticking = false;
+		this.currentScrollY = 0;
 		this.isScrollBound = false;
 
 		// Layout caching for performance
@@ -44,15 +44,12 @@ class ScrollEffect extends gia.Component {
 
 		// 3. Setup Resize Observer to recalculate layout dimensions
 		this.observeResize(this.element, this.handleResize);
+		// Content that changes its height above the element moves it as well
+		this.observeResize(document.body, this.handleResize);
 
-		// Initial calculation
-		this.currentScrollY = window.lenis ? window.lenis.scroll : window.scrollY || window.pageYOffset;
-		this.cacheLayout();
-	}
-
-	unmount() {
-		this.unbindScroll();
-		if (this.tickTask) gia.clear(this.tickTask);
+		// Initial value, also for elements that are not visible yet
+		this.measure(this.cacheLayout);
+		this.mutate(this.updateProgress);
 	}
 
 	bindScroll() {
@@ -80,74 +77,42 @@ class ScrollEffect extends gia.Component {
 		const entry = entries[entries.length - 1];
 		if (!entry) return;
 
-		if (entry.isIntersecting) {
-			this.currentScrollY = window.lenis ? window.lenis.scroll : window.scrollY || window.pageYOffset;
-			// Use the IntersectionObserver's pre-calculated rect to avoid Forced Synchronous Layouts
-			this.cacheLayout(entry.boundingClientRect);
-		}
-
 		this.setState({ isVisibleForProgress: entry.isIntersecting });
+
+		if (entry.isIntersecting) {
+			// Dynamically bind scroll listener only when visible to save resources
+			this.bindScroll();
+			this.measure(this.cacheLayout);
+			this.mutate(this.updateProgress);
+		} else {
+			// Dynamically unbind scroll listener when out of view
+			this.unbindScroll();
+		}
 	}
 
-	handleResize(entries) {
-		const entry = entries[entries.length - 1];
-		if (!entry || !entry.contentRect) return;
+	handleResize() {
+		if (!this.isScrollBound) return;
 
+		// The layout is up to date inside a ResizeObserver callback, so reading it here is free. The write
+		// waits for the microtask after it: by then every ScrollEffect on the page has read its position,
+		// and the progress is still updated in this very frame.
 		this.cacheLayout();
-		if (!this.ticking) {
-			this.tickTask = gia.mutate(this.tickUpdate);
-			this.ticking = true;
-		}
+		queueMicrotask(this.updateProgress);
 	}
 
 	handleScroll(e) {
-		if (!this.state.isVisibleForProgress) return;
-
-		// gia's scroll event object already contains the optimized scroll position
-		if (e && typeof e.scroll === "number") {
-			this.currentScrollY = e.scroll;
-		} else {
-			this.currentScrollY = window.lenis ? window.lenis.scroll : window.scrollY || window.pageYOffset;
-		}
-
 		// Execute synchronously to eliminate 1-frame latency.
 		// Since updateProgress() only performs DOM writes and no reads, it's safe from Layout Thrashing
+		this.currentScrollY = e.scroll;
 		this.updateProgress();
 	}
 
-	tickUpdate() {
-		this.updateProgress();
-		this.ticking = false;
-	}
+	cacheLayout() {
+		const rect = this.element.getBoundingClientRect();
 
-	stateChange(stateChanges) {
-		if ("isVisibleForProgress" in stateChanges) {
-			if (this.state.isVisibleForProgress) {
-				// Dynamically bind scroll listener only when visible to save resources
-				this.bindScroll();
-				if (!this.ticking) {
-					this.tickTask = gia.mutate(this.tickUpdate);
-					this.ticking = true;
-				}
-			} else {
-				// Dynamically unbind scroll listener when out of view
-				this.unbindScroll();
-			}
-		}
-	}
-
-	cacheLayout(rect = null) {
-		// Fallback to synchronous DOM read only if rect isn't provided
-		if (!rect) {
-			rect = this.element.getBoundingClientRect();
-		}
-
-		const scrollTop =
-			typeof this.currentScrollY === "number"
-				? this.currentScrollY
-				: window.lenis
-					? window.lenis.scroll
-					: window.scrollY || window.pageYOffset;
+		// Read together with the rect: a position from an earlier scroll event may not match it
+		const scroller = window.lenis?.rootElement || document.scrollingElement || document.documentElement;
+		const scrollTop = (this.currentScrollY = scroller.scrollTop);
 
 		this.cachedLayout.elementHeight = rect.height;
 		this.cachedLayout.elementTop = rect.top + scrollTop;
@@ -169,6 +134,8 @@ class ScrollEffect extends gia.Component {
 	}
 
 	updateProgress() {
+		if (!this.element) return; // Destroyed in the meantime
+
 		// Use the statically cached values to avoid conditional branching and math in the render loop
 		const currentDistance = this.cachedLayout.distanceOffset - (this.cachedLayout.elementTop - this.currentScrollY);
 
