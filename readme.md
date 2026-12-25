@@ -1052,7 +1052,7 @@ Names that start with an underscore are Gia's own. Every other name that is not 
 - **`isMounted`**: Read-only boolean property indicating whether the component is currently mounted in the DOM.
 - **`state`**: The current state object. Treat it as read-only and change it with `setState()`; mutating it directly triggers no update.
 - **`setState(changes)`**: Batches state modifications and queues a DOM re-render in the next animation frame. Accepts an object or functional updater `(prevState) => ({ ... })`.
-- **`stateChange(stateChanges)`**: Lifecycle hook called automatically after a batched `setState()` re-render, receiving an object with the changed properties.
+- **`stateChange(stateChanges)`**: Lifecycle hook called automatically after a batched `setState()` re-render, receiving an object with the changed properties. Every call gets a new object, so you can still read it later, for example in a callback.
 - **`mount()`**: Lifecycle hook invoked after DOM refs, options, and actions are bound. Can optionally return a teardown/cleanup function.
 - **`unmount()`**: Lifecycle hook invoked when the component is destroyed.
 - **`measure(callback)`** / **`mutate(callback)`**: Schedule a DOM read or write like the global functions, with the component as `this`. Skipped when the component is destroyed before the frame runs. Return a task for `clear()`. A component may define its own method with one of these names, which then replaces the helper.
