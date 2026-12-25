@@ -325,6 +325,54 @@ test.describe('Regression tests', () => {
             expect(instance.ref.title[0].id).toBe('prefixed');
             instance._destroy();
         });
+
+        test('warns once when a prefixed ref makes Gia ignore an unprefixed one', () => {
+            const mount = (name, schema, html) => {
+                const Mixed = class extends BaseComponent {
+                    constructor(el) {
+                        super(el);
+                        this.ref = schema;
+                    }
+                };
+                Object.defineProperty(Mixed, 'name', { value: name });
+                const warnings = [];
+                const orig = console.warn;
+                console.warn = (message, el) => warnings.push([message, el?.id]);
+                try {
+                    const instance = new Mixed(mk(`<div>${html}</div>`));
+                    instance.updateRefs();
+                    instance._destroy();
+                } finally {
+                    console.warn = orig;
+                }
+                return warnings;
+            };
+            const plain = '<i data-ref="item" id="plain"></i>';
+            const prefixed = (name) => `<i data-ref="${name}:item"></i>`;
+
+            // In either order, for lists, single elements and refs without a schema
+            const cases = [
+                [{ item: [] }, plain + prefixed('MixA')],
+                [{ item: [] }, prefixed('MixB') + plain],
+                [{ item: null }, plain + prefixed('MixC')],
+                [{ item: null }, prefixed('MixD') + plain],
+                [{}, plain + prefixed('MixE') + plain],
+            ];
+            cases.forEach(([schema, html], i) => {
+                const name = `Mix${'ABCDE'[i]}`;
+                const warnings = mount(name, schema, html);
+                expect(warnings).toHaveLength(1);
+                expect(warnings[0][0]).toContain(`data-ref="item" is ignored because data-ref="${name}:item"`);
+                expect(warnings[0][1]).toBe('plain');
+            });
+
+            // Nothing is ignored here: one form only, or the same name inside of a child component
+            expect(mount('MixF', { item: [] }, plain + plain)).toEqual([]);
+            expect(mount('MixG', { item: [] }, prefixed('MixG') + prefixed('MixG'))).toEqual([]);
+            expect(mount('MixH', { item: [] }, `${prefixed('MixH')}<div data-component="Child">${plain}</div>`)).toEqual([]);
+            expect(mount('MixI', { other: null }, plain + prefixed('MixI'))).toEqual([]);
+            expect(mount('constructor', {}, '<i data-ref="constructor:toString"></i>')).toEqual([]);
+        });
     });
 
     test.describe('scheduler handles', () => {

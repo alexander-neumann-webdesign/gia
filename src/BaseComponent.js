@@ -28,6 +28,15 @@ const isExcludedMethod = (name) =>
 	(name in BaseComponent.prototype && name !== "measure" && name !== "mutate") || name === "require";
 const noop = () => {};
 const protoMethodsCache = new WeakMap();
+// Refs already warned about, as "Component:ref": the same markup on a page warns once
+const mixedRefs = new Set();
+
+/** An unprefixed ref is ignored as soon as a prefixed one of the same name exists. Rarely intended, and hard to spot. */
+function warnMixedRef(prefixed, key, el) {
+	if (mixedRefs.has(prefixed)) return;
+	mixedRefs.add(prefixed);
+	console.warn(`Gia: data-ref="${key}" is ignored because data-ref="${prefixed}" is used too. Prefix all of them, or none.`, el);
+}
 
 /**
  * Shared by listen() and on(): calls `add` with options that carry a signal, and returns a function
@@ -125,8 +134,13 @@ export default class BaseComponent {
 			}
 
 			const prev = priorities?.[key] || 0;
-			if (prio < prev) continue;
+			if (prio < prev) {
+				if (!prio) warnMixedRef(`${this._name}:${key}`, key, el);
+				continue;
+			}
 			if (prio > prev) {
+				const replaced = !prev && hasOwn.call(out, key) && (isArr ? out[key][0] : out[key]);
+				if (replaced) warnMixedRef(`${this._name}:${key}`, key, replaced);
 				(priorities || (priorities = Object.create(null)))[key] = prio;
 				out[key] = isArr ? [el] : el;
 			} else if (isArr) {
