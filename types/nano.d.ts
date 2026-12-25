@@ -32,7 +32,6 @@ export {
 	mutate,
 	clear,
 	utils,
-	BaseComponent,
 	loadComponents,
 	createInstance,
 	removeComponents,
@@ -41,3 +40,5 @@ export {
 	register,
 } from "./index";
 
+/** The nano build's BaseComponent has no observers and no loadScript()/loadStyle(). */
+export { BaseComponentCore as BaseComponent } from "./core";

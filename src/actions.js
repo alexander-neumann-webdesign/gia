@@ -34,7 +34,7 @@ function _bindElement(el, instance, excludedMethods, compAttr, actionAttr) {
 		const method = sep < 0 ? "" : pair.slice(sep + (arrow < 0 ? 1 : 2));
 
 		if (typeof instance[method] !== "function" || method.startsWith("_") || excludedMethods(method)) {
-			console.warn(`Method "${method || pair}" not found, is restricted, or is not a function in component.`);
+			console.warn(`Gia: No method for data-action "${pair}".`);
 			continue;
 		}
 

@@ -362,7 +362,7 @@ test.describe('Regression tests', () => {
                 const name = `Mix${'ABCDE'[i]}`;
                 const warnings = mount(name, schema, html);
                 expect(warnings).toHaveLength(1);
-                expect(warnings[0][0]).toContain(`data-ref="item" is ignored because data-ref="${name}:item"`);
+                expect(warnings[0][0]).toContain(`data-ref="item" ignored: "${name}:item" is used too`);
                 expect(warnings[0][1]).toBe('plain');
             });
 
@@ -1188,7 +1188,7 @@ test.describe('Regression tests', () => {
             }
             expect(errors.length).toBe(1);
             expect(errors[0]).toContain('"Ue"');
-            expect(errors[0]).toContain('{ name:');
+            expect(errors[0]).toContain('pass { name }');
         });
 
         test('a registered explicit name is found by loadComponents()', () => {

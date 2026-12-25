@@ -90,7 +90,7 @@ test.describe('Component Priority & Global Registry (loadComponents.js & registr
 
         try {
             window.gia.register('not a component');
-            expect(errorMessage).toContain('Gia: Register failed. Expected a Class, got:');
+            expect(errorMessage).toContain('Gia: register() needs a class, got:');
         } finally {
             console.error = originalError;
         }

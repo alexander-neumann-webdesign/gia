@@ -39,7 +39,7 @@ function _attrName(key) {
 	if (attrName === undefined) {
 		attrName = dataAttr(key);
 		if (RESERVED_ATTR.test(attrName)) {
-			console.warn(`Gia: state "${key}" is not mirrored to ${attrName}, which Gia reserves.`);
+			console.warn(`Gia: state "${key}" is not mirrored: ${attrName} is reserved.`);
 			attrName = null;
 		}
 		globalStateAttributeCache.set(key, attrName);

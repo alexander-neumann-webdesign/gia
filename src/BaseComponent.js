@@ -35,14 +35,14 @@ const mixedRefs = new Set();
 function warnMixedRef(prefixed, key, el) {
 	if (mixedRefs.has(prefixed)) return;
 	mixedRefs.add(prefixed);
-	console.warn(`Gia: data-ref="${key}" is ignored because data-ref="${prefixed}" is used too. Prefix all of them, or none.`, el);
+	console.warn(`Gia: data-ref="${key}" ignored: "${prefixed}" is used too. Prefix all or none.`, el);
 }
 
 // One AbortError for every destroyed component. abort() without a reason creates a DOMException
 // with a stack trace each time, which costs more than the rest of _destroy() together.
 let abortReason;
 const _abort = (controller) =>
-	controller.abort(abortReason || (abortReason = new DOMException("Gia: the component was destroyed.", "AbortError")));
+	controller.abort(abortReason || (abortReason = new DOMException("Gia: component destroyed.", "AbortError")));
 
 const _call = (fn) => fn();
 
@@ -67,9 +67,9 @@ function _subscribe(instance, off, signal) {
 }
 
 /**
- * Base Component class providing core lifecycle, refs, options, observers, and state.
+ * What every build's BaseComponent has: lifecycle, refs, options, state, listeners and the event bus.
  */
-export default class BaseComponent {
+class Core {
 	constructor(element, options) {
 		this.element = element;
 		components.set(this.element, this);
@@ -214,7 +214,7 @@ export default class BaseComponent {
 						Object.assign(res, parsed);
 					}
 				} catch (e) {
-					console.error(`Failed to parse options for component "${this._name}": ${e.message}`);
+					console.error(`Gia: Bad options JSON for "${this._name}": ${e.message}`);
 				}
 			}
 		}
@@ -227,7 +227,7 @@ export default class BaseComponent {
 	}
 
 	set state(state) {
-		console.warn("Use setState instead.");
+		console.warn("Gia: use setState().");
 		this._state = state;
 	}
 
@@ -331,54 +331,6 @@ export default class BaseComponent {
 		};
 		task.fn = fn; // clear(fn) finds it, like tasks scheduled with a context
 		return enqueue(task);
-	}
-
-	observeScroll(callback) {
-		observeScroll(this, callback);
-	}
-
-	unobserveScroll(callback) {
-		unobserveScroll(this, callback);
-	}
-
-	observeWindowResize(callback) {
-		observeWindowResize(this, callback);
-	}
-
-	unobserveWindowResize(callback) {
-		unobserveWindowResize(this, callback);
-	}
-
-	observeResize(element, callback) {
-		observeResize(this, element, callback);
-	}
-
-	unobserveResize(element, callback) {
-		unobserveResize(this, element, callback);
-	}
-
-	observeIntersection(element, callback, options) {
-		observeIntersection(this, element, callback, options);
-	}
-
-	unobserveIntersection(element, callback) {
-		unobserveIntersection(this, element, callback);
-	}
-
-	observeMediaQuery(query, callback) {
-		return observeMediaQuery(this, query, callback);
-	}
-
-	unobserveMediaQuery(query, callback) {
-		unobserveMediaQuery(this, query, callback);
-	}
-
-	loadScript(scriptId, globalName) {
-		return loadScript(scriptId, globalName);
-	}
-
-	loadStyle(styleId) {
-		return loadStyle(styleId);
 	}
 
 	listen(target, event, handler, options) {
@@ -534,6 +486,67 @@ export default class BaseComponent {
 	}
 }
 
+/**
+ * Observers and script loading. The nano build leaves the class out, so its components do not have
+ * these methods.
+ */
+class WithObservers extends Core {
+	observeScroll(callback) {
+		observeScroll(this, callback);
+	}
+
+	unobserveScroll(callback) {
+		unobserveScroll(this, callback);
+	}
+
+	observeWindowResize(callback) {
+		observeWindowResize(this, callback);
+	}
+
+	unobserveWindowResize(callback) {
+		unobserveWindowResize(this, callback);
+	}
+
+	observeResize(element, callback) {
+		observeResize(this, element, callback);
+	}
+
+	unobserveResize(element, callback) {
+		unobserveResize(this, element, callback);
+	}
+
+	observeIntersection(element, callback, options) {
+		observeIntersection(this, element, callback, options);
+	}
+
+	unobserveIntersection(element, callback) {
+		unobserveIntersection(this, element, callback);
+	}
+
+	observeMediaQuery(query, callback) {
+		return observeMediaQuery(this, query, callback);
+	}
+
+	unobserveMediaQuery(query, callback) {
+		unobserveMediaQuery(this, query, callback);
+	}
+
+	loadScript(scriptId, globalName) {
+		return loadScript(scriptId, globalName);
+	}
+
+	loadStyle(styleId) {
+		return loadStyle(styleId);
+	}
+}
+
+/**
+ * Base Component class providing core lifecycle, refs, options, observers, and state.
+ */
+const BaseComponent = typeof __GIA_NANO__ !== "undefined" && __GIA_NANO__ ? Core : WithObservers;
+
 // Non-enumerable brand used by loadComponents to tell Gia component classes apart from
 // arbitrary functions (see brand.js).
 Object.defineProperty(BaseComponent.prototype, GIA_COMPONENT, { value: true });
+
+export default BaseComponent;

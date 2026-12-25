@@ -140,7 +140,18 @@ debounced.cancel();
 
 // Nano tests
 class MinimalComp extends NanoBaseComponent {
-	mount() {}
+	mount() {
+		this.listen('click', () => {});
+		this.on('ping', () => {});
+		this.setState({ isOpen: true });
+		// The nano build has no observers and no script loading
+		// @ts-expect-error
+		this.observeScroll(() => {});
+		// @ts-expect-error
+		this.observeMediaQuery('(min-width: 1px)', () => {});
+		// @ts-expect-error
+		this.loadScript('/x.js');
+	}
 }
 
 register(Counter, { priority: 10 });

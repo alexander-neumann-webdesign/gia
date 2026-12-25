@@ -11,47 +11,54 @@ async function load(page, bundle) {
     return warnings;
 }
 
-test('nano warns once per API that does nothing in its build', async ({ page }) => {
+const NOT_IN_NANO = [
+    'observeScroll',
+    'unobserveScroll',
+    'observeWindowResize',
+    'unobserveWindowResize',
+    'observeResize',
+    'unobserveResize',
+    'observeIntersection',
+    'unobserveIntersection',
+    'observeMediaQuery',
+    'unobserveMediaQuery',
+    'loadScript',
+    'loadStyle',
+];
+
+test('nano components have no observer and no script loading methods', async ({ page }) => {
     const warnings = await load(page, 'gia.nano.umd.js');
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate((names) => {
         class Probe extends gia.BaseComponent {
-            mount() {
-                this.observeScroll(() => {});
-                this.observeScroll(() => {});
-                this.observeWindowResize(() => {});
-                this.observeResize(this.element, () => {});
-                this.observeIntersection(this.element, () => {});
-                this.stop = this.observeMediaQuery('(min-width: 1px)', () => {});
+            // A component may use the names for its own methods, which are bound like any other
+            observeScroll() {
+                return this;
             }
         }
         gia.loadComponents({ Probe });
         const probe = gia.getComponentFromElement('host');
-        await probe.loadScript('/missing.js');
-        await probe.loadStyle('/missing.css');
-        return { stopIsFunction: typeof probe.stop === 'function' };
-    });
-    expect(result.stopIsFunction).toBe(true);
-    const nano = warnings.filter((w) => w.includes('nano build'));
-    expect(nano.map((w) => w.match(/Gia: (\w+)\(\)/)[1])).toEqual([
-        'observeScroll',
-        'observeWindowResize',
-        'observeResize',
-        'observeIntersection',
-        'observeMediaQuery',
-        'loadScript',
-        'loadStyle',
-    ]);
+        const own = probe.observeScroll;
+        return {
+            missing: names.filter((name) => !(name in gia.BaseComponent.prototype)),
+            ownIsBound: own() === probe,
+            // What the nano build keeps
+            kept: ['listen', 'delegate', 'on', 'emit', 'channel', 'setState', 'measure', 'mutate'].filter((name) => typeof probe[name] === 'function'),
+        };
+    }, NOT_IN_NANO);
+    expect(result.missing).toEqual(NOT_IN_NANO);
+    expect(result.ownIsBound).toBe(true);
+    expect(result.kept).toEqual(['listen', 'delegate', 'on', 'emit', 'channel', 'setState', 'measure', 'mutate']);
+    expect(warnings).toEqual([]);
 });
 
-test('mini does not warn about nano-only limitations', async ({ page }) => {
-    const warnings = await load(page, 'gia.mini.umd.js');
-    await page.evaluate(() => {
-        class Probe extends gia.BaseComponent {
-            mount() { this.observeScroll(() => {}); }
-        }
-        gia.loadComponents({ Probe });
-    });
-    expect(warnings.filter((w) => w.includes('nano build'))).toEqual([]);
+test('mini and full components have the observer and script loading methods', async ({ page }) => {
+    for (const bundle of ['gia.mini.umd.js', 'gia.full.umd.js']) {
+        await load(page, bundle);
+        const present = await page.evaluate((names) => names.filter((name) => typeof gia.BaseComponent.prototype[name] === 'function'), NOT_IN_NANO);
+        expect(present).toEqual(NOT_IN_NANO);
+        // Not enumerable, like every method of a class
+        expect(await page.evaluate(() => { const keys = []; for (const key in gia.BaseComponent.prototype) keys.push(key); return keys; })).toEqual([]);
+    }
 });
 
 test('nano reads options from HTML attributes and data-options JSON', async ({ page }) => {
