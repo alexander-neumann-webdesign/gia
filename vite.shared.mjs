@@ -81,7 +81,10 @@ export function terserPlugin(customOptions = {}) {
 					const minified = await minify(constToLet(chunk.code, (code) => this.parse(code)), {
 						ecma: 2020,
 						module: isModule,
-						toplevel: true,
+						// A UMD file is a classic script, whose top-level variables are globals. With
+						// toplevel, Terser takes Rollup's wrapper function apart into such variables,
+						// which leaves window.e and window.t behind and overwrites those of the page.
+						toplevel: isModule,
 						compress: {
 							passes: 4,
 							unsafe: true,
@@ -102,13 +105,19 @@ export function terserPlugin(customOptions = {}) {
 							...customOptions.compress,
 						},
 						format: {
+							// Chromium (136+) compiles every function of a file that starts with this
+							// comment while the file loads, off the main thread, instead of one by one
+							// when each is first called. Nearly all of Gia runs on the first mount, so
+							// a page spends about a third less script time on loading and mounting.
+							// Other browsers read it as a comment.
+							preamble: "//# allFunctionsCalledOnLoad",
 							comments: false,
 							wrap_func_args: false,
 							ascii_only: true,
 							...customOptions.format,
 						},
 						mangle: {
-							toplevel: true,
+							toplevel: isModule,
 							...customOptions.mangle,
 						},
 					});

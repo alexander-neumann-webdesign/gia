@@ -492,3 +492,36 @@ test.describe('Distribution Bundle Exports & Runtime Verification', () => {
 });
 
 
+
+test.describe('Built files', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const dist = (name) => path.join(__dirname, '../dist', name);
+
+    for (const tier of ['full', 'mini', 'nano']) {
+        // A UMD file is a classic script: a variable at its top level is a property of window
+        test(`gia.${tier}.umd.js adds no globals besides gia and the registries the bundles share`, async ({ page }) => {
+            await page.setContent('<!doctype html><html><body></body></html>');
+            await page.evaluate(() => {
+                window.e = 'the page\'s own e';
+                window.before = null;
+                window.before = Object.getOwnPropertyNames(window);
+            });
+            await page.addScriptTag({ path: dist(`gia.${tier}.umd.js`) });
+            const result = await page.evaluate(() => ({
+                added: Object.getOwnPropertyNames(window).filter((name) => !window.before.includes(name)),
+                e: window.e,
+            }));
+            expect(result.added.filter((name) => name !== 'gia' && !/^__gia_\w+__$/.test(name))).toEqual([]);
+            expect(result.added).toContain('gia');
+            expect(result.e).toBe('the page\'s own e');
+        });
+
+        // Chromium compiles the functions of such a file while it loads, off the main thread
+        for (const file of [`gia.${tier}.umd.js`, `gia.${tier}.mjs`]) {
+            test(`${file} starts with the compile hint`, () => {
+                expect(fs.readFileSync(dist(file), 'utf8').startsWith('//# allFunctionsCalledOnLoad\n')).toBe(true);
+            });
+        }
+    }
+});
