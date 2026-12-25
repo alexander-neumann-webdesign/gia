@@ -123,10 +123,11 @@ for (const tier of ["full", "mini"]) {
 
 			await button.click();
 			await expect.poll(speed).toBe(0);
-			await expect(button).toHaveAttribute("aria-expanded", "true");
+			await expect(button).toHaveAttribute("aria-pressed", "true");
 
 			await button.click();
 			await expect.poll(speed).toBe(1);
+			await expect(button).toHaveAttribute("aria-pressed", "false");
 			expect(errors).toEqual([]);
 		});
 

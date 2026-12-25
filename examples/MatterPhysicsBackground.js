@@ -347,7 +347,7 @@ class MatterPhysicsBackground extends gia.Component {
 
 			// Allow external pause button to control state if it exists
 			if (this.ref.pauseToggle) {
-				this.ref.pauseToggle.setAttribute("aria-expanded", this.state.isPaused);
+				this.ref.pauseToggle.setAttribute("aria-pressed", this.state.isPaused);
 			}
 		}
 	}
@@ -414,7 +414,7 @@ EXPECTED HTML
         <p>Powered by Matter.js. Click anywhere to drop shapes!</p>
 
         <button type="button" class="btn" data-ref="pauseToggle">
-            Toggle Physics
+            Pause Physics
         </button>
     </div>
 </section>
