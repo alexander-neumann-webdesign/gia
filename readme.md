@@ -1077,7 +1077,7 @@ Names that start with an underscore are Gia's own. Every other name that is not 
 
 ## Performance Optimizations
 
-To run smooth animations at 60fps, even on low-end mobile devices, this fork implements several optimizations designed to eliminate garbage collection (GC) pauses and prevent layout thrashing:
+To run smooth animations at the full refresh rate of the display, even on low-end mobile devices, this fork implements several optimizations designed to eliminate garbage collection (GC) pauses and prevent layout thrashing:
 
 - **Closure Avoidance**: Dispatching scroll, resize, intersection, and event bus callbacks creates no functions; the shared handlers are set up once.
 - **Reused Payloads**: High-frequency event payloads (like window scroll position and resize dimensions) are allocated once and updated in-place.
@@ -1124,7 +1124,7 @@ A comprehensive suite of examples demonstrating best practices is available. You
 ### Media & Galleries
 
 - **[ImageComparison](examples/ImageComparison.js)**: A responsive, fluid before/after comparison component utilizing CSS Grid stacking and a visually hidden range slider to dynamically adjust a `clip-path` mask via CSS variables.
-- **[ImageHolder](examples/ImageHolder.js)**: A highly optimized image component providing smooth parallax, viewport entrance tracking, and dynamic `sizes` calculations.
+- **[ImageHolder](examples/ImageHolder.js)**: A highly optimized image component providing smooth parallax, viewport entrance tracking, and dynamic `sizes` calculations. The parallax runs on a [scroll timeline](https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline), so the image moves in the same frame as the page even while scripts are busy; browsers without it use scroll events.
 - **[LightboxGallery](examples/LightboxGallery.js)**: A fully-featured gallery demonstrating dynamic script loading by pulling in the PhotoSwipe library only when actually clicked.
 - **[Slider](examples/Slider.js)**: A swipeable, touch-friendly content slider demonstrating advanced pointer event handling and batched hardware-accelerated CSS transforms.
 - **[VideoHolder](examples/VideoHolder.js)**: A highly optimized, lightweight background video player acting as a rich GIF replacement. Uses IntersectionObserver to pause when out of view to save CPU/GPU.
@@ -1132,7 +1132,7 @@ A comprehensive suite of examples demonstrating best practices is available. You
 
 ### Scroll & Visual Effects
 
-- **[Marquee](examples/Marquee.js)**: An infinite-scrolling marquee that automatically clones elements and handles continuous, sub-pixel perfect `requestAnimationFrame` updates.
+- **[Marquee](examples/Marquee.js)**: An infinite-scrolling marquee that automatically clones elements. At a constant speed the browser animates it without any JavaScript; `requestAnimationFrame` only takes over while a drag, hover, scroll or mouse movement changes the speed.
 - **[Reveal](examples/Reveal.js)**: A stagger-ready scroll-reveal component leveraging the globally shared Intersection Observer to handle hundreds of elements without memory leaks.
 - **[ScrollEffect](examples/ScrollEffect.js)**: A versatile scroll tracking component that maps viewport scroll progress to CSS variables, enabling complex animations like staggered grids and sticky stacked cards.
 - **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API.
