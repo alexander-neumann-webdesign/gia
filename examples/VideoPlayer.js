@@ -53,6 +53,13 @@ class VideoPlayer extends gia.Component {
 
 		this.listen("keydown", this.handleKeyDown);
 
+		this.listen(this.ref.video, "play", this.handleNativePlay);
+		this.listen(this.ref.video, "pause", this.handleNativePause);
+		this.setState({ isPlaying: !this.ref.video.paused });
+
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+
 		// Setup Intersection Observer to play/pause video when entering/leaving viewport
 		this.observeIntersection(this.element, this.handleIntersect, {
 			rootMargin: "0px",
@@ -61,11 +68,6 @@ class VideoPlayer extends gia.Component {
 
 		if (this.ref.playPauseButton) {
 			this.listen(this.ref.playPauseButton, "click", this.togglePlay);
-			this.listen(this.ref.video, "play", this.handleNativePlay);
-			this.listen(this.ref.video, "pause", this.handleNativePause);
-
-			// Initialize state from DOM
-			this.setState({ isPlaying: !this.ref.video.paused });
 		}
 
 		this.listen(this.ref.bigPlayButton, "click", this.handleBigPlayClick);
@@ -105,9 +107,10 @@ class VideoPlayer extends gia.Component {
 
 		if (this.ref.timelineSlider) {
 			this.listen(this.ref.timelineSlider, "input", this.handleTimelineInput);
-			this.listen(this.ref.timelineSlider, "mousedown", this.handleTimelineDragStart);
-			this.listen(this.ref.timelineSlider, "touchstart", this.handleTimelineDragStart, { passive: true });
-			this.listen(this.ref.timelineSlider, "change", this.handleTimelineChange);
+			this.listen(this.ref.timelineSlider, "pointerdown", this.handleTimelineDragStart);
+			// Not the change event of the slider: there is none if it is released where it was pressed
+			this.listen(window, "pointerup", this.handleTimelineDragEnd);
+			this.listen(window, "pointercancel", this.handleTimelineDragEnd);
 			this.listen(this.ref.video, "timeupdate", this.handleTimeUpdate);
 			this.listen(this.ref.video, "loadedmetadata", this.handleLoadedMetadata);
 
@@ -135,21 +138,62 @@ class VideoPlayer extends gia.Component {
 		this._stopRenderLoop();
 	}
 
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+
+		if (prefersReducedMotion) {
+			this.ref.video.autoplay = false;
+			if (!this.state.hasInteracted) this.setState({ isPlaying: false });
+		} else if (this.options.autoplay && !this.options.playOnHover) {
+			// Load the video one screen early, so it can start as soon as it scrolls into view
+			this.observeIntersection(this.element, this.handleNear, { rootMargin: "100% 0px 100% 0px", once: true });
+			if (this.state.isInViewport && this.canAutoplay()) this.setState({ isPlaying: true });
+		}
+	}
+
+	/** Whether scrolling to the video or hovering it may start it. With prefers-reduced-motion only a click can. */
+	canAutoplay() {
+		const { isManuallyPaused, hasInteracted } = this.state;
+		return !isManuallyPaused && (hasInteracted || (this.options.autoplay && !this.prefersReducedMotion));
+	}
+
+	handleNear([entry]) {
+		if (entry.isIntersecting && this.ref.video.preload !== "auto") {
+			this.ref.video.preload = "auto";
+		}
+	}
+
 	handleIntersect([entry]) {
-		this.setState({ isInViewport: entry.isIntersecting });
+		const changes = { isInViewport: entry.isIntersecting };
+
+		// Changed together, so the video starts or stops with the next frame
+		if (!entry.isIntersecting) {
+			changes.isPlaying = false;
+		} else if (!this.options.playOnHover && this.canAutoplay()) {
+			changes.isPlaying = true;
+		}
+
+		this.setState(changes);
 	}
 
 	handleKeyDown(event) {
+		// Leave shortcuts like Ctrl+C to the browser
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
+
 		// Spacebar for play/pause
 		if (event.key === " " || event.code === "Space") {
+			// A focused button (e.g. mute) is pressed instead
+			if (event.target.closest("button, a")) return;
 			// Prevent default page scroll on spacebar
 			event.preventDefault();
+			if (event.repeat) return;
 			if (!this.state.hasStarted) {
 				this.handleBigPlayClick();
 			} else {
 				this.togglePlay();
 			}
 		}
+		if (event.repeat) return;
 		// 'm' or 'M' for mute/unmute
 		if (event.key === "m" || event.key === "M") {
 			if (this.state.hasStarted) this.toggleMute();
@@ -162,7 +206,7 @@ class VideoPlayer extends gia.Component {
 
 	handleMouseEnter() {
 		this.setState({ isHovered: true });
-		if (this.options.playOnHover && !this.state.isManuallyPaused && (this.options.autoplay || this.state.hasInteracted)) {
+		if (this.options.playOnHover && this.canAutoplay()) {
 			this.setState({ isPlaying: true });
 		}
 	}
@@ -227,14 +271,17 @@ class VideoPlayer extends gia.Component {
 		this._isScrubbing = true;
 	}
 
-	handleTimelineChange() {
+	handleTimelineDragEnd() {
 		this._isScrubbing = false;
 	}
 
 	handleTimeUpdate() {
+		// While scrubbing the timeline follows the pointer, not the video that is still catching up
+		if (this._isScrubbing) return;
+
 		// Conserve CPU by halting timeline updates when invisible
 		const isVisible = this.state.isHovered || this.state.isFocused;
-		if (isVisible || this._isScrubbing) {
+		if (isVisible) {
 			this._syncTimelineDOM(this.ref.video.currentTime);
 		}
 	}
@@ -338,15 +385,6 @@ class VideoPlayer extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		if ("isInViewport" in stateChanges) {
-			const canAutoplay = this.options.autoplay || this.state.hasInteracted;
-			if (this.state.isInViewport && !this.state.isManuallyPaused && !this.options.playOnHover && canAutoplay) {
-				this.setState({ isPlaying: true });
-			} else if (!this.state.isInViewport) {
-				this.setState({ isPlaying: false });
-			}
-		}
-
 		if ("isPlaying" in stateChanges || "isHovered" in stateChanges || "isFocused" in stateChanges) {
 			if ("isPlaying" in stateChanges) {
 				this._updateVideoState();
@@ -387,19 +425,23 @@ class VideoPlayer extends gia.Component {
 	}
 
 	_updateVideoState() {
+		const { video } = this.ref;
+
 		if (this.state.isPlaying) {
-			if (this.ref.video.paused) {
-				const playPromise = this.ref.video.play();
+			if (video.paused) {
+				const playPromise = video.play();
 				if (playPromise !== undefined) {
 					playPromise.catch((error) => {
-						console.warn("Video autoplay blocked or interrupted:", error);
-						this.setState({ isPlaying: false });
+						// An AbortError only means that it was paused again before it had started
+						if (error.name !== "AbortError") console.warn("Video autoplay blocked:", error);
+						// Unless a later attempt is already under way
+						if (video.paused) this.setState({ isPlaying: false });
 					});
 				}
 			}
 		} else {
-			if (!this.ref.video.paused) {
-				this.ref.video.pause();
+			if (!video.paused) {
+				video.pause();
 			}
 		}
 	}
@@ -443,24 +485,21 @@ class VideoPlayer extends gia.Component {
 		if (!this.ref.timelineSlider) return;
 
 		const duration = this.state.duration;
+		const progress = duration > 0 ? currentTime / duration : 0;
 
 		if (this._lastDuration !== duration) {
 			this.ref.timelineSlider.max = duration;
 			this._lastDuration = duration;
+		} else if (Math.abs(progress - this._lastTimelineProgress) < 1 / 4000) {
+			// Less than half a pixel, even on a wide timeline. In a video of ten minutes that are most of the frames.
+			return;
 		}
+		this._lastTimelineProgress = progress;
 
 		// Only update native value if the user isn't currently dragging it
 		// The _isScrubbing flag prevents the slider jumping while dragging
-		if (!this._isScrubbing && this._lastTimelineValue !== currentTime) {
-			this.ref.timelineSlider.value = currentTime;
-			this._lastTimelineValue = currentTime;
-		}
-
-		const progress = duration > 0 ? currentTime / duration : 0;
-		if (this._lastTimelineProgress !== progress) {
-			this.ref.timelineSlider.style.setProperty("--timeline-progress", progress);
-			this._lastTimelineProgress = progress;
-		}
+		if (!this._isScrubbing) this.ref.timelineSlider.value = currentTime;
+		this.ref.timelineSlider.style.setProperty("--timeline-progress", progress);
 	}
 
 	_updateMuteState() {
@@ -783,8 +822,9 @@ div[data-component="VideoPlayer"] {
     opacity: 0;
     pointer-events: none;
     transform: scale(0.8) translateZ(0);
-    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-    will-change: transform, opacity, backdrop-filter;
+    // A list instead of "all", and no will-change for the backdrop: it is blurred again for every video frame
+    transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transition-property: opacity, transform, background-color, border-color, box-shadow;
 
     svg path.icon-shape {
       transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
@@ -805,6 +845,15 @@ div[data-component="VideoPlayer"] {
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0) translateZ(0);
+    }
+  }
+
+  // The video doesn't start by itself, so show how to start it
+  @media (prefers-reduced-motion: reduce) {
+    button[data-ref="playPauseButton"].is-paused {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
     }
   }
 

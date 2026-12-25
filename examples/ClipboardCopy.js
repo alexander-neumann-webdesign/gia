@@ -33,6 +33,7 @@ class ClipboardCopy extends gia.Component {
 		if (this.copyTimeout) {
 			clearTimeout(this.copyTimeout);
 		}
+		this.restoreText();
 	}
 
 	async handleClick(event) {
@@ -63,8 +64,9 @@ class ClipboardCopy extends gia.Component {
 				textArea.style.left = "-999999px";
 				document.body.appendChild(textArea);
 				textArea.select();
-				document.execCommand("copy");
+				const isCopied = document.execCommand("copy");
 				document.body.removeChild(textArea);
+				if (!isCopied) throw new Error("The browser refused to copy.");
 				console.log("ClipboardCopy: Text copied to clipboard (fallback method)");
 				this.setState({ status: 'copied' });
 			} catch (fallbackErr) {
@@ -72,6 +74,27 @@ class ClipboardCopy extends gia.Component {
 				this.setState({ status: 'error' });
 			}
 		}
+	}
+
+	/** Changes the text of the button, but none of its other content if it has a buttonText. */
+	setText(text) {
+		(this.ref.buttonText || this.element).textContent = text;
+	}
+
+	showSuccessText() {
+		if (!this.options.successText) return;
+		this.isTextReplaced = true;
+		this.originalLabel = this.element.getAttribute("aria-label");
+		this.element.setAttribute("aria-label", this.options.successText);
+		this.setText(this.options.successText);
+	}
+
+	restoreText() {
+		if (!this.isTextReplaced) return;
+		this.isTextReplaced = false;
+		if (this.originalLabel === null) this.element.removeAttribute("aria-label");
+		else this.element.setAttribute("aria-label", this.originalLabel);
+		this.setText(this.originalText);
 	}
 
 	stateChange(stateChanges) {
@@ -86,17 +109,7 @@ class ClipboardCopy extends gia.Component {
 
 			// Apply DOM changes based on status
 			if (status === 'copied') {
-				this.mutate(() => {
-					this.element.setAttribute("aria-label", this.options.successText);
-
-					if (this.options.successText) {
-						if (this.ref.buttonText) {
-							this.ref.buttonText.textContent = this.options.successText;
-						} else {
-							this.element.textContent = this.options.successText;
-						}
-					}
-				});
+				this.showSuccessText();
 
 				this.copyTimeout = setTimeout(() => {
 					this.setState({ status: 'idle' });
@@ -108,15 +121,7 @@ class ClipboardCopy extends gia.Component {
 				}, this.options.successDuration);
 
 			} else if (status === 'idle') {
-				this.mutate(() => {
-					this.element.removeAttribute("aria-label");
-
-					if (this.ref.buttonText) {
-						this.ref.buttonText.textContent = this.originalText;
-					} else {
-						this.element.textContent = this.originalText;
-					}
-				});
+				this.restoreText();
 			}
 		}
 	}

@@ -129,15 +129,14 @@ class MapLibreMap extends gia.Component {
 		}
 
 		let isInitialResize = true;
-		let resizeTimeout;
 		this.observeResize(this.element, () => {
 			if (isInitialResize) {
 				isInitialResize = false;
 				return;
 			}
 			if (this.map) {
-				clearTimeout(resizeTimeout);
-				resizeTimeout = setTimeout(() => {
+				clearTimeout(this.resizeTimeout);
+				this.resizeTimeout = setTimeout(() => {
 					this.map.resize();
 				}, 50);
 			}
@@ -145,6 +144,7 @@ class MapLibreMap extends gia.Component {
 	}
 
 	unmount() {
+		clearTimeout(this.resizeTimeout);
 		if (this.map) {
 			this.map.remove();
 			this.map = null;

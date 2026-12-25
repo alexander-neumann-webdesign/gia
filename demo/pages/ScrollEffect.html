@@ -22,6 +22,7 @@
 	rootMargin: "0px",
 	startFromTop: false, // If true, progress starts from 0 when element top hits viewport top
 	cssVar: "--scroll-progress", // The CSS variable to update (defaults to --scroll-progress)
+	reducedMotionProgress: null, // The progress to stay at with prefers-reduced-motion, e.g. 0.5. null keeps it running
 }</code></pre>
   
   <section id="ScrollEffect">
@@ -36,13 +37,13 @@
         <div class="tab-panels">
           <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
             <div>
-              <div data-component="ScrollEffect" data-options="{&quot;cssVar&quot;: &quot;--scroll-progress&quot;}">
+              <div data-component="ScrollEffect" class="scroll-effect-demo" data-options="{&quot;cssVar&quot;: &quot;--scroll-progress&quot;, &quot;reducedMotionProgress&quot;: 0.5}">
         <div class="scroll-effect-box">Scroll to see me move &amp; rotate!</div>
       </div>
             </div>
           </div>
           <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;div data-component="ScrollEffect" data-options="{"cssVar": "--scroll-progress"}"&gt;
+            <pre class="options-pre"><code>&lt;div data-component="ScrollEffect" class="scroll-effect-demo" data-options='{"cssVar": "--scroll-progress", "reducedMotionProgress": 0.5}'&gt;
         &lt;div class="scroll-effect-box"&gt;Scroll to see me move &amp; rotate!&lt;/div&gt;
       &lt;/div&gt;</code></pre>
           </div>

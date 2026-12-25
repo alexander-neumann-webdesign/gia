@@ -40,19 +40,22 @@ class Slider extends gia.Component {
 		// This uses gia's built-in loadScript helper, assuming you've added
 		// <script id="embla-carousel-js" data-src="vendor/embla/embla-carousel.umd.js"></script>
 		// to the bottom of your HTML.
-		try {
-			await this.loadScript("vendor/embla/embla-carousel.umd-js", "EmblaCarousel");
-		} catch (error) {
-			console.error("Slider: Failed to load Embla Carousel.", error);
+		const scripts = [
+			this.loadScript("vendor/embla/embla-carousel.umd-js", "EmblaCarousel").catch((error) => {
+				console.error("Slider: Failed to load Embla Carousel.", error);
+			}),
+		];
+
+		// The plugin only needs Embla once it is used, so both can load at the same time
+		if (this.options.wheelGestures) {
+			scripts.push(
+				this.loadScript("vendor/embla/embla-carousel-wheel-gestures.anweb.umd-js", "EmblaCarouselWheelGestures").catch((error) => {
+					console.error("Slider: Failed to load Embla Carousel Wheel Gestures.", error);
+				}),
+			);
 		}
 
-		if (this.options.wheelGestures) {
-			try {
-				await this.loadScript("vendor/embla/embla-carousel-wheel-gestures.anweb.umd-js", "EmblaCarouselWheelGestures");
-			} catch (error) {
-				console.error("Slider: Failed to load Embla Carousel Wheel Gestures.", error);
-			}
-		}
+		await Promise.all(scripts);
 	}
 
 	mount() {
@@ -215,29 +218,45 @@ class Slider extends gia.Component {
 	}
 
 	handleDotClick(e) {
-		const index = parseInt(e.currentTarget.getAttribute("data-index"), 10);
-		if (this.emblaApi) this.emblaApi.scrollTo(index);
+		const dot = e.target.closest(".embla__dot");
+		if (dot && this.emblaApi) this.emblaApi.scrollTo(parseInt(dot.getAttribute("data-index"), 10));
 	}
 
 	setupDots() {
 		if (!this.emblaApi) return;
 
-		const scrollSnaps = this.emblaApi.scrollSnapList();
-		this.ref.dot = scrollSnaps.map((_, index) => {
-			const dot = document.createElement("button");
-			dot.classList.add("embla__dot");
-			dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
-			dot.setAttribute("data-index", index);
-			dot.tabIndex = 0;
-			this.listen(dot, "click", this.handleDotClick);
-			this.ref.dotsContainer.appendChild(dot);
-			return dot;
-		});
-
+		this.listen(this.ref.dotsContainer, "click", this.handleDotClick);
 		this.emblaApi.on("scroll", this.updateDots);
 		this.emblaApi.on("select", this.updateDots);
-		this.emblaApi.on("reInit", this.updateDots);
+		// The number of snaps can be different at another width of the slider
+		this.emblaApi.on("reInit", this.createDots);
+		this.createDots();
+	}
+
+	createDots() {
+		const count = this.emblaApi.scrollSnapList().length;
+
+		if (this.ref.dot.length !== count) {
+			this.removeDots();
+			for (let index = 0; index < count; index++) {
+				const dot = document.createElement("button");
+				dot.type = "button";
+				dot.classList.add("embla__dot");
+				dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
+				dot.setAttribute("data-index", index);
+				this.ref.dotsContainer.appendChild(dot);
+				this.ref.dot.push(dot);
+			}
+		}
 		this.updateDots();
+	}
+
+	removeDots() {
+		for (let i = 0; i < this.ref.dot.length; i++) {
+			this.ref.dot[i].remove();
+		}
+		this.ref.dot = [];
+		this._lastSelectedDot = null;
 	}
 
 	updateDots() {
@@ -262,20 +281,19 @@ class Slider extends gia.Component {
 		if (this._lastSelectedDot === selected) return;
 		this._lastSelectedDot = selected;
 
-		this.mutate(() => {
-			for (let index = 0; index < this.ref.dot.length; index++) {
-				const dot = this.ref.dot[index];
-				if (index === selected) {
-					dot.classList.add("is-selected");
-					dot.setAttribute("aria-current", "true");
-					dot.tabIndex = -1;
-				} else {
-					dot.classList.remove("is-selected");
-					dot.removeAttribute("aria-current");
-					dot.tabIndex = 0;
-				}
+		// Embla calls this in its own animation frame, together with the movement of the slides
+		for (let index = 0; index < this.ref.dot.length; index++) {
+			const dot = this.ref.dot[index];
+			if (index === selected) {
+				dot.classList.add("is-selected");
+				dot.setAttribute("aria-current", "true");
+				dot.tabIndex = -1;
+			} else {
+				dot.classList.remove("is-selected");
+				dot.removeAttribute("aria-current");
+				dot.tabIndex = 0;
 			}
-		});
+		}
 	}
 
 	unmount() {
@@ -283,12 +301,7 @@ class Slider extends gia.Component {
 			this.emblaApi.destroy();
 		}
 
-		if (this.ref.dotsContainer && this.ref.dot) {
-			for (let i = 0; i < this.ref.dot.length; i++) {
-				this.ref.dot[i].remove();
-			}
-			this.ref.dot = [];
-		}
+		this.removeDots();
 	}
 
 	scrollPrev(e) {
@@ -311,23 +324,13 @@ class Slider extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		this.mutate(() => {
-			if ("canScrollPrev" in stateChanges && this.ref.prevBtn) {
-				if (this.state.canScrollPrev) {
-					this.ref.prevBtn.removeAttribute("disabled");
-				} else {
-					this.ref.prevBtn.setAttribute("disabled", "disabled");
-				}
-			}
+		if ("canScrollPrev" in stateChanges && this.ref.prevBtn) {
+			this.ref.prevBtn.disabled = !this.state.canScrollPrev;
+		}
 
-			if ("canScrollNext" in stateChanges && this.ref.nextBtn) {
-				if (this.state.canScrollNext) {
-					this.ref.nextBtn.removeAttribute("disabled");
-				} else {
-					this.ref.nextBtn.setAttribute("disabled", "disabled");
-				}
-			}
-		});
+		if ("canScrollNext" in stateChanges && this.ref.nextBtn) {
+			this.ref.nextBtn.disabled = !this.state.canScrollNext;
+		}
 	}
 }
 

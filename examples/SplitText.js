@@ -49,11 +49,29 @@ class SplitText extends gia.Component {
 	}
 
 	mount() {
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+
+		if (prefersReducedMotion) {
+			// The text is only split to animate its parts: leave it in one piece, visible from the start
+			this.stopSplitting();
+			this.setState({ initialized: true, isInview: true });
+		} else if (!this.options.once || !this.state.isInview) {
+			this.startSplitting();
+		}
+	}
+
+	startSplitting() {
 		// Accessibility: Set aria-label to original text to hide chopped up letters from screen readers
 		this.element.setAttribute("aria-label", this.originalText);
 
 		const init = () => {
-			if (!this.element) return; // Prevent execution if unmounted while waiting for fonts
+			// Prevent execution if unmounted, or if the setting changed, while waiting for fonts
+			if (!this.element || this.prefersReducedMotion) return;
 
 			this.split();
 
@@ -77,6 +95,15 @@ class SplitText extends gia.Component {
 		} else {
 			init();
 		}
+	}
+
+	stopSplitting() {
+		clearTimeout(this._resizeTimer);
+		this.unobserveResize(this.element, this.handleResize);
+		this.unobserveIntersection(this.element, this.handleIntersect);
+		this._isFirstResize = true;
+		this.revert();
+		this.element.removeAttribute("aria-label");
 	}
 
 	handleIntersect(entries) {
@@ -151,6 +178,7 @@ class SplitText extends gia.Component {
 			gia.clear(this._mutateTask);
 			this._mutateTask = null;
 		}
+		this.ticking = false; // The canceled tasks can't reset it anymore
 
 		if (!this.isSplit) return;
 
@@ -445,10 +473,7 @@ class SplitText extends gia.Component {
 	}
 
 	unmount() {
-		this.ticking = false;
-		clearTimeout(this._resizeTimer);
-		this.revert();
-		this.element.removeAttribute("aria-label");
+		this.stopSplitting();
 	}
 }
 
@@ -462,6 +487,8 @@ EXPECTED HTML
 <h1 data-component="SplitText" data-options='{"split": ["lines", "words", "chars"]}'>
   This is a <strong>sample text</strong> with an 👨👩👧👦 emoji to be split!
 </h1>
+
+With prefers-reduced-motion the text isn't split, and data-is-inview is "true" from the start.
 
 ========================================
 SUGGESTED SCSS

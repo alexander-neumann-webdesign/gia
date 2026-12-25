@@ -62,6 +62,7 @@ class TooltipNative extends gia.Component {
 			// We use 'manual' popover to tightly control showing/hiding on hover/focus
 			popup.popover = "manual";
 			popup.className = "gia-tooltip-native-popover";
+			popup.style.boxSizing = "border-box"; // The morph sets the outer size
 
 			// Create a dedicated content container to manage crossfading text nodes
 			const contentContainer = document.createElement("div");
@@ -82,20 +83,19 @@ class TooltipNative extends gia.Component {
 				isOpen: false,
 				activeTrigger: null,
 				hideTimeout: null,
+				triggerCount: 0,
 			};
 
 			// WCAG 1.4.13: Hoverable - keep open when moving mouse over the tooltip itself
-			popup.addEventListener("mouseenter", () => {
-				if (groupData.hideTimeout) clearTimeout(groupData.hideTimeout);
-			});
-			popup.addEventListener("mouseleave", () => {
-				TooltipNative.hideGroup(this.group);
-			});
+			const groupKey = this.group;
+			popup.addEventListener("mouseenter", () => clearTimeout(groupData.hideTimeout));
+			popup.addEventListener("mouseleave", () => TooltipNative.scheduleHide(groupKey));
 
 			TooltipNative.groups.set(this.group, groupData);
 		}
 
 		this.groupData = TooltipNative.groups.get(this.group);
+		this.groupData.triggerCount++;
 
 		// MANDATORY: Explicitly set anchor-name on the trigger for polyfill compatibility
 		this.anchorName = `--${this.anchorId}`;
@@ -112,8 +112,15 @@ class TooltipNative extends gia.Component {
 	}
 
 	unmount() {
-		// Note: We don't automatically destroy the group singleton here because
-		// other instances in the same group might still be using it.
+		if (!this.groupData) return;
+		if (this.groupData.activeTrigger === this) TooltipNative.hideGroup(this.group);
+
+		// The popover is shared by the group, so it goes with the last trigger
+		if (--this.groupData.triggerCount === 0) {
+			clearTimeout(this.groupData.hideTimeout);
+			this.groupData.popup.remove();
+			TooltipNative.groups.delete(this.group);
+		}
 	}
 
 	applyPositionStyles(popup) {
@@ -160,10 +167,7 @@ class TooltipNative extends gia.Component {
 	}
 
 	handleShow() {
-		if (this.groupData.hideTimeout) {
-			clearTimeout(this.groupData.hideTimeout);
-			this.groupData.hideTimeout = null;
-		}
+		clearTimeout(this.groupData.hideTimeout);
 
 		if (this.groupData.activeTrigger === this && this.groupData.isOpen) return;
 
@@ -192,136 +196,125 @@ class TooltipNative extends gia.Component {
 			const enterX = 10 * slideDir;
 			const exitX = -10 * slideDir;
 
-			// FLIP animation to morph width and height smoothly
-			this.measure(() => {
-				const oldWidth = popup.offsetWidth;
-				const oldHeight = popup.offsetHeight;
+			// FLIP animation to morph width and height smoothly. All of it happens in one go: split over
+			// several frames, the popover would be painted once at its new size before it starts to grow.
+			const oldWidth = popup.offsetWidth;
+			const oldHeight = popup.offsetHeight;
 
-				// The popup is shared by the group: once started, finish the morph even if this trigger is destroyed
-				gia.mutate(() => {
-					// Temporarily remove transitions to snap to intrinsic size for measurement
-					popup.style.transition = 'none';
-					
-					// Crossfade text logic
-					const oldSpan = contentContainer.lastElementChild;
-					const newSpan = document.createElement("span");
-					newSpan.textContent = this.text;
-					newSpan.style.display = 'block';
-					newSpan.style.whiteSpace = 'nowrap';
-					
-					// Start new text off-screen horizontally
-					newSpan.style.opacity = '0';
-					newSpan.style.transform = `translateX(${enterX}px)`;
-					newSpan.style.transition = 'opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-					
-					if (oldSpan) {
-						oldSpan.style.position = 'absolute';
-						oldSpan.style.left = '0';
-						oldSpan.style.top = '0';
-						// Ensure old span has its starting values explicitly
-						oldSpan.style.opacity = '1';
-						oldSpan.style.transform = 'translateX(0)';
-						
-						// Clean up the old span after the fade completes
-						setTimeout(() => {
-							if (oldSpan.parentNode) oldSpan.parentNode.removeChild(oldSpan);
-						}, 400);
-					}
-					contentContainer.appendChild(newSpan);
+			// Temporarily remove transitions to snap to intrinsic size for measurement
+			popup.style.transition = "none";
 
-					popup.style.width = 'auto';
-					popup.style.height = 'auto';
-					// We do NOT apply position styles yet, so they don't snap while transitions are disabled!
+			// Crossfade text logic
+			const oldSpan = contentContainer.lastElementChild;
+			const newSpan = this.createTextElement();
 
-					gia.measure(() => {
-						const newWidth = popup.offsetWidth;
-						const newHeight = popup.offsetHeight;
+			// Start new text off-screen horizontally
+			newSpan.style.opacity = "0";
+			newSpan.style.transform = `translateX(${enterX}px)`;
 
-						gia.mutate(() => {
-							// Invert: Revert to old dimensions instantly
-							popup.style.width = `${oldWidth}px`;
-							popup.style.height = `${oldHeight}px`;
+			if (oldSpan) {
+				oldSpan.style.position = "absolute";
+				oldSpan.style.left = "0";
+				oldSpan.style.top = "0";
 
-							// Force layout recalculation
-							popup.clientWidth;
+				// Clean up the old span after the fade completes
+				setTimeout(() => oldSpan.remove(), 400);
+			}
+			contentContainer.appendChild(newSpan);
 
-							// Play: Restore transitions and animate to new dimensions
-							popup.style.transition = "";
-							popup.style.width = `${newWidth}px`;
-							popup.style.height = `${newHeight}px`;
+			popup.style.width = "auto";
+			popup.style.height = "auto";
+			// We do NOT apply position styles yet, so they don't snap while transitions are disabled!
+			const newWidth = popup.offsetWidth;
+			const newHeight = popup.offsetHeight;
 
-							// Trigger animation for the new text sliding up into view
-							newSpan.style.opacity = "1";
-							newSpan.style.transform = "translateX(0)";
+			// Invert: Revert to old dimensions instantly
+			popup.style.width = `${oldWidth}px`;
+			popup.style.height = `${oldHeight}px`;
 
-							// Trigger animation for old text sliding up out of view
-							if (oldSpan) {
-								oldSpan.style.opacity = "0";
-								oldSpan.style.transform = `translateX(${exitX}px)`;
-							}
+			// Force layout recalculation
+			popup.clientWidth;
 
-							// Now that transitions are restored, apply the new position styles to morph the inset
-							this.applyPositionStyles(popup);
-						});
-					});
-				});
-			});
+			// Play: Restore transitions and animate to new dimensions
+			popup.style.transition = "";
+			popup.style.width = `${newWidth}px`;
+			popup.style.height = `${newHeight}px`;
+
+			// Trigger animation for the new text sliding up into view
+			newSpan.style.opacity = "1";
+			newSpan.style.transform = "translateX(0)";
+
+			// Trigger animation for old text sliding up out of view
+			if (oldSpan) {
+				oldSpan.style.opacity = "0";
+				oldSpan.style.transform = `translateX(${exitX}px)`;
+			}
+
+			// Now that transitions are restored, apply the new position styles to morph the inset
+			this.applyPositionStyles(popup);
 		} else {
 			// Initial opening
-			this.mutate(() => {
-				const newSpan = document.createElement("span");
-				newSpan.textContent = this.text;
-				newSpan.style.display = 'block';
-				newSpan.style.whiteSpace = 'nowrap';
-				newSpan.style.transition = 'opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-				newSpan.style.opacity = '1';
-				newSpan.style.transform = 'translateX(0)';
-				
-				contentContainer.textContent = '';
-				contentContainer.appendChild(newSpan);
+			contentContainer.replaceChildren(this.createTextElement());
 
-				popup.style.width = "auto";
-				popup.style.height = "auto";
+			popup.style.width = "auto";
+			popup.style.height = "auto";
 
-				this.applyPositionStyles(popup);
+			this.applyPositionStyles(popup);
 
-				if (typeof popup.showPopover === "function") {
-					// ⚡ BOLT OPTIMIZATION: Force layout recalculation before showing to ensure
-					// @starting-style CSS animations execute correctly on the very first render
-					popup.style.display = "block";
-					popup.clientWidth;
-					popup.style.display = "";
+			if (typeof popup.showPopover === "function") {
+				// ⚡ BOLT OPTIMIZATION: Force layout recalculation before showing to ensure
+				// @starting-style CSS animations execute correctly on the very first render
+				popup.style.display = "block";
+				popup.clientWidth;
+				popup.style.display = "";
 
-					popup.showPopover();
-				} else {
-					popup.style.display = "block";
-				}
-				this.groupData.isOpen = true;
-			});
+				popup.showPopover();
+			} else {
+				popup.style.display = "block";
+			}
+			this.groupData.isOpen = true;
 		}
 	}
 
+	createTextElement() {
+		const span = document.createElement("span");
+		span.textContent = this.text;
+		span.style.display = "block";
+		span.style.whiteSpace = "nowrap";
+		span.style.transition = "opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
+		span.style.opacity = "1";
+		span.style.transform = "translateX(0)";
+		return span;
+	}
+
 	handleHide() {
-		// Add a tiny delay to allow moving mouse from trigger to tooltip or between triggers smoothly
-		this.groupData.hideTimeout = setTimeout(() => {
-			TooltipNative.hideGroup(this.group);
-		}, 100);
+		TooltipNative.scheduleHide(this.group);
+	}
+
+	/** Hides the tooltip after a tiny delay, to allow moving the mouse from trigger to tooltip or between triggers. */
+	static scheduleHide(groupKey) {
+		const groupData = TooltipNative.groups.get(groupKey);
+		if (!groupData) return;
+
+		// Two events can come one after the other (blur and mouseleave): only one timer may run
+		clearTimeout(groupData.hideTimeout);
+		groupData.hideTimeout = setTimeout(() => TooltipNative.hideGroup(groupKey), 100);
 	}
 
 	static hideGroup(groupKey) {
 		const groupData = TooltipNative.groups.get(groupKey);
 		if (!groupData || !groupData.isOpen) return;
 
+		clearTimeout(groupData.hideTimeout);
 		groupData.isOpen = false;
 		groupData.activeTrigger = null;
 
-		gia.mutate(() => {
-			if (typeof groupData.popup.hidePopover === "function") {
-				groupData.popup.hidePopover();
-			} else {
-				groupData.popup.style.display = "none";
-			}
-		});
+		// Not scheduled: it could be shown again before
+		if (typeof groupData.popup.hidePopover === "function") {
+			groupData.popup.hidePopover();
+		} else {
+			groupData.popup.style.display = "none";
+		}
 	}
 }
 

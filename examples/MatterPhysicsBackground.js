@@ -22,7 +22,8 @@ class MatterPhysicsBackground extends gia.Component {
 		// Matter.js references
 		this.engine = null;
 		this.render = null;
-		this.runner = null;
+		this.animationFrameId = null;
+		this.lastTime = null;
 		this.mouseConstraint = null;
 
 		this.width = 0;
@@ -70,7 +71,7 @@ class MatterPhysicsBackground extends gia.Component {
 			return;
 		}
 
-		const { Engine, Render, Runner, Mouse, MouseConstraint, World, Bodies, Composite } = window.Matter;
+		const { Engine, Render, Mouse, MouseConstraint, World, Bodies, Composite } = window.Matter;
 
 		// Initialize state
 		this.setState({ isPaused: this.prefersReducedMotion });
@@ -101,9 +102,6 @@ class MatterPhysicsBackground extends gia.Component {
 				pixelRatio: window.devicePixelRatio,
 			},
 		});
-
-		// create runner
-		this.runner = Runner.create();
 
 		// Add walls
 		this._createWalls();
@@ -170,16 +168,13 @@ class MatterPhysicsBackground extends gia.Component {
 	}
 
 	unmount() {
+		this.stopLoop();
+
 		if (this.render) {
-			window.Matter.Render.stop(this.render);
 			this.render.canvas.remove();
 			this.render.canvas = null;
 			this.render.context = null;
 			this.render.textures = {};
-		}
-
-		if (this.runner) {
-			window.Matter.Runner.stop(this.runner);
 		}
 
 		if (this.engine) {
@@ -315,20 +310,23 @@ class MatterPhysicsBackground extends gia.Component {
 		this.offsetLeft = rect.left + window.scrollX;
 		this.offsetTop = rect.top + window.scrollY;
 
-		this.mutate(() => {
-			if (this.render) {
-				this.render.canvas.width = this.width * window.devicePixelRatio;
-				this.render.canvas.height = this.height * window.devicePixelRatio;
-				this.render.canvas.style.width = this.width + "px";
-				this.render.canvas.style.height = this.height + "px";
-				this.render.options.width = this.width;
-				this.render.options.height = this.height;
-				this.render.bounds.max.x = this.width;
-				this.render.bounds.max.y = this.height;
-			}
-		});
-
 		this._createWalls();
+
+		if (this.render) {
+			const pixelRatio = window.devicePixelRatio;
+			this.render.options.pixelRatio = pixelRatio; // Another one after zooming or on another display
+			this.render.canvas.width = this.width * pixelRatio;
+			this.render.canvas.height = this.height * pixelRatio;
+			this.render.canvas.style.width = this.width + "px";
+			this.render.canvas.style.height = this.height + "px";
+			this.render.options.width = this.width;
+			this.render.options.height = this.height;
+			this.render.bounds.max.x = this.width;
+			this.render.bounds.max.y = this.height;
+
+			// Resizing clears the canvas: draw it again before the browser paints, also while it is paused
+			window.Matter.Render.world(this.render, performance.now());
+		}
 	}
 
 	handleBodyResize() {
@@ -349,9 +347,7 @@ class MatterPhysicsBackground extends gia.Component {
 
 			// Allow external pause button to control state if it exists
 			if (this.ref.pauseToggle) {
-				this.mutate(() => {
-					this.ref.pauseToggle.setAttribute("aria-expanded", this.state.isPaused);
-				});
+				this.ref.pauseToggle.setAttribute("aria-pressed", this.state.isPaused);
 			}
 		}
 	}
@@ -361,15 +357,43 @@ class MatterPhysicsBackground extends gia.Component {
 	}
 
 	updateRunnerState() {
-		if (!this.runner) return;
+		if (!this.engine) return;
 
 		if (this.isVisible && !this.state.isPaused) {
-			window.Matter.Runner.start(this.runner, this.engine);
-			if (this.render) window.Matter.Render.run(this.render);
+			if (!this.animationFrameId) {
+				this.lastTime = null;
+				this.animationFrameId = requestAnimationFrame(this.loop);
+			}
 		} else {
-			window.Matter.Runner.stop(this.runner);
-			if (this.render) window.Matter.Render.stop(this.render);
+			this.stopLoop();
 		}
+	}
+
+	stopLoop() {
+		cancelAnimationFrame(this.animationFrameId);
+		this.animationFrameId = null;
+	}
+
+	/**
+	 * Used instead of Matter.Runner and Matter.Render.run(). Depending on its version, the runner either
+	 * simulates at least 1/60 s per frame (6 times too fast at 360 Hz) or moves everything only 60 times
+	 * a second. Here every frame simulates the time that has passed and shows the result right away.
+	 */
+	loop(time) {
+		this.animationFrameId = requestAnimationFrame(this.loop);
+
+		// Limited, so nothing jumps after a long pause
+		const delta = this.lastTime === null ? 0 : Math.min(time - this.lastTime, 1000 / 30);
+		this.lastTime = time;
+
+		if (delta > 0) {
+			// The simulation gets inaccurate with steps much longer than 1/60 s
+			const steps = Math.ceil(delta / 20);
+			for (let i = 0; i < steps; i++) {
+				window.Matter.Engine.update(this.engine, delta / steps);
+			}
+		}
+		window.Matter.Render.world(this.render, time);
 	}
 }
 
@@ -390,7 +414,7 @@ EXPECTED HTML
         <p>Powered by Matter.js. Click anywhere to drop shapes!</p>
 
         <button type="button" class="btn" data-ref="pauseToggle">
-            Toggle Physics
+            Pause Physics
         </button>
     </div>
 </section>

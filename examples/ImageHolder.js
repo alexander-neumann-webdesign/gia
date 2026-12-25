@@ -13,17 +13,13 @@ class ImageHolder extends gia.Component {
 			img: null,
 		};
 
-		this.ticking = false;
-
-		// Layout caching for performance
-		this.cachedLayout = {
-			elementTop: 0,
-			elementHeight: 0,
-			windowHeight: 0,
-			headerOffset: 0,
-			totalDistance: 0,
-			distanceOffset: 0,
-		};
+		// Scroll positions between which the element moves through the viewport, in pixels
+		this.scrollRange = { start: 0, end: 1 };
+		this.currentScrollY = 0;
+		this.hasParallax = false; // Not with a parallaxSpeed of 0 or prefers-reduced-motion
+		this.isParallaxActive = false; // Only while the element is within one screen of the viewport
+		this.isScrollBound = false;
+		this.animation = null; // Drives the parallax where the browser supports scroll timelines
 
 		// Initialize state
 		this.setState({
@@ -51,10 +47,22 @@ class ImageHolder extends gia.Component {
 			this.listen(this.ref.img, "load", this.handleLoad);
 		}
 
-		this.initObservers();
-
 		if (this.options.parallaxSpeed !== 0) {
+			// Calls handleReducedMotion() right away, and again when the setting changes
+			this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+		}
+
+		this.initObservers();
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		if (!prefersReducedMotion) {
 			this.initParallax();
+			if (this.state.isNear) this.startParallax();
+		} else if (this.hasParallax) {
+			this.removeParallax();
+		} else if (this.options.parallaxCssVar) {
+			this.mutate(this.centerParallax);
 		}
 	}
 
@@ -67,8 +75,6 @@ class ImageHolder extends gia.Component {
 		});
 
 		// Setup Intersection Observer for 'visible' class
-		// We use a 1px rootMargin so the parallax transform is calculated and applied
-		// exactly 1 frame before it visually enters the viewport, preventing a visual snap.
 		this.observeIntersection(this.element, this.handleIntersect, {
 			rootMargin: "1px 0px 1px 0px",
 			threshold: 0,
@@ -79,103 +85,109 @@ class ImageHolder extends gia.Component {
 	}
 
 	initParallax() {
-		this.isScrollBound = false;
-		this.currentScrollY = window.lenis ? window.lenis.scroll : window.scrollY || window.pageYOffset;
-		this.windowWidth = window.innerWidth;
+		this.hasParallax = true;
+		const speed = this.options.parallaxSpeed;
 
-		// Cache the header element once if needed
-		this.headerElement = document.querySelector("header#main-header");
-		this.headerOffset = this.headerElement ? this.headerElement.offsetHeight : 0;
-
-		// Calculate this ONCE. It never changes during the component's lifecycle,
-		// saving valuable computation time inside the 60fps/120fps render loop.
-		this.speedCalc = this.options.parallaxSpeed / (1 + Math.abs(this.options.parallaxSpeed));
-		this.speedMultiplier = this.speedCalc * 100;
+		// The image moves from -maxOffset to +maxOffset, in percent of its own size
+		this.maxOffset = (speed / (1 + Math.abs(speed))) * 50;
 		this.isHorizontal = this.options.parallaxDirection === "horizontal";
-		this.transformPrefix = this.isHorizontal ? 'translate3d(' : 'translate3d(0, ';
-		this.transformSuffix = this.isHorizontal ? '%, 0, 0)' : '%, 0)';
-
-		// Initial calculation based on immediate state
-		this.cacheLayout();
+		this.headerElement = document.querySelector("header#main-header");
 
 		// Calculate exactly the extra space needed to cover the parallax translation.
 		// A parallaxSpeed of 0.2 means the image covers an extra 20% of the container.
-		const speed = Math.abs(this.options.parallaxSpeed);
-		const extraSpacePercent = speed * 100;
+		const extraSpacePercent = Math.abs(speed) * 100;
 
 		this.mutate(() => {
-			if (!this.ref.img) return;
-			if (this.options.parallaxDirection === "vertical") {
-				this.ref.img.style.height = `calc(100% + ${extraSpacePercent}%)`;
-				this.ref.img.style.top = `-${extraSpacePercent / 2}%`;
-			} else {
-				this.ref.img.style.width = `calc(100% + ${extraSpacePercent}%)`;
-				this.ref.img.style.left = `-${extraSpacePercent / 2}%`;
-			}
+			if (!this.hasParallax) return;
+			const { style } = this.ref.img;
+			style[this.isHorizontal ? "width" : "height"] = `calc(100% + ${extraSpacePercent}%)`;
+			style[this.isHorizontal ? "left" : "top"] = `-${extraSpacePercent / 2}%`;
 		});
 
-		// Setup Resize Observer on document to catch layout shifts
+		// Catches layout shifts anywhere on the page
 		this.observeResize(document.body, this.handleBodyResize);
-
 		// Also listen to global programmatic resize events (e.g., from Accordion.js)
-		this.listen(window, "resize", this.handleBodyResize);
-
-		if (!this.ticking) {
-			gia.mutate(this.tickUpdate);
-			this.ticking = true;
-		}
+		this.windowWidth = window.innerWidth;
+		this.stopResizeListener = this.listen(window, "resize", this.handleWindowResize);
 	}
 
-	handleBodyResize(e) {
-		// Distinguish between native browser resizes and programmatic ones (e.g., from Accordion.js)
-		const isNative = e && e.isTrusted;
-		const widthChanged = this.windowWidth !== window.innerWidth;
+	/** Shows the image without parallax: still, centered and exactly as large as the element. */
+	removeParallax() {
+		this.stopParallax();
+		this.hasParallax = false;
+		this.unobserveResize(document.body, this.handleBodyResize);
+		this.stopResizeListener();
 
+		this.mutate(() => {
+			if (this.hasParallax) return;
+			const { style } = this.ref.img;
+			style[this.isHorizontal ? "width" : "height"] = "";
+			style[this.isHorizontal ? "left" : "top"] = "";
+			style.transform = "";
+			this._lastOffsetPercent = null;
+			if (this.options.parallaxCssVar) this.centerParallax();
+		});
+	}
+
+	/** With parallaxCssVar: the value in the middle of the viewport, where nothing is moved. */
+	centerParallax() {
+		this._lastParallaxProgress = null;
+		this.element.style.setProperty("--parallax-scroll-progress", 0.5);
+	}
+
+	handleBodyResize() {
+		if (!this.isParallaxActive) return;
+
+		// The layout is up to date inside a ResizeObserver callback, so reading it here is free. The write
+		// waits for the microtask after it: by then every ImageHolder on the page has read its position,
+		// and the image still moves in this very frame.
+		this.cacheLayout();
+		queueMicrotask(this.renderParallax);
+	}
+
+	handleWindowResize(e) {
 		// If it's a native resize but the width didn't change, it's just the mobile URL bar
 		// hiding/showing. We explicitly ignore these to prevent the parallax math from jumping!
-		if (isNative && !widthChanged) {
-			return;
-		}
+		const { innerWidth } = window;
+		if (e.isTrusted && this.windowWidth === innerWidth) return;
 
-		this.windowWidth = window.innerWidth;
-
-		if (this.headerElement) {
-			this.headerOffset = this.headerElement.offsetHeight;
-		}
-		this.cacheLayout();
-		if (this.state.isVisible) {
-			this.handleScroll({ scroll: window.lenis ? window.lenis.scroll : window.scrollY });
-		} else if (!this.ticking) {
-			gia.mutate(this.tickUpdate);
-			this.ticking = true;
-		}
+		this.windowWidth = innerWidth;
+		this.refreshParallax();
 	}
 
 	unmount() {
-		gia.clear(this.tickUpdate);
 		clearTimeout(this._resizeTimer);
+		this.stopParallax();
+	}
 
-		if (this.options.parallaxSpeed !== 0) {
-			this.destroyParallax();
+	/** Reads the layout and moves the image in the next frame, all reads on the page before all writes. */
+	refreshParallax() {
+		if (!this.isParallaxActive) return;
+		this.measure(this.cacheLayout);
+		this.mutate(this.renderParallax);
+	}
+
+	startParallax() {
+		if (this.isParallaxActive) return;
+		this.isParallaxActive = true;
+		this.refreshParallax();
+	}
+
+	stopParallax() {
+		if (!this.isParallaxActive) return;
+		this.isParallaxActive = false;
+
+		if (this.isScrollBound) {
+			this.isScrollBound = false;
+			this.unobserveScroll(this.handleScroll);
 		}
-	}
-
-	destroyParallax() {
-		this.unbindScroll();
-	}
-
-	bindScroll() {
-		if (this.isScrollBound) return;
-		this.isScrollBound = true;
-
-		this.observeScroll(this.handleScroll);
-	}
-
-	unbindScroll() {
-		if (!this.isScrollBound) return;
-		this.isScrollBound = false;
-
-		this.unobserveScroll(this.handleScroll);
+		if (this.animation) {
+			// Keep the image where it is. The progress is null if the page is too short to scroll.
+			const { progress } = this.animation.effect.getComputedTiming();
+			if (progress !== null) this.setOffset(progress);
+			this.animation.cancel();
+			this.animation = null;
+		}
 	}
 
 	handleLoad(e) {
@@ -187,6 +199,12 @@ class ImageHolder extends gia.Component {
 		this.setState({
 			isNear: entry.isIntersecting,
 		});
+
+		if (this.hasParallax) {
+			// Started one screen early, so the image is in its place before it can be seen
+			if (entry.isIntersecting) this.startParallax();
+			else this.stopParallax();
+		}
 	}
 
 	triggerLoad() {
@@ -209,58 +227,18 @@ class ImageHolder extends gia.Component {
 	handleIntersect(entries) {
 		const entry = entries[entries.length - 1];
 
-		if (entry.isIntersecting && this.options.parallaxSpeed !== 0) {
-			this.currentScrollY = window.lenis ? window.lenis.scroll : window.scrollY || window.pageYOffset;
-			// Use the IntersectionObserver's pre-calculated rect to avoid Forced Synchronous Layouts
-			this.cacheLayout(entry.boundingClientRect);
-		}
-
 		this.setState({
 			isVisible: entry.isIntersecting,
 		});
 	}
 
 	handleScroll(e) {
-		if (!this.state.isVisible) return;
-
-		// gia's scroll event object already contains the optimized scroll position
-		if (e && typeof e.scroll === "number") {
-			this.currentScrollY = e.scroll;
-		} else {
-			this.currentScrollY = window.lenis ? window.lenis.scroll : window.scrollY || window.pageYOffset;
-		}
-
 		// Execute synchronously to eliminate 1-frame latency.
 		// Modern browsers throttle scroll events natively to the display refresh rate.
 		// Since updateParallax() only performs DOM writes and no reads, it's completely safe
 		// from Layout Thrashing and doesn't need a rAF debounce.
+		this.currentScrollY = e.scroll;
 		this.updateParallax();
-	}
-
-	tickUpdate() {
-		this.updateParallax();
-		this.ticking = false;
-	}
-
-	stateChange(stateChanges) {
-		if ("isVisible" in stateChanges) {
-			if (this.state.isVisible) {
-				if (this.options.parallaxSpeed !== 0) {
-					// Dynamically bind scroll listener only when visible to save resources
-					this.bindScroll();
-
-					if (!this.ticking) {
-						gia.mutate(this.tickUpdate);
-						this.ticking = true;
-					}
-				}
-			} else {
-				if (this.options.parallaxSpeed !== 0) {
-					// Dynamically unbind scroll listener when out of view
-					this.unbindScroll();
-				}
-			}
-		}
 	}
 
 	handleResize(entries) {
@@ -274,16 +252,10 @@ class ImageHolder extends gia.Component {
 		const isWidthChange = this._latestResizeWidth !== undefined && this._latestResizeWidth !== width;
 		const isFirstRun = this._latestResizeWidth === undefined;
 
-		// 1. Immediately update layout and parallax for smooth 60fps responsive resizing
+		// 1. Immediately update layout and parallax for smooth responsive resizing
 		// without any "snapping" or lag. We explicitly ignore vertical-only resizes to prevent
 		// parallax jumps on mobile when the URL bar hides/shows.
-		if (this.options.parallaxSpeed !== 0 && (isWidthChange || isFirstRun)) {
-			this.cacheLayout();
-			if (!this.ticking) {
-				gia.mutate(this.tickUpdate);
-				this.ticking = true;
-			}
-		}
+		if (isWidthChange) this.handleBodyResize();
 
 		// 2. We keep the debounce strictly for the `sizes` update to prevent browser
 		// string-parsing lag and layout recalculation bugs during the drag.
@@ -303,7 +275,7 @@ class ImageHolder extends gia.Component {
 				let imgElWidth = w;
 				let imgElHeight = h;
 
-				if (this.options.parallaxSpeed !== 0) {
+				if (this.hasParallax) {
 					const speed = Math.abs(this.options.parallaxSpeed);
 					if (this.options.parallaxDirection === "vertical") {
 						imgElHeight *= 1 + speed;
@@ -362,54 +334,69 @@ class ImageHolder extends gia.Component {
 		}
 	}
 
-	cacheLayout(rect = null) {
-		if (this.options.parallaxSpeed === 0) return;
+	cacheLayout() {
+		const scroller = ImageHolder.getScroller();
+		const rect = this.element.getBoundingClientRect();
+		const headerOffset = this.headerElement ? this.headerElement.offsetHeight : 0;
 
-		// Fallback to synchronous DOM read only if rect isn't provided
-		if (!rect) {
-			rect = this.element.getBoundingClientRect();
-		}
+		// Read together with the rect: a position from an earlier scroll event may not match it
+		this.currentScrollY = scroller.scrollTop;
+		const elementTop = rect.top + this.currentScrollY;
 
-		// Prioritize currentScrollY to maintain sync with smooth scroll libraries like Lenis
-		const scrollTop =
-			typeof this.currentScrollY === "number"
-				? this.currentScrollY
-				: window.lenis
-					? window.lenis.scroll
-					: window.scrollY || window.pageYOffset;
-
-		this.cachedLayout.elementHeight = rect.height;
-		this.cachedLayout.elementTop = rect.top + scrollTop;
-		this.cachedLayout.windowHeight = window.innerHeight;
-		this.cachedLayout.headerOffset = this.headerOffset || 0;
-
-		// Pre-compute parallax distances here instead of in the RAF loop
-		if (this.options.startFromTop) {
-			// Starts when rect.top == headerOffset
-			// Ends when rect.bottom == 0
-			this.cachedLayout.totalDistance = this.cachedLayout.elementHeight + this.cachedLayout.headerOffset;
-			this.cachedLayout.distanceOffset = this.cachedLayout.headerOffset;
-		} else {
-			// Starts when rect.top == windowHeight
-			// Ends when rect.bottom == headerOffset (hidden behind header)
-			this.cachedLayout.totalDistance =
-				this.cachedLayout.windowHeight - this.cachedLayout.headerOffset + this.cachedLayout.elementHeight;
-			this.cachedLayout.distanceOffset = this.cachedLayout.windowHeight;
-		}
-
-		// Use multiplication instead of division in the render loop for faster CPU calculation
-		this.cachedLayout.invTotalDistance = this.cachedLayout.totalDistance > 0 ? 1 / this.cachedLayout.totalDistance : 0;
+		// Starts when the element's top is at the bottom of the viewport and ends when it is hidden behind
+		// the header. With startFromTop: starts at the header and ends when it has left the viewport.
+		const { startFromTop } = this.options;
+		this.scrollRange.start = elementTop - (startFromTop ? headerOffset : window.innerHeight);
+		this.scrollRange.end = elementTop + rect.height - (startFromTop ? 0 : headerOffset);
 	}
 
-	updateParallax() {
-		if (this.options.parallaxSpeed === 0 || !this.ref.img) return;
+	renderParallax() {
+		if (!this.isParallaxActive) return;
 
-		// Use the statically cached values to avoid conditional branching and math in the render loop
-		const currentDistance = this.cachedLayout.distanceOffset - (this.cachedLayout.elementTop - this.currentScrollY);
+		// Also with a timeline: this is the position on a page that is too short to scroll, where timelines
+		// have no effect
+		this.updateParallax();
+
+		// A CSS variable can't be animated off the main thread, so parallaxCssVar always uses scroll events
+		const timeline = this.options.parallaxCssVar ? null : ImageHolder.getTimeline();
+		if (timeline) {
+			this.updateAnimation(timeline);
+		} else if (!this.isScrollBound) {
+			this.isScrollBound = true;
+			this.observeScroll(this.handleScroll);
+		}
+	}
+
+	/**
+	 * Ties the image to the scroll position with a scroll timeline. Browsers scroll on a separate thread, so
+	 * an image that is moved by a scroll event always trails the page, and stutters while scripts are busy.
+	 * The animation runs on the same thread as the scrolling: both move in the same frame, at any refresh rate.
+	 */
+	updateAnimation(timeline) {
+		// Strings, because Chrome misreads CSS.px() here
+		const rangeStart = this.scrollRange.start + "px";
+		const rangeEnd = this.scrollRange.end + "px";
+
+		if (!this.animation) {
+			this.animation = this.ref.img.animate(
+				{ transform: [this.getTransform(-this.maxOffset), this.getTransform(this.maxOffset)] },
+				{ timeline, fill: "both", rangeStart, rangeEnd },
+			);
+		} else if (this._rangeStart !== rangeStart || this._rangeEnd !== rangeEnd) {
+			this.animation.rangeStart = rangeStart;
+			this.animation.rangeEnd = rangeEnd;
+		}
+		this._rangeStart = rangeStart;
+		this._rangeEnd = rangeEnd;
+	}
+
+	/** Moves the image to the position for `currentScrollY`. */
+	updateParallax() {
+		const { start, end } = this.scrollRange;
 
 		// Normalize progress from 0 (just entered) to 1 (just left)
-		let progress = currentDistance * this.cachedLayout.invTotalDistance;
-		if (progress < 0) progress = 0;
+		let progress = (this.currentScrollY - start) / (end - start);
+		if (!(progress > 0)) progress = 0;
 		else if (progress > 1) progress = 1;
 
 		if (this.options.parallaxCssVar) {
@@ -420,19 +407,50 @@ class ImageHolder extends gia.Component {
 				this.element.style.setProperty("--parallax-scroll-progress", roundedProgress);
 			}
 		} else {
-			// Map progress 0 -> 1 to an offset from -Speed to +Speed
-			let offsetPercent = (progress - 0.5) * this.speedMultiplier;
-
-			// Bitwise truncation to 4 decimal places to prevent micro-stutters and allow caching
-			offsetPercent = (offsetPercent * 10000 | 0) / 10000;
-
-			// Compare numbers instead of allocating and comparing new strings every frame
-			if (this._lastOffsetPercent !== offsetPercent) {
-				this._lastOffsetPercent = offsetPercent;
-				// String concatenation is faster than template literals in V8 hot loops
-				this.ref.img.style.transform = this.transformPrefix + offsetPercent + this.transformSuffix;
-			}
+			this.setOffset(progress);
 		}
+	}
+
+	setOffset(progress) {
+		// Map progress 0 -> 1 to an offset from -maxOffset to +maxOffset, truncated to 4 decimal places
+		const offsetPercent = ((progress - 0.5) * 2 * this.maxOffset * 10000 | 0) / 10000;
+
+		// Compare numbers instead of allocating and comparing new strings every frame
+		if (this._lastOffsetPercent !== offsetPercent) {
+			this._lastOffsetPercent = offsetPercent;
+			this.ref.img.style.transform = this.getTransform(offsetPercent);
+		}
+	}
+
+	getTransform(offsetPercent) {
+		return this.isHorizontal ? "translate3d(" + offsetPercent + "%, 0, 0)" : "translate3d(0, " + offsetPercent + "%, 0)";
+	}
+
+	/** The element that scrolls the page. Lenis can be set up to scroll a wrapper instead of the window. */
+	static getScroller() {
+		return window.lenis?.rootElement || document.scrollingElement || document.documentElement;
+	}
+
+	/** One timeline shared by every ImageHolder, or null where the browser can't tie it to a pixel range. */
+	static getTimeline() {
+		if (ImageHolder.supportsTimeline === undefined) {
+			ImageHolder.supportsTimeline = false;
+			try {
+				const animation = document.createElement("div").animate(
+					{ opacity: [0, 1] },
+					{ timeline: new ScrollTimeline({ source: document.documentElement }), rangeStart: "1px", rangeEnd: "2px" },
+				);
+				ImageHolder.supportsTimeline = animation.rangeStart.offset.value === 1 && animation.rangeEnd.offset.value === 2;
+				animation.cancel();
+			} catch (err) {} // Not supported
+		}
+		if (!ImageHolder.supportsTimeline) return null;
+
+		const source = ImageHolder.getScroller();
+		if (ImageHolder.timeline?.source !== source) {
+			ImageHolder.timeline = new ScrollTimeline({ source, axis: "block" });
+		}
+		return ImageHolder.timeline;
 	}
 }
 
@@ -446,6 +464,8 @@ EXPECTED HTML
 <div data-component="ImageHolder" data-options='{"parallaxSpeed": 0.2, "parallaxCssVar": false, "startFromTop": false}'>
   <img data-ref="img" src="fallback.jpg" srcset="..." sizes="100vw" alt="A nice image" loading="lazy" />
 </div>
+
+With prefers-reduced-motion there is no parallax: the image stays centered and fills the element.
 
 ========================================
 SUGGESTED SCSS
@@ -487,6 +507,7 @@ div[data-component="ImageHolder"] {
   // --- Advanced Usage: parallaxCssVar ---
   // If "parallaxCssVar": true is passed, JS will NOT apply inline transforms.
   // Instead it sets --parallax-scroll-progress (0.0000 to 1.0000) on the ImageHolder element.
+  // With prefers-reduced-motion it always is 0.5, like in the middle of the viewport.
   // You can use this to drive opacity, scale, rotations, etc:
   //
   // &[data-options*='"parallaxCssVar": true'] img,

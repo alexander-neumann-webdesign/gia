@@ -44,6 +44,9 @@ class VideoHolder extends gia.Component {
 		this.listen(this.ref.video, "pause", this.handleNativePause);
 		this.setState({ isPlaying: !this.ref.video.paused });
 
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+
 		if (this.options.playOnHover) {
 			this.listen("mouseenter", this.handleMouseEnter);
 			this.listen("mouseleave", this.handleMouseLeave);
@@ -62,29 +65,60 @@ class VideoHolder extends gia.Component {
 		}
 	}
 
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+
+		if (prefersReducedMotion) {
+			this.ref.video.autoplay = false;
+			if (!this.hasInteracted) this.setState({ isPlaying: false });
+		} else if (!this.options.playOnHover) {
+			// Load the video one screen early, so it can start as soon as it scrolls into view
+			this.observeIntersection(this.element, this.handleNear, { rootMargin: "100% 0px 100% 0px", once: true });
+			if (this.state.isInViewport && this.canAutoplay()) this.setState({ isPlaying: true });
+		}
+	}
+
+	/** With prefers-reduced-motion the video never starts by itself, unless it was started with the button before. */
+	canAutoplay() {
+		return !this.state.isManuallyPaused && (!this.prefersReducedMotion || this.hasInteracted);
+	}
+
+	handleNear([entry]) {
+		if (entry.isIntersecting && this.ref.video.preload !== "auto") {
+			this.ref.video.preload = "auto";
+		}
+	}
+
 	handleIntersect([entry]) {
-		this.setState({ isInViewport: entry.isIntersecting });
+		const changes = { isInViewport: entry.isIntersecting };
+
+		// Changed together, so the video starts or stops with the next frame
+		if (!entry.isIntersecting) {
+			changes.isPlaying = false;
+		} else if (!this.options.playOnHover && this.canAutoplay()) {
+			changes.isPlaying = true;
+		}
+
+		this.setState(changes);
 	}
 
 	handleKeyDown(event) {
 		if (event.key === " " || event.code === "Space") {
 			event.preventDefault();
-			this.togglePlay();
+			if (!event.repeat) this.togglePlay();
 		}
 	}
 
 	handleMouseEnter() {
 		this.setState({ isHovered: true });
-		if (this.options.playOnHover && !this.state.isManuallyPaused) {
+		// Without a button, hovering is the only way to play it
+		if (this.canAutoplay() || !this.ref.playPauseButton) {
 			this.setState({ isPlaying: true });
 		}
 	}
 
 	handleMouseLeave() {
-		this.setState({ isHovered: false });
-		if (this.options.playOnHover) {
-			this.setState({ isPlaying: false });
-		}
+		this.setState({ isHovered: false, isPlaying: false });
 	}
 
 	handleFocusIn() {
@@ -120,6 +154,7 @@ class VideoHolder extends gia.Component {
 			event.preventDefault();
 			event.stopPropagation();
 		}
+		this.hasInteracted = true;
 		this.setState({
 			isPlaying: !this.state.isPlaying,
 			isManuallyPaused: this.state.isPlaying,
@@ -127,14 +162,6 @@ class VideoHolder extends gia.Component {
 	}
 
 	stateChange(stateChanges) {
-		if ("isInViewport" in stateChanges) {
-			if (this.state.isInViewport && !this.state.isManuallyPaused && !this.options.playOnHover) {
-				this.setState({ isPlaying: true });
-			} else if (!this.state.isInViewport) {
-				this.setState({ isPlaying: false });
-			}
-		}
-
 		if ("isPlaying" in stateChanges) {
 			this._updateVideoState();
 			this._updatePlayPauseButton();
@@ -142,19 +169,23 @@ class VideoHolder extends gia.Component {
 	}
 
 	_updateVideoState() {
+		const { video } = this.ref;
+
 		if (this.state.isPlaying) {
-			if (this.ref.video.paused) {
-				const playPromise = this.ref.video.play();
+			if (video.paused) {
+				const playPromise = video.play();
 				if (playPromise !== undefined) {
 					playPromise.catch((error) => {
-						console.warn("VideoHolder autoplay blocked:", error);
-						this.setState({ isPlaying: false });
+						// An AbortError only means that it was paused again before it had started
+						if (error.name !== "AbortError") console.warn("VideoHolder autoplay blocked:", error);
+						// Unless a later attempt is already under way
+						if (video.paused) this.setState({ isPlaying: false });
 					});
 				}
 			}
 		} else {
-			if (!this.ref.video.paused) {
-				this.ref.video.pause();
+			if (!video.paused) {
+				video.pause();
 			}
 		}
 	}
@@ -209,6 +240,8 @@ EXPECTED HTML
   </button>
 </div>
 
+With prefers-reduced-motion the video doesn't start by itself, only with the button.
+
 ========================================
 SUGGESTED SCSS
 ========================================
@@ -243,8 +276,9 @@ div[data-component="VideoHolder"] {
     opacity: 0;
     pointer-events: none;
     transform: scale(0.8) translateZ(0);
-    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-    will-change: transform, opacity, backdrop-filter;
+    // A list instead of "all", and no will-change for the backdrop: it is blurred again for every video frame
+    transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transition-property: opacity, transform, background-color, border-color, box-shadow;
 
     svg path.icon-shape {
       transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
@@ -256,6 +290,15 @@ div[data-component="VideoHolder"] {
     opacity: 1;
     pointer-events: auto;
     transform: scale(1) translateZ(0);
+  }
+
+  // The video doesn't start by itself, so show how to start it
+  @media (prefers-reduced-motion: reduce) {
+    button[data-ref="playPauseButton"].is-paused {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
   }
 
   button[data-ref="playPauseButton"]:hover {

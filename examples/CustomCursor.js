@@ -48,7 +48,8 @@ class CustomCursor extends gia.Component {
         // Animation loop control
         this._rafId = null;
         this._isRenderingFrame = false;
-        this._lastTime = performance.now();
+        this._lastTime = null; // Time of the previous frame, null after a pause
+        this._frameInterval = 1000 / 60;
         this._lastDotTransform = '';
         this._lastMagneticTransform = '';
         this._currentPullX = 0;
@@ -105,7 +106,6 @@ class CustomCursor extends gia.Component {
         this._updateBounds();
 
         // Start the render loop initially
-        this._lastTime = performance.now();
         this._isRenderingFrame = true;
         this._rafId = requestAnimationFrame(this.render);
     }
@@ -131,7 +131,7 @@ class CustomCursor extends gia.Component {
 
     _wakeUp() {
         if (!this._isRenderingFrame) {
-            this._lastTime = performance.now();
+            this._lastTime = null;
             this._isRenderingFrame = true;
             this._rafId = requestAnimationFrame(this.render);
         }
@@ -407,12 +407,12 @@ class CustomCursor extends gia.Component {
     render(time) {
         if (!this._isRenderingFrame) return;
 
-
-
         // Calculate delta time for frame-rate independent lerp
         // Cap deltaTime to 100ms to avoid huge jumps on tab switch
-        const deltaTime = Math.min(time - this._lastTime, 100);
+        // The first frame after a pause counts as a full one, so the cursor moves right away
+        const deltaTime = this._lastTime === null ? this._frameInterval : Math.min(time - this._lastTime, 100);
         this._lastTime = time;
+        this._frameInterval = deltaTime;
 
         // timeScale normalizes delta against a standard 60fps frame (16.66ms)
         const timeScale = deltaTime / 16.666;
@@ -433,7 +433,7 @@ class CustomCursor extends gia.Component {
         this.cursor.y += (targetY - this.cursor.y) * interpolationFactor;
 
         // Calculate Skew based on velocity
-        const skewStr = this._calculateSkew(interpolationFactor);
+        const skewStr = this._calculateSkew(interpolationFactor, timeScale);
 
         // Apply to DOM
         this._applyDOMTransform(skewStr);
@@ -549,7 +549,7 @@ class CustomCursor extends gia.Component {
         return { targetX, targetY };
     }
 
-    _calculateSkew(interpolationFactor) {
+    _calculateSkew(interpolationFactor, timeScale) {
         let skewStr = '';
         if (this.options.skewing) {
             // Determine active skew multiplier based on state
@@ -563,6 +563,8 @@ class CustomCursor extends gia.Component {
                 this._velocity.y = (this.cursor.y - this._lastPos.y);
 
                 const distance = Math.sqrt(this._velocity.x * this._velocity.x + this._velocity.y * this._velocity.y);
+                // The more frames per second, the shorter the distance per frame: compare the speed instead
+                const speed = timeScale > 0 ? distance / timeScale : 0;
 
                 // Calculate Skew angle
                 if (distance > 0) {
@@ -570,7 +572,7 @@ class CustomCursor extends gia.Component {
                 }
 
                 // Calculate Skew Intensity (cap at max)
-                const targetSkewIntensity = Math.min(distance * 0.5, 30) * skewMultiplier;
+                const targetSkewIntensity = Math.min(speed * 0.5, 30) * skewMultiplier;
 
                 // Lerp skew intensity for smoothness
                 this._skewIntensity += (targetSkewIntensity - this._skewIntensity) * interpolationFactor;

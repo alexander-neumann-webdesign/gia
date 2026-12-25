@@ -36,13 +36,22 @@
       opacity: 0;
       pointer-events: none;
       transform: scale(0.8) translateZ(0);
-      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      transition-property: opacity, transform, background-color, border-color, box-shadow;
     }
     div[data-component="VideoHolder"]:hover button[data-ref="playPauseButton"],
     div[data-component="VideoHolder"]:focus-within button[data-ref="playPauseButton"] {
       opacity: 1;
       pointer-events: auto;
       transform: scale(1) translateZ(0);
+    }
+    /* The video doesn't start by itself, so show how to start it */
+    @media (prefers-reduced-motion: reduce) {
+      div[data-component="VideoHolder"] button[data-ref="playPauseButton"].is-paused {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
     }
     div[data-component="VideoHolder"] button[data-ref="playPauseButton"] svg path.icon-shape {
       transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);

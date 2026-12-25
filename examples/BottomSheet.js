@@ -38,12 +38,13 @@ class BottomSheet extends gia.Component {
 			lastY: 0,
 			lastTime: 0,
 			velocity: 0,
+			velocityWeight: 0,
 			activePointerId: null,
 		};
 		this.dragListeners = []; // Remove functions of the listeners that are only needed during a drag
 
 		this.activeElementBeforeOpen = null;
-
+		this.isBackgroundScaled = false; // With scaleBackground, but without prefers-reduced-motion
 
 		this.setState({
 			isOpen: false,
@@ -83,8 +84,7 @@ class BottomSheet extends gia.Component {
 			this.listen(window, "popstate", this.handlePopState);
 		}
 
-		const hash = window.location.hash;
-		if (hash && this.bottomSheetId && hash === `#${this.bottomSheetId}`) {
+		if (this._isHash(this.bottomSheetId)) {
 			this.setState({ isOpen: true });
 		}
 	}
@@ -92,6 +92,18 @@ class BottomSheet extends gia.Component {
 	unmount() {
 		// Destroyed while open, e.g. because the page content was swapped. `data-is-open` is removed by Gia.
 		this._unlockPage();
+	}
+
+	/** Whether the URL points to this ID. Browsers encode the hash ("#h%C3%A4ufig"), but not the ID ("häufig"). */
+	_isHash(id) {
+		const hash = window.location.hash.slice(1);
+		if (!id || !hash) return false;
+		if (hash === id) return true;
+		try {
+			return decodeURIComponent(hash) === id;
+		} catch (err) {
+			return false; // Broken encoding, e.g. "#100%"
+		}
 	}
 
 	/** Gives the page around the sheet back. Does nothing if the sheet isn't open. */
@@ -114,7 +126,7 @@ class BottomSheet extends gia.Component {
 
 			if (this.options.preventScroll && window.lenis) window.lenis.start();
 
-			if (this.options.scaleBackground && this.wrapper) {
+			if (this.isBackgroundScaled) {
 				this.wrapper.removeAttribute("data-bottom-sheet-scaled");
 				this.wrapper.style.transform = "";
 				this.wrapper.style.borderRadius = "";
@@ -162,9 +174,10 @@ class BottomSheet extends gia.Component {
 	}
 
 	handlePopState() {
-		if (this.state.isOpen && window.location.hash !== `#${this.bottomSheetId}`) {
+		const isInUrl = this._isHash(this.bottomSheetId);
+		if (this.state.isOpen && !isInUrl) {
 			this.setState({ isOpen: false });
-		} else if (!this.state.isOpen && window.location.hash === `#${this.bottomSheetId}`) {
+		} else if (!this.state.isOpen && isInUrl) {
 			this.setState({ isOpen: true });
 		}
 	}
@@ -228,7 +241,7 @@ class BottomSheet extends gia.Component {
 			this.dragState.currentY = currentY;
 			this.dragState.lastY = e.clientY;
 			this.dragState.lastTime = e.timeStamp;
-			this.dragState.velocity = 0;
+			this.dragState.velocity = this.dragState.velocityWeight = 0;
 
 			this.setState({ isDragging: true });
 
@@ -242,7 +255,7 @@ class BottomSheet extends gia.Component {
 					const opacity = this.physics.opacity - progress * this.physics.opacity;
 					this.ref.overlay.style.opacity = Math.min(Math.max(0, opacity), 1).toFixed(3);
 				}
-				if (this.options.scaleBackground && this.wrapper) {
+				if (this.isBackgroundScaled) {
 					const progress = currentY / this.dragState.drawerHeight;
 					const scaleDiff = 1 - this.physics.scale;
 					const scale = this.physics.scale + progress * scaleDiff;
@@ -259,6 +272,8 @@ class BottomSheet extends gia.Component {
 			this.listen(this.ref.drawer, "pointermove", this.handlePointerMove),
 			this.listen(this.ref.drawer, "pointerup", this.handlePointerUp),
 			this.listen(this.ref.drawer, "pointercancel", this.handlePointerUp),
+			// Otherwise the browser takes over if the mouse is on an image or on selected text
+			this.listen(this.ref.drawer, "dragstart", (e) => e.preventDefault()),
 		];
 	}
 
@@ -276,7 +291,11 @@ class BottomSheet extends gia.Component {
 		const now = e.timeStamp;
 		const dt = now - this.dragState.lastTime;
 		if (dt > 0) {
-			this.dragState.velocity = (e.clientY - this.dragState.lastY) / dt;
+			// Averaged over the last ~40ms: on a fast display a single event covers only a pixel or two,
+			// far too little to tell the speed. handlePointerUp() divides by the weight.
+			const keep = Math.exp(-dt / 40);
+			this.dragState.velocity = this.dragState.velocity * keep + ((e.clientY - this.dragState.lastY) / dt) * (1 - keep);
+			this.dragState.velocityWeight = this.dragState.velocityWeight * keep + 1 - keep;
 		}
 		this.dragState.lastY = e.clientY;
 		this.dragState.lastTime = now;
@@ -296,7 +315,7 @@ class BottomSheet extends gia.Component {
 				this.ref.overlay.style.opacity = Math.min(Math.max(0, opacity), 1).toFixed(3);
 			}
 
-			if (this.options.scaleBackground && this.wrapper) {
+			if (this.isBackgroundScaled) {
 				const progress = deltaY / this.dragState.drawerHeight;
 				const scaleDiff = 1 - this.physics.scale;
 				const scale = this.physics.scale + progress * scaleDiff;
@@ -320,7 +339,9 @@ class BottomSheet extends gia.Component {
 		this.setState({ isDragging: false });
 
 		const draggedRatio = this.dragState.currentY / this.dragState.drawerHeight;
-		const isFastFlick = this.dragState.velocity > this.options.velocityThreshold;
+		// Not a flick if the pointer was held still before it was released
+		const wasMoving = e.timeStamp - this.dragState.lastTime < 100;
+		const isFastFlick = wasMoving && this.dragState.velocity > this.options.velocityThreshold * this.dragState.velocityWeight;
 		const isDraggedFarEnough = draggedRatio > this.options.closeThreshold;
 
 		if (this.dragState.currentY > 0 && (isFastFlick || isDraggedFarEnough)) {
@@ -334,7 +355,7 @@ class BottomSheet extends gia.Component {
 					this.ref.overlay.style.opacity = "";
 				}
 
-				if (this.options.scaleBackground && this.wrapper) {
+				if (this.isBackgroundScaled) {
 					this.wrapper.style.transform = "";
 					this.wrapper.style.borderRadius = "";
 				}
@@ -343,34 +364,49 @@ class BottomSheet extends gia.Component {
 	}
 
 	stateChange(changes) {
+		if ("isDragging" in changes) {
+			// Before anything else: moving the focus below makes the browser calculate the styles, and without
+			// the transitions the sheet would close at once. What the drag has set is removed in the next frame.
+			const transition = changes.isDragging ? "none" : "";
+			if (this.ref.drawer) this.ref.drawer.style.transition = transition;
+			if (this.ref.overlay) this.ref.overlay.style.transition = transition;
+			if (this.isBackgroundScaled) this.wrapper.style.transition = transition;
+		}
+
 		if ("isOpen" in changes) {
 			const { isOpen } = changes;
 
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
-
-				if (this.wrapper) {
-					this.wrapper.setAttribute("inert", ""); // Traps focus and screen readers in drawer
-				}
+				this.isBackgroundScaled =
+					this.options.scaleBackground && !!this.wrapper && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 				if (this.options.preventScroll) {
 					// Lock background scrolling (works natively and stops Lenis)
 					document.body.style.overflow = "hidden";
 				}
 
+				// One frame later, when the drawer is already moving
 				this.mutate(() => {
+					if (!this.isPageLocked) return; // Closed again in the meantime
+
+					if (this.wrapper) {
+						// Traps focus and screen readers in drawer. This recalculates the styles of the
+						// whole page, which takes several frames on a large one.
+						this.wrapper.setAttribute("inert", "");
+					}
 					if (this.ref.drawer) this.ref.drawer.focus();
 					this._setExpanded(true);
 
 					if (this.options.preventScroll && window.lenis) window.lenis.stop();
 
-					if (this.options.scaleBackground && this.wrapper) {
+					if (this.isBackgroundScaled) {
 						this.wrapper.style.transformOrigin = `center ${window.scrollY}px`;
 						this.wrapper.setAttribute("data-bottom-sheet-scaled", "true");
 					}
 
-					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash !== `#${this.bottomSheetId}`) {
+					if (this.options.trapBackButton && this.bottomSheetId && !this._isHash(this.bottomSheetId)) {
 						history.pushState({ giaBottomSheetOpen: this.bottomSheetId }, "", `#${this.bottomSheetId}`);
 					}
 				});
@@ -378,7 +414,7 @@ class BottomSheet extends gia.Component {
 				this._unlockPage();
 
 				this.mutate(() => {
-					if (this.options.trapBackButton && this.bottomSheetId && window.location.hash === `#${this.bottomSheetId}`) {
+					if (this.options.trapBackButton && this._isHash(this.bottomSheetId)) {
 						if (history.state && history.state.giaBottomSheetOpen === this.bottomSheetId) {
 							history.back();
 						} else {
@@ -393,36 +429,6 @@ class BottomSheet extends gia.Component {
 					this.activeElementBeforeOpen = null;
 				}
 			}
-		}
-
-		if ("isDragging" in changes) {
-			this.mutate(() => {
-				if (changes.isDragging) {
-					if (this.ref.drawer) this.ref.drawer.style.transition = "none";
-					if (this.ref.overlay) this.ref.overlay.style.transition = "none";
-					if (this.options.scaleBackground) {
-						const wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
-						if (wrapper) {
-							wrapper.style.transition = "none";
-						}
-					}
-				} else {
-					if (this.ref.drawer) {
-						this.ref.drawer.style.transition = "";
-						void this.ref.drawer.offsetHeight; // Force reflow to ensure transition is applied before transform changes
-					}
-					if (this.ref.overlay) {
-						this.ref.overlay.style.transition = "";
-					}
-					if (this.options.scaleBackground) {
-						const wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
-						if (wrapper) {
-							wrapper.style.transition = "";
-							void wrapper.offsetHeight; // Force reflow
-						}
-					}
-				}
-			});
 		}
 	}
 }
@@ -484,6 +490,12 @@ SUGGESTED SCSS
     pointer-events: auto;
     touch-action: none;
 
+    // It fades in and out at its place instead of sliding. With this setting, scaleBackground does nothing.
+    @media (prefers-reduced-motion: reduce) {
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0s 0.3s;
+    }
+
     &:focus {
       outline: none;
     }
@@ -533,6 +545,8 @@ SUGGESTED SCSS
     
     [data-ref="drawer"] {
       transform: translateY(0);
+      opacity: 1;
+      transition-delay: 0s;
     }
   }
 

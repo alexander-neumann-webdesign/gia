@@ -43,15 +43,15 @@
         <div class="controls" style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
           <!-- Filter Controls -->
           <div>
-            <button data-ref="filter" data-filter-type="shape" data-filter-value="*" aria-pressed="true" class="is-active">All Shapes</button>
-            <button data-ref="filter" data-filter-type="shape" data-filter-value="circle" aria-pressed="false">Circle</button>
-            <button data-ref="filter" data-filter-type="shape" data-filter-value="square" aria-pressed="false">Square</button>
-            <button data-ref="filter" data-filter-type="shape" data-filter-value="triangle" aria-pressed="false">Triangle</button>
+            <button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="*" aria-pressed="true" class="is-active">All Shapes</button>
+            <button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="circle" aria-pressed="false">Circle</button>
+            <button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="square" aria-pressed="false">Square</button>
+            <button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="triangle" aria-pressed="false">Triangle</button>
           </div>
 
           <div>
             <label for="color-select" class="sr-only">Color Filter</label>
-            <select id="color-select" data-ref="filter" data-filter-type="color">
+            <select id="color-select" data-ref="FilterableList:filter" data-filter-type="color">
               <option value="">All Colors</option>
               <option value="red">Red</option>
               <option value="blue">Blue</option>
@@ -62,7 +62,7 @@
 
           <div>
             <label for="search-name" class="sr-only">Search by name</label>
-            <input type="text" id="search-name" data-ref="filter" data-filter-type="name-includes" placeholder="Search by name...">
+            <input type="text" id="search-name" data-ref="FilterableList:filter" data-filter-type="name-includes" placeholder="Search by name...">
           </div>
 
           <div style="display: flex; flex-direction: column; width: 200px;">
@@ -230,15 +230,15 @@
         &lt;div class="controls" style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;"&gt;
           &lt;!-- Filter Controls --&gt;
           &lt;div&gt;
-            &lt;button data-ref="filter" data-filter-type="shape" data-filter-value="*" aria-pressed="true" class="is-active"&gt;All Shapes&lt;/button&gt;
-            &lt;button data-ref="filter" data-filter-type="shape" data-filter-value="circle" aria-pressed="false"&gt;Circle&lt;/button&gt;
-            &lt;button data-ref="filter" data-filter-type="shape" data-filter-value="square" aria-pressed="false"&gt;Square&lt;/button&gt;
-            &lt;button data-ref="filter" data-filter-type="shape" data-filter-value="triangle" aria-pressed="false"&gt;Triangle&lt;/button&gt;
+            &lt;button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="*" aria-pressed="true" class="is-active"&gt;All Shapes&lt;/button&gt;
+            &lt;button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="circle" aria-pressed="false"&gt;Circle&lt;/button&gt;
+            &lt;button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="square" aria-pressed="false"&gt;Square&lt;/button&gt;
+            &lt;button data-ref="FilterableList:filter" data-filter-type="shape" data-filter-value="triangle" aria-pressed="false"&gt;Triangle&lt;/button&gt;
           &lt;/div&gt;
 
           &lt;div&gt;
             &lt;label for="color-select" class="sr-only"&gt;Color Filter&lt;/label&gt;
-            &lt;select id="color-select" data-ref="filter" data-filter-type="color"&gt;
+            &lt;select id="color-select" data-ref="FilterableList:filter" data-filter-type="color"&gt;
               &lt;option value=""&gt;All Colors&lt;/option&gt;
               &lt;option value="red"&gt;Red&lt;/option&gt;
               &lt;option value="blue"&gt;Blue&lt;/option&gt;
@@ -249,7 +249,7 @@
 
           &lt;div&gt;
             &lt;label for="search-name" class="sr-only"&gt;Search by name&lt;/label&gt;
-            &lt;input type="text" id="search-name" data-ref="filter" data-filter-type="name-includes" placeholder="Search by name..."&gt;
+            &lt;input type="text" id="search-name" data-ref="FilterableList:filter" data-filter-type="name-includes" placeholder="Search by name..."&gt;
           &lt;/div&gt;
 
           &lt;div style="display: flex; flex-direction: column; width: 200px;"&gt;
@@ -259,8 +259,8 @@
             &lt;/div&gt;
             &lt;div data-component="RangeSlider" data-options="{"start": [0, 50], "connect": true, "range": {"min": 0, "max": 50}, "step": 1}" class="dual-range-slider" style="position: relative; margin-top: 10px; margin-bottom: 20px;"&gt;
               &lt;div data-ref="slider"&gt;&lt;/div&gt;
-              &lt;input type="range" id="price-min" data-ref="filter" data-filter-type="price-min" min="0" max="50" value="0" style="display: none;"&gt;
-              &lt;input type="range" id="price-max" data-ref="filter" data-filter-type="price-max" min="0" max="50" value="50" style="display: none;"&gt;
+              &lt;input type="range" id="price-min" data-ref="FilterableList:filter" data-filter-type="price-min" min="0" max="50" value="0" style="display: none;"&gt;
+              &lt;input type="range" id="price-max" data-ref="FilterableList:filter" data-filter-type="price-max" min="0" max="50" value="50" style="display: none;"&gt;
             &lt;/div&gt;
           &lt;/div&gt;
 

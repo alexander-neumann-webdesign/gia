@@ -38,28 +38,36 @@ class RangeSlider extends gia.Component {
 
         const sliderElement = this.ref.slider || this.element;
 
-        this.sliderInstance = window.noUiSlider.create(sliderElement, this.options);
-
-
         if (this.ref.inputs.length === 0) {
             this.ref.inputs = Array.from(this.element.querySelectorAll('input'));
         }
 
+        this.sliderInstance = window.noUiSlider.create(sliderElement, this.options);
+
         // Sync slider changes to inputs
         if (this.ref.inputs.length > 0) {
-            this.sliderInstance.on('update', (values, handle) => {
-                if (this.ref.inputs[handle]) {
-                    if (parseFloat(this.ref.inputs[handle].value) !== parseFloat(values[handle])) {
-                        this.mutate(() => {
-                            this.ref.inputs[handle].value = values[handle];
+            const changedInputs = new Set();
 
-                            // Dispatch events so other components (like Form) can react
-                            this.ref.inputs[handle].dispatchEvent(new Event('input', { bubbles: true }));
-                            this.ref.inputs[handle].dispatchEvent(new Event('change', { bubbles: true }));
-                        });
-                    }
+            this.sliderInstance.on('update', (values, handle) => {
+                const input = this.ref?.inputs[handle];
+                if (input && parseFloat(input.value) !== parseFloat(values[handle])) {
+                    input.value = values[handle];
+                    changedInputs.add(input);
+
+                    // Dispatch events so other components (like Form) can react
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
                 }
             });
+
+            // Like a native range input: "input" while the handle moves, "change" once it is released
+            const dispatchChange = () => {
+                for (const input of changedInputs) {
+                    changedInputs.delete(input);
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            };
+            this.sliderInstance.on('set', dispatchChange);
+            dispatchChange(); // The start values may already have changed the inputs
 
             // Sync input changes to slider
             for (let i = 0; i < this.ref.inputs.length; i++) {

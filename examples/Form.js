@@ -24,6 +24,7 @@ class Form extends gia.Component {
 		});
 
 		this.spinnerAnimation = null;
+		this.touchedInputs = new WeakSet(); // Inputs the user has already changed or tried to submit
 	}
 
 	mount() {
@@ -55,6 +56,9 @@ class Form extends gia.Component {
 				this.listen(this.ref.requiredInputs[i], 'input', this.handleInputChange);
 			}
 
+			// The fields are emptied after the event
+			this.listen(this.formElement, 'reset', () => this.mutate(this.handleReset));
+
 			this.ref.conditions = this.formElement.querySelectorAll('[data-condition]');
 			if (this.ref.conditions.length > 0) {
 				this.listen(this.formElement, 'change', this.evaluateConditions);
@@ -62,7 +66,7 @@ class Form extends gia.Component {
 				this.evaluateConditions();
 			}
 
-			this.handleInputChange();
+			this._updateRequiredInputs();
 		} else {
 			console.warn("Form component: No form element found.");
 		}
@@ -70,6 +74,12 @@ class Form extends gia.Component {
 		this.mutate(() => {
 			this.element.classList.add('initialized');
 		});
+	}
+
+	handleReset() {
+		this.touchedInputs = new WeakSet();
+		this.evaluateConditions();
+		this._updateRequiredInputs();
 	}
 
 	evaluateConditions() {
@@ -94,14 +104,14 @@ class Form extends gia.Component {
 			}
 		}
 
-		this.mutate(() => {
-			for (let i = 0; i < toShow.length; i++) {
-				this._showConditionElement(toShow[i]);
-			}
-			for (let i = 0; i < toHide.length; i++) {
-				this._hideConditionElement(toHide[i]);
-			}
-		});
+		// Right away: required fields that are hidden now must not count as missing anymore
+		for (let i = 0; i < toShow.length; i++) {
+			this._showConditionElement(toShow[i]);
+		}
+		for (let i = 0; i < toHide.length; i++) {
+			this._hideConditionElement(toHide[i]);
+		}
+		this._updateRequiredInputs();
 	}
 
 	_checkCondition(conditionString, formData) {
@@ -144,41 +154,25 @@ class Form extends gia.Component {
 		}
 	}
 
-	handleInputChange() {
+	handleInputChange(event) {
+		this.touchedInputs.add(event.target);
+		this._updateRequiredInputs();
+	}
+
+	_updateRequiredInputs() {
 		let requiredInputMissing = false;
-		const updates = [];
 
 		for (let i = 0; i < this.ref.requiredInputs.length; i++) {
 			const input = this.ref.requiredInputs[i];
-			if (input.type === "checkbox") {
-				if (!input.checked || input.value === "") {
-					requiredInputMissing = true;
-					updates.push({ input, missing: true });
-				} else {
-					updates.push({ input, missing: false });
-				}
-			} else {
-				if (!input.value || input.value === "") {
-					requiredInputMissing = true;
-					updates.push({ input, missing: true });
-				} else {
-					updates.push({ input, missing: false });
-				}
-			}
-		}
+			// Also right for checkboxes and radio buttons, and false for disabled fields
+			const missing = input.validity.valueMissing;
+			if (missing) requiredInputMissing = true;
 
-		this.mutate(() => {
-			for (let i = 0; i < updates.length; i++) {
-				const { input, missing } = updates[i];
-				if (missing) {
-					input.classList.add("input-missing");
-					input.setAttribute("aria-invalid", "true");
-				} else {
-					input.classList.remove("input-missing");
-					input.removeAttribute("aria-invalid");
-				}
-			}
-		});
+			input.classList.toggle("input-missing", missing);
+			// Screen readers would announce every empty field as an error before it has been filled in
+			if (missing && this.touchedInputs.has(input)) input.setAttribute("aria-invalid", "true");
+			else input.removeAttribute("aria-invalid");
+		}
 
 		this.setState({
 			requiredInputsFilled: !requiredInputMissing,
@@ -223,6 +217,8 @@ class Form extends gia.Component {
 
 	_validateForm() {
 		if (!this.formElement.checkValidity()) {
+			for (let i = 0; i < this.ref.requiredInputs.length; i++) this.touchedInputs.add(this.ref.requiredInputs[i]);
+			this._updateRequiredInputs();
 			this.formElement.reportValidity();
 			return false;
 		}
@@ -328,26 +324,20 @@ class Form extends gia.Component {
 	}
 
 	_updateSubmittingUI(isSubmitting) {
-		this.mutate(() => {
-			if (this.ref.submitBtn) {
-				this.ref.submitBtn.disabled = isSubmitting;
-				if (isSubmitting) {
-					this.ref.submitBtn.setAttribute('aria-busy', 'true');
-					this._addSpinner(this.ref.submitBtn);
-				} else {
-					this.ref.submitBtn.removeAttribute('aria-busy');
-					this._removeSpinner(this.ref.submitBtn);
-				}
+		if (this.ref.submitBtn) {
+			this.ref.submitBtn.disabled = isSubmitting;
+			if (isSubmitting) {
+				this.ref.submitBtn.setAttribute('aria-busy', 'true');
+				this._addSpinner(this.ref.submitBtn);
+			} else {
+				this.ref.submitBtn.removeAttribute('aria-busy');
+				this._removeSpinner(this.ref.submitBtn);
 			}
+		}
 
-			if (this.formElement) {
-				if (isSubmitting) {
-					this.formElement.classList.add('is-submitting');
-				} else {
-					this.formElement.classList.remove('is-submitting');
-				}
-			}
-		});
+		if (this.formElement) {
+			this.formElement.classList.toggle('is-submitting', isSubmitting);
+		}
 	}
 
 	_addSpinner(btn) {
@@ -393,13 +383,12 @@ class Form extends gia.Component {
 
 	_showMessage(element, isVisible) {
 		if (element) {
-			this.mutate(() => {
-				element.hidden = !isVisible;
-			});
+			element.hidden = !isVisible;
 			if (isVisible) {
 				window.setTimeout(() => {
 					this.mutate(() => {
-						element.scrollIntoView({ behavior: "smooth", block: "center" });
+						const { matches: prefersReducedMotion } = window.matchMedia("(prefers-reduced-motion: reduce)");
+						element.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
 					});
 				}, 300);
 			}

@@ -315,6 +315,33 @@ test.describe('Distribution Bundle Exports & Runtime Verification', () => {
         expect(chCount).toBe(1);
     });
 
+    for (const tier of ['full', 'mini', 'nano']) {
+        test(`gia.${tier}.umd.js passes a new object to every stateChange()`, async ({ page }) => {
+            await page.setContent('<div data-component="Late"></div>');
+            await page.addScriptTag({ path: `dist/gia.${tier}.umd.js` });
+            const received = await page.evaluate(async () => {
+                const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+                const received = [];
+                class Late extends gia.BaseComponent {
+                    stateChange(changes) {
+                        received.push(changes);
+                    }
+                }
+                gia.register(Late);
+                gia.loadComponents();
+                const instance = gia.getComponentFromElement(document.querySelector('div'));
+                instance.setState({ open: true });
+                await frame();
+                instance.setState({ count: 1 });
+                await frame();
+                await frame();
+                return received;
+            });
+            // Read after the calls, as a callback would
+            expect(received).toEqual([{ open: true }, { count: 1 }]);
+        });
+    }
+
     for (const tier of ['full', 'mini']) {
         test(`gia.${tier}.umd.js eventbus: off() and once() bookkeeping, frozen payloads`, async () => {
             const fs = await import('fs');

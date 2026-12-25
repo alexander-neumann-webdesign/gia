@@ -81,11 +81,15 @@
             <pre class="options-pre"><code class="language-css">details[data-component="Accordion"] {
   @supports (interpolate-size: allow-keywords) {
     &amp;::details-content {
-      transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
       height: 0;
       opacity: 0;
       overflow: clip;
       display: block;
+
+      // Without it, the browser opens and closes the element at once
+      @media (prefers-reduced-motion: no-preference) {
+        transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
+      }
     }
   }
 
@@ -129,12 +133,17 @@
   .accordion-icon {
     flex-shrink: 0;
     margin-left: 1rem;
-    transition: transform 0.3s ease;
 
     &amp;.accordion-icon--plus {
       .vertical-line {
-        transition: transform 0.3s ease;
         transform-origin: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &amp;,
+      .vertical-line {
+        transition: transform 0.3s ease;
       }
     }
   }
@@ -214,11 +223,15 @@
 details[data-component="Accordion"] {
   @supports (interpolate-size: allow-keywords) {
     &amp;::details-content {
-      transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
       height: 0;
       opacity: 0;
       overflow: clip;
       display: block;
+
+      // Without it, the browser opens and closes the element at once
+      @media (prefers-reduced-motion: no-preference) {
+        transition: height 0.5s ease, opacity 0.5s ease, display 0.5s ease allow-discrete, content-visibility 0.5s ease allow-discrete;
+      }
     }
   }
 
@@ -262,12 +275,17 @@ details[data-component="Accordion"] {
   .accordion-icon {
     flex-shrink: 0;
     margin-left: 1rem;
-    transition: transform 0.3s ease;
 
     &amp;.accordion-icon--plus {
       .vertical-line {
-        transition: transform 0.3s ease;
         transform-origin: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &amp;,
+      .vertical-line {
+        transition: transform 0.3s ease;
       }
     }
   }

@@ -17,8 +17,11 @@ class ThemeToggle extends gia.Component {
 	mount() {
 		this.listen("click", this.handleToggleClick);
 
+		// A page can have several toggles, e.g. in the header and in the mobile menu
+		this.on("theme:change", this.handleThemeChange);
+
 		// 1. Check local storage
-		const storedTheme = localStorage.getItem(this.options.storageKey);
+		const storedTheme = this.getStoredTheme();
 
 		if (storedTheme) {
 			this.setState({ theme: storedTheme });
@@ -34,11 +37,24 @@ class ThemeToggle extends gia.Component {
 			// Optional: listen to system preference changes dynamically
 			this.listen(prefersDark, "change", (e) => {
 				// Only auto-switch if the user hasn't explicitly set a preference
-				if (!localStorage.getItem(this.options.storageKey)) {
+				if (!this.getStoredTheme()) {
 					this.setState({ theme: e.matches ? this.options.darkThemeName : this.options.lightThemeName });
 				}
 			});
 		}
+	}
+
+	/** Browsers throw an error if the user has blocked the storage. */
+	getStoredTheme() {
+		try {
+			return localStorage.getItem(this.options.storageKey);
+		} catch (err) {
+			return null;
+		}
+	}
+
+	handleThemeChange({ storageKey, theme }) {
+		if (storageKey === this.options.storageKey) this.setState({ theme });
 	}
 
 	handleToggleClick(e) {
@@ -47,7 +63,8 @@ class ThemeToggle extends gia.Component {
 			? this.options.darkThemeName
 			: this.options.lightThemeName;
 
-		this.setState({ theme: newTheme });
+		// Reaches this toggle too
+		this.emit("theme:change", { storageKey: this.options.storageKey, theme: newTheme });
 
 		// Save to local storage
 		try {
@@ -61,21 +78,16 @@ class ThemeToggle extends gia.Component {
 		if ('theme' in stateChanges) {
 			const { theme } = stateChanges;
 
-			// Update the HTML tag, even if the toggle is destroyed by then
-			gia.mutate(() => {
-				document.documentElement.setAttribute(this.options.themeAttribute, theme);
-			});
+			document.documentElement.setAttribute(this.options.themeAttribute, theme);
 
-			this.mutate(() => {
-				// Update button visual state if needed (e.g., swapping SVG icons)
-				if (theme === this.options.darkThemeName) {
-					this.element.setAttribute('aria-label', 'Switch to light mode');
-					this.element.setAttribute('title', 'Switch to light mode');
-				} else {
-					this.element.setAttribute('aria-label', 'Switch to dark mode');
-					this.element.setAttribute('title', 'Switch to dark mode');
-				}
-			});
+			// Update button visual state if needed (e.g., swapping SVG icons)
+			if (theme === this.options.darkThemeName) {
+				this.element.setAttribute('aria-label', 'Switch to light mode');
+				this.element.setAttribute('title', 'Switch to light mode');
+			} else {
+				this.element.setAttribute('aria-label', 'Switch to dark mode');
+				this.element.setAttribute('title', 'Switch to dark mode');
+			}
 		}
 	}
 }

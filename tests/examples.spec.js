@@ -1,17 +1,19 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
+const { frames } = require("./helpers/examples");
 
 // The examples must work with the mini build too, so every test here runs the demo page against both.
 const root = path.join(__dirname, "..");
 
 // The CDN libraries are not available offline: a callable Proxy stands in for the whole Matter.js API,
-// and Runner.start()/stop() record whether the simulation runs.
+// and Engine.update() records how much time is simulated.
 const matterStub = `
 	const any = () => new Proxy(function () {}, { get: (t, k) => (k === "then" ? undefined : k === Symbol.toPrimitive ? () => 0 : (t[k] ??= any())), apply: any });
 	window.Matter = any();
-	window.Matter.Render = { create: ({ canvas, options }) => ({ canvas, options, bounds: { max: {} } }), run() {}, stop() {} };
-	window.Matter.Runner = { create: () => ({}), start: () => (window.physicsRuns = true), stop: () => (window.physicsRuns = false) };
+	window.Matter.Render = { create: ({ canvas, options }) => ({ canvas, options, bounds: { max: {} } }), world() {} };
+	window.simulated = 0;
+	window.Matter.Engine = { create: any, update: (engine, delta) => (window.simulated += delta), clear() {} };
 `;
 
 // Like the real file, this only parses as an ES module and exposes a global
@@ -53,11 +55,11 @@ const listenerLedger = () => {
 	};
 };
 
-// Examples that need no CDN library, except TooltipNative: its shared popover deliberately outlives the instances
+// Examples that need no CDN library
 const standalone = [
 	"Accordion", "BottomSheet", "ClipboardCopy", "CountUp", "CustomCursor", "Header", "ImageComparison", "ImageHolder",
 	"Magnetic", "Marquee", "Modal", "MultiStepForm", "OffCanvasMenu", "PongGame", "Reveal", "ScrollEffect", "SplitText",
-	"Tabs", "ThemeToggle", "Toaster", "TodoApp", "UploadField", "VideoHolder", "VideoPlayer",
+	"Tabs", "ThemeToggle", "Toaster", "TodoApp", "TooltipNative", "UploadField", "VideoHolder", "VideoPlayer",
 ];
 
 const openDemo = async (page, tier, name) => {
@@ -85,6 +87,31 @@ const openDemo = async (page, tier, name) => {
 	return errors;
 };
 
+// Collects in window.animated which CSS properties are animated in the elements that match `selector`
+const recordTransitions = (selector) => {
+	window.animated = new Set();
+	document.addEventListener("transitionrun", () => {
+		for (const { effect, transitionProperty } of document.getAnimations()) {
+			// "display" and "overlay" only switch, and without a duration it is a delayed change
+			if (!transitionProperty || /display|overlay/.test(transitionProperty) || !effect.getTiming().duration) continue;
+			if (effect.target.matches(selector)) window.animated.add(transitionProperty);
+		}
+	});
+};
+const transitionsEnd = async (page) => {
+	await frames(page, 5);
+	await page.waitForFunction(() => !document.getAnimations().some((a) => a.transitionProperty && a.playState === "running"));
+};
+// What was animated by `action`
+const animatedBy = async (page, action) => {
+	await page.evaluate(() => window.animated.clear());
+	await action();
+	await transitionsEnd(page);
+	return page.evaluate(() => [...window.animated]);
+};
+const pressEscape = (page) => page.keyboard.press("Escape");
+const toast = (page) => page.evaluate(() => gia.eventbus.emit("toast", { title: "Saved" }));
+
 for (const tier of ["full", "mini"]) {
 	test.describe(`examples with the ${tier} build`, () => {
 		test("TodoApp adds, completes and deletes a task", async ({ page }) => {
@@ -108,14 +135,44 @@ for (const tier of ["full", "mini"]) {
 		test("MatterPhysicsBackground pauses and resumes with its button", async ({ page }) => {
 			const errors = await openDemo(page, tier, "MatterPhysicsBackground");
 			const button = page.locator(".physics-content button");
-			await expect.poll(() => page.evaluate(() => window.physicsRuns)).toBe(true);
+			// The simulated time in relation to the time that has passed: with every refresh rate the same
+			const speed = () =>
+				page.evaluate(async () => {
+					const frame = () => new Promise((r) => requestAnimationFrame(r));
+					const start = await frame();
+					const before = window.simulated;
+					let end = start;
+					while (end - start < 200) end = await frame();
+					return Math.round(((window.simulated - before) / (end - start)) * 10) / 10;
+				});
+			await expect.poll(speed).toBe(1);
 
 			await button.click();
-			await expect.poll(() => page.evaluate(() => window.physicsRuns)).toBe(false);
-			await expect(button).toHaveAttribute("aria-expanded", "true");
+			await expect.poll(speed).toBe(0);
+			await expect(button).toHaveAttribute("aria-pressed", "true");
 
 			await button.click();
-			await expect.poll(() => page.evaluate(() => window.physicsRuns)).toBe(true);
+			await expect.poll(speed).toBe(1);
+			await expect(button).toHaveAttribute("aria-pressed", "false");
+			expect(errors).toEqual([]);
+		});
+
+		test("FilterableList filters with its buttons, the select and the search field", async ({ page }) => {
+			const errors = await openDemo(page, tier, "FilterableList");
+			const list = page.locator('[data-component="FilterableList"]');
+			const items = list.locator('[data-ref="item"]:visible');
+			await expect(items).toHaveCount(12);
+			await list.getByRole("button", { name: "Circle" }).click();
+			await expect(items).toHaveCount(4);
+			await list.locator("#color-select").selectOption("blue");
+			await expect(items).toHaveCount(1);
+			await list.getByRole("button", { name: "All Shapes" }).click();
+			await list.locator("#color-select").selectOption("");
+			await expect(items).toHaveCount(12);
+			await list.locator("#search-name").fill("Apple");
+			await expect(items).toHaveCount(1);
+			// The names are only needed during a transition
+			await expect.poll(() => list.evaluate((el) => el.querySelectorAll('[style*="view-transition-name"]').length)).toBe(0);
 			expect(errors).toEqual([]);
 		});
 
@@ -132,6 +189,107 @@ for (const tier of ["full", "mini"]) {
 			expect(errors).toEqual([]);
 		});
 
+		for (const [name, selector, show, hide, moving] of [
+			["Modal", "dialog", (page) => page.click("[data-modal-target]"), pressEscape, ["opacity", "transform"]],
+			["OffCanvasMenu", "#main-menu", (page) => page.click("[data-offcanvas-target]"), pressEscape, ["transform"]],
+			["BottomSheet", "[data-ref=drawer], [data-bottom-sheet-wrapper]", (page) => page.click("[data-bottom-sheet-target]"), pressEscape, ["border-radius", "transform"]],
+			["Toaster", ".gia-toast", toast, pressEscape, ["opacity", "transform"]],
+		]) {
+			test(`${name} opens and closes without moving with prefers-reduced-motion`, async ({ page }) => {
+				const errors = await openDemo(page, tier, name);
+				await page.evaluate(recordTransitions, selector);
+				for (const [reducedMotion, properties] of [["no-preference", moving], ["reduce", ["opacity"]]]) {
+					await page.emulateMedia({ reducedMotion });
+					// The new setting has its own closed state, for example an opacity of 0
+					await transitionsEnd(page);
+					for (const act of [show, hide]) {
+						const animated = await animatedBy(page, () => act(page));
+						expect([...new Set(animated.map((property) => property.replace(/border-.*radius/, "border-radius")))].sort()).toEqual(properties);
+					}
+				}
+				expect(errors).toEqual([]);
+			});
+		}
+
+		test("Accordion opens and closes at once with prefers-reduced-motion", async ({ page }) => {
+			await openDemo(page, tier, "Accordion");
+			await page.evaluate(recordTransitions, "#faq-2 .accordion-icon *");
+			const item = page.locator("#faq-2");
+			for (const [reducedMotion, isAnimated] of [["no-preference", true], ["reduce", false]]) {
+				await page.emulateMedia({ reducedMotion });
+				for (const isOpen of [true, false]) {
+					// Chrome reports no transitions of ::details-content, but the height tells
+					const animated = await animatedBy(page, () => item.evaluate(async (el) => {
+						el.querySelector("summary").click();
+						await new Promise((r) => requestAnimationFrame(r));
+						window.firstHeight = el.offsetHeight;
+					}));
+					expect(animated).toEqual(isAnimated ? ["transform"] : []);
+					await expect(item).toHaveJSProperty("open", isOpen);
+					await page.waitForTimeout(isAnimated ? 600 : 0);
+					expect(await item.evaluate((el) => window.firstHeight === el.offsetHeight)).toBe(!isAnimated);
+				}
+			}
+		});
+
+		test("BottomSheet animates from where it was released, and only fades with prefers-reduced-motion", async ({ page }) => {
+			await openDemo(page, tier, "BottomSheet");
+			await page.evaluate(recordTransitions, "[data-ref=drawer]");
+			const drag = async (distance) => {
+				const { x, y } = await page.locator("[data-ref=handle]").boundingBox();
+				await page.mouse.move(x + 5, y + 2);
+				await page.mouse.down();
+				await frames(page, 3);
+				await page.mouse.move(x + 5, y + 2 + distance, { steps: 5 });
+				await page.waitForTimeout(150); // Not a flick
+			};
+			const release = () => animatedBy(page, () => page.mouse.up());
+			for (const [reducedMotion, snapBack, close] of [["no-preference", ["transform"], ["transform"]], ["reduce", [], ["opacity"]]]) {
+				await page.emulateMedia({ reducedMotion });
+				await animatedBy(page, () => page.click("[data-bottom-sheet-target]"));
+				await drag(60);
+				expect(await release()).toEqual(snapBack);
+				await drag(400);
+				expect(await release()).toEqual(close);
+				await expect(page.locator("#my-sheet")).toHaveAttribute("data-is-open", "false");
+			}
+		});
+
+		test("Toaster fades a swiped toast out where it was released with prefers-reduced-motion", async ({ page }) => {
+			await openDemo(page, tier, "Toaster");
+			await page.evaluate(recordTransitions, ".gia-toast");
+			for (const [reducedMotion, properties, offset] of [["no-preference", ["opacity", "transform"], "100%"], ["reduce", ["opacity"], "80px"]]) {
+				await page.emulateMedia({ reducedMotion });
+				await animatedBy(page, () => toast(page));
+				const el = await page.waitForSelector(".gia-toast"); // Still there once the toast is removed
+				const { x, y } = await el.boundingBox();
+				await page.mouse.move(x + 100, y + 20);
+				await page.mouse.down();
+				await page.mouse.move(x + 180, y + 20, { steps: 4 });
+				expect((await animatedBy(page, () => page.mouse.up())).sort()).toEqual(properties);
+				expect(await el.evaluate((toast) => toast.style.getPropertyValue("--swipe-amount-x"))).toBe(offset);
+				await expect(page.locator(".gia-toast")).toHaveCount(0);
+			}
+		});
+
+		test("Toaster goes on after the toast under the pointer was dismissed", async ({ page }) => {
+			await openDemo(page, tier, "Toaster");
+			const emit = (title, duration) => page.evaluate((options) => gia.eventbus.emit("toast", options), { title, duration });
+			for (const others of [0, 1]) {
+				if (others) await emit("Other", 300);
+				await emit("Hovered", 60000);
+				await page.locator(".gia-toast", { hasText: "Hovered" }).hover();
+				await expect(page.locator(".gia-toaster")).toHaveAttribute("data-is-expanded", "true");
+				await pressEscape(page);
+				await expect(page.locator(".gia-toast", { hasText: "Hovered" })).toHaveCount(0);
+				await page.mouse.move(10, 10, { steps: 3 });
+				await emit("Next", 300);
+				await expect(page.locator(".gia-toast", { hasText: "Next" })).toHaveCount(1);
+				await expect(page.locator(".gia-toast")).toHaveCount(0);
+				await expect(page.locator(".gia-toaster")).toHaveAttribute("data-is-expanded", "false");
+			}
+		});
+
 		test("MultipleSelect loads its library and enhances the select", async ({ page }) => {
 			const errors = await openDemo(page, tier, "MultipleSelect");
 			expect(await page.evaluate(() => window.enhanced)).toEqual(["fruits", "Choose some fruits"]);
@@ -146,6 +304,9 @@ for (const tier of ["full", "mini"]) {
 			await page.addInitScript(listenerLedger);
 			const leaks = {};
 			for (const name of standalone) {
+				// Its listeners are on the shared popover, which is removed with the last trigger, and there is a
+				// single one for the Escape key on the window
+				if (name === "TooltipNative") continue;
 				await openDemo(page, tier, name);
 				const left = await page.evaluate((n) => {
 					const root = document.querySelector(`[data-component="${n}"]`);

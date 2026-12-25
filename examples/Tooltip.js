@@ -98,6 +98,7 @@ class Tooltip extends gia.Component {
 			window.swup.hooks.off("animation:out:start", this.closeTooltip);
 		}
 
+		clearTimeout(this.hideTimeout);
 		this.removeGlobalListeners();
 
 		if (this.cleanupAutoUpdate) {
@@ -113,10 +114,7 @@ class Tooltip extends gia.Component {
 	handleShow() {
 		if (!this.computePosition) return;
 
-		if (this.hideTimeout) {
-			clearTimeout(this.hideTimeout);
-			this.hideTimeout = null;
-		}
+		clearTimeout(this.hideTimeout);
 
 		if (this.isOpen) return;
 		this.isOpen = true;
@@ -146,17 +144,16 @@ class Tooltip extends gia.Component {
 	}
 
 	handleHide() {
-		// Add a tiny delay to allow moving mouse from trigger to tooltip
+		// Add a tiny delay to allow moving mouse from trigger to tooltip.
+		// Two events can come one after the other (blur and mouseleave): only one timer may run.
+		clearTimeout(this.hideTimeout);
 		this.hideTimeout = setTimeout(() => {
 			this.closeTooltip();
 		}, 100);
 	}
 
 	handleTooltipEnter() {
-		if (this.hideTimeout) {
-			clearTimeout(this.hideTimeout);
-			this.hideTimeout = null;
-		}
+		clearTimeout(this.hideTimeout);
 	}
 
 	handleTooltipLeave() {
@@ -167,13 +164,12 @@ class Tooltip extends gia.Component {
 		if (!this.isOpen) return;
 		this.isOpen = false;
 
-		this.mutate(() => {
-			if (typeof this.popoverElement.hidePopover === "function") {
-				this.popoverElement.hidePopover();
-			} else {
-				this.popoverElement.style.display = "none";
-			}
-		});
+		// Not scheduled: it could be shown again before
+		if (typeof this.popoverElement.hidePopover === "function") {
+			this.popoverElement.hidePopover();
+		} else {
+			this.popoverElement.style.display = "none";
+		}
 
 		if (this.cleanupAutoUpdate) {
 			this.cleanupAutoUpdate();
@@ -206,32 +202,32 @@ class Tooltip extends gia.Component {
 			placement: this.position,
 			middleware: [this.offset(8), this.flip(), this.shift({ padding: 8 }), this.arrow({ element: this.arrowElement })],
 		}).then(({ x, y, placement, middlewareData }) => {
-			this.mutate(() => {
-				Object.assign(this.popoverElement.style, {
-					left: ((x + 0.5) | 0) + "px",
-					top: ((y + 0.5) | 0) + "px",
-				});
-
-				// Accessing the data
-				if (middlewareData.arrow) {
-					const { x: arrowX, y: arrowY } = middlewareData.arrow;
-
-					const staticSide = {
-						top: "bottom",
-						right: "left",
-						bottom: "top",
-						left: "right",
-					}[placement.split("-")[0]];
-
-					Object.assign(this.arrowElement.style, {
-						left: arrowX != null ? ((arrowX + 0.5) | 0) + "px" : "",
-						top: arrowY != null ? ((arrowY + 0.5) | 0) + "px" : "",
-						right: "",
-						bottom: "",
-						[staticSide]: "-4px", // 4px is half the width/height of the 8px arrow
-					});
-				}
+			// Floating UI also asks for the position in its own animation frames. The promise resolves in the same
+			// frame, so written here the tooltip stays at a moving trigger. Scheduled, it would be one frame behind.
+			Object.assign(this.popoverElement.style, {
+				left: ((x + 0.5) | 0) + "px",
+				top: ((y + 0.5) | 0) + "px",
 			});
+
+			// Accessing the data
+			if (middlewareData.arrow) {
+				const { x: arrowX, y: arrowY } = middlewareData.arrow;
+
+				const staticSide = {
+					top: "bottom",
+					right: "left",
+					bottom: "top",
+					left: "right",
+				}[placement.split("-")[0]];
+
+				Object.assign(this.arrowElement.style, {
+					left: arrowX != null ? ((arrowX + 0.5) | 0) + "px" : "",
+					top: arrowY != null ? ((arrowY + 0.5) | 0) + "px" : "",
+					right: "",
+					bottom: "",
+					[staticSide]: "-4px", // 4px is half the width/height of the 8px arrow
+				});
+			}
 		});
 	}
 }

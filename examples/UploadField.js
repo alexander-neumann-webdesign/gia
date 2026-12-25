@@ -37,6 +37,9 @@ class UploadField extends gia.Component {
 	}
 
 	handleKeyDown(event) {
+		// The buttons in the file list handle their own keys
+		if (event.target !== this.element) return;
+
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			const fileInput = this.element.querySelector('input[type="file"]');
@@ -97,6 +100,9 @@ class UploadField extends gia.Component {
 	handleDragLeave(event) {
 		event.preventDefault();
 		const dropzone = event.currentTarget;
+		// Also sent when the pointer moves onto a child
+		if (event.relatedTarget && dropzone.contains(event.relatedTarget)) return;
+
 		this.mutate(() => {
 			dropzone.classList.remove('is-dragover');
 		});
@@ -110,20 +116,29 @@ class UploadField extends gia.Component {
 		});
 
 		const fileInput = dropzone.querySelector('input[type="file"]');
-		if (fileInput && event.dataTransfer.files.length > 0) {
-			const dt = new DataTransfer();
-			if (fileInput.files) {
-				for (let i = 0; i < fileInput.files.length; i++) {
-					dt.items.add(fileInput.files[i]);
-				}
-			}
-			for (let i = 0; i < event.dataTransfer.files.length; i++) {
-				dt.items.add(event.dataTransfer.files[i]);
-			}
-			fileInput.files = dt.files;
-			// Manually dispatch change event so handleFileChange fires
-			fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+		if (fileInput) {
+			this._addFiles(fileInput, event.dataTransfer.files);
 		}
+	}
+
+	_addFiles(fileInput, files) {
+		if (!files || files.length === 0) return;
+
+		const dt = new DataTransfer();
+		if (fileInput.multiple) {
+			for (let i = 0; i < fileInput.files.length; i++) {
+				dt.items.add(fileInput.files[i]);
+			}
+			for (let i = 0; i < files.length; i++) {
+				dt.items.add(files[i]);
+			}
+		} else {
+			// Like the browser does it: a new file replaces the old one
+			dt.items.add(files[0]);
+		}
+		fileInput.files = dt.files;
+		// Manually dispatch change event so handleFileChange fires
+		fileInput.dispatchEvent(new Event('change', { bubbles: true }));
 	}
 
 	handleFileChange(event) {
@@ -203,28 +218,12 @@ class UploadField extends gia.Component {
 			if (fileInput.multiple) tempInput.multiple = true;
 			if (fileInput.accept) tempInput.accept = fileInput.accept;
 
-			tempInput.addEventListener('change', () => this._handleAddMoreFiles(tempInput, fileInput));
+			tempInput.addEventListener('change', () => this._addFiles(fileInput, tempInput.files));
 
 			tempInput.click();
 		});
 
 		return addMoreBtn;
-	}
-
-	_handleAddMoreFiles(tempInput, fileInput) {
-		if (tempInput.files && tempInput.files.length > 0) {
-			const dt = new DataTransfer();
-			if (fileInput.files) {
-				for (let i = 0; i < fileInput.files.length; i++) {
-					dt.items.add(fileInput.files[i]);
-				}
-			}
-			for (let i = 0; i < tempInput.files.length; i++) {
-				dt.items.add(tempInput.files[i]);
-			}
-			fileInput.files = dt.files;
-			fileInput.dispatchEvent(new Event('change', { bubbles: true }));
-		}
 	}
 
 	_createFileItem(file, dropzone, fileInput) {

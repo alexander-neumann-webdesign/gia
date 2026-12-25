@@ -90,6 +90,12 @@
   pointer-events: auto;
   touch-action: none;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+
+  /* It fades in and out at its place instead of sliding */
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0s 0.3s;
+  }
 }
 .bottom-sheet[data-component="BottomSheet"] [data-ref="drawer"]:focus {
   outline: none;
@@ -127,6 +133,8 @@
 }
 .bottom-sheet[data-component="BottomSheet"][data-is-open="true"] [data-ref="drawer"] {
   transform: translateY(0);
+  opacity: 1;
+  transition-delay: 0s;
 }
 .bottom-sheet[data-component="BottomSheet"][data-is-dragging="true"] [data-ref="drawer"],
 .bottom-sheet[data-component="BottomSheet"][data-is-dragging="true"] [data-ref="overlay"] {

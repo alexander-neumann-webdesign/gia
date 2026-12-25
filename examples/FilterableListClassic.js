@@ -31,26 +31,17 @@ class FilterableListClassic extends gia.Component {
 
 		this.applyChangesDebounced = gia.utils.debounce(this.applyChanges, 300);
 
-		this._pendingOutputs = [];
-		this._outputRafId = null;
-		this._syncOutputs = this._syncOutputs.bind(this);
+		this._visibleItems = [];
+		this._focusTimeout = null;
 	}
 
-	_syncOutputs() {
-		this.mutate(() => {
-			// ⚡ BOLT OPTIMIZATION: Avoid using Map.entries() and for...of loops in RAF hot paths
-			// to prevent Iterator allocation and GC churn. Iterate sequentially over a flat array instead.
-			for (let i = 0; i < this._pendingOutputs.length; i += 2) {
-				const id = this._pendingOutputs[i];
-				const value = this._pendingOutputs[i + 1];
-				const outputEl = document.querySelector(`output[for="${id}"]`);
-				if (outputEl && outputEl.value !== value) {
-					outputEl.value = value;
-				}
-			}
-			this._pendingOutputs.length = 0;
-		});
-		this._outputRafId = null;
+	/** Shows the value of a range input next to it. */
+	_syncOutput(el) {
+		if (el.type !== 'range' || !el.id) return;
+		const outputEl = document.querySelector(`output[for="${el.id}"]`);
+		if (outputEl && outputEl.value !== el.value) {
+			outputEl.value = el.value;
+		}
 	}
 
 	normalizeSearch(str) {
@@ -194,10 +185,8 @@ class FilterableListClassic extends gia.Component {
 	}
 
 	unmount() {
-		if (this._outputRafId) {
-			cancelAnimationFrame(this._outputRafId);
-			this._outputRafId = null;
-		}
+		this.applyChangesDebounced.cancel();
+		clearTimeout(this._focusTimeout);
 	}
 
 	bindEvents() {
@@ -358,24 +347,7 @@ class FilterableListClassic extends gia.Component {
 		this.activeFilters[filterType] = values;
 
 		if (e.type === 'input') {
-			if (el.type === 'range' && el.id) {
-				// ⚡ BOLT OPTIMIZATION: Use a flat array instead of a Map to avoid GC churn
-				let found = false;
-				for (let i = 0; i < this._pendingOutputs.length; i += 2) {
-					if (this._pendingOutputs[i] === el.id) {
-						this._pendingOutputs[i + 1] = el.value;
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					this._pendingOutputs.push(el.id, el.value);
-				}
-
-				if (!this._outputRafId) {
-					this._outputRafId = requestAnimationFrame(this._syncOutputs);
-				}
-			}
+			this._syncOutput(el);
 			this.applyChangesDebounced();
 		} else {
 			this.applyChangesDebounced.cancel();
@@ -444,21 +416,10 @@ class FilterableListClassic extends gia.Component {
 
 		this.applyChanges();
 
-		window.setTimeout(() => {
-			// Find the first visible item that was previously hidden
-			let visibleIndex = 0;
-			for (let i = 0; i < this.ref.item.length; i++) {
-				if (!this.ref.item[i].hidden) {
-					if (visibleIndex === maxItemCountBefore) {
-						const focusableElement = this.ref.item[i].querySelector("a, button, input, [tabindex]");
-						if (focusableElement) {
-							focusableElement.focus();
-						}
-						break;
-					}
-					visibleIndex++;
-				}
-			}
+		this._focusTimeout = setTimeout(() => {
+			// The first visible item that was previously hidden, in the order they are shown in
+			const focusableElement = this._visibleItems[maxItemCountBefore]?.querySelector("a, button, input, [tabindex]");
+			focusableElement?.focus();
 		}, 250);
 	}
 
@@ -639,12 +600,7 @@ class FilterableListClassic extends gia.Component {
 				for (let i = 0; i < visibleItems.length; i++) {
 					const item = visibleItems[i];
 					item.hidden = false;
-					item.style.position = '';
-					item.style.top = '';
-					item.style.left = '';
-					item.style.width = '';
-					item.style.height = '';
-					item.style.margin = '';
+					this._resetItemPosition(item);
 					this.ref.container.appendChild(item);
 				}
 
@@ -676,6 +632,8 @@ class FilterableListClassic extends gia.Component {
 				}
 
 				let staggerIndex = 0;
+				const { staggerDelay } = this.options;
+				const maxDelay = this.options.maxStaggerDelay ?? staggerDelay * 12;
 
 				if (containerRect.height !== newContainerRect.height) {
 					this._heightAnimation = this.ref.container.animate([
@@ -691,7 +649,7 @@ class FilterableListClassic extends gia.Component {
 					const item = visibleItems[i];
 					const first = firstRects.get(item);
 					const last = lastRects.get(item);
-					const delay = staggerIndex * this.options.staggerDelay;
+					const delay = Math.min(staggerIndex * staggerDelay, maxDelay);
 					
 					if (first && last) {
 						const dx = first.left - last.left;
@@ -738,12 +696,7 @@ class FilterableListClassic extends gia.Component {
 							gia.mutate(() => {
 								if (item.style.position === 'absolute') {
 									item.hidden = true;
-									item.style.position = '';
-									item.style.top = '';
-									item.style.left = '';
-									item.style.width = '';
-									item.style.height = '';
-									item.style.margin = '';
+									this._resetItemPosition(item);
 								}
 								anim.cancel();
 							});
@@ -754,20 +707,31 @@ class FilterableListClassic extends gia.Component {
 		});
 	}
 
+	_resetItemPosition(item) {
+		item.style.position = '';
+		item.style.top = '';
+		item.style.left = '';
+		item.style.width = '';
+		item.style.height = '';
+		item.style.margin = '';
+	}
+
 	updateList(animate = true) {
 		const items = this.ref.item;
 		const { visibleItems, hiddenItems, currentItemsHiddenBehindMoreButtonCount } = this._filterItems(items);
 
 		this._updateShowMoreVisibility(currentItemsHiddenBehindMoreButtonCount);
 		this._sortItems(visibleItems);
+		this._visibleItems = visibleItems;
 
-		if (animate && typeof Element.prototype.animate === 'function') {
+		if (animate && typeof Element.prototype.animate === 'function' && !this._prefersReducedMotion()) {
 			this._applyFLIPAnimation(visibleItems, hiddenItems);
 		} else {
 			this.mutate(() => {
-				for (let i = 0; i < visibleItems.length; i++) {
-					const anims = visibleItems[i].getAnimations();
+				for (let i = 0; i < items.length; i++) {
+					const anims = items[i].getAnimations();
 					for (let j = 0; j < anims.length; j++) anims[j].cancel();
+					this._resetItemPosition(items[i]); // It may just have been on its way out
 				}
 				if (this._heightAnimation) {
 					this._heightAnimation.cancel();
@@ -779,6 +743,10 @@ class FilterableListClassic extends gia.Component {
 
 		// Trigger setState for batched attributes (like active classes on buttons)
 		this.updateControlStates(visibleItems.length);
+	}
+
+	_prefersReducedMotion() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
 	applyDOMChangesSynchronously(visibleItems, hiddenItems) {
@@ -909,12 +877,7 @@ class FilterableListClassic extends gia.Component {
 			el.dispatchEvent(new Event('change', { bubbles: true }));
 		}
 		// Update associated output if it exists (for range inputs)
-		if (el.type === 'range' && el.id) {
-			const outputEl = document.querySelector(`output[for="${el.id}"]`);
-			if (outputEl && outputEl.value !== el.value) {
-				outputEl.value = el.value;
-			}
-		}
+		this._syncOutput(el);
 	}
 
 	_updateSorterElements() {
@@ -942,10 +905,8 @@ class FilterableListClassic extends gia.Component {
 
 	stateChange(stateChanges) {
 		if ('filtersUpdated' in stateChanges) {
-			this.mutate(() => {
-				this._updateFilterElements();
-				this._updateSorterElements();
-			});
+			this._updateFilterElements();
+			this._updateSorterElements();
 		}
 	}
 }

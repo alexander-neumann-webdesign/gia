@@ -75,25 +75,27 @@ class PongGame extends gia.Component {
 
 	handleResize(entries) {
 		const entry = entries[0];
+		const isFirst = this.width === 0;
 		// Cache layout dimensions to avoid getBoundingClientRect in hot paths
 		this.width = entry.contentRect.width;
 		this.height = entry.contentRect.height;
 		this.offsetTop = this.element.getBoundingClientRect().top + window.scrollY;
 
-		this.mutate(() => {
-			// Update canvas size
-			this.ref.canvas.width = this.width;
-			this.ref.canvas.height = this.height;
-			this.draw(); // Force a draw on resize even if paused
-		});
-
 		// Reset paddles and ball to new dimensions if they go out of bounds
 		this.playerY = Math.min(this.playerY, this.height - this.options.paddleHeight);
 		this.aiY = Math.min(this.aiY, this.height - this.options.paddleHeight);
 
-		if (this.ballX > this.width || this.ballY > this.height) {
+		if (isFirst || this.ballX > this.width || this.ballY > this.height) {
 			this.resetBall();
 		}
+
+		// Sharp on every display: the canvas has as many pixels as the screen, the game keeps using CSS pixels.
+		// Resizing clears the canvas, so it is drawn again right away, before the browser paints.
+		const pixelRatio = window.devicePixelRatio || 1;
+		this.ref.canvas.width = Math.round(this.width * pixelRatio);
+		this.ref.canvas.height = Math.round(this.height * pixelRatio);
+		this.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+		this.draw(); // Force a draw on resize even if paused
 	}
 
 	handleBodyResize() {
@@ -133,34 +135,28 @@ class PongGame extends gia.Component {
 				const pauseD = "M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z";
 				const d = this.state.isPaused ? playD : pauseD;
 
-				this.mutate(() => {
-					this.ref.pauseToggle.setAttribute("aria-label", label);
-					this.ref.pauseToggle.setAttribute("title", label);
-					if (svgPath) {
-						svgPath.setAttribute("d", d);
-					}
-				});
+				this.ref.pauseToggle.setAttribute("aria-label", label);
+				this.ref.pauseToggle.setAttribute("title", label);
+				if (svgPath) {
+					svgPath.setAttribute("d", d);
+				}
 			}
 		}
 
 		if ("playerScore" in stateChanges && this.ref.playerScoreDisplay) {
-			this.mutate(() => {
-				this.ref.playerScoreDisplay.textContent = stateChanges.playerScore;
-			});
+			this.ref.playerScoreDisplay.textContent = stateChanges.playerScore;
 		}
 
 		if ("aiScore" in stateChanges && this.ref.aiScoreDisplay) {
-			this.mutate(() => {
-				this.ref.aiScoreDisplay.textContent = stateChanges.aiScore;
-			});
+			this.ref.aiScoreDisplay.textContent = stateChanges.aiScore;
 		}
 	}
 
 	updateGameLoopState() {
 		if (this.isVisible && !this.state.isPaused) {
 			if (!this.animationFrameId) {
-				this.lastTime = performance.now();
-				this.gameLoop(this.lastTime);
+				this.lastTime = null;
+				this.animationFrameId = requestAnimationFrame(this.gameLoop);
 			}
 		} else {
 			this.stopGameLoop();
@@ -187,11 +183,17 @@ class PongGame extends gia.Component {
 	}
 
 	gameLoop(currentTime) {
-		// Calculate delta time for smooth movement regardless of framerate
-		const timeScale = (currentTime - this.lastTime) / 16.666; // Normalize to ~60fps
+		// Calculate delta time for smooth movement regardless of framerate, normalized to ~60fps.
+		// Limited, or the ball would jump after a long pause (e.g. the page was in the background).
+		const timeScale = this.lastTime === null ? 0 : Math.min((currentTime - this.lastTime) / 16.666, 4);
 		this.lastTime = currentTime;
 
-		this.update(timeScale);
+		// The ball gets faster with every hit: in steps shorter than a paddle it can't jump over it
+		const distance = Math.abs(this.ballVelocityX) * timeScale;
+		const steps = Math.max(1, Math.ceil(distance / Math.max(this.options.paddleWidth, 1)));
+		for (let i = 0; i < steps; i++) {
+			this.update(timeScale / steps);
+		}
 		this.draw();
 
 		this.animationFrameId = requestAnimationFrame(this.gameLoop);
