@@ -2,7 +2,7 @@
 /**
  * Text that is always as wide as the element around it
  *
- * get_template_part('template-parts/text-fit', null, ['text' => 'Out to sea']);
+ * get_template_part('template-parts/text-fit', null, ['text' => 'Made to fit']);
  */
 
 $text = $args['text'] ?? '';

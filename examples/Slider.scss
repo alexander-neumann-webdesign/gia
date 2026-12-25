@@ -1,8 +1,8 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
-$soft: var(--color-soft, #edf3f6);
-$line: var(--color-line, #d3dee5);
-$accent: var(--color-accent, #0b6e99);
+$text: var(--color-text, #111218);
+$soft: var(--color-soft, #f3f4f6);
+$line: var(--color-line, #e4e5ea);
+$accent: var(--color-accent, #3355ff);
 
 .slider-wrapper[data-component="Slider"] {
 	--slide-size: 62%;

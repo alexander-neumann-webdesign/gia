@@ -48,6 +48,6 @@ $options = [
 		</div>
 		<button type="submit" class="btn" data-ref="submitBtn"><?= esc_html__('Send', 'anweb') ?></button>
 	</form>
-	<div class="form-success" data-ref="successMessage" role="status" hidden><?= esc_html__('Thank you, we will answer within two days.', 'anweb') ?></div>
+	<div class="form-success" data-ref="successMessage" role="status" hidden><?= esc_html__('Thank you. You will hear from us within two days.', 'anweb') ?></div>
 	<div class="form-error" data-ref="errorMessage" role="alert" hidden><?= esc_html__('That did not work. Please try again.', 'anweb') ?></div>
 </div>

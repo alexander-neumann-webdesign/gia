@@ -11,7 +11,7 @@ const root = path.join(__dirname, "..");
 const matterStub = `
 	const any = () => new Proxy(function () {}, { get: (t, k) => (k === "then" ? undefined : k === Symbol.toPrimitive ? () => 0 : (t[k] ??= any())), apply: any });
 	window.Matter = any();
-	window.Matter.Render = { create: ({ canvas, options }) => ({ canvas, options, bounds: { max: {} } }), world() {} };
+	window.Matter.Render = { create: ({ element, canvas, options }) => (element?.appendChild(canvas), { canvas, options, bounds: { max: {} } }), world() {} };
 	window.simulated = 0;
 	window.Matter.Engine = { create: any, update: (engine, delta) => (window.simulated += delta), clear() {} };
 `;
@@ -135,6 +135,7 @@ for (const tier of ["full", "mini"]) {
 
 		test("MatterPhysicsBackground pauses and resumes with its button", async ({ page }) => {
 			const errors = await openDemo(page, tier, "MatterPhysicsBackground");
+			await expect(page.locator(".physics-canvas + .physics-content")).toHaveCount(1); // the shapes stay behind the text
 			const button = page.locator(".physics-content button");
 			// The simulated time in relation to the time that has passed: with every refresh rate the same
 			const speed = () =>
@@ -155,6 +156,15 @@ for (const tier of ["full", "mini"]) {
 			await button.click();
 			await expect.poll(speed).toBe(1);
 			await expect(button).toHaveAttribute("aria-pressed", "false");
+
+			// Only the given colours, or a random one for every shape without any
+			const colors = await page.evaluate(() => {
+				const component = gia.getComponentFromElement(document.querySelector("[data-component=MatterPhysicsBackground]"));
+				const pick = (options) => ((component.options.colors = options), Array.from({ length: 20 }, () => component._getRandomColor()));
+				return { given: [...new Set(pick(["#123456"]))], random: pick([]) };
+			});
+			expect(colors.given).toEqual(["#123456"]);
+			for (const color of colors.random) expect(color).toMatch(/^hsl\(\d+, 80%, 60%\)$/);
 			expect(errors).toEqual([]);
 		});
 

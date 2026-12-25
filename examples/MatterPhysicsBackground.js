@@ -13,6 +13,7 @@ class MatterPhysicsBackground extends gia.Component {
 			density: 0.04,
 			restitution: 0.8,
 			cursorSize: 20,
+			colors: [], // e.g. ["#3355ff", "#22c08b"]. Empty: every shape has a random colour
 		};
 
 		this.setState({
@@ -89,9 +90,8 @@ class MatterPhysicsBackground extends gia.Component {
 		this.offsetLeft = rect.left + window.scrollX;
 		this.offsetTop = rect.top + window.scrollY;
 
-		// create renderer
+		// create renderer. Without the element: Matter.js would move the canvas to its end, in front of the content
 		this.render = Render.create({
-			element: this.element,
 			engine: this.engine,
 			canvas: this.ref.canvas,
 			options: {
@@ -206,6 +206,9 @@ class MatterPhysicsBackground extends gia.Component {
 	}
 
 	_getRandomColor() {
+		const { colors } = this.options;
+		if (colors.length) return colors[(Math.random() * colors.length) | 0];
+
 		const hue = (Math.random() * 360) | 0;
 		return "hsl(" + hue + ", 80%, 60%)";
 	}

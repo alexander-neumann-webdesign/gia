@@ -3,7 +3,7 @@
  * Heading whose words appear one after the other. Tags such as <strong> are kept.
  *
  * get_template_part('template-parts/split-heading', null, [
- *     'text' => 'The sea is <em>closer</em> than you think',
+ *     'text' => 'Good design is <em>quiet</em>',
  * ]);
  */
 

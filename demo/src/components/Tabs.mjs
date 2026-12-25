@@ -1,7 +1,6 @@
 export default {
 	name: "Tabs",
 	description: "Tabs with arrow key navigation. The panels change in a view transition, and a link with the ID of a tab opens it.",
-	icon: `<rect x="14" y="22" width="68" height="34" rx="3"/><path class="af" d="M14 12a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v13H14z"/><path d="M43 14h14M64 14h12M22 34h50M22 42h34"/>`,
 	layout: "wide",
 	height: 400,
 	url: true,
@@ -17,24 +16,24 @@ export default {
 		{ name: "Vertical", options: {}, attributes: { orientation: "vertical" } },
 	],
 	html: `<div data-component="Tabs">
-	<div data-ref="tabList" role="tablist" aria-orientation="{{orientation}}" aria-label="Your trip">
-		<button type="button" data-ref="tab" role="tab" id="tab-timetable" aria-controls="panel-timetable" aria-selected="true">Timetable</button>
-		<button type="button" data-ref="tab" role="tab" id="tab-fares" aria-controls="panel-fares" aria-selected="false" tabindex="-1">Fares</button>
-		<button type="button" data-ref="tab" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">On board</button>
+	<div data-ref="tabList" role="tablist" aria-orientation="{{orientation}}" aria-label="Plans">
+		<button type="button" data-ref="tab" role="tab" id="tab-features" aria-controls="panel-features" aria-selected="true">Features</button>
+		<button type="button" data-ref="tab" role="tab" id="tab-pricing" aria-controls="panel-pricing" aria-selected="false" tabindex="-1">Pricing</button>
+		<button type="button" data-ref="tab" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">Support</button>
 	</div>
 	<div class="tab-panels">
-		<div data-ref="panel" role="tabpanel" id="panel-timetable" aria-labelledby="tab-timetable">
-			<h3>Every hour from 6 am</h3>
-			<p>The first boat leaves Aldersund at six, the last one comes back at eleven at night. On Sundays everything starts two hours later.</p>
-			<p>The crossing takes 35 minutes, or 50 if the car ferry is running instead.</p>
+		<div data-ref="panel" role="tabpanel" id="panel-features" aria-labelledby="tab-features">
+			<h3>Everything in one place</h3>
+			<p>Pages, forms, redirects and statistics share one interface, so nobody has to remember five logins.</p>
+			<p>New features arrive every two weeks, and nothing changes its place overnight.</p>
 		</div>
-		<div data-ref="panel" role="tabpanel" id="panel-fares" aria-labelledby="tab-fares" hidden>
-			<h3>One fare for every island</h3>
-			<p>9 euros there and back. Children under twelve and dogs travel free.</p>
+		<div data-ref="panel" role="tabpanel" id="panel-pricing" aria-labelledby="tab-pricing" hidden>
+			<h3>One price per website</h3>
+			<p>29 euros a month, with as many people as you like. The first 14 days are free.</p>
 		</div>
-		<div data-ref="panel" role="tabpanel" id="panel-board" aria-labelledby="tab-board" hidden>
-			<h3>Sit outside</h3>
-			<p>There are 40 seats on the upper deck, blankets in the box next to the stairs, and coffee as soon as the boat has left the harbour.</p>
+		<div data-ref="panel" role="tabpanel" id="panel-support" aria-labelledby="tab-support" hidden>
+			<h3>Answers from people</h3>
+			<p>On working days you hear back within two hours, from somebody who can look at the problem right away.</p>
 		</div>
 	</div>
 </div>`,

@@ -1,9 +1,8 @@
-const text = `<h2 data-component="SplitText" {{options}}>The sea is <em>closer</em> than you think, and the last boat always waits a little longer than it says</h2>`;
+const text = `<h2 data-component="SplitText" {{options}}>Good design is <em>quiet</em>. It answers at once and leaves the attention to what matters</h2>`;
 
 export default {
 	name: "SplitText",
 	description: "Splits a text into lines, words or characters that can be animated one by one. Bold words, links and emoji survive it.",
-	icon: `<path d="M14 18h16M36 14h22M64 10h18"/><path class="soft" d="M14 30h14v12H14z"/><path d="M14 30h14v12H14zM34 28h14v12H34z"/><path class="af" d="M54 26h12v12H54z"/><path class="a" d="M72 24h10v12H72z" stroke-dasharray="3 3"/><path d="M14 54h40"/>`,
 	layout: "center",
 	height: 400,
 	hint: "The button above the preview starts it again.",
@@ -25,5 +24,5 @@ export default {
 		{ name: "Lines", options: { split: ["lines"], wrapLines: true }, styles: { "--split-distance": 1.2 } },
 	],
 	html: text,
-	css: `h2 { max-width: 20ch; margin: 0; font-size: clamp(1.75rem, 6vw, 3rem); }`,
+	css: `h2 { max-width: 20ch; margin: 0; font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 450; }`,
 };

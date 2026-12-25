@@ -1,10 +1,10 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
-$muted: var(--color-muted, #566873);
-$line: var(--color-line, #d3dee5);
+$text: var(--color-text, #111218);
+$muted: var(--color-muted, #62646e);
+$line: var(--color-line, #e4e5ea);
 $surface: var(--color-surface, #fff);
-$soft: var(--color-soft, #edf3f6);
-$accent: var(--color-accent, #0b6e99);
+$soft: var(--color-soft, #f3f4f6);
+$accent: var(--color-accent, #3355ff);
 
 // multiple-select-vanilla puts .ms-parent next to the select. Most of its look can be set with custom properties.
 .ms-parent {
@@ -55,6 +55,6 @@ $accent: var(--color-accent, #0b6e99);
 	}
 
 	&.ms-parent .ms-drop {
-		box-shadow: 0 12px 32px rgb(9 24 34 / 0.18);
+		box-shadow: 0 12px 32px rgb(14 15 20 / 0.18);
 	}
 }

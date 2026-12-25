@@ -1,7 +1,6 @@
 export default {
 	name: "CountUp",
 	description: "Counts up to a number as soon as it can be seen. It reads the number, its unit and its format from the text.",
-	icon: `<path d="M14 54h68"/><path class="soft" d="M18 44h10v10H18zM34 36h10v18H34zM50 26h10v28H50z"/><path d="M18 54V44h10v10M34 54V36h10v18M50 54V26h10v28"/><path class="af" d="M66 12h10v42H66z"/><path class="a" d="m18 32 26-16m-8 0 8 0 0 0-3 7"/>`,
 	layout: "center",
 	height: 320,
 	hint: "The button above the preview starts it again.",
@@ -29,8 +28,8 @@ export default {
 	],
 	html: `<p class="stat">
 	<strong data-component="CountUp" {{options}}>{{text}}</strong>
-	passengers a year
+	requests per second
 </p>`,
 	css: `.stat { margin: 0; color: var(--color-muted); font-size: 1.125rem; text-align: center; }
-.stat strong { display: block; color: var(--color-text); font-size: clamp(3rem, 14vw, 6rem); font-stretch: 112%; line-height: 1.1; letter-spacing: -0.03em; }`,
+.stat strong { display: block; color: var(--color-text); font-size: clamp(3rem, 14vw, 6rem); font-weight: 450; line-height: 1.1; letter-spacing: -0.06em; }`,
 };

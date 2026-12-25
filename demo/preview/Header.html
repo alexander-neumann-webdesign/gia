@@ -22,7 +22,7 @@ header[data-component=Header] {
   inset: 0 0 auto;
   z-index: 100;
   padding-block: var(--header-padding);
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   view-transition-name: main-header;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -57,7 +57,7 @@ header[data-component=Header] .logo {
 header[data-component=Header][data-is-scrolled=true] {
   padding-block: var(--header-padding-scrolled);
   background-color: var(--color-surface, #fff);
-  box-shadow: 0 1px 0 var(--color-line, #d3dee5);
+  box-shadow: 0 1px 0 var(--color-line, #e4e5ea);
 }
 header[data-component=Header][data-is-hidden=true] {
   transform: translateY(-100%);
@@ -65,7 +65,7 @@ header[data-component=Header][data-is-hidden=true] {
 header[data-component=Header][style*="--header-progress"] {
   padding-block: calc(var(--header-padding) + (var(--header-padding-scrolled) - var(--header-padding)) * var(--header-progress));
   background-color: color-mix(in srgb, var(--color-surface, #fff) calc(var(--header-progress) * 100%), transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-line, #d3dee5) calc(var(--header-progress) * 100%), transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-line, #e4e5ea) calc(var(--header-progress) * 100%), transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   header[data-component=Header][style*="--header-progress"] {
@@ -82,32 +82,32 @@ header[data-component=Header][style*="--header-progress"] {
 <div data-preview>
 <header data-component="Header" id="main-header" data-options='{"scrollEvents":true}'>
 	<div class="header-inner">
-		<a class="logo" href="/">Skerry Line</a>
+		<a class="logo" href="/">Formwerk</a>
 		<nav aria-label="Main">
-			<a href="/timetable">Timetable</a>
-			<a href="/islands">Islands</a>
-			<a href="/tickets">Tickets</a>
+			<a href="/work">Work</a>
+			<a href="/services">Services</a>
+			<a href="/contact">Contact</a>
 		</nav>
 	</div>
 </header>
 <article class="page">
-	<img class="page__image" src="../assets/img/gallery-6.jpg" alt="" width="1200" height="800">
-	<h1>Out to the islands and back</h1>
-	<h2>Where the boats go</h2>
-	<p>Eleven islands, one timetable. The small boats run all year, the car ferry from April to October.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
-	<h2>Before you board</h2>
-	<p>Be at the pier ten minutes before departure. Bikes go on last and come off first.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
-	<h2>When the wind picks up</h2>
-	<p>Above force seven the outer islands are cut off. The timetable shows it within a minute.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
-	<h2>Staying overnight</h2>
-	<p>Nine of the islands have rooms. In July they are full by March, so book the bed before the boat.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
-	<h2>Coming back</h2>
-	<p>The last boat waits for nobody except the school class from Norholm. They know who they are.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
+	<img class="page__image" src="../assets/img/art-1.svg" alt="" width="1200" height="800">
+	<h1>Websites that stay simple</h1>
+	<h2>Structure first</h2>
+	<p>Content decides about the layout, not the other way round. Every page starts as plain HTML that already works.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Then the details</h2>
+	<p>Spacing, type and colour follow one system, so a new section fits in without another exception.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Movement with a reason</h2>
+	<p>An animation shows where something comes from or where it goes. If it doesn't, it is left out.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Fast by default</h2>
+	<p>Scripts load when they are needed. What the browser can do by itself is left to the browser.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Made to last</h2>
+	<p>Clear names, small files and no surprises, so the next change is as easy as the first one.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
 </article>
 </div>
 <script src="../../dist/gia.full.umd.js"></script>

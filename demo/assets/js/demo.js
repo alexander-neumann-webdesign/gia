@@ -109,9 +109,17 @@ class DemoNavigation extends gia.Component {
 		this.listen(this.ref.search, "input", this.filter);
 		this.listen(this.ref.search, "keydown", this.handleSearchKey);
 		this.listen(document, "keydown", this.handleKey);
-		this.find('[aria-current="page"]')?.scrollIntoView({ block: "center" });
-		// scrollIntoView() has moved the page as well, if the navigation is part of it
-		if (!location.hash) window.scrollTo(0, 0);
+		this.listen("toggle", this.showCurrent);
+		this.showCurrent();
+	}
+
+	/** Only scrolls the list. scrollIntoView() would move the page as well. */
+	showCurrent() {
+		const { list } = this.ref;
+		const current = this.find('[aria-current="page"]');
+		if (!current) return;
+		const { top, height } = current.getBoundingClientRect();
+		list.scrollTop += top - list.getBoundingClientRect().top - (list.clientHeight - height) / 2;
 	}
 
 	filter() {
@@ -135,6 +143,68 @@ class DemoNavigation extends gia.Component {
 		event.preventDefault();
 		if (!this.ref.search.checkVisibility()) this.element.showPopover();
 		this.ref.search.focus();
+	}
+}
+
+class DemoOverview extends gia.Component {
+	constructor(element) {
+		super(element);
+		this.ref = { search: null, chip: [], item: [], empty: null };
+		this.setState({ query: "", category: "" });
+	}
+
+	mount() {
+		this.listen(this.ref.search, "input", () => this.setState({ query: this.ref.search.value.trim().toLowerCase() }));
+		this.listen(this.ref.search, "keydown", this.handleSearchKey);
+		this.listen(document, "keydown", this.handleKey);
+		for (const chip of this.ref.chip) this.listen(chip, "click", () => this.setState({ category: chip.dataset.category }));
+	}
+
+	stateChange() {
+		const { query, category } = this.state;
+		for (const chip of this.ref.chip) chip.setAttribute("aria-pressed", chip.dataset.category === category);
+		for (const item of this.ref.item) {
+			item.hidden = !item.dataset.search.includes(query) || (category !== "" && item.dataset.category !== category);
+		}
+		this.ref.empty.hidden = this.ref.item.some((item) => !item.hidden);
+	}
+
+	handleSearchKey(event) {
+		if (event.key === "Enter") this.find(".cards li:not([hidden]) a")?.click();
+	}
+
+	handleKey(event) {
+		if (event.key !== "/" || event.ctrlKey || event.metaKey || event.target.closest("input")) return;
+		event.preventDefault();
+		this.ref.search.focus();
+	}
+}
+
+/** The Marquee on the overview. Its speed changes while it moves, without starting it again. */
+class DemoTry extends gia.Component {
+	constructor(element) {
+		super(element);
+		this.ref = { marquee: null, speed: null, direction: [], code: null };
+	}
+
+	mount() {
+		this.listen("input", this.update);
+	}
+
+	update() {
+		const { marquee, speed, direction, code } = this.ref;
+		const options = { speed: speed.valueAsNumber, direction: direction.find((input) => input.checked).value };
+		speed.style.setProperty("--fill", giaDemo.getFill(speed, options.speed));
+
+		const component = gia.getComponentFromElement(marquee);
+		Object.assign(component.options, options);
+		if (!component.prefersReducedMotion) {
+			component.baseSpeed = options.speed * (options.direction === "left" ? -1 : 1);
+			component.wake();
+		}
+
+		const changed = giaDemo.changedOptions({ speed: { default: 1 }, direction: { default: "left" } }, options);
+		code.textContent = giaDemo.renderHtml('data-component="Marquee" {{options}}', changed).trim();
 	}
 }
 
@@ -308,7 +378,9 @@ class Playground extends gia.Component {
 
 	/** Writes a value into the inputs of a control, except into the one it comes from. */
 	showValue(control, value, except) {
+		const { group, key } = control.dataset;
 		for (const input of control.querySelectorAll('[data-ref="input"]')) {
+			if (input.type === "range") input.style.setProperty("--fill", giaDemo.getFill(this.data[group][key], value));
 			if (input === except) continue;
 			if (input.type === "checkbox") input.checked = value;
 			else if (input.type === "radio") input.checked = input.value === JSON.stringify(value);
@@ -407,7 +479,7 @@ class Playground extends gia.Component {
 			const item = known[i] || this.ref.state.appendChild(document.createElement("code"));
 			if (item.textContent === value) return;
 			item.textContent = value;
-			if (known[i]) item.animate({ backgroundColor: ["var(--mark)", "transparent"] }, 900);
+			if (known[i]) item.animate({ color: ["var(--accent)", "var(--ink)"] }, 1200);
 		});
 		for (const item of known.slice(values.length)) item.remove();
 	}
@@ -415,8 +487,7 @@ class Playground extends gia.Component {
 	handleWidth({ currentTarget }) {
 		for (const button of this.ref.width) button.setAttribute("aria-pressed", button === currentTarget);
 		const { width } = currentTarget.dataset;
-		this.ref.view.style.width = width ? `${Number(width) + 2}px` : ""; // With its border
-		this.ref.view.style.height = "";
+		this.ref.view.style.width = width ? `${width}px` : "";
 	}
 
 	showSize() {
@@ -507,5 +578,7 @@ class Playground extends gia.Component {
 }
 
 gia.register(DemoNavigation);
+gia.register(DemoOverview);
+gia.register(DemoTry);
 gia.register(Playground);
 gia.loadComponents();

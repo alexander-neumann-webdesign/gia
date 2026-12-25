@@ -20,44 +20,44 @@
   --ms-choice-height: var(--select-height);
   --ms-choice-line-height: var(--select-height);
   --ms-choice-bgcolor: var(--color-surface, #fff);
-  --ms-choice-color: var(--color-text, #14232d);
-  --ms-choice-border: 1px solid color-mix(in srgb, var(--color-line, #d3dee5), var(--color-muted, #566873) 45%);
+  --ms-choice-color: var(--color-text, #111218);
+  --ms-choice-border: 1px solid color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
   --ms-choice-border-radius: 8px;
-  --ms-choice-focus-border-color: var(--color-accent, #0b6e99);
-  --ms-placeholder-color: var(--color-muted, #566873);
-  --ms-icon-color: var(--color-muted, #566873);
-  --ms-icon-color-hover: var(--color-text, #14232d);
-  --ms-checkbox-color: var(--color-accent, #0b6e99);
-  --ms-checkbox-hover-color: var(--color-accent, #0b6e99);
+  --ms-choice-focus-border-color: var(--color-accent, #3355ff);
+  --ms-placeholder-color: var(--color-muted, #62646e);
+  --ms-icon-color: var(--color-muted, #62646e);
+  --ms-icon-color-hover: var(--color-text, #111218);
+  --ms-checkbox-color: var(--color-accent, #3355ff);
+  --ms-checkbox-hover-color: var(--color-accent, #3355ff);
   --ms-drop-background: var(--color-surface, #fff);
-  --ms-drop-border: 1px solid var(--color-line, #d3dee5);
+  --ms-drop-border: 1px solid var(--color-line, #e4e5ea);
   --ms-drop-border-radius: 8px;
-  --ms-drop-color: var(--color-text, #14232d);
-  --ms-drop-hide-radio-hover-bgcolor: var(--color-soft, #edf3f6);
-  --ms-option-highlight-bg-color: var(--color-soft, #edf3f6);
+  --ms-drop-color: var(--color-text, #111218);
+  --ms-drop-hide-radio-hover-bgcolor: var(--color-soft, #f3f4f6);
+  --ms-option-highlight-bg-color: var(--color-soft, #f3f4f6);
   --ms-search-input-bg-color: var(--color-surface, #fff);
-  --ms-search-input-border: 1px solid var(--color-line, #d3dee5);
-  --ms-search-input-color: var(--color-text, #14232d);
+  --ms-search-input-border: 1px solid var(--color-line, #e4e5ea);
+  --ms-search-input-color: var(--color-text, #111218);
   --ms-search-input-border-radius: 6px;
   --ms-search-input-min-height: 38px;
   --ms-search-min-height: 46px;
-  --ms-select-all-text-color: var(--color-accent, #0b6e99);
+  --ms-select-all-text-color: var(--color-accent, #3355ff);
   max-width: 100%;
   font: inherit;
 }
 .ms-parent.ms-parent .ms-choice {
   box-sizing: border-box;
   height: var(--select-height);
-  border: 1px solid color-mix(in srgb, var(--color-line, #d3dee5), var(--color-muted, #566873) 45%);
+  border: 1px solid color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
   border-radius: 8px;
   font: inherit;
 }
 .ms-parent.ms-parent .ms-choice:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 1px;
 }
 .ms-parent.ms-parent .ms-drop {
-  box-shadow: 0 12px 32px rgba(9, 24, 34, 0.18);
+  box-shadow: 0 12px 32px rgba(14, 15, 20, 0.18);
 }
 </style>
 <style>
@@ -69,7 +69,7 @@ label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
 </head>
 <body class="preview preview--top">
 <div data-preview>
-<label for="fruits">Provisions</label>
+<label for="fruits">Favourite fruits</label>
 <select id="fruits" name="fruits[]" multiple data-component="MultipleSelect" data-options='{"placeholder":"Choose some fruits","filter":true}'>
 	<option value="apple" selected>Apples</option>
 	<option value="banana">Bananas</option>

@@ -1,20 +1,20 @@
 /** Markup that several previews need around their component. It isn't part of the code that is shown. */
 
 const sections = [
-	["Where the boats go", "Eleven islands, one timetable. The small boats run all year, the car ferry from April to October."],
-	["Before you board", "Be at the pier ten minutes before departure. Bikes go on last and come off first."],
-	["When the wind picks up", "Above force seven the outer islands are cut off. The timetable shows it within a minute."],
-	["Staying overnight", "Nine of the islands have rooms. In July they are full by March, so book the bed before the boat."],
-	["Coming back", "The last boat waits for nobody except the school class from Norholm. They know who they are."],
+	["Structure first", "Content decides about the layout, not the other way round. Every page starts as plain HTML that already works."],
+	["Then the details", "Spacing, type and colour follow one system, so a new section fits in without another exception."],
+	["Movement with a reason", "An animation shows where something comes from or where it goes. If it doesn't, it is left out."],
+	["Fast by default", "Scripts load when they are needed. What the browser can do by itself is left to the browser."],
+	["Made to last", "Clear names, small files and no surprises, so the next change is as easy as the first one."],
 ];
 
 /** A page to scroll through, for components that react to the scroll position. */
-export const article = ({ image = "gallery-6.jpg", title = "Out to the islands and back", count = 5 } = {}) => `<article class="page">
+export const article = ({ image = "art-1.svg", title = "Websites that stay simple", count = 5 } = {}) => `<article class="page">
 	<img class="page__image" src="../assets/img/${image}" alt="" width="1200" height="800">
 	<h1>${title}</h1>
 ${sections
 	.slice(0, count)
-	.map(([heading, text]) => `	<h2>${heading}</h2>\n	<p>${text}</p>\n	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>`)
+	.map(([heading, text]) => `	<h2>${heading}</h2>\n	<p>${text}</p>\n	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>`)
 	.join("\n")}
 </article>`;
 

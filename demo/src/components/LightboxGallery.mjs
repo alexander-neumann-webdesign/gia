@@ -1,15 +1,14 @@
 const images = [
-	[1, "Chairlift above the clouds"], [6, "Sea mark in calm water"], [4, "Cathedral behind a bridge at night"], [12, "Tuk-tuk from the front"],
-	[7, "Meadow in the evening sun"], [9, "Bench in the fog"], [10, "Steel tower from below"], [5, "Vaulted ceiling"],
+	[1, "Open rings in white and pink on blue"], [2, "Blue bars like an equaliser"], [3, "Three discs that mix their colours"], [4, "Green stripes"],
+	[5, "Grid of dots"], [6, "Quarter circles in a checkerboard"], [7, "Arcs in white on pink"], [8, "Turned squares in blue and violet"],
 ];
-const link = ([number, alt]) => `	<a href="../assets/img/gallery-${number}.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-${number}.jpg" alt="${alt}" width="1200" height="800" loading="lazy">
+const link = ([number, alt]) => `	<a href="../assets/img/art-${number}.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-${number}.svg" alt="${alt}" width="1200" height="800" loading="lazy">
 	</a>`;
 
 export default {
 	name: "LightboxGallery",
 	description: "Opens the images of a gallery in PhotoSwipe, growing out of their thumbnails. Pinch, swipe and keyboard work, and so does the back button.",
-	icon: `<path class="soft" d="M14 10h18v18H14zM39 10h18v18H39zM64 10h18v18H64zM14 36h18v18H14z"/><path d="M14 10h18v18H14zM39 10h18v18H39zM64 10h18v18H64zM14 36h18v18H14z"/><rect class="af" x="39" y="36" width="43" height="18"/><path class="i" d="m43 50 8-8 7 7 5-5 8 6"/>`,
 	layout: "full",
 	height: 480,
 	library: "PhotoSwipe",

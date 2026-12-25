@@ -1,7 +1,6 @@
 export default {
 	name: "ClipboardCopy",
 	description: "A button that copies a text and says so. It keeps its width while the label changes.",
-	icon: `<rect class="soft" x="14" y="18" width="68" height="28" rx="4"/><rect x="14" y="18" width="68" height="28" rx="4" stroke-dasharray="5 4"/><path d="M24 32h28"/><path class="a" d="m62 32 4 5 9-10"/>`,
 	layout: "center",
 	height: 280,
 	options: {

@@ -3,7 +3,7 @@
  * Marquee
  *
  * get_template_part('template-parts/marquee', null, [
- *     'items' => ['Norholm', 'Little Skerry', 'Tangen'],
+ *     'items' => ['Design', 'Development', 'Motion'],
  * ]);
  */
 

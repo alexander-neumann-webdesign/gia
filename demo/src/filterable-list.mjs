@@ -2,7 +2,7 @@
 
 const items = [
 	["Apple", "circle", "red", 10], ["Box", "square", "blue", 20], ["Blueberry", "circle", "blue", 5], ["Tree", "triangle", "green", 15],
-	["Sun", "circle", "yellow", 50], ["Brick", "square", "red", 2], ["Sail", "triangle", "blue", 30], ["Grass", "square", "green", 8],
+	["Sun", "circle", "yellow", 50], ["Brick", "square", "red", 2], ["Tent", "triangle", "blue", 30], ["Grass", "square", "green", 8],
 	["Lime", "circle", "green", 6], ["Yield sign", "triangle", "red", 40], ["Sticky note", "square", "yellow", 1], ["Cheese", "triangle", "yellow", 12],
 ];
 const item = ([name, shape, color, price]) => `		<article class="item" data-ref="item" data-name="${name}" data-shape="${shape}" data-color="${color}" data-price="${price}">

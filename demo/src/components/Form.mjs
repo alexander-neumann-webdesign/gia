@@ -3,7 +3,6 @@ import { fakeServer } from "../parts.mjs";
 export default {
 	name: "Form",
 	description: "Sends a form without leaving the page: with validation, fields that depend on others, a spinner, and a message at the end.",
-	icon: `<rect x="22" y="6" width="52" height="52" rx="3"/><rect class="soft" x="29" y="13" width="38" height="8" rx="1.500"/><rect x="29" y="13" width="38" height="8" rx="1.500"/><rect x="29" y="27" width="38" height="13" rx="1.500"/><rect class="af" x="29" y="46" width="18" height="7" rx="1.500"/>`,
 	layout: "wide",
 	height: 640,
 	hint: "Nothing is sent: the preview answers itself after a second.",
@@ -48,7 +47,7 @@ export default {
 		</div>
 		<button type="submit" class="btn" data-ref="submitBtn">Send</button>
 	</form>
-	<div class="form-success" data-ref="successMessage" role="status" hidden>Thank you, we will answer within two days.</div>
+	<div class="form-success" data-ref="successMessage" role="status" hidden>Thank you. You will hear from us within two days.</div>
 	<div class="form-error" data-ref="errorMessage" role="alert" hidden>That did not work. Please try again.</div>
 </div>`,
 	scripts: fakeServer,

@@ -1,7 +1,6 @@
 export default {
 	name: "ImageComparison",
 	description: "Two images on top of each other and a handle between them. Underneath is a range input, so it works with the keyboard too.",
-	icon: `<rect x="14" y="10" width="68" height="44" rx="3"/><path class="soft" d="M17 10h31v44H17a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"/><path d="m14 46 16-16 12 12 10-10 30 22"/><path class="a" d="M48 6v52"/><circle class="af" cx="48" cy="32" r="8"/><path class="i" d="m46 29-3 3 3 3M50 29l3 3-3 3"/>`,
 	layout: "wide",
 	height: 500,
 	options: {},
@@ -14,8 +13,8 @@ export default {
 	},
 	presets: [{ name: "Default", options: {} }],
 	html: `<div class="image-comparison" data-component="ImageComparison">
-	<div class="image-comparison__before"><img src="../assets/img/gallery-1.jpg" alt="Chairlift above the clouds, in black and white" width="1200" height="800" style="filter: grayscale(1) contrast(1.1)"></div>
-	<div class="image-comparison__after"><img src="../assets/img/gallery-1.jpg" alt="The same chairlift in colour" width="1200" height="800"></div>
+	<div class="image-comparison__before"><img src="../assets/img/website-wireframe.svg" alt="Wireframe of a website" width="1200" height="800"></div>
+	<div class="image-comparison__after"><img src="../assets/img/website-design.svg" alt="The finished design of the same page" width="1200" height="800"></div>
 	<input type="range" class="image-comparison__slider" data-ref="slider" min="0" max="100" step="any" value="{{start}}" aria-label="Move to compare the images">
 	<div class="image-comparison__handle" aria-hidden="true">
 		<div class="image-comparison__handle-button">

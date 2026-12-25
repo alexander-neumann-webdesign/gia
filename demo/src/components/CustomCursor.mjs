@@ -1,7 +1,6 @@
 export default {
 	name: "CustomCursor",
 	description: "Replaces the mouse cursor with one that shows text, images or icons, and that snaps to buttons.",
-	icon: `<rect x="14" y="16" width="34" height="32" rx="3"/><path d="M20 26h20M20 32h14"/><circle class="af" cx="64" cy="34" r="19"/><path class="i" d="M55 31h18M58 37h12"/>`,
 	layout: "full",
 	height: 460,
 	hint: "Move the mouse over the cards. Touch screens keep their normal behaviour.",
@@ -24,7 +23,7 @@ export default {
 	],
 	html: `<div class="cards">
 	<article data-cursor-text="Read more">Text</article>
-	<article data-cursor-img="../assets/img/gallery-1.jpg">Image</article>
+	<article data-cursor-img="../assets/img/art-1.svg">Image</article>
 	<article data-cursor-icon="icon-play">Icon</article>
 	<article><button type="button" class="btn" data-magnetic>Magnetic</button></article>
 	<article data-cursor-stick>Stick</article>
@@ -40,5 +39,5 @@ export default {
 </div>`,
 	after: `<svg hidden><symbol id="icon-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol></svg>`,
 	css: `.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
-.cards article { display: grid; place-items: center; min-height: 11.5rem; border-radius: 12px; background: var(--color-soft); font-weight: 600; }`,
+.cards article { display: grid; place-items: center; min-height: 11.5rem; border-radius: 16px; background: var(--color-soft); font-weight: 500; }`,
 };

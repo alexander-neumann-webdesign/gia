@@ -1,5 +1,7 @@
 // Colours: set the custom properties on :root, or replace the values here
-$accent: var(--color-accent, #0b6e99);
+$bg: var(--color-bg, #fff);
+$text: var(--color-text, #111218);
+$accent: var(--color-accent, #3355ff);
 
 [data-component="LightboxGallery"] {
 	--gallery-item: 160px;
@@ -38,14 +40,17 @@ $accent: var(--color-accent, #0b6e99);
 }
 
 // The lightbox itself. PhotoSwipe loads its styles later, so the rule has to be more specific than those.
-// The default icons of the component are black: for a dark background, set light ones in its options.
 .pswp.pswp {
-	--pswp-bg: #fff;
-	--pswp-icon-color: #000;
-	--pswp-icon-color-secondary: #000;
+	--pswp-bg: #{$bg};
+	--pswp-icon-color: #{$text};
+	--pswp-icon-color-secondary: #{$text};
 
 	.pswp__counter {
 		text-shadow: none;
+	}
+
+	.pswp__button {
+		color: $text;
 	}
 
 	.pswp__button:focus-visible {

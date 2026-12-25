@@ -32,15 +32,15 @@ dialog[data-component=Modal] {
   padding: 2rem;
   border: 0;
   border-radius: 14px;
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   background: var(--color-surface, #fff);
-  box-shadow: 0 24px 60px rgba(9, 24, 34, 0.3);
+  box-shadow: 0 24px 60px rgba(14, 15, 20, 0.3);
   opacity: 0;
   transform: translateY(var(--modal-shift));
   transition: opacity var(--modal-duration) ease, transform var(--modal-duration) ease, overlay var(--modal-duration) allow-discrete, display var(--modal-duration) allow-discrete;
 }
 dialog[data-component=Modal]::backdrop {
-  background: rgba(9, 24, 34, 0.55);
+  background: rgba(14, 15, 20, 0.55);
   opacity: 0;
   transition: opacity 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
 }
@@ -79,7 +79,7 @@ dialog[data-component=Modal] .modal-close {
   border: 0;
   border-radius: 50%;
   color: inherit;
-  background: var(--color-soft, #edf3f6);
+  background: var(--color-soft, #f3f4f6);
   cursor: pointer;
 }
 dialog[data-component=Modal] .modal-close:focus-visible {
@@ -91,14 +91,14 @@ dialog[data-component=Modal] .modal-close:focus-visible {
 <body class="preview preview--center">
 <div data-preview>
 <!-- Triggers can be anywhere on the page -->
-<button type="button" class="btn" data-modal-target="my-modal" aria-expanded="false" aria-controls="my-modal">Cancel booking</button>
+<button type="button" class="btn" data-modal-target="my-modal" aria-expanded="false" aria-controls="my-modal">Delete project</button>
 
 <dialog data-component="Modal" id="my-modal" aria-labelledby="modal-title">
 	<button type="button" class="modal-close" data-ref="closeButton" aria-label="Close">
 		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
 	</button>
-	<h2 id="modal-title">Cancel this booking?</h2>
-	<p>Two adults to Norholm, Saturday at 9:00. You get the full fare back until Friday evening.</p>
+	<h2 id="modal-title">Delete this project?</h2>
+	<p>All pages, images and statistics go with it. You can bring it back within 30 days.</p>
 	<!-- Every element with this ref closes it -->
 	<button type="button" class="btn" data-ref="closeButton">Keep it</button>
 </dialog>

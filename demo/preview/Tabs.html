@@ -24,7 +24,7 @@ div[data-component=Tabs] [role=tablist] {
   max-width: 100%;
   padding: 4px;
   border-radius: 10px;
-  background: var(--color-soft, #edf3f6);
+  background: var(--color-soft, #f3f4f6);
 }
 div[data-component=Tabs] [role=tablist]::before {
   content: "";
@@ -35,7 +35,7 @@ div[data-component=Tabs] [role=tablist]::before {
   width: var(--indicator-width, 0);
   border-radius: 7px;
   background: var(--color-surface, #fff);
-  box-shadow: 0 1px 3px rgba(9, 24, 34, 0.18);
+  box-shadow: 0 1px 3px rgba(14, 15, 20, 0.18);
 }
 @media (prefers-reduced-motion: no-preference) {
   div[data-component=Tabs] [role=tablist]::before {
@@ -47,7 +47,7 @@ div[data-component=Tabs] [role=tab] {
   padding: 0.5rem 1.1rem;
   border: 0;
   border-radius: 7px;
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   background: none;
   font: inherit;
   font-weight: 600;
@@ -55,10 +55,10 @@ div[data-component=Tabs] [role=tab] {
   transition: color 0.2s ease;
 }
 div[data-component=Tabs] [role=tab]:hover, div[data-component=Tabs] [role=tab][aria-selected=true] {
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
 }
 div[data-component=Tabs] [role=tab]:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 div[data-component=Tabs] .tab-panels {
@@ -89,7 +89,7 @@ div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tab] {
 }
 div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tab][aria-selected=true] {
   background: var(--color-surface, #fff);
-  box-shadow: 0 1px 3px rgba(9, 24, 34, 0.18);
+  box-shadow: 0 1px 3px rgba(14, 15, 20, 0.18);
 }
 div[data-component=Tabs]:has([aria-orientation=vertical]) .tab-panels {
   padding-top: 0.25rem;
@@ -130,24 +130,24 @@ html[data-tabs-direction=backward] {
 <body class="preview preview--wide">
 <div data-preview>
 <div data-component="Tabs">
-	<div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Your trip">
-		<button type="button" data-ref="tab" role="tab" id="tab-timetable" aria-controls="panel-timetable" aria-selected="true">Timetable</button>
-		<button type="button" data-ref="tab" role="tab" id="tab-fares" aria-controls="panel-fares" aria-selected="false" tabindex="-1">Fares</button>
-		<button type="button" data-ref="tab" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">On board</button>
+	<div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Plans">
+		<button type="button" data-ref="tab" role="tab" id="tab-features" aria-controls="panel-features" aria-selected="true">Features</button>
+		<button type="button" data-ref="tab" role="tab" id="tab-pricing" aria-controls="panel-pricing" aria-selected="false" tabindex="-1">Pricing</button>
+		<button type="button" data-ref="tab" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">Support</button>
 	</div>
 	<div class="tab-panels">
-		<div data-ref="panel" role="tabpanel" id="panel-timetable" aria-labelledby="tab-timetable">
-			<h3>Every hour from 6 am</h3>
-			<p>The first boat leaves Aldersund at six, the last one comes back at eleven at night. On Sundays everything starts two hours later.</p>
-			<p>The crossing takes 35 minutes, or 50 if the car ferry is running instead.</p>
+		<div data-ref="panel" role="tabpanel" id="panel-features" aria-labelledby="tab-features">
+			<h3>Everything in one place</h3>
+			<p>Pages, forms, redirects and statistics share one interface, so nobody has to remember five logins.</p>
+			<p>New features arrive every two weeks, and nothing changes its place overnight.</p>
 		</div>
-		<div data-ref="panel" role="tabpanel" id="panel-fares" aria-labelledby="tab-fares" hidden>
-			<h3>One fare for every island</h3>
-			<p>9 euros there and back. Children under twelve and dogs travel free.</p>
+		<div data-ref="panel" role="tabpanel" id="panel-pricing" aria-labelledby="tab-pricing" hidden>
+			<h3>One price per website</h3>
+			<p>29 euros a month, with as many people as you like. The first 14 days are free.</p>
 		</div>
-		<div data-ref="panel" role="tabpanel" id="panel-board" aria-labelledby="tab-board" hidden>
-			<h3>Sit outside</h3>
-			<p>There are 40 seats on the upper deck, blankets in the box next to the stairs, and coffee as soon as the boat has left the harbour.</p>
+		<div data-ref="panel" role="tabpanel" id="panel-support" aria-labelledby="tab-support" hidden>
+			<h3>Answers from people</h3>
+			<p>On working days you hear back within two hours, from somebody who can look at the problem right away.</p>
 		</div>
 	</div>
 </div>

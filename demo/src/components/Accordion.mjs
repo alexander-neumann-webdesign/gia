@@ -1,7 +1,6 @@
 export default {
 	name: "Accordion",
 	description: "Questions and answers in native details elements, animated to their real height. A link with the ID of an item opens it.",
-	icon: `<path d="M14 10h68M14 54h68"/><path class="soft" d="M14 24h68v18H14z"/><path d="M14 24h68M14 42h68M20 17h30M20 48h24"/><path d="M20 31h44M20 36h30"/><path class="a" d="M74 14v6m-3-3h6M71 48h6"/>`,
 	layout: "wide",
 	height: 440,
 	url: true,
@@ -20,21 +19,21 @@ export default {
 	],
 	html: `<div class="accordion">
 	<details data-component="Accordion" id="faq-1" {{options}} open>
-		<summary>Can I bring my bike?</summary>
+		<summary>How long does a project take?</summary>
 		<div class="content">
-			<p>Yes, on every boat and without a ticket of its own. In summer there is room for twelve, so be there a little earlier.</p>
+			<p>Between four and twelve weeks, depending on the size. You see the first working version after ten days.</p>
 		</div>
 	</details>
 	<details data-component="Accordion" id="faq-2" {{options}}>
-		<summary>What happens if the weather is bad?</summary>
+		<summary>Can we edit the content ourselves?</summary>
 		<div class="content">
-			<p>Tickets for a cancelled crossing stay valid for a year. If you would rather have the money back, tell us within 14 days.</p>
+			<p>Yes, all of it. Texts, images and pages are changed in WordPress, without touching the design.</p>
 		</div>
 	</details>
 	<details data-component="Accordion" id="faq-3" {{options}}>
-		<summary>Is there anything to eat on board?</summary>
+		<summary>What happens after the launch?</summary>
 		<div class="content">
-			<p>Coffee, soup and buns on the car ferry. The small boats only have a view.</p>
+			<p>Updates, backups and small changes are part of the maintenance. You can cancel it every month.</p>
 		</div>
 	</details>
 </div>`,

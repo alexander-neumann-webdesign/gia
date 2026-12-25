@@ -1,7 +1,6 @@
 export default {
 	name: "Magnetic",
 	description: "Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.",
-	icon: `<path d="M20 20v14a14 14 0 0 0 28 0V20" stroke-width="7"/><path class="a" d="M20 20v-6M48 20v-6" stroke-width="7" stroke-linecap="butt"/><path class="a" d="m62 40 14 12-7 1-3 6zM60 16h10M58 24h14"/>`,
 	layout: "center",
 	height: 400,
 	hint: "Move the mouse over the button and away again. The options change while it moves.",
@@ -23,7 +22,7 @@ export default {
 	html: `<div class="magnetic-wrap" data-component="Magnetic" {{options}}>
 	<button type="button" class="btn" data-ref="element">
 		<!-- Optional: moves further than the button -->
-		<span data-ref="text">Book a trip</span>
+		<span data-ref="text">Start a project</span>
 	</button>
 </div>`,
 	css: `.btn { padding: 1.5rem 3rem; border-radius: 100px; font-size: 1.25rem; }`,

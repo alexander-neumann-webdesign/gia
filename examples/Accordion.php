@@ -4,7 +4,7 @@
  *
  * get_template_part('template-parts/accordion', null, [
  *     'items' => [
- *         ['question' => 'Can I bring my bike?', 'answer' => '<p>Yes, on every boat.</p>'],
+ *         ['question' => 'How long does a project take?', 'answer' => '<p>Between four and twelve weeks.</p>'],
  *     ],
  * ]);
  */

@@ -3,7 +3,7 @@
  * Section with shapes that fall down behind the content
  *
  * get_template_part('template-parts/physics-section', null, [
- *     'title' => 'Everything floats',
+ *     'title' => 'Playful by nature',
  *     'text'  => 'Click to drop more shapes.',
  * ]);
  */
@@ -11,7 +11,9 @@
 $title = $args['title'] ?? '';
 $text  = $args['text'] ?? '';
 
-$options = [];
+$options = [
+	'colors' => ['#3355ff', '#8ea2ff', '#ff6f7d', '#ffb93d', '#22c08b'],
+];
 ?>
 
 <section class="physics-section" data-component="MatterPhysicsBackground" data-options="<?= esc_attr(wp_json_encode($options)) ?>">

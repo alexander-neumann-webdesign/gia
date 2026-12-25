@@ -50,7 +50,7 @@
   border: 2px solid transparent;
   border-radius: 50%;
   color: var(--color-bg, #fff);
-  background-color: var(--color-text, #14232d);
+  background-color: var(--color-text, #111218);
   overflow: hidden;
   transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   transition-property: width, height, margin, border-radius, border-color, background-color;
@@ -102,7 +102,7 @@
 
 [data-cursor-state=magnetic] .custom-cursor__dot,
 [data-cursor-state=stick] .custom-cursor__dot {
-  border-color: var(--color-text, #14232d);
+  border-color: var(--color-text, #111218);
   background-color: transparent;
 }
 
@@ -117,14 +117,14 @@
 </style>
 <style>
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
-.cards article { display: grid; place-items: center; min-height: 11.5rem; border-radius: 12px; background: var(--color-soft); font-weight: 600; }
+.cards article { display: grid; place-items: center; min-height: 11.5rem; border-radius: 16px; background: var(--color-soft); font-weight: 500; }
 </style>
 </head>
 <body class="preview preview--full">
 <div data-preview>
 <div class="cards">
 	<article data-cursor-text="Read more">Text</article>
-	<article data-cursor-img="../assets/img/gallery-1.jpg">Image</article>
+	<article data-cursor-img="../assets/img/art-1.svg">Image</article>
 	<article data-cursor-icon="icon-play">Icon</article>
 	<article><button type="button" class="btn" data-magnetic>Magnetic</button></article>
 	<article data-cursor-stick>Stick</article>

@@ -44,11 +44,11 @@
   gap: 2px;
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid var(--color-line, #d3dee5);
+  border: 1px solid var(--color-line, #e4e5ea);
   border-radius: 10px;
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   background: var(--color-surface, #fff);
-  box-shadow: 0 6px 20px rgba(9, 24, 34, 0.12);
+  box-shadow: 0 6px 20px rgba(14, 15, 20, 0.12);
   font-size: 0.875rem;
   pointer-events: auto;
   transform-origin: bottom center;
@@ -61,10 +61,10 @@
   }
 }
 .gia-toast[data-type=success] .gia-toast-title {
-  color: var(--color-success, #1d7a46);
+  color: var(--color-success, #0f7a52);
 }
 .gia-toast[data-type=error] .gia-toast-title {
-  color: var(--color-danger, #b3261e);
+  color: var(--color-danger, #d1293d);
 }
 .gia-toast:has(.gia-toast-close) {
   padding-right: 44px;
@@ -75,7 +75,7 @@
 }
 
 .gia-toast-desc {
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
 }
 
 .gia-toast-close {
@@ -89,13 +89,13 @@
   padding: 0;
   border: 0;
   border-radius: 6px;
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   background: none;
   cursor: pointer;
 }
 .gia-toast-close:hover {
-  color: var(--color-text, #14232d);
-  background: var(--color-soft, #edf3f6);
+  color: var(--color-text, #111218);
+  background: var(--color-soft, #f3f4f6);
 }
 
 .gia-toaster[data-is-expanded=false] .gia-toast {
@@ -135,9 +135,9 @@
 <body class="preview preview--row">
 <div data-preview>
 <!-- Any script can add a toast -->
-<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'The 9:00 boat is on time' })">Message</button>
-<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Trip booked', description: 'Two adults to Norholm, Saturday at 9:00.', type: 'success' })">Success</button>
-<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Card declined', description: 'Try another card, or pay on board.', type: 'error' })">Error</button>
+<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Link copied' })">Message</button>
+<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Changes saved', description: 'They are online in a few seconds.', type: 'success' })">Success</button>
+<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Upload failed', description: 'The file is larger than 20 MB.', type: 'error' })">Error</button>
 
 <!-- Once per page -->
 <ol class="gia-toaster" data-component="Toaster"></ol>

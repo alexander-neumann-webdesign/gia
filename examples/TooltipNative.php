@@ -4,7 +4,7 @@
  *
  * get_template_part('template-parts/tooltip-group', null, [
  *     'items' => [
- *         ['text' => 'Profile', 'tooltip' => 'Name, address and photo'],
+ *         ['text' => 'Profile', 'tooltip' => 'Name, email and photo'],
  *     ],
  * ]);
  *

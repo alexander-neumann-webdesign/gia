@@ -1,7 +1,6 @@
 export default {
 	name: "VideoPlayer",
 	description: "A video with controls of its own: timeline, volume and subtitles. It pauses as soon as it can't be seen any more.",
-	icon: `<rect x="14" y="8" width="68" height="48" rx="3"/><path class="af" d="m41 18 17 10-17 10z"/><path d="M22 47h34"/><path class="a" d="M22 47h14"/><circle class="af" cx="36" cy="47" r="3"/><path d="M64 43v8M70 43v8"/>`,
 	layout: "wide",
 	height: 480,
 	options: {
@@ -19,7 +18,7 @@ export default {
 		{ name: "On hover", options: { playOnHover: true } },
 	],
 	html: `<div data-component="VideoPlayer" {{options}} tabindex="0" role="region" aria-label="Video player">
-	<video data-ref="video" src="../assets/video/sample-video.mp4" loop muted playsinline preload="metadata">
+	<video data-ref="video" src="../assets/video/loop.mp4" loop muted playsinline preload="metadata">
 		<track kind="subtitles" srclang="en" label="English" src="../assets/video/sample-subtitles.vtt">
 	</video>
 	<!-- Only for playOnClick -->

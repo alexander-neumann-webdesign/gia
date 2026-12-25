@@ -47,7 +47,7 @@ class PongGame extends gia.Component {
 			return;
 		}
 
-		this.ctx = this.ref.canvas.getContext("2d", { alpha: false }); // alpha false for performance, we'll draw background manually
+		this.ctx = this.ref.canvas.getContext("2d");
 
 		// Initial setup
 		this.setState({ isPaused: this.prefersReducedMotion });
@@ -95,6 +95,11 @@ class PongGame extends gia.Component {
 		this.ref.canvas.width = Math.round(this.width * pixelRatio);
 		this.ref.canvas.height = Math.round(this.height * pixelRatio);
 		this.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+		// The game is drawn in the colours that the element has in the stylesheet
+		const { color, backgroundColor } = getComputedStyle(this.element);
+		this.color = color;
+		this.backgroundColor = backgroundColor;
 		this.draw(); // Force a draw on resize even if paused
 	}
 
@@ -292,8 +297,9 @@ class PongGame extends gia.Component {
 	draw() {
 		if (!this.ctx) return;
 
-		// Clear background
-		this.ctx.fillStyle = "#111827"; // Dark background
+		// Without a background in the stylesheet the colour is transparent, and the page shines through
+		this.ctx.clearRect(0, 0, this.width, this.height);
+		this.ctx.fillStyle = this.backgroundColor;
 		this.ctx.fillRect(0, 0, this.width, this.height);
 
 		// Draw center dashed line
@@ -301,11 +307,13 @@ class PongGame extends gia.Component {
 		this.ctx.setLineDash([10, 15]);
 		this.ctx.moveTo(this.width / 2, 0);
 		this.ctx.lineTo(this.width / 2, this.height);
-		this.ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+		this.ctx.strokeStyle = this.color;
+		this.ctx.globalAlpha = 0.15;
 		this.ctx.lineWidth = 2;
 		this.ctx.stroke();
+		this.ctx.globalAlpha = 1;
 
-		this.ctx.fillStyle = "#f3f4f6"; // Light elements
+		this.ctx.fillStyle = this.color;
 
 		// Draw Player Paddle
 		this.ctx.fillRect(this.options.paddlePadding, this.playerY, this.options.paddleWidth, this.options.paddleHeight);

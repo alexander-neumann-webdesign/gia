@@ -19,18 +19,18 @@
   --dropzone-padding: 2rem;
   position: relative;
   padding: var(--dropzone-padding);
-  border: 2px dashed color-mix(in srgb, var(--color-line, #d3dee5), var(--color-muted, #566873) 45%);
+  border: 2px dashed color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
   border-radius: 12px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 .form-dropzone[data-component=UploadField].is-dragover {
-  border-color: var(--color-accent, #0b6e99);
-  background: color-mix(in srgb, var(--color-accent, #0b6e99) 10%, transparent);
+  border-color: var(--color-accent, #3355ff);
+  background: color-mix(in srgb, var(--color-accent, #3355ff) 10%, transparent);
 }
 .form-dropzone[data-component=UploadField].is-focused, .form-dropzone[data-component=UploadField]:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 .form-dropzone[data-component=UploadField] input[type=file] {
@@ -42,7 +42,7 @@
   cursor: pointer;
 }
 .form-dropzone[data-component=UploadField] .form-dropzone-label {
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   font-weight: 600;
 }
 .form-dropzone[data-component=UploadField] .form-file-list {
@@ -57,7 +57,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--color-line, #d3dee5);
+  border-bottom: 1px solid var(--color-line, #e4e5ea);
 }
 .form-dropzone[data-component=UploadField] .form-file-info {
   min-width: 0;
@@ -69,20 +69,20 @@
   white-space: nowrap;
 }
 .form-dropzone[data-component=UploadField] .form-file-info small {
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
 }
 .form-dropzone[data-component=UploadField] .remove-file-btn,
 .form-dropzone[data-component=UploadField] .add-more-files-btn {
   border: 0;
   border-radius: 6px;
-  color: var(--color-text, #14232d);
-  background: var(--color-soft, #edf3f6);
+  color: var(--color-text, #111218);
+  background: var(--color-soft, #f3f4f6);
   font: inherit;
   cursor: pointer;
 }
 .form-dropzone[data-component=UploadField] .remove-file-btn:focus-visible,
 .form-dropzone[data-component=UploadField] .add-more-files-btn:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 .form-dropzone[data-component=UploadField] .remove-file-btn {
@@ -121,7 +121,7 @@
   cursor: pointer;
 }
 [data-component=Form] [aria-invalid=true] {
-  border-color: var(--color-danger, #b3261e);
+  border-color: var(--color-danger, #d1293d);
 }
 [data-component=Form] [data-ref=submitBtn] {
   justify-self: start;
@@ -134,16 +134,16 @@
   font-weight: 600;
 }
 [data-component=Form] .form-success {
-  color: var(--color-success, #1d7a46);
-  background: color-mix(in srgb, var(--color-success, #1d7a46) 12%, transparent);
+  color: var(--color-success, #0f7a52);
+  background: color-mix(in srgb, var(--color-success, #0f7a52) 12%, transparent);
 }
 [data-component=Form] .form-error {
-  color: var(--color-danger, #b3261e);
-  background: color-mix(in srgb, var(--color-danger, #b3261e) 12%, transparent);
+  color: var(--color-danger, #d1293d);
+  background: color-mix(in srgb, var(--color-danger, #d1293d) 12%, transparent);
 }
 [data-component=Form] .form-hint {
   margin: 0.35rem 0 0;
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   font-size: 0.875rem;
 }
 
@@ -191,7 +191,7 @@
 		</div>
 		<button type="submit" class="btn" data-ref="submitBtn">Send</button>
 	</form>
-	<div class="form-success" data-ref="successMessage" role="status" hidden>Thank you, we will answer within two days.</div>
+	<div class="form-success" data-ref="successMessage" role="status" hidden>Thank you. You will hear from us within two days.</div>
 	<div class="form-error" data-ref="errorMessage" role="alert" hidden>That did not work. Please try again.</div>
 </div>
 </div>

@@ -3,7 +3,7 @@
  * The list that all toasts of a page appear in. Once per page, e.g. in footer.php.
  *
  * Any script can add a toast:
- * gia.eventbus.emit('toast', { title: 'Saved', description: 'Your trip is booked.', type: 'success' });
+ * gia.eventbus.emit('toast', { title: 'Saved', description: 'The changes are online.', type: 'success' });
  */
 
 $options = [];

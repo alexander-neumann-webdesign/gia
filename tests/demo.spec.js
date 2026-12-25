@@ -72,31 +72,31 @@ test("the custom properties exist in the SCSS with the described values", async 
 test.describe("the templates", () => {
 	test.skip(spawnSync("php", ["-v"]).status !== 0, "needs PHP");
 
-	const cards = [{ title: "Norholm", text: "35 minutes" }, { title: "Tangen", text: "1 hour" }];
+	const cards = [{ title: "Design", text: "Interfaces" }, { title: "Code", text: "WordPress" }];
 	const args = {
-		Accordion: { items: [{ question: "Can I bring my bike?", answer: "<p>Yes.</p>" }, { question: "Is there coffee?", answer: "<p>Yes.</p>" }] },
-		BottomSheet: { id: "my-sheet", title: "Departures", content: "<p>9:00</p>" },
+		Accordion: { items: [{ question: "How long does it take?", answer: "<p>Four weeks.</p>" }, { question: "Is it fast?", answer: "<p>Yes.</p>" }] },
+		BottomSheet: { id: "my-sheet", title: "Members", content: "<p>Ada</p>" },
 		ClipboardCopy: { text: 'SAVE"20' },
-		CountUp: { text: "1,500+", label: "passengers" },
+		CountUp: { text: "1,500+", label: "requests" },
 		FilterableList: { items: [{ name: "Apple", shape: "circle", color: "red", price: 10 }, { name: "Box", shape: "square", color: "blue", price: 20 }] },
 		ImageComparison: { before: 1, after: 2 },
 		ImageHolder: { image: 1 },
 		LightboxGallery: { images: [1, 2] },
 		Magnetic: { text: "Book", url: "/book" },
-		MapLibreMap: { locations: [{ lng: 12.5, lat: 55.6, title: "Copenhagen" }] },
-		Marquee: { items: ["Norholm", "Tangen"] },
-		MatterPhysicsBackground: { title: "Everything floats", text: "Click." },
-		Modal: { id: "my-modal", title: "Cancel?", content: "<p>Really?</p>" },
+		MapLibreMap: { locations: [{ lng: 16.4, lat: 48.2, title: "Vienna" }] },
+		Marquee: { items: ["Design", "Code"] },
+		MatterPhysicsBackground: { title: "Playful", text: "Click." },
+		Modal: { id: "my-modal", title: "Delete?", content: "<p>Really?</p>" },
 		MultipleSelect: { name: "fruits", label: "Fruits", choices: { apple: "Apple" } },
-		OpenStreetMap: { locations: [{ lat: 51.5, lng: -0.1, title: "London" }] },
+		OpenStreetMap: { locations: [{ lat: 48.2, lng: 16.4, title: "Vienna" }] },
 		Reveal: { items: cards },
 		ScrollEffect: { images: [1, 2, 3] },
 		Slider: { images: [1, 2] },
-		SplitText: { text: "Out to <em>sea</em>" },
-		Tabs: { label: "Trip", items: [{ title: "Timetable", content: "<p>Hourly.</p>" }, { title: "Fares", content: "<p>9 euros.</p>" }] },
-		TextFit: { text: "Out to sea" },
-		Tooltip: { text: "Print", tooltip: "As a PDF" },
-		TooltipNative: { items: [{ text: "Profile", tooltip: "Your name" }, { text: "Tickets", tooltip: "Your trips" }] },
+		SplitText: { text: "Good <em>design</em>" },
+		Tabs: { label: "Plans", items: [{ title: "Features", content: "<p>All.</p>" }, { title: "Pricing", content: "<p>29 euros.</p>" }] },
+		TextFit: { text: "Made to fit" },
+		Tooltip: { text: "Export", tooltip: "As a PDF" },
+		TooltipNative: { items: [{ text: "Profile", tooltip: "Your name" }, { text: "Team", tooltip: "Your people" }] },
 		VideoHolder: { video: 1 },
 		VideoPlayer: { video: 1, subtitles: 2 },
 	};
@@ -156,7 +156,7 @@ test.describe("the templates", () => {
 });
 
 test.describe("the playground", () => {
-	const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4", ".vtt": "text/vtt" };
+	const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp4": "video/mp4", ".vtt": "text/vtt" };
 	let server;
 	test.beforeAll(async () => {
 		server = http.createServer((request, response) => {
@@ -196,7 +196,7 @@ test.describe("the playground", () => {
 			await expect(code(page, "php")).toContainText("$options = [\n\t'closeOthers' => true,\n\t'icon'        => 'arrow',\n];");
 
 			// The preview really has the option
-			await preview.getByText("What happens if the weather is bad?").click();
+			await preview.getByText("Can we edit the content ourselves?").click();
 			await expect(preview.locator("details[open]")).toHaveCount(1);
 
 			await control(page, "icon").getByRole("button", { name: "Reset icon" }).click();
@@ -219,7 +219,7 @@ test.describe("the playground", () => {
 		const { preview } = await open(page, "Modal");
 		await control(page, "--modal-width").getByRole("spinbutton").fill("20");
 		await expect(code(page, "scss")).toContainText("--modal-width: 20rem;");
-		await preview.getByRole("button", { name: "Cancel booking" }).click();
+		await preview.getByRole("button", { name: "Delete project" }).click();
 		await expect.poll(() => preview.locator("dialog").evaluate((dialog) => dialog.offsetWidth)).toBe(320);
 		// It reports what it does
 		await expect(page.locator("[data-ref=state]")).toContainText('data-is-open="true"');
@@ -228,10 +228,10 @@ test.describe("the playground", () => {
 	test("variants, Reset all and the URL", async ({ page }) => {
 		const { preview } = await open(page, "CountUp");
 		const resetAll = page.getByRole("button", { name: "Reset all" });
-		await expect(resetAll).toBeDisabled();
+		await expect(resetAll).toBeHidden(); // Nothing to reset yet
 		await page.getByRole("button", { name: "From the options" }).click();
 		await expect(code(page, "html")).toContainText('"prefix":"$"');
-		await expect(resetAll).toBeDisabled();
+		await expect(resetAll).toBeHidden();
 		await control(page, "duration").getByRole("spinbutton").fill("200");
 		await control(page, "suffix").getByRole("textbox").fill(" a day's work");
 		await expect(preview.locator("[data-component=CountUp]")).toHaveText("$250.50 a day's work");
@@ -247,6 +247,7 @@ test.describe("the playground", () => {
 		await resetAll.click();
 		await expect(control(page, "duration").getByRole("spinbutton")).toHaveValue("2000");
 		await expect(page).toHaveURL(/setup=%7B%22preset%22%3A2%7D$/);
+		await expect(resetAll).toBeHidden();
 	});
 
 	test("a broken setup in the URL is ignored", async ({ page }) => {
@@ -304,6 +305,35 @@ test.describe("the playground", () => {
 		await page.keyboard.press("Enter");
 		await expect(page).toHaveURL(/LightboxGallery\.html$/);
 	});
+
+	for (const tier of ["full", "mini"]) {
+		test(`the overview filters the components and changes the Marquee with the ${tier} build`, async ({ page }) => {
+			const errors = [];
+			page.on("pageerror", (error) => errors.push(error.message));
+			await page.route("**/gia.full.umd.js", (route) => route.fulfill({ contentType: "text/javascript", path: path.join(root, `dist/gia.${tier}.umd.js`) }));
+			await page.goto(`http://127.0.0.1:${server.address().port}/demo/index.html`);
+			const cards = page.locator(".cards li:visible strong");
+			await expect(cards).toHaveCount(names.length);
+
+			await page.getByRole("button", { name: "Overlays" }).click();
+			await expect(cards).toHaveText([/^BottomSheet/, /^Modal/, /^Toaster/]);
+			await page.getByRole("searchbox").fill("dialog");
+			await expect(cards).toHaveText([/^Modal/]);
+			await page.getByRole("searchbox").fill("nothing like that");
+			await expect(cards).toHaveCount(0);
+			await expect(page.locator(".overview__empty")).toBeVisible();
+
+			const attributes = page.locator(".try [data-ref=code]");
+			await expect(attributes).toHaveText('data-component="Marquee"');
+			await page.getByRole("slider", { name: "speed" }).fill("4");
+			await page.getByRole("radio", { name: "right" }).check();
+			await expect(attributes).toHaveText(`data-component="Marquee" data-options='{"speed":4,"direction":"right"}'`);
+			// It goes on with the new values, without a second start
+			expect(await page.evaluate(() => gia.getComponentFromElement(document.querySelector(".try [data-component=Marquee]")).baseSpeed)).toBe(4);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+			expect(errors).toEqual([]);
+		});
+	}
 });
 
 test("the code for bundlers is valid", async () => {

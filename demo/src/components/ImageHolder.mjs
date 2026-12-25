@@ -3,7 +3,6 @@ import { scrollHint } from "../parts.mjs";
 export default {
 	name: "ImageHolder",
 	description: "An image that moves more slowly than the page. The browser drives the parallax itself where it can, so it never lags behind.",
-	icon: `<rect x="26" y="16" width="44" height="32" rx="3"/><path class="soft" d="M26 40 40 26l12 12 6-6 12 12v1a3 3 0 0 1-3 3H29a3 3 0 0 1-3-3z"/><path d="M26 40 40 26l12 12 6-6 12 12"/><path class="a" d="M82 14v36m-4-4 4 4 4-4M78 18l4-4 4 4"/>`,
 	layout: "full",
 	height: 480,
 	hint: "Scroll inside the preview.",
@@ -22,9 +21,9 @@ export default {
 		{ name: "Zoom", options: { parallaxCssVar: true } },
 	],
 	html: `<div data-component="ImageHolder" {{options}} style="aspect-ratio: 3 / 2">
-	<img data-ref="img" src="../assets/img/gallery-7.jpg" alt="Meadow in the evening sun" width="1200" height="800" loading="lazy">
+	<img data-ref="img" src="../assets/img/art-8.svg" alt="Turned squares in blue and violet" width="1200" height="800" loading="lazy">
 </div>`,
 	before: scrollHint(),
 	after: scrollHint("And back up again"),
-	css: `[data-component="ImageHolder"] { border-radius: 12px; }`,
+	css: `[data-component="ImageHolder"] { border-radius: 16px; }`,
 };

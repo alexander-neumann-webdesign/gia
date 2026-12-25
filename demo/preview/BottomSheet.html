@@ -40,7 +40,7 @@
   width: 100%;
   max-height: 90vh;
   border-radius: 16px 16px 0 0;
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   background: var(--color-surface, #fff);
   touch-action: none;
   pointer-events: auto;
@@ -70,7 +70,7 @@
   height: 5px;
   margin: 12px auto;
   border-radius: 3px;
-  background: var(--color-line, #d3dee5);
+  background: var(--color-line, #e4e5ea);
 }
 .bottom-sheet[data-component=BottomSheet] [data-ref=scrollable] {
   flex-grow: 1;
@@ -121,15 +121,16 @@ body:has(.bottom-sheet[data-is-dragging=true]) [data-bottom-sheet-wrapper] {
 <style>
 [data-bottom-sheet-wrapper] { display: grid; place-items: center; }
 .bottom-sheet ul { margin: 0 0 1.5rem; padding: 0; list-style: none; }
-.bottom-sheet li { padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
-.bottom-sheet strong { display: inline-block; width: 5rem; font-variant-numeric: tabular-nums; }
+.bottom-sheet li { display: flex; justify-content: space-between; padding: 0.9rem 0; border-bottom: 1px solid var(--color-line); }
+.bottom-sheet strong { font-weight: 500; }
+.bottom-sheet li span { color: var(--color-muted); }
 </style>
 </head>
 <body class="preview preview--bare">
 <div data-preview>
 <!-- For scaleBackground: everything that moves back while the sheet is open -->
 <div data-bottom-sheet-wrapper>
-	<button type="button" class="btn" data-bottom-sheet-target="my-sheet" aria-expanded="false" aria-controls="my-sheet">Show departures</button>
+	<button type="button" class="btn" data-bottom-sheet-target="my-sheet" aria-expanded="false" aria-controls="my-sheet">Show members</button>
 </div>
 
 <div class="bottom-sheet" data-component="BottomSheet" id="my-sheet" data-options='{"scaleBackground":true}' role="dialog" aria-modal="true" aria-labelledby="sheet-title">
@@ -137,21 +138,21 @@ body:has(.bottom-sheet[data-is-dragging=true]) [data-bottom-sheet-wrapper] {
 	<div data-ref="drawer" tabindex="-1">
 		<div data-ref="handle" aria-hidden="true"></div>
 		<div data-ref="scrollable">
-			<h2 id="sheet-title">Departures today</h2>
+			<h2 id="sheet-title">Team members</h2>
 			<ul>
-				<li><strong>06:00</strong> Norholm</li>
-				<li><strong>06:35</strong> Little Skerry</li>
-				<li><strong>07:00</strong> Tangen</li>
+				<li><strong>Ada Berger</strong> <span>Admin</span></li>
+				<li><strong>Ben Hofer</strong> <span>Editor</span></li>
+				<li><strong>Clara Winter</strong> <span>Editor</span></li>
 				<!--more-->
-				<li><strong>07:20</strong> Norholm</li>
-				<li><strong>08:00</strong> Ytre Holme</li>
-				<li><strong>08:15</strong> Vannøy</li>
-				<li><strong>09:00</strong> Norholm</li>
-				<li><strong>09:40</strong> Little Skerry</li>
-				<li><strong>10:00</strong> Tangen</li>
-				<li><strong>10:30</strong> Gull Rock</li>
-				<li><strong>11:00</strong> Norholm</li>
-				<li><strong>11:45</strong> Ytre Holme</li>
+				<li><strong>David Moser</strong> <span>Admin</span></li>
+				<li><strong>Emma Gruber</strong> <span>Editor</span></li>
+				<li><strong>Felix Bauer</strong> <span>Editor</span></li>
+				<li><strong>Greta Huber</strong> <span>Admin</span></li>
+				<li><strong>Hannah Leitner</strong> <span>Editor</span></li>
+				<li><strong>Ivan Novak</strong> <span>Editor</span></li>
+				<li><strong>Julia Steiner</strong> <span>Admin</span></li>
+				<li><strong>Karl Fuchs</strong> <span>Editor</span></li>
+				<li><strong>Lena Eder</strong> <span>Editor</span></li>
 				<!--/more-->
 			</ul>
 			<button type="button" class="btn" data-ref="closeBtn">Close</button>

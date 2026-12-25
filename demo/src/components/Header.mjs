@@ -3,7 +3,6 @@ import { article } from "../parts.mjs";
 export default {
 	name: "Header",
 	description: "A site header that gets out of the way while scrolling down and comes back as soon as the visitor scrolls up.",
-	icon: `<rect x="14" y="8" width="68" height="48" rx="3"/><path class="af" d="M14 11a3 3 0 0 1 3-3h62a3 3 0 0 1 3 3v9H14z"/><path d="M24 30h48M24 38h48M24 46h28"/><path class="a" d="M88 34v14m-4-4 4 4 4-4M88 30V16m-4 4 4-4 4 4"/>`,
 	layout: "page",
 	height: 460,
 	hint: "Scroll inside the preview, down and up again.",
@@ -26,11 +25,11 @@ export default {
 	],
 	html: `<header data-component="Header" id="main-header" {{options}}>
 	<div class="header-inner">
-		<a class="logo" href="/">Skerry Line</a>
+		<a class="logo" href="/">Formwerk</a>
 		<nav aria-label="Main">
-			<a href="/timetable">Timetable</a>
-			<a href="/islands">Islands</a>
-			<a href="/tickets">Tickets</a>
+			<a href="/work">Work</a>
+			<a href="/services">Services</a>
+			<a href="/contact">Contact</a>
 		</nav>
 	</div>
 </header>`,

@@ -92,7 +92,10 @@
 			});
 	};
 
+	/** How much of a slider is filled. The value may lie outside of its range, if it was typed in. */
+	const getFill = ({ min, max }, value) => `${Math.round(Math.min(1, Math.max(0, (value - min) / (max - min))) * 1000) / 10}%`;
+
 	globalThis.giaDemo = {
-		isEqual, escapeAttribute, changedOptions, renderHtml, cleanHtml, renderPhp, renderStyles, toModule,
+		getFill, isEqual, escapeAttribute, changedOptions, renderHtml, cleanHtml, renderPhp, renderStyles, toModule,
 	};
 })();

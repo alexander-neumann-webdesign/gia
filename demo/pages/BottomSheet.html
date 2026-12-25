@@ -13,31 +13,33 @@
 		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 	})();
 </script>
-<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
+<body class="with-sidebar">
 <a class="skip-link" href="#main">Skip to the example</a>
-<header class="topbar">
-	<a class="brand" href="../index.html">Gia <span>examples</span></a>
-	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
 </header>
 <nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
-	<div class="sidebar__head">
-		<a class="brand" href="../index.html">Gia <span>examples</span></a>
-		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
-	</div>
 	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
 		<span class="visually-hidden">Find a component</span>
 		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
 		<kbd aria-hidden="true">/</kbd>
 	</label>
 	<div class="sidebar__list" data-ref="list">
 		<div class="sidebar__group" data-ref="group">
-			<h2>Navigation &amp; layout</h2>
+			<h2>Navigation</h2>
 			<ul>
-				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
-				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
@@ -48,20 +50,20 @@
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Overlays &amp; notifications</h2>
+			<h2>Overlays</h2>
 			<ul>
-				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html" aria-current="page">BottomSheet</a></li>
-				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
-				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html" aria-current="page">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Mouse &amp; interaction</h2>
+			<h2>Mouse</h2>
 			<ul>
-				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
-				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
-				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
-				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
@@ -74,52 +76,51 @@
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Media &amp; galleries</h2>
+			<h2>Media</h2>
 			<ul>
-				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
-				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
-				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
-				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
-				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
-				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Scroll &amp; visual effects</h2>
+			<h2>Scroll &amp; motion</h2>
 			<ul>
-				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
-				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
-				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
-				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
-				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Forms &amp; selection</h2>
+			<h2>Forms</h2>
 			<ul>
-				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
-				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
-				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
-				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
-				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Complex interactivity</h2>
+			<h2>Complex</h2>
 			<ul>
-				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
-				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
-				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
-				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
-				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
-				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
-				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html">PongGame</a></li>
-				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
 			</ul>
 		</div>
 		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
 	</div>
-	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
 </nav>
 <main class="component" id="main">
 	<header class="component__head">
@@ -130,120 +131,124 @@
 		</ul>
 	</header>
 	<div class="playground" data-component="Playground">
-		<section class="stage" aria-label="Preview">
-			<div class="stage__bar">
-				<div class="presets" role="group" aria-label="Variants">
-					<button type="button" data-ref="preset" aria-pressed="true">Scaled page</button>
-					<button type="button" data-ref="preset" aria-pressed="false">Overlay only</button>
-				</div>
-				<div class="stage__tools">
-					<div class="widths" role="group" aria-label="Width of the preview">
-						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
-						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
-						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
-					</div>
-					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
-					<a class="icon-button" href="../preview/BottomSheet.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
-				</div>
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Scaled page</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Overlay only</button>
 			</div>
-			<div class="stage__view" data-ref="view" style="--stage-height: 520px">
-				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
-				<iframe data-ref="frame" src="../preview/BottomSheet.html" title="Preview of BottomSheet" allow="clipboard-write; fullscreen"></iframe>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/BottomSheet.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 520px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/BottomSheet.html" title="Preview of BottomSheet" allow="clipboard-write; fullscreen"></iframe></div>
 			</div>
 			<div class="stage__foot">
 				<p class="hint">Open the sheet, then drag it by its handle. The options also change while it is open.</p>
 				<dl class="readout"><dt>URL</dt><dd data-ref="address">/</dd></dl>
-				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
 			</div>
 		</section>
-		<aside class="panel" aria-label="Options">
-			<div class="panel__head">
-				<h2>Adjust</h2>
-				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
-			</div>
-			<div class="panel__body">
-				<h3>Options</h3>
-				<p class="panel__text">Passed to the component in data-options.</p>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Options<span>data-options</span></h3>
 				<div class="control control--switch" data-ref="control" data-group="options" data-key="scaleBackground" data-changed>
 					<label class="control__name" for="options-scaleBackground">scaleBackground</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset scaleBackground" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset scaleBackground" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 					<div class="control__input"><input type="checkbox" role="switch" id="options-scaleBackground" data-ref="input" aria-describedby="options-scaleBackground-text" checked></div>
 					<p class="control__text" id="options-scaleBackground-text">Moves the page back while the sheet is open. Needs an element with data-bottom-sheet-wrapper.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="closeThreshold">
 					<label class="control__name" for="options-closeThreshold">closeThreshold</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeThreshold" title="Back to the default: 0.25"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="closeThreshold" aria-describedby="options-closeThreshold-text" min="0.05" max="0.95" step="0.05" value="0.25">
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeThreshold" title="Back to the default: 0.25"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="closeThreshold" aria-describedby="options-closeThreshold-text" min="0.05" max="0.95" step="0.05" value="0.25" style="--fill: 22.2%">
 					<span class="number"><input type="number" id="options-closeThreshold" data-ref="input" step="any" value="0.25"></span></div>
 					<p class="control__text" id="options-closeThreshold-text">How much of its height the sheet has to be dragged down to close.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="velocityThreshold">
 					<label class="control__name" for="options-velocityThreshold">velocityThreshold</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset velocityThreshold" title="Back to the default: 0.4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="velocityThreshold" aria-describedby="options-velocityThreshold-text" min="0.05" max="2" step="0.05" value="0.4">
-					<span class="number"><input type="number" id="options-velocityThreshold" data-ref="input" step="any" value="0.4"><span>px/ms</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset velocityThreshold" title="Back to the default: 0.4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="velocityThreshold" aria-describedby="options-velocityThreshold-text" min="0.05" max="2" step="0.05" value="0.4" style="--fill: 17.9%">
+					<span class="number" style="--unit: 5ch"><input type="number" id="options-velocityThreshold" data-ref="input" step="any" value="0.4"><span>px/ms</span></span></div>
 					<p class="control__text" id="options-velocityThreshold-text">Faster than that, and it closes no matter how far it was dragged.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="dampTop">
 					<label class="control__name" for="options-dampTop">dampTop</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset dampTop" title="Back to the default: 0.15"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="dampTop" aria-describedby="options-dampTop-text" min="0" max="1" step="0.05" value="0.15">
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset dampTop" title="Back to the default: 0.15"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="dampTop" aria-describedby="options-dampTop-text" min="0" max="1" step="0.05" value="0.15" style="--fill: 15%">
 					<span class="number"><input type="number" id="options-dampTop" data-ref="input" step="any" value="0.15"></span></div>
 					<p class="control__text" id="options-dampTop-text">How far it follows when dragged up beyond its end. 0 doesn't move at all.</p>
 				</div>
 				<div class="control control--switch" data-ref="control" data-group="options" data-key="closeOnOutsideClick">
 					<label class="control__name" for="options-closeOnOutsideClick">closeOnOutsideClick</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeOnOutsideClick" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeOnOutsideClick" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 					<div class="control__input"><input type="checkbox" role="switch" id="options-closeOnOutsideClick" data-ref="input" aria-describedby="options-closeOnOutsideClick-text" checked></div>
 					<p class="control__text" id="options-closeOnOutsideClick-text">A click on the page behind it closes the sheet.</p>
 				</div>
 				<div class="control control--switch" data-ref="control" data-group="options" data-key="closeOnEscape">
 					<label class="control__name" for="options-closeOnEscape">closeOnEscape</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeOnEscape" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset closeOnEscape" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 					<div class="control__input"><input type="checkbox" role="switch" id="options-closeOnEscape" data-ref="input" aria-describedby="options-closeOnEscape-text" checked></div>
 					<p class="control__text" id="options-closeOnEscape-text">The Escape key closes it.</p>
 				</div>
 				<div class="control control--switch" data-ref="control" data-group="options" data-key="preventScroll">
 					<label class="control__name" for="options-preventScroll">preventScroll</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset preventScroll" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset preventScroll" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 					<div class="control__input"><input type="checkbox" role="switch" id="options-preventScroll" data-ref="input" aria-describedby="options-preventScroll-text" checked></div>
 					<p class="control__text" id="options-preventScroll-text">The page behind it doesn't scroll.</p>
 				</div>
 				<div class="control control--switch" data-ref="control" data-group="options" data-key="trapBackButton">
 					<label class="control__name" for="options-trapBackButton">trapBackButton</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset trapBackButton" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset trapBackButton" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 					<div class="control__input"><input type="checkbox" role="switch" id="options-trapBackButton" data-ref="input" aria-describedby="options-trapBackButton-text" checked></div>
 					<p class="control__text" id="options-trapBackButton-text">The browser's back button closes the sheet instead of leaving the page.</p>
 				</div>
-				<h3>Custom properties</h3>
-				<p class="panel__text">Set in the SCSS.</p>
+				</section>
+				<section class="panel__group">
+				<h3>Styles<span>in the SCSS</span></h3>
 				<div class="control" data-ref="control" data-group="styles" data-key="--bs-scale">
 					<label class="control__name" for="styles-bs-scale">--bs-scale</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-scale" title="Back to the default: 0.95"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-scale" aria-describedby="styles-bs-scale-text" min="0.7" max="1" step="0.01" value="0.95">
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-scale" title="Back to the default: 0.95"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-scale" aria-describedby="styles-bs-scale-text" min="0.7" max="1" step="0.01" value="0.95" style="--fill: 83.3%">
 					<span class="number"><input type="number" id="styles-bs-scale" data-ref="input" step="any" value="0.95"></span></div>
 					<p class="control__text" id="styles-bs-scale-text">Size of the page behind the sheet.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="styles" data-key="--bs-radius">
 					<label class="control__name" for="styles-bs-radius">--bs-radius</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-radius" title="Back to the default: 12"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-radius" aria-describedby="styles-bs-radius-text" min="0" max="48" step="1" value="12">
-					<span class="number"><input type="number" id="styles-bs-radius" data-ref="input" step="any" value="12"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-radius" title="Back to the default: 12"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-radius" aria-describedby="styles-bs-radius-text" min="0" max="48" step="1" value="12" style="--fill: 25%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="styles-bs-radius" data-ref="input" step="any" value="12"><span>px</span></span></div>
 					<p class="control__text" id="styles-bs-radius-text">Its corners.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="styles" data-key="--bs-offset">
 					<label class="control__name" for="styles-bs-offset">--bs-offset</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-offset" title="Back to the default: 14"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-offset" aria-describedby="styles-bs-offset-text" min="0" max="48" step="1" value="14">
-					<span class="number"><input type="number" id="styles-bs-offset" data-ref="input" step="any" value="14"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-offset" title="Back to the default: 14"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-offset" aria-describedby="styles-bs-offset-text" min="0" max="48" step="1" value="14" style="--fill: 29.2%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="styles-bs-offset" data-ref="input" step="any" value="14"><span>px</span></span></div>
 					<p class="control__text" id="styles-bs-offset-text">How far it moves down.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="styles" data-key="--bs-opacity">
 					<label class="control__name" for="styles-bs-opacity">--bs-opacity</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-opacity" title="Back to the default: 0.4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-opacity" aria-describedby="styles-bs-opacity-text" min="0" max="0.9" step="0.05" value="0.4">
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --bs-opacity" title="Back to the default: 0.4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--bs-opacity" aria-describedby="styles-bs-opacity-text" min="0" max="0.9" step="0.05" value="0.4" style="--fill: 44.4%">
 					<span class="number"><input type="number" id="styles-bs-opacity" data-ref="input" step="any" value="0.4"></span></div>
 					<p class="control__text" id="styles-bs-opacity-text">How dark it gets.</p>
+				</div>
+				</section>
 				</div>
 			</div>
 		</aside>
@@ -257,14 +262,14 @@
 				</div>
 				<div class="copy">
 					<span class="copy__status" role="status" data-ref="copyStatus"></span>
-					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
 				</div>
 			</div>
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
 				<div class="code__note"><span>The markup as it is in the preview.</span></div>
 				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;!-- For scaleBackground: everything that moves back while the sheet is open -->
 &lt;div data-bottom-sheet-wrapper>
-	&lt;button type="button" class="btn" data-bottom-sheet-target="my-sheet" aria-expanded="false" aria-controls="my-sheet">Show departures&lt;/button>
+	&lt;button type="button" class="btn" data-bottom-sheet-target="my-sheet" aria-expanded="false" aria-controls="my-sheet">Show members&lt;/button>
 &lt;/div>
 
 &lt;div class="bottom-sheet" data-component="BottomSheet" id="my-sheet" data-options='{"scaleBackground":true}' role="dialog" aria-modal="true" aria-labelledby="sheet-title">
@@ -272,11 +277,11 @@
 	&lt;div data-ref="drawer" tabindex="-1">
 		&lt;div data-ref="handle" aria-hidden="true">&lt;/div>
 		&lt;div data-ref="scrollable">
-			&lt;h2 id="sheet-title">Departures today&lt;/h2>
+			&lt;h2 id="sheet-title">Team members&lt;/h2>
 			&lt;ul>
-				&lt;li>&lt;strong>06:00&lt;/strong> Norholm&lt;/li>
-				&lt;li>&lt;strong>06:35&lt;/strong> Little Skerry&lt;/li>
-				&lt;li>&lt;strong>07:00&lt;/strong> Tangen&lt;/li>
+				&lt;li>&lt;strong>Ada Berger&lt;/strong> &lt;span>Admin&lt;/span>&lt;/li>
+				&lt;li>&lt;strong>Ben Hofer&lt;/strong> &lt;span>Editor&lt;/span>&lt;/li>
+				&lt;li>&lt;strong>Clara Winter&lt;/strong> &lt;span>Editor&lt;/span>&lt;/li>
 				&lt;!-- … -->
 			&lt;/ul>
 			&lt;button type="button" class="btn" data-ref="closeBtn">Close&lt;/button>
@@ -291,9 +296,9 @@
  * Bottom sheet with the button that opens it
  *
  * get_template_part('template-parts/bottom-sheet', null, [
- *     'id'      => 'departures',
- *     'button'  => 'Show departures',
- *     'title'   => 'Departures today',
+ *     'id'      => 'team',
+ *     'button'  => 'Show members',
+ *     'title'   => 'Team members',
  *     'content' => '&lt;p>…&lt;/p>',
  * ]);
  *
@@ -328,9 +333,9 @@ $options = [
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
 				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/BottomSheet.scss">examples/BottomSheet.scss</a>. Buttons, form fields and type come from the site.</span></div>
 				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
+$text: var(--color-text, #111218);
 $surface: var(--color-surface, #fff);
-$line: var(--color-line, #d3dee5);
+$line: var(--color-line, #e4e5ea);
 
 .bottom-sheet[data-component="BottomSheet"] {
 	position: fixed;
@@ -452,7 +457,7 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 }</code></pre>
 			</div>
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
-				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/BottomSheet.js">examples/BottomSheet.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/BottomSheet.js">examples/BottomSheet.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
 				<pre tabindex="0"><code data-ref="code" data-lang="js">class BottomSheet extends gia.Component {
 	constructor(element) {
 		super(element);
@@ -888,7 +893,7 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 gia.register(BottomSheet, { priority: -100 });</code></pre>
 			</div>
 		</section>
-		<script type="application/json" data-ref="data">{"name":"BottomSheet","options":{"scaleBackground":{"default":false,"live":true,"description":"Moves the page back while the sheet is open. Needs an element with data-bottom-sheet-wrapper."},"closeThreshold":{"default":0.25,"min":0.05,"max":0.95,"step":0.05,"live":true,"description":"How much of its height the sheet has to be dragged down to close."},"velocityThreshold":{"default":0.4,"min":0.05,"max":2,"step":0.05,"unit":"px/ms","live":true,"description":"Faster than that, and it closes no matter how far it was dragged."},"dampTop":{"default":0.15,"min":0,"max":1,"step":0.05,"live":true,"description":"How far it follows when dragged up beyond its end. 0 doesn't move at all."},"closeOnOutsideClick":{"default":true,"live":true,"description":"A click on the page behind it closes the sheet."},"closeOnEscape":{"default":true,"live":true,"description":"The Escape key closes it."},"preventScroll":{"default":true,"description":"The page behind it doesn't scroll."},"trapBackButton":{"default":true,"description":"The browser's back button closes the sheet instead of leaving the page."}},"attributes":{},"styles":{"--bs-scale":{"default":0.95,"min":0.7,"max":1,"step":0.01,"description":"Size of the page behind the sheet."},"--bs-radius":{"default":12,"min":0,"max":48,"step":1,"unit":"px","description":"Its corners."},"--bs-offset":{"default":14,"min":0,"max":48,"step":1,"unit":"px","description":"How far it moves down."},"--bs-opacity":{"default":0.4,"min":0,"max":0.9,"step":0.05,"description":"How dark it gets."}},"presets":[{"name":"Scaled page","options":{"scaleBackground":true}},{"name":"Overlay only","options":{}}],"html":"\u003c!-- For scaleBackground: everything that moves back while the sheet is open -->\n\u003cdiv data-bottom-sheet-wrapper>\n\t\u003cbutton type=\"button\" class=\"btn\" data-bottom-sheet-target=\"my-sheet\" aria-expanded=\"false\" aria-controls=\"my-sheet\">Show departures\u003c/button>\n\u003c/div>\n\n\u003cdiv class=\"bottom-sheet\" data-component=\"BottomSheet\" id=\"my-sheet\" {{options}} role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sheet-title\">\n\t\u003cdiv data-ref=\"overlay\" aria-hidden=\"true\">\u003c/div>\n\t\u003cdiv data-ref=\"drawer\" tabindex=\"-1\">\n\t\t\u003cdiv data-ref=\"handle\" aria-hidden=\"true\">\u003c/div>\n\t\t\u003cdiv data-ref=\"scrollable\">\n\t\t\t\u003ch2 id=\"sheet-title\">Departures today\u003c/h2>\n\t\t\t\u003cul>\n\t\t\t\t\u003cli>\u003cstrong>06:00\u003c/strong> Norholm\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>06:35\u003c/strong> Little Skerry\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>07:00\u003c/strong> Tangen\u003c/li>\n\t\t\t\t\u003c!--more-->\n\t\t\t\t\u003cli>\u003cstrong>07:20\u003c/strong> Norholm\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>08:00\u003c/strong> Ytre Holme\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>08:15\u003c/strong> Vannøy\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>09:00\u003c/strong> Norholm\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>09:40\u003c/strong> Little Skerry\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>10:00\u003c/strong> Tangen\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>10:30\u003c/strong> Gull Rock\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>11:00\u003c/strong> Norholm\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>11:45\u003c/strong> Ytre Holme\u003c/li>\n\t\t\t\t\u003c!--/more-->\n\t\t\t\u003c/ul>\n\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"closeBtn\">Close\u003c/button>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>","php":"\u003c?php\n/**\n * Bottom sheet with the button that opens it\n *\n * get_template_part('template-parts/bottom-sheet', null, [\n *     'id'      => 'departures',\n *     'button'  => 'Show departures',\n *     'title'   => 'Departures today',\n *     'content' => '\u003cp>…\u003c/p>',\n * ]);\n *\n * For scaleBackground, wrap the rest of the page in \u003cdiv data-bottom-sheet-wrapper> and leave the\n * sheet itself outside.\n */\n\n$id      = $args['id'] ?? wp_unique_id('sheet-');\n$button  = $args['button'] ?? __('Open', 'anweb');\n$title   = $args['title'] ?? '';\n$content = $args['content'] ?? '';\n\n$options = [\n\t'scaleBackground' => true,\n];\n?>\n\n\u003cbutton type=\"button\" class=\"btn\" data-bottom-sheet-target=\"\u003c?= esc_attr($id) ?>\" aria-expanded=\"false\" aria-controls=\"\u003c?= esc_attr($id) ?>\">\u003c?= esc_html($button) ?>\u003c/button>\n\n\u003cdiv class=\"bottom-sheet\" data-component=\"BottomSheet\" id=\"\u003c?= esc_attr($id) ?>\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"\u003c?= esc_attr(\"$id-title\") ?>\">\n\t\u003cdiv data-ref=\"overlay\" aria-hidden=\"true\">\u003c/div>\n\t\u003cdiv data-ref=\"drawer\" tabindex=\"-1\">\n\t\t\u003cdiv data-ref=\"handle\" aria-hidden=\"true\">\u003c/div>\n\t\t\u003cdiv data-ref=\"scrollable\">\n\t\t\t\u003ch2 id=\"\u003c?= esc_attr(\"$id-title\") ?>\">\u003c?= esc_html($title) ?>\u003c/h2>\n\t\t\t\u003c?= wp_kses_post($content) ?>\n\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"closeBtn\">\u003c?= esc_html__('Close', 'anweb') ?>\u003c/button>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>"}</script>
+		<script type="application/json" data-ref="data">{"name":"BottomSheet","options":{"scaleBackground":{"default":false,"live":true,"description":"Moves the page back while the sheet is open. Needs an element with data-bottom-sheet-wrapper."},"closeThreshold":{"default":0.25,"min":0.05,"max":0.95,"step":0.05,"live":true,"description":"How much of its height the sheet has to be dragged down to close."},"velocityThreshold":{"default":0.4,"min":0.05,"max":2,"step":0.05,"unit":"px/ms","live":true,"description":"Faster than that, and it closes no matter how far it was dragged."},"dampTop":{"default":0.15,"min":0,"max":1,"step":0.05,"live":true,"description":"How far it follows when dragged up beyond its end. 0 doesn't move at all."},"closeOnOutsideClick":{"default":true,"live":true,"description":"A click on the page behind it closes the sheet."},"closeOnEscape":{"default":true,"live":true,"description":"The Escape key closes it."},"preventScroll":{"default":true,"description":"The page behind it doesn't scroll."},"trapBackButton":{"default":true,"description":"The browser's back button closes the sheet instead of leaving the page."}},"attributes":{},"styles":{"--bs-scale":{"default":0.95,"min":0.7,"max":1,"step":0.01,"description":"Size of the page behind the sheet."},"--bs-radius":{"default":12,"min":0,"max":48,"step":1,"unit":"px","description":"Its corners."},"--bs-offset":{"default":14,"min":0,"max":48,"step":1,"unit":"px","description":"How far it moves down."},"--bs-opacity":{"default":0.4,"min":0,"max":0.9,"step":0.05,"description":"How dark it gets."}},"presets":[{"name":"Scaled page","options":{"scaleBackground":true}},{"name":"Overlay only","options":{}}],"html":"\u003c!-- For scaleBackground: everything that moves back while the sheet is open -->\n\u003cdiv data-bottom-sheet-wrapper>\n\t\u003cbutton type=\"button\" class=\"btn\" data-bottom-sheet-target=\"my-sheet\" aria-expanded=\"false\" aria-controls=\"my-sheet\">Show members\u003c/button>\n\u003c/div>\n\n\u003cdiv class=\"bottom-sheet\" data-component=\"BottomSheet\" id=\"my-sheet\" {{options}} role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sheet-title\">\n\t\u003cdiv data-ref=\"overlay\" aria-hidden=\"true\">\u003c/div>\n\t\u003cdiv data-ref=\"drawer\" tabindex=\"-1\">\n\t\t\u003cdiv data-ref=\"handle\" aria-hidden=\"true\">\u003c/div>\n\t\t\u003cdiv data-ref=\"scrollable\">\n\t\t\t\u003ch2 id=\"sheet-title\">Team members\u003c/h2>\n\t\t\t\u003cul>\n\t\t\t\t\u003cli>\u003cstrong>Ada Berger\u003c/strong> \u003cspan>Admin\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Ben Hofer\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Clara Winter\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003c!--more-->\n\t\t\t\t\u003cli>\u003cstrong>David Moser\u003c/strong> \u003cspan>Admin\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Emma Gruber\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Felix Bauer\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Greta Huber\u003c/strong> \u003cspan>Admin\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Hannah Leitner\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Ivan Novak\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Julia Steiner\u003c/strong> \u003cspan>Admin\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Karl Fuchs\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003cli>\u003cstrong>Lena Eder\u003c/strong> \u003cspan>Editor\u003c/span>\u003c/li>\n\t\t\t\t\u003c!--/more-->\n\t\t\t\u003c/ul>\n\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"closeBtn\">Close\u003c/button>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>","php":"\u003c?php\n/**\n * Bottom sheet with the button that opens it\n *\n * get_template_part('template-parts/bottom-sheet', null, [\n *     'id'      => 'team',\n *     'button'  => 'Show members',\n *     'title'   => 'Team members',\n *     'content' => '\u003cp>…\u003c/p>',\n * ]);\n *\n * For scaleBackground, wrap the rest of the page in \u003cdiv data-bottom-sheet-wrapper> and leave the\n * sheet itself outside.\n */\n\n$id      = $args['id'] ?? wp_unique_id('sheet-');\n$button  = $args['button'] ?? __('Open', 'anweb');\n$title   = $args['title'] ?? '';\n$content = $args['content'] ?? '';\n\n$options = [\n\t'scaleBackground' => true,\n];\n?>\n\n\u003cbutton type=\"button\" class=\"btn\" data-bottom-sheet-target=\"\u003c?= esc_attr($id) ?>\" aria-expanded=\"false\" aria-controls=\"\u003c?= esc_attr($id) ?>\">\u003c?= esc_html($button) ?>\u003c/button>\n\n\u003cdiv class=\"bottom-sheet\" data-component=\"BottomSheet\" id=\"\u003c?= esc_attr($id) ?>\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"\u003c?= esc_attr(\"$id-title\") ?>\">\n\t\u003cdiv data-ref=\"overlay\" aria-hidden=\"true\">\u003c/div>\n\t\u003cdiv data-ref=\"drawer\" tabindex=\"-1\">\n\t\t\u003cdiv data-ref=\"handle\" aria-hidden=\"true\">\u003c/div>\n\t\t\u003cdiv data-ref=\"scrollable\">\n\t\t\t\u003ch2 id=\"\u003c?= esc_attr(\"$id-title\") ?>\">\u003c?= esc_html($title) ?>\u003c/h2>\n\t\t\t\u003c?= wp_kses_post($content) ?>\n\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"closeBtn\">\u003c?= esc_html__('Close', 'anweb') ?>\u003c/button>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>"}</script>
 	</div>
 	<nav class="pager" aria-label="Next and previous component">
 		<a href="Tabs.html" rel="prev"><span>Previous</span>Tabs</a>

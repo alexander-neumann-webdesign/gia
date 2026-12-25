@@ -3,7 +3,6 @@ import { article } from "../parts.mjs";
 export default {
 	name: "OffCanvasMenu",
 	description: "A menu that slides in from the side. Until it is closed, neither the mouse nor the keyboard reaches the page behind it.",
-	icon: `<rect x="14" y="8" width="68" height="48" rx="3"/><path class="af" d="M17 8h25v48H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path class="i" d="M21 20h14M21 28h14M21 36h9"/><path d="M52 20h20M52 28h20M52 36h12"/>`,
 	layout: "page",
 	height: 460,
 	options: {
@@ -33,9 +32,9 @@ export default {
 		</button>
 		<nav>
 			<ul>
-				<li><a href="/timetable">Timetable</a></li>
-				<li><a href="/islands">Islands</a></li>
-				<li><a href="/tickets">Tickets</a></li>
+				<li><a href="/work">Work</a></li>
+				<li><a href="/services">Services</a></li>
+				<li><a href="/journal">Journal</a></li>
 				<li><a href="/contact">Contact</a></li>
 			</ul>
 		</nav>

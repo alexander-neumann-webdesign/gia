@@ -1,9 +1,9 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
-$muted: var(--color-muted, #566873);
-$soft: var(--color-soft, #edf3f6);
+$text: var(--color-text, #111218);
+$muted: var(--color-muted, #62646e);
+$soft: var(--color-soft, #f3f4f6);
 $surface: var(--color-surface, #fff);
-$accent: var(--color-accent, #0b6e99);
+$accent: var(--color-accent, #3355ff);
 
 div[data-component="Tabs"] {
 	--tabs-duration: 0.3s;
@@ -26,7 +26,7 @@ div[data-component="Tabs"] {
 			width: var(--indicator-width, 0);
 			border-radius: 7px;
 			background: $surface;
-			box-shadow: 0 1px 3px rgb(9 24 34 / 0.18);
+			box-shadow: 0 1px 3px rgb(14 15 20 / 0.18);
 
 			@media (prefers-reduced-motion: no-preference) {
 				transition: left var(--tabs-duration) ease, width var(--tabs-duration) ease;
@@ -92,7 +92,7 @@ div[data-component="Tabs"] {
 
 			&[aria-selected="true"] {
 				background: $surface;
-				box-shadow: 0 1px 3px rgb(9 24 34 / 0.18);
+				box-shadow: 0 1px 3px rgb(14 15 20 / 0.18);
 			}
 		}
 

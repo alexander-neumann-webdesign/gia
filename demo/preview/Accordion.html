@@ -21,7 +21,7 @@
 
 details[data-component=Accordion] {
   --accordion-duration: 0.4s;
-  border-bottom: 1px solid var(--color-line, #d3dee5);
+  border-bottom: 1px solid var(--color-line, #e4e5ea);
 }
 @supports (interpolate-size: allow-keywords) {
   details[data-component=Accordion]::details-content {
@@ -54,10 +54,10 @@ details[data-component=Accordion] summary::-webkit-details-marker {
   display: none;
 }
 details[data-component=Accordion] summary:hover {
-  color: var(--color-accent, #0b6e99);
+  color: var(--color-accent, #3355ff);
 }
 details[data-component=Accordion] summary:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -73,7 +73,7 @@ details[data-component=Accordion] .content > :last-child {
 }
 details[data-component=Accordion] .accordion-icon {
   flex-shrink: 0;
-  color: var(--color-accent, #0b6e99);
+  color: var(--color-accent, #3355ff);
 }
 details[data-component=Accordion] .accordion-icon,
 details[data-component=Accordion] .accordion-icon .vertical-line {
@@ -97,21 +97,21 @@ details[data-component=Accordion][open] .accordion-icon--plus .vertical-line {
 <div data-preview>
 <div class="accordion">
 	<details data-component="Accordion" id="faq-1" open>
-		<summary>Can I bring my bike?</summary>
+		<summary>How long does a project take?</summary>
 		<div class="content">
-			<p>Yes, on every boat and without a ticket of its own. In summer there is room for twelve, so be there a little earlier.</p>
+			<p>Between four and twelve weeks, depending on the size. You see the first working version after ten days.</p>
 		</div>
 	</details>
 	<details data-component="Accordion" id="faq-2">
-		<summary>What happens if the weather is bad?</summary>
+		<summary>Can we edit the content ourselves?</summary>
 		<div class="content">
-			<p>Tickets for a cancelled crossing stay valid for a year. If you would rather have the money back, tell us within 14 days.</p>
+			<p>Yes, all of it. Texts, images and pages are changed in WordPress, without touching the design.</p>
 		</div>
 	</details>
 	<details data-component="Accordion" id="faq-3">
-		<summary>Is there anything to eat on board?</summary>
+		<summary>What happens after the launch?</summary>
 		<div class="content">
-			<p>Coffee, soup and buns on the car ferry. The small boats only have a view.</p>
+			<p>Updates, backups and small changes are part of the maintenance. You can cancel it every month.</p>
 		</div>
 	</details>
 </div>

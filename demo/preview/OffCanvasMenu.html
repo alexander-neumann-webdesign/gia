@@ -22,7 +22,7 @@
   inset: 0 auto 0 0;
   z-index: 1000;
   width: min(var(--off-canvas-width), 88vw);
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   background: var(--color-surface, #fff);
   visibility: hidden;
   transform: translateX(-100%);
@@ -63,10 +63,10 @@
   text-decoration: none;
 }
 [data-component=OffCanvasMenu] li a:hover {
-  background: var(--color-soft, #edf3f6);
+  background: var(--color-soft, #f3f4f6);
 }
 [data-component=OffCanvasMenu] li a:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
 }
 
 [data-offcanvas-target],
@@ -79,12 +79,12 @@
   border: 0;
   border-radius: 50%;
   color: inherit;
-  background: var(--color-soft, #edf3f6);
+  background: var(--color-soft, #f3f4f6);
   cursor: pointer;
 }
 [data-offcanvas-target]:focus-visible,
 [data-component=OffCanvasMenu] [data-ref=closeButtons]:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 
@@ -93,7 +93,7 @@ html.off-canvas-menu-open::after {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(9, 24, 34, 0.5);
+  background: rgba(14, 15, 20, 0.5);
   animation: off-canvas-backdrop 0.4s ease;
 }
 
@@ -123,9 +123,9 @@ html.off-canvas-menu-open::after {
 		</button>
 		<nav>
 			<ul>
-				<li><a href="/timetable">Timetable</a></li>
-				<li><a href="/islands">Islands</a></li>
-				<li><a href="/tickets">Tickets</a></li>
+				<li><a href="/work">Work</a></li>
+				<li><a href="/services">Services</a></li>
+				<li><a href="/journal">Journal</a></li>
 				<li><a href="/contact">Contact</a></li>
 			</ul>
 		</nav>
@@ -133,17 +133,17 @@ html.off-canvas-menu-open::after {
 </div>
 <main>
 <article class="page">
-	<img class="page__image" src="../assets/img/gallery-6.jpg" alt="" width="1200" height="800">
-	<h1>Out to the islands and back</h1>
-	<h2>Where the boats go</h2>
-	<p>Eleven islands, one timetable. The small boats run all year, the car ferry from April to October.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
-	<h2>Before you board</h2>
-	<p>Be at the pier ten minutes before departure. Bikes go on last and come off first.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
-	<h2>When the wind picks up</h2>
-	<p>Above force seven the outer islands are cut off. The timetable shows it within a minute.</p>
-	<p>Skerry Line has been crossing the sound since 1927, first with the mail, then with the milk, and today mostly with people who want to look at the sea for a while.</p>
+	<img class="page__image" src="../assets/img/art-1.svg" alt="" width="1200" height="800">
+	<h1>Websites that stay simple</h1>
+	<h2>Structure first</h2>
+	<p>Content decides about the layout, not the other way round. Every page starts as plain HTML that already works.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Then the details</h2>
+	<p>Spacing, type and colour follow one system, so a new section fits in without another exception.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Movement with a reason</h2>
+	<p>An animation shows where something comes from or where it goes. If it doesn't, it is left out.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
 </article>
 </main>
 </div>

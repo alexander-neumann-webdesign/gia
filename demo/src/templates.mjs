@@ -1,8 +1,9 @@
 /** The HTML of the overview, of a component's page, and of the preview that is embedded in it. */
 
 import "../assets/js/shared.js";
+import { vignette, vignetteDefs } from "./vignettes.mjs";
 
-const { escapeAttribute, changedOptions, renderHtml, cleanHtml, renderPhp } = globalThis.giaDemo;
+const { escapeAttribute, changedOptions, renderHtml, cleanHtml, renderPhp, getFill } = globalThis.giaDemo;
 
 const REPOSITORY = "https://github.com/alexander-neumann-webdesign/gia";
 const THEME_KEY = "gia-demo-theme";
@@ -12,7 +13,7 @@ const words = (name) => name.replace(/([a-z])([A-Z])/g, "$1 $2");
 const json = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 
 const icon = (paths) =>
-	`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+	`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 const ICONS = {
 	menu: icon(`<path d="M4 6h16M4 12h16M4 18h16"/>`),
@@ -25,6 +26,9 @@ const ICONS = {
 	open: icon(`<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>`),
 	copy: icon(`<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/>`),
 	check: icon(`<path d="M5 13l4.5 4.5L19 7"/>`),
+	arrow: icon(`<path d="M5 12h14M13 6l6 6-6 6"/>`),
+	search: icon(`<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>`),
+	github: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg>`,
 	undo: icon(`<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>`),
 };
 
@@ -42,32 +46,37 @@ const head = ({ title, description, base }) => `<meta charset="UTF-8">
 <title>${escapeText(title)}</title>
 <meta name="description" content="${escapeAttribute(description)}">
 ${themeScript}
-<link rel="preload" href="${base}assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}assets/css/demo.css">`;
 
 const themeToggle = `<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="${THEME_KEY}" aria-label="Switch between light and dark">${ICONS.sun}${ICONS.moon}</button>`;
 
-const scripts = (base) => `<script src="${base}../dist/gia.full.umd.js"></script>
-<script src="${base}../examples/ThemeToggle.js"></script>
+const scripts = (base, examples = []) => `<script src="${base}../dist/gia.full.umd.js"></script>
+${["ThemeToggle", ...examples].map((name) => `<script src="${base}../examples/${name}.js"></script>`).join("\n")}
 <script src="${base}assets/js/shared.js"></script>
 <script src="${base}assets/js/demo.js"></script>`;
 
-const pictogram = (component) => `<svg class="pictogram" viewBox="0 0 96 64" aria-hidden="true">${component.icon}</svg>`;
-
-const navigation = ({ categories, base, current }) => `<header class="topbar">
-	<a class="brand" href="${base}index.html">Gia <span>examples</span></a>
-	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components">${ICONS.menu}</button>
-</header>
-<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
-	<div class="sidebar__head">
-		<a class="brand" href="${base}index.html">Gia <span>examples</span></a>
+const header = ({ base, hasSidebar }) => `<header class="bar">
+	<a class="brand" href="${base}index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="${REPOSITORY}#readme">Documentation</a>
+		<a class="icon-button" href="${REPOSITORY}" aria-label="Gia on GitHub" title="GitHub">${ICONS.github}</a>
 		${themeToggle}
+		${hasSidebar ? `<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components">${ICONS.menu}</button>` : ""}
 	</div>
-	<label class="search">
+</header>`;
+
+const searchField = `<label class="search">
+		${ICONS.search}
 		<span class="visually-hidden">Find a component</span>
 		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
 		<kbd aria-hidden="true">/</kbd>
-	</label>
+	</label>`;
+
+const searchText = (category, component, ...more) => escapeAttribute([component.name, words(component.name), category.name, ...more].join(" ").toLowerCase());
+
+const navigation = ({ categories, base, current }) => `<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	${searchField}
 	<div class="sidebar__list" data-ref="list">
 ${categories
 	.map(
@@ -75,7 +84,7 @@ ${categories
 			<h2>${escapeText(category.name)}</h2>
 			<ul>
 ${category.components
-	.map((component) => `				<li data-ref="item" data-search="${escapeAttribute(`${component.name} ${words(component.name)} ${category.name}`.toLowerCase())}"><a href="${base}pages/${component.name}.html"${component === current ? ` aria-current="page"` : ""}>${component.name}</a></li>`)
+	.map((component) => `				<li data-ref="item" data-search="${searchText(category, component)}"><a href="${base}pages/${component.name}.html"${component === current ? ` aria-current="page"` : ""}>${component.name}</a></li>`)
 	.join("\n")}
 			</ul>
 		</div>`,
@@ -83,7 +92,6 @@ ${category.components
 	.join("\n")}
 		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
 	</div>
-	<a class="sidebar__link" href="${REPOSITORY}#readme">Documentation on GitHub</a>
 </nav>`;
 
 /* ---------------------------------------------------------------- The controls of an option */
@@ -120,8 +128,8 @@ const controlInput = (group, key, field, value) => {
 		const range = `min="${field.min}" max="${field.max}" step="${field.step}"`;
 		const shown = value === null ? "" : value;
 		// The value can also be typed in, beyond the range of the slider
-		return `<input type="range" data-ref="input" aria-label="${escapeAttribute(key)}" ${describedBy} ${range} value="${shown === "" ? field.min : shown}">
-			<span class="number"><input type="number" id="${id}" data-ref="input" step="any" value="${shown}"${field.default === null ? ` placeholder="null"` : ""}>${field.unit ? `<span>${escapeText(field.unit)}</span>` : ""}</span>`;
+		return `<input type="range" data-ref="input" aria-label="${escapeAttribute(key)}" ${describedBy} ${range} value="${shown === "" ? field.min : shown}" style="--fill: ${getFill(field, value)}">
+			<span class="number"${field.unit ? ` style="--unit: ${field.unit.length}ch"` : ""}><input type="number" id="${id}" data-ref="input" step="any" value="${shown}"${field.default === null ? ` placeholder="null"` : ""}>${field.unit ? `<span>${escapeText(field.unit)}</span>` : ""}</span>`;
 	}
 	if (type === "json") {
 		return `<textarea id="${id}" data-ref="input" data-type="json" rows="${field.rows || 2}" spellcheck="false" ${describedBy}>${escapeText(JSON.stringify(value))}</textarea>`;
@@ -145,28 +153,31 @@ const control = (group, key, field, value) => {
 };
 
 const GROUPS = {
-	options: ["Options", "Passed to the component in data-options."],
-	attributes: ["Attributes", "Part of the markup."],
-	styles: ["Custom properties", "Set in the SCSS."],
+	options: ["Options", "data-options"],
+	attributes: ["Attributes", "in the markup"],
+	styles: ["Styles", "in the SCSS"],
 };
 
 const panel = (component, values) => {
 	const groups = Object.entries(GROUPS).filter(([group]) => Object.keys(component[group] || {}).length);
-	return `<aside class="panel" aria-label="Options">
-	<div class="panel__head">
-		<h2>Adjust</h2>
-		<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
-	</div>
-	<div class="panel__body">
+	return `<aside class="panel" aria-label="Properties">
+	<div class="panel__inner">
+		<div class="panel__head">
+			<h2>Properties</h2>
+			<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+		</div>
+		<div class="panel__body">
 ${groups
 	.map(
-		([group, [title, text]]) => `		<h3>${title}</h3>
-		<p class="panel__text">${text}</p>
+		([group, [title, note]]) => `		<section class="panel__group">
+		<h3>${title}<span>${note}</span></h3>
 ${Object.entries(component[group])
 	.map(([key, field]) => control(group, key, field, values[group][key]))
-	.join("\n")}`,
+	.join("\n")}
+		</section>`,
 	)
-	.join("\n")}${component.more ? `\n		<p class="panel__text panel__more">${escapeText(component.more)}</p>` : ""}
+	.join("\n")}${component.more ? `\n		<p class="panel__more">${escapeText(component.more)}</p>` : ""}
+		</div>
 	</div>
 </aside>`;
 };
@@ -236,8 +247,9 @@ export const componentPage = ({ component, sources, size, categories, previous, 
 <head>
 ${head({ title: `${component.name} – Gia examples`, description: component.description, base: "../" })}
 </head>
-<body>
+<body class="with-sidebar">
 <a class="skip-link" href="#main">Skip to the example</a>
+${header({ base: "../", hasSidebar: true })}
 ${navigation({ categories, base: "../", current: component })}
 <main class="component" id="main">
 	<header class="component__head">
@@ -248,29 +260,29 @@ ${navigation({ categories, base: "../", current: component })}
 		</ul>
 	</header>
 	<div class="playground" data-component="Playground">
-		<section class="stage" aria-label="Preview">
-			<div class="stage__bar">
-				<div class="presets" role="group" aria-label="Variants">
-					${component.presets.map((preset, i) => `<button type="button" data-ref="preset" aria-pressed="${i === 0}">${escapeText(preset.name)}</button>`).join("\n\t\t\t\t\t")}
-				</div>
-				<div class="stage__tools">
-					<div class="widths" role="group" aria-label="Width of the preview">
-						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px">${ICONS.phone}</button>
-						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px">${ICONS.tablet}</button>
-						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width">${ICONS.full}</button>
-					</div>
-					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again">${ICONS.replay}</button>
-					<a class="icon-button" href="../preview/${component.name}.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab">${ICONS.open}</a>
-				</div>
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				${component.presets.map((preset, i) => `<button type="button" data-ref="preset" aria-pressed="${i === 0}">${escapeText(preset.name)}</button>`).join("\n\t\t\t\t")}
 			</div>
-			<div class="stage__view" data-ref="view" style="--stage-height: ${component.height}px">
-				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
-				<iframe data-ref="frame" src="../preview/${component.name}.html" title="Preview of ${component.name}" allow="clipboard-write; fullscreen"></iframe>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px">${ICONS.phone}</button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px">${ICONS.tablet}</button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width">${ICONS.full}</button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again">${ICONS.replay}</button>
+				<a class="icon-button" href="../preview/${component.name}.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab">${ICONS.open}</a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: ${component.height}px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/${component.name}.html" title="Preview of ${component.name}" allow="clipboard-write; fullscreen"></iframe></div>
 			</div>
 			<div class="stage__foot">
 				${component.hint ? `<p class="hint">${escapeText(component.hint)}</p>` : ""}
 				<dl class="readout"${component.url ? "" : " hidden"}><dt>URL</dt><dd data-ref="address">/</dd></dl>
-				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
 			</div>
 		</section>
 		${panel(component, values).replace(/\n/g, "\n\t\t")}
@@ -287,7 +299,7 @@ ${navigation({ categories, base: "../", current: component })}
 ${tabs
 	.map(
 		(tab, i) => `			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-${tab.id}" aria-labelledby="tab-${tab.id}"${i ? " hidden" : ""}>
-				<div class="code__note"><span>${tab.note}</span>${tab.id === "js" ? `<div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div>` : ""}</div>
+				<div class="code__note"><span>${tab.note}</span>${tab.id === "js" ? `<div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div>` : ""}</div>
 				<pre tabindex="0"><code data-ref="code" data-lang="${tab.lang || tab.id}">${escapeText(tab.code)}</code></pre>
 			</div>`,
 	)
@@ -340,7 +352,7 @@ ${names.map((name) => `<script src="../../examples/${name}.js"></script>`).join(
 
 /* ---------------------------------------------------------------- The overview */
 
-export const overviewPage = ({ categories, chart, count }) => `<!DOCTYPE html>
+export const overviewPage = ({ categories, count }) => `<!DOCTYPE html>
 <html lang="en">
 <!-- Built by scripts/demo.mjs from demo/src -->
 <head>
@@ -348,36 +360,53 @@ ${head({ title: "Gia examples", description: `${count} components for server-ren
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the components</a>
-${navigation({ categories, base: "" })}
-<main class="overview" id="main">
+${header({ base: "" })}
+<main class="overview" id="main" data-component="DemoOverview">
 	<header class="hero">
-		<h1>Islands of interactivity</h1>
-		<p class="lead">${count} components for pages that come from the server. Try every option in the preview, then copy the HTML, PHP, SCSS and JS.</p>
-		${chart}
+		<h1>Interactive components, ready to copy</h1>
+		<p class="lead">${count} examples built with Gia for WordPress and every other page that comes from the server. Change any option, see it at once, and take the finished HTML, PHP, SCSS and JS with you.</p>
 	</header>
+	<section class="try" data-component="DemoTry" aria-label="Try it: the Marquee example">
+		<div data-component="Marquee" data-ref="marquee" data-options='{"speed":1}' aria-hidden="true">
+			<div class="marquee-track" data-ref="track">
+				${[1, 2, 3, 6, 5, 8, 4, 7].map((number) => `<div class="marquee-item"><img src="assets/img/art-${number}.svg" alt="" width="1200" height="800"></div>`).join("\n\t\t\t\t")}
+			</div>
+		</div>
+		<div class="try__controls">
+			<label class="try__control"><span>speed</span><input type="range" data-ref="speed" min="0" max="8" step="0.25" value="1" style="--fill: 12.5%"></label>
+			<div class="try__control"><span>direction</span><div class="segmented" role="radiogroup" aria-label="direction"><label><input type="radio" name="direction" data-ref="direction" value="left" checked><span>left</span></label><label><input type="radio" name="direction" data-ref="direction" value="right"><span>right</span></label></div></div>
+			<code class="try__code" data-ref="code">data-component="Marquee"</code>
+			<a class="try__link" href="pages/Marquee.html">All options${ICONS.arrow}</a>
+		</div>
+	</section>
+	<div class="filters">
+		<div class="chips" role="group" aria-label="Category">
+			<button type="button" data-ref="chip" data-category="" aria-pressed="true">All</button>
+			${categories.map((category) => `<button type="button" data-ref="chip" data-category="${category.id}" aria-pressed="false">${escapeText(category.name)}</button>`).join("\n\t\t\t")}
+		</div>
+		${searchField}
+	</div>
+	${vignetteDefs}
+	<h2 class="visually-hidden">Components</h2>
+	<ul class="cards">
 ${categories
-	.map(
-		(category) => `	<section class="category" id="${category.id}">
-		<h2>${escapeText(category.name)}</h2>
-		<ul class="cards">
-${category.components
-	.map(
-		(component) => `			<li><a class="card" href="pages/${component.name}.html">
-				${pictogram(component)}
-				<strong>${component.name}</strong>
-				<span>${escapeText(component.description)}</span>
-			</a></li>`,
+	.flatMap((category) =>
+		category.components.map(
+			(component) => `		<li data-ref="item" data-category="${category.id}" data-search="${searchText(category, component, component.description)}"><a class="card" href="pages/${component.name}.html">
+			${vignette(component.name)}
+			<strong>${component.name}<small>${escapeText(category.name)}</small></strong>
+			<span>${escapeText(component.description)}</span>
+		</a></li>`,
+		),
 	)
 	.join("\n")}
-		</ul>
-	</section>`,
-	)
-	.join("\n")}
+	</ul>
+	<p class="overview__empty" data-ref="empty" hidden>No component matches.</p>
 	<footer class="overview__foot">
-		<p>Every example runs with the Full and the Mini build of Gia. <a href="${REPOSITORY}#readme">Read the documentation</a></p>
+		<p>Every example runs with the Full and the Mini build of Gia.</p>
 	</footer>
 </main>
-${scripts("")}
+${scripts("", ["Marquee"])}
 </body>
 </html>
 `;

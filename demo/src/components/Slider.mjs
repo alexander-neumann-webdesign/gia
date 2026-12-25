@@ -1,11 +1,10 @@
 const slide = (number) => `			<div class="embla__slide" data-ref="slide">
-				<figure><img src="../assets/img/gallery-${number}.jpg" alt="" width="1200" height="800"></figure>
+				<figure><img src="../assets/img/art-${number}.svg" alt="" width="1200" height="800"></figure>
 			</div>`;
 
 export default {
 	name: "Slider",
 	description: "A slider that can be swiped, dragged and moved with a trackpad, with dots, buttons and two effects.",
-	icon: `<rect class="soft" x="8" y="16" width="16" height="26" rx="2"/><rect class="soft" x="72" y="16" width="16" height="26" rx="2"/><rect x="28" y="10" width="40" height="36" rx="3"/><path d="m28 38 12-12 10 10 7-7 11 11"/><circle class="af" cx="48" cy="55" r="3"/><circle cx="38" cy="55" r="2"/><circle cx="58" cy="55" r="2"/>`,
 	layout: "full",
 	height: 430,
 	library: "Embla Carousel",
@@ -34,9 +33,9 @@ export default {
 	html: `<div class="slider-wrapper" data-component="Slider" {{options}}>
 	<div class="embla" data-ref="viewport">
 		<div class="embla__container" data-ref="container">
-${[1, 6].map(slide).join("\n")}
+${[1, 3].map(slide).join("\n")}
 			<!--more-->
-${[4, 7, 12, 9].map(slide).join("\n")}
+${[2, 6, 5, 8].map(slide).join("\n")}
 			<!--/more-->
 		</div>
 	</div>

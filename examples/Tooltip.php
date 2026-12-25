@@ -3,8 +3,8 @@
  * Button with a tooltip. The two attributes work on every element that can have the focus.
  *
  * get_template_part('template-parts/tooltip-button', null, [
- *     'text'    => 'Print',
- *     'tooltip' => 'Opens the timetable as a PDF',
+ *     'text'    => 'Export',
+ *     'tooltip' => 'Saves the report as a PDF',
  * ]);
  */
 

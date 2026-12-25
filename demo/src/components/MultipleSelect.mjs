@@ -1,7 +1,6 @@
 export default {
 	name: "MultipleSelect",
 	description: "Turns a select with several choices into a list of checkboxes, with a search field if there are many.",
-	icon: `<rect x="20" y="8" width="56" height="14" rx="3"/><path d="M26 15h22M66 13l3 4 3-4"/><path class="soft" d="M20 26h56v32H20z"/><path d="M20 26h56v32H20zM40 33h26M40 42h20M40 51h24"/><path class="af" d="M26 30h7v7h-7zM26 48h7v7h-7z"/><path d="M26 39h7v7h-7z"/>`,
 	layout: "top",
 	height: 420,
 	library: "multiple-select-vanilla",
@@ -22,7 +21,7 @@ export default {
 		{ name: "With search", options: { placeholder: "Choose some fruits", filter: true } },
 		{ name: "Plain", options: { placeholder: "Choose some fruits" } },
 	],
-	html: `<label for="fruits">Provisions</label>
+	html: `<label for="fruits">Favourite fruits</label>
 <select id="fruits" name="fruits[]" multiple data-component="MultipleSelect" {{options}}>
 	<option value="apple" selected>Apples</option>
 	<option value="banana">Bananas</option>

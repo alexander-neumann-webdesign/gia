@@ -1,7 +1,6 @@
 export default {
 	name: "Toaster",
 	description: "Short messages that stack up in a corner and disappear on their own. Hover to spread them out, swipe to dismiss one.",
-	icon: `<rect x="14" y="8" width="68" height="48" rx="3"/><rect class="soft" x="46" y="26" width="26" height="8" rx="2"/><rect class="soft" x="43" y="31" width="32" height="8" rx="2"/><rect class="af" x="40" y="37" width="38" height="14" rx="2"/><path class="i" d="M45 42h18M45 46h26"/>`,
 	layout: "row",
 	height: 440,
 	options: {
@@ -23,9 +22,9 @@ export default {
 		{ name: "Until closed", options: { duration: 15000, closeButton: true } },
 	],
 	html: `<!-- Any script can add a toast -->
-<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'The 9:00 boat is on time' })">Message</button>
-<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Trip booked', description: 'Two adults to Norholm, Saturday at 9:00.', type: 'success' })">Success</button>
-<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Card declined', description: 'Try another card, or pay on board.', type: 'error' })">Error</button>
+<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Link copied' })">Message</button>
+<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Changes saved', description: 'They are online in a few seconds.', type: 'success' })">Success</button>
+<button type="button" class="btn" onclick="gia.eventbus.emit('toast', { title: 'Upload failed', description: 'The file is larger than 20 MB.', type: 'error' })">Error</button>
 
 <!-- Once per page -->
 <ol class="gia-toaster" data-component="Toaster" {{options}}></ol>`,

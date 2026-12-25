@@ -77,7 +77,7 @@
   width: var(--handle-size);
   height: var(--handle-size);
   border-radius: 50%;
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   background: var(--color-surface, #fff);
   translate: -50% -50%;
 }
@@ -85,7 +85,7 @@
   width: 55%;
 }
 .image-comparison__slider:focus-visible ~ .image-comparison__handle .image-comparison__handle-button {
-  outline: 3px solid var(--color-accent, #0b6e99);
+  outline: 3px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 .image-comparison--transitioning .image-comparison__after, .image-comparison--transitioning .image-comparison__handle {
@@ -96,8 +96,8 @@
 <body class="preview preview--wide">
 <div data-preview>
 <div class="image-comparison" data-component="ImageComparison">
-	<div class="image-comparison__before"><img src="../assets/img/gallery-1.jpg" alt="Chairlift above the clouds, in black and white" width="1200" height="800" style="filter: grayscale(1) contrast(1.1)"></div>
-	<div class="image-comparison__after"><img src="../assets/img/gallery-1.jpg" alt="The same chairlift in colour" width="1200" height="800"></div>
+	<div class="image-comparison__before"><img src="../assets/img/website-wireframe.svg" alt="Wireframe of a website" width="1200" height="800"></div>
+	<div class="image-comparison__after"><img src="../assets/img/website-design.svg" alt="The finished design of the same page" width="1200" height="800"></div>
 	<input type="range" class="image-comparison__slider" data-ref="slider" min="0" max="100" step="any" value="50" aria-label="Move to compare the images">
 	<div class="image-comparison__handle" aria-hidden="true">
 		<div class="image-comparison__handle-button">

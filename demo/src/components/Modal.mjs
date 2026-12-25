@@ -1,7 +1,6 @@
 export default {
 	name: "Modal",
 	description: "A native dialog that fades in and out, with a link of its own: the ID in the URL opens it, and the back button closes it.",
-	icon: `<rect class="soft" x="14" y="8" width="68" height="48" rx="3"/><rect class="p" x="28" y="18" width="40" height="28" rx="3"/><path d="M34 27h22M34 33h16"/><rect class="af" x="50" y="37" width="13" height="5" rx="1"/>`,
 	layout: "center",
 	height: 440,
 	url: true,
@@ -21,14 +20,14 @@ export default {
 		{ name: "Has to be answered", options: { closeOnOutsideClick: false, closeOnEscape: false } },
 	],
 	html: `<!-- Triggers can be anywhere on the page -->
-<button type="button" class="btn" data-modal-target="my-modal" aria-expanded="false" aria-controls="my-modal">Cancel booking</button>
+<button type="button" class="btn" data-modal-target="my-modal" aria-expanded="false" aria-controls="my-modal">Delete project</button>
 
 <dialog data-component="Modal" id="my-modal" {{options}} aria-labelledby="modal-title">
 	<button type="button" class="modal-close" data-ref="closeButton" aria-label="Close">
 		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
 	</button>
-	<h2 id="modal-title">Cancel this booking?</h2>
-	<p>Two adults to Norholm, Saturday at 9:00. You get the full fare back until Friday evening.</p>
+	<h2 id="modal-title">Delete this project?</h2>
+	<p>All pages, images and statistics go with it. You can bring it back within 30 days.</p>
 	<!-- Every element with this ref closes it -->
 	<button type="button" class="btn" data-ref="closeButton">Keep it</button>
 </dialog>`,

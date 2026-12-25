@@ -3,38 +3,37 @@
  * The component itself is styled by examples/<Name>.scss alone.
  */
 @font-face {
-  font-family: "Archivo";
-  src: url("../fonts/archivo-variable.woff2") format("woff2");
-  font-weight: 400 800;
-  font-stretch: 100% 125%;
+  font-family: "Geist";
+  src: url("../fonts/geist-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 :root {
   color-scheme: light;
   --color-bg: #fff;
-  --color-text: #14232d;
-  --color-muted: #566873;
-  --color-line: #d3dee5;
+  --color-text: #111218;
+  --color-muted: #62646e;
+  --color-line: #e4e5ea;
   --color-surface: #fff;
-  --color-soft: #edf3f6;
-  --color-accent: #0b6e99;
+  --color-soft: #f3f4f6;
+  --color-accent: #3355ff;
   --color-on-accent: #fff;
-  --color-success: #1d7a46;
-  --color-danger: #b3261e;
+  --color-success: #0f7a52;
+  --color-danger: #d1293d;
 }
 
 :root[data-theme=dark] {
   color-scheme: dark;
-  --color-bg: #101f29;
-  --color-text: #e2ebf0;
-  --color-muted: #9bb0bc;
-  --color-line: #2a4250;
-  --color-surface: #182c38;
-  --color-soft: #20384a;
-  --color-accent: #63bce4;
-  --color-on-accent: #0b1a23;
-  --color-success: #6fcf97;
-  --color-danger: #ff8a80;
+  --color-bg: #121317;
+  --color-text: #f4f4f6;
+  --color-muted: #9c9eaa;
+  --color-line: #2a2c34;
+  --color-surface: #1b1c22;
+  --color-soft: #1f2027;
+  --color-accent: #8ea2ff;
+  --color-on-accent: #0f1014;
+  --color-success: #6fe0b0;
+  --color-danger: #ff8b98;
 }
 
 *,
@@ -44,7 +43,8 @@
 }
 
 html {
-  font: 1rem/1.55 "Archivo", system-ui, sans-serif;
+  font: 1rem/1.55 "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -58,13 +58,15 @@ h1,
 h2,
 h3 {
   margin: 0 0 0.5em;
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 6vw, 2.75rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  letter-spacing: -0.05em;
 }
 
 h2 {
@@ -109,18 +111,18 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
+  padding: 0.6rem 1.15rem;
   border: 0;
-  border-radius: 8px;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
+  border-radius: 10px;
+  color: var(--color-bg);
+  background: var(--color-text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
 .btn:hover {
-  background: color-mix(in srgb, var(--color-accent) 88%, var(--color-text));
+  background: color-mix(in srgb, var(--color-text) 86%, var(--color-bg));
 }
 .btn:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -142,8 +144,8 @@ a {
 :is(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden]), select, textarea) {
   width: 100%;
   padding: 0.6rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--color-line), var(--color-muted) 45%);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--color-line), var(--color-muted) 25%);
+  border-radius: 10px;
   color: inherit;
   background: var(--color-surface);
   font: inherit;
@@ -206,12 +208,6 @@ input {
   height: 55vh;
   color: var(--color-muted);
 }
-.scroll-hint::after {
-  content: "";
-  width: 1px;
-  height: 20vh;
-  background: linear-gradient(currentColor, transparent);
-}
 
 /* A page to scroll through */
 .page {
@@ -229,6 +225,6 @@ input {
   height: auto;
   aspect-ratio: 2/1;
   margin-bottom: 2rem;
-  border-radius: 12px;
+  border-radius: 16px;
   object-fit: cover;
 }

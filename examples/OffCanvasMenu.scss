@@ -1,8 +1,8 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
+$text: var(--color-text, #111218);
 $surface: var(--color-surface, #fff);
-$soft: var(--color-soft, #edf3f6);
-$accent: var(--color-accent, #0b6e99);
+$soft: var(--color-soft, #f3f4f6);
+$accent: var(--color-accent, #3355ff);
 
 [data-component="OffCanvasMenu"] {
 	--off-canvas-width: 340px;
@@ -93,7 +93,7 @@ html.off-canvas-menu-open::after {
 	position: fixed;
 	inset: 0;
 	z-index: 999;
-	background: rgb(9 24 34 / 0.5);
+	background: rgb(14 15 20 / 0.5);
 	animation: off-canvas-backdrop 0.4s ease;
 }
 

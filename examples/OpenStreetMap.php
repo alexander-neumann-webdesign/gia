@@ -4,7 +4,7 @@
  *
  * get_template_part('template-parts/osm-map', null, [
  *     'locations' => [
- *         ['lat' => 51.5050, 'lng' => -0.0900, 'title' => 'London'],
+ *         ['lat' => 48.2082, 'lng' => 16.3738, 'title' => 'Vienna'],
  *     ],
  * ]);
  */

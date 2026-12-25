@@ -1,7 +1,7 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
+$text: var(--color-text, #111218);
 $surface: var(--color-surface, #fff);
-$line: var(--color-line, #d3dee5);
+$line: var(--color-line, #e4e5ea);
 
 header[data-component="Header"] {
 	--header-padding: 1.75rem;

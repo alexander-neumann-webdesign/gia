@@ -1,7 +1,7 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
+$text: var(--color-text, #111218);
 $surface: var(--color-surface, #fff);
-$soft: var(--color-soft, #edf3f6);
+$soft: var(--color-soft, #f3f4f6);
 
 dialog[data-component="Modal"] {
 	--modal-width: 28rem;
@@ -21,13 +21,13 @@ dialog[data-component="Modal"] {
 	border-radius: 14px;
 	color: $text;
 	background: $surface;
-	box-shadow: 0 24px 60px rgb(9 24 34 / 0.3);
+	box-shadow: 0 24px 60px rgb(14 15 20 / 0.3);
 	opacity: 0;
 	transform: translateY(var(--modal-shift));
 	transition: opacity var(--modal-duration) ease, transform var(--modal-duration) ease, overlay var(--modal-duration) allow-discrete, display var(--modal-duration) allow-discrete;
 
 	&::backdrop {
-		background: rgb(9 24 34 / 0.55);
+		background: rgb(14 15 20 / 0.55);
 		opacity: 0;
 		transition: opacity 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
 	}

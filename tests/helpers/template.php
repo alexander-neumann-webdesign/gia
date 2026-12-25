@@ -23,7 +23,7 @@ function wp_json_encode($data) { return json_encode($data); }
 function wp_unique_id($prefix = '') { static $id = 0; return $prefix . ++$id; }
 function home_url($path = '') { return "https://example.com$path"; }
 function admin_url($path = '') { return "https://example.com/wp-admin/$path"; }
-function get_bloginfo() { return 'Skerry Line'; }
+function get_bloginfo() { return 'Formwerk'; }
 function get_locale() { return 'de_AT'; }
 function wp_nonce_field($action) { echo '<input type="hidden" name="_wpnonce" value="' . esc_attr($action) . '">'; }
 function wp_nav_menu($options) { echo '<nav><ul><li><a href="/">Start</a></li></ul></nav>'; }

@@ -24,14 +24,14 @@
   margin: calc((var(--range-handle) - var(--range-track)) / 2) calc(var(--range-handle) / 2);
   border: 0;
   border-radius: 100px;
-  background: var(--color-line, #d3dee5);
+  background: var(--color-line, #e4e5ea);
   box-shadow: none;
 }
 [data-component=RangeSlider] .noUi-connects {
   border-radius: 100px;
 }
 [data-component=RangeSlider] .noUi-connect {
-  background: var(--color-accent, #0b6e99);
+  background: var(--color-accent, #3355ff);
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle {
   top: calc((var(--range-track) - var(--range-handle)) / 2);
@@ -40,15 +40,15 @@
   height: var(--range-handle);
   border: 3px solid var(--color-bg, #fff);
   border-radius: 50%;
-  background: var(--color-accent, #0b6e99);
-  box-shadow: 0 0 0 1px var(--color-accent, #0b6e99);
+  background: var(--color-accent, #3355ff);
+  box-shadow: 0 0 0 1px var(--color-accent, #3355ff);
   cursor: grab;
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle:active {
   cursor: grabbing;
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 4px;
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle::before, [data-component=RangeSlider] .noUi-horizontal .noUi-handle::after {
@@ -60,7 +60,7 @@
   border: 0;
   border-radius: 5px;
   color: var(--color-bg, #fff);
-  background: var(--color-text, #14232d);
+  background: var(--color-text, #111218);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
@@ -92,17 +92,17 @@
 }
 [data-component=FilterableList] .filter-buttons button {
   padding: 0.45rem 0.9rem;
-  border: 1px solid var(--color-line, #d3dee5);
+  border: 1px solid var(--color-line, #e4e5ea);
   border-radius: 100px;
-  color: var(--color-text, #14232d);
+  color: var(--color-text, #111218);
   background: none;
   font: inherit;
   cursor: pointer;
 }
 [data-component=FilterableList] .filter-buttons button.is-active {
-  border-color: var(--color-accent, #0b6e99);
+  border-color: var(--color-accent, #3355ff);
   color: var(--color-on-accent, #fff);
-  background: var(--color-accent, #0b6e99);
+  background: var(--color-accent, #3355ff);
 }
 [data-component=FilterableList] :is(select, input[type=text]) {
   width: auto;
@@ -111,7 +111,7 @@
 [data-component=FilterableList] .price-filter {
   flex: 1 1 10rem;
   max-width: 16rem;
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   font-size: 0.875rem;
 }
 [data-component=FilterableList] .price-filter div:first-child {
@@ -121,7 +121,7 @@
 }
 [data-component=FilterableList] .results-announcer {
   margin-bottom: 1rem;
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
 }
 [data-component=FilterableList] .grid {
   display: grid;
@@ -134,7 +134,7 @@
   gap: 0.2rem;
   padding: 1.5rem 1rem 1.1rem;
   border-radius: 12px;
-  background: var(--color-soft, #edf3f6);
+  background: var(--color-soft, #f3f4f6);
 }
 [data-component=FilterableList] .item[hidden] {
   display: none;
@@ -143,7 +143,7 @@
   font-weight: 600;
 }
 [data-component=FilterableList] .price-tag {
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   font-size: 0.875rem;
 }
 [data-component=FilterableList] .shape-visual {
@@ -162,16 +162,16 @@
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 [data-component=FilterableList] .shape-visual[data-color=red] {
-  --shape-color: #d8412f;
+  --shape-color: #ff5a6e;
 }
 [data-component=FilterableList] .shape-visual[data-color=blue] {
-  --shape-color: #2c7fb8;
+  --shape-color: #4d6bff;
 }
 [data-component=FilterableList] .shape-visual[data-color=green] {
-  --shape-color: #3f9a5c;
+  --shape-color: #22c08b;
 }
 [data-component=FilterableList] .shape-visual[data-color=yellow] {
-  --shape-color: #e8b530;
+  --shape-color: #ffb93d;
 }
 [data-component=FilterableList] .show-more {
   display: none;
@@ -181,7 +181,7 @@
   display: flex;
 }
 [data-component=FilterableList] :is(button, select, input):focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 
@@ -284,9 +284,9 @@
 			<span class="item-name">Brick</span>
 			<span class="price-tag">2 €</span>
 		</article>
-		<article class="item" data-ref="item" data-name="Sail" data-shape="triangle" data-color="blue" data-price="30">
+		<article class="item" data-ref="item" data-name="Tent" data-shape="triangle" data-color="blue" data-price="30">
 			<div class="shape-visual" data-shape="triangle" data-color="blue"></div>
-			<span class="item-name">Sail</span>
+			<span class="item-name">Tent</span>
 			<span class="price-tag">30 €</span>
 		</article>
 		<article class="item" data-ref="item" data-name="Grass" data-shape="square" data-color="green" data-price="8">

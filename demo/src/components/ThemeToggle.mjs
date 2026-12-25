@@ -1,7 +1,6 @@
 export default {
 	name: "ThemeToggle",
 	description: "Switches between a light and a dark theme and remembers the choice. Until there is one, it follows the system.",
-	icon: `<path class="p" d="M17 8h31v48H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path class="f" d="M48 8h31a3 3 0 0 1 3 3v42a3 3 0 0 1-3 3H48z"/><circle class="af" cx="48" cy="32" r="12"/>`,
 	layout: "center",
 	height: 320,
 	hint: "This only changes the preview. The switch in the navigation is the same component with another storageKey.",

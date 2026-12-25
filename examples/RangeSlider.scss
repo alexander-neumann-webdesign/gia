@@ -1,8 +1,8 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
+$text: var(--color-text, #111218);
 $bg: var(--color-bg, #fff);
-$line: var(--color-line, #d3dee5);
-$accent: var(--color-accent, #0b6e99);
+$line: var(--color-line, #e4e5ea);
+$accent: var(--color-accent, #3355ff);
 
 // noUiSlider brings its own styles. They are loaded later than this file, so the rules need to be more
 // specific than those.

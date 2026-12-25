@@ -1,5 +1,5 @@
 // Colours: set the custom properties on :root, or replace the values here
-$accent: var(--color-accent, #0b6e99);
+$accent: var(--color-accent, #3355ff);
 
 [data-component="OpenStreetMap"] {
 	--map-height: 400px;
@@ -7,7 +7,7 @@ $accent: var(--color-accent, #0b6e99);
 	// The map needs a height, otherwise nothing can be seen
 	height: var(--map-height);
 	border-radius: 12px;
-	background: var(--color-soft, #edf3f6);
+	background: var(--color-soft, #f3f4f6);
 	// Keeps the controls of the map below the header and the menu of the page
 	isolation: isolate;
 

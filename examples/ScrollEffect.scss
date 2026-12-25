@@ -1,7 +1,7 @@
 // The component sets --scroll-progress from 0 (the element enters the window at the bottom) to 1
 // (it leaves at the top). Three examples of what can be done with it:
 
-// 1. Something crosses the page
+// 1. A line of text that crosses the page
 .scroll-crossing {
 	padding-block: 3rem;
 	overflow: hidden;

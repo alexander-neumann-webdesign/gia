@@ -4,7 +4,7 @@
  *
  * get_template_part('template-parts/count-up', null, [
  *     'text'  => '11,500+',
- *     'label' => 'passengers a year',
+ *     'label' => 'requests per second',
  * ]);
  */
 

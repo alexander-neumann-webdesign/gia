@@ -42,7 +42,7 @@
   cursor: pointer;
 }
 [data-component=Form] [aria-invalid=true] {
-  border-color: var(--color-danger, #b3261e);
+  border-color: var(--color-danger, #d1293d);
 }
 [data-component=Form] [data-ref=submitBtn] {
   justify-self: start;
@@ -55,16 +55,16 @@
   font-weight: 600;
 }
 [data-component=Form] .form-success {
-  color: var(--color-success, #1d7a46);
-  background: color-mix(in srgb, var(--color-success, #1d7a46) 12%, transparent);
+  color: var(--color-success, #0f7a52);
+  background: color-mix(in srgb, var(--color-success, #0f7a52) 12%, transparent);
 }
 [data-component=Form] .form-error {
-  color: var(--color-danger, #b3261e);
-  background: color-mix(in srgb, var(--color-danger, #b3261e) 12%, transparent);
+  color: var(--color-danger, #d1293d);
+  background: color-mix(in srgb, var(--color-danger, #d1293d) 12%, transparent);
 }
 [data-component=Form] .form-hint {
   margin: 0.35rem 0 0;
-  color: var(--color-muted, #566873);
+  color: var(--color-muted, #62646e);
   font-size: 0.875rem;
 }
 
@@ -92,8 +92,8 @@
 [data-component=MultiStepForm] .step-indicator {
   padding: 0.6rem 0 0;
   border: 0;
-  border-top: 4px solid var(--color-line, #d3dee5);
-  color: var(--color-muted, #566873);
+  border-top: 4px solid var(--color-line, #e4e5ea);
+  color: var(--color-muted, #62646e);
   background: none;
   font: inherit;
   font-weight: 600;
@@ -102,15 +102,15 @@
   transition: border-color 0.2s ease;
 }
 [data-component=MultiStepForm] .step-indicator.is-active {
-  border-color: var(--color-accent, #0b6e99);
-  color: var(--color-accent, #0b6e99);
+  border-color: var(--color-accent, #3355ff);
+  color: var(--color-accent, #3355ff);
 }
 [data-component=MultiStepForm] .step-indicator:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 [data-component=MultiStepForm] .step-indicator:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 4px;
 }
 [data-component=MultiStepForm] [data-ref="MultiStepForm:step"] {
@@ -132,10 +132,10 @@
 <div data-preview>
 <div data-component="MultiStepForm" data-options='{"scrollToTopOnStep":false}'>
 	<!-- Refs inside of a nested component need the prefix "MultiStepForm:" -->
-	<div data-component="Form" data-options='{"ajaxUrl":"/wp-admin/admin-ajax.php","action":"booking_form"}'>
+	<div data-component="Form" data-options='{"ajaxUrl":"/wp-admin/admin-ajax.php","action":"project_form"}'>
 		<div class="step-indicators">
 			<button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">1. You</button>
-			<button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">2. Trip</button>
+			<button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">2. Project</button>
 			<button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">3. Check</button>
 		</div>
 		<form data-ref="form" method="post">
@@ -154,15 +154,15 @@
 			</div>
 			<div data-ref="MultiStepForm:step" hidden>
 				<div class="form-group">
-					<label for="ms_date">Date</label>
+					<label for="ms_date">Start</label>
 					<input type="date" id="ms_date" name="ms_date">
 				</div>
 				<div class="form-group">
-					<label for="ms_island">Island</label>
-					<select id="ms_island" name="ms_island">
-						<option>Norholm</option>
-						<option>Little Skerry</option>
-						<option>Tangen</option>
+					<label for="ms_type">Type</label>
+					<select id="ms_type" name="ms_type">
+						<option>Website</option>
+						<option>Online shop</option>
+						<option>Web app</option>
 					</select>
 				</div>
 				<div class="step-buttons">
@@ -172,15 +172,15 @@
 			</div>
 			<div data-ref="MultiStepForm:step" hidden>
 				<label class="form-check">
-					<input type="checkbox" name="ms_terms" required> I have read the conditions of carriage
+					<input type="checkbox" name="ms_terms" required> I have read the privacy policy
 				</label>
 				<div class="step-buttons">
 					<button type="button" class="btn btn--quiet" data-ref="MultiStepForm:prevBtn">Previous</button>
-					<button type="submit" class="btn" data-ref="submitBtn">Book</button>
+					<button type="submit" class="btn" data-ref="submitBtn">Send</button>
 				</div>
 			</div>
 		</form>
-		<div class="form-success" data-ref="successMessage" role="status" hidden>Booked. The tickets are in your inbox.</div>
+		<div class="form-success" data-ref="successMessage" role="status" hidden>Thank you. You will hear from us within two days.</div>
 		<div class="form-error" data-ref="errorMessage" role="alert" hidden>That did not work. Please try again.</div>
 	</div>
 </div>

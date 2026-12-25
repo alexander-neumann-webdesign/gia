@@ -3,9 +3,9 @@
  * Bottom sheet with the button that opens it
  *
  * get_template_part('template-parts/bottom-sheet', null, [
- *     'id'      => 'departures',
- *     'button'  => 'Show departures',
- *     'title'   => 'Departures today',
+ *     'id'      => 'team',
+ *     'button'  => 'Show members',
+ *     'title'   => 'Team members',
  *     'content' => '<p>…</p>',
  * ]);
  *

@@ -4,13 +4,12 @@ ${items.map((item) => `		<div class="marquee-item">${item}</div>`).join("\n")}
 	</div>
 </div>`;
 
-const islands = marquee(["Norholm", "Little Skerry", "Tangen", "Gull Rock", "Ytre Holme"]);
-const images = marquee([1, 6, 4, 7, 12].map((number) => `<img src="../assets/img/gallery-${number}.jpg" alt="" width="300" height="200">`));
+const words = marquee(["Design", "Development", "Motion", "Branding", "Strategy"]);
+const images = marquee([1, 2, 3, 6, 5, 8].map((number) => `<img src="../assets/img/art-${number}.svg" alt="" width="300" height="200">`));
 
 export default {
 	name: "Marquee",
 	description: "Items that pass by without end. It can be dragged and thrown, and at a constant speed the browser animates it without any JavaScript.",
-	icon: `<path d="M4 20h88M4 44h88"/><path class="soft" d="M4 20h88v24H4z"/><path d="M4 20h88M4 44h88M12 32h14M36 32h22M68 32h16"/><path class="a" d="M30 54H14m4-4-4 4 4 4"/>`,
 	layout: "middle",
 	height: 320,
 	hint: "Drag it with the mouse.",
@@ -31,10 +30,10 @@ export default {
 		{ name: "Follows the mouse", options: { reactToMouse: true, speed: 4 } },
 		{ name: "Follows the page", options: { reactToScroll: true } },
 	],
-	html: islands,
+	html: words,
 	after: `<div class="scroll-space"></div>`,
-	css: `.marquee-item { font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 800; font-stretch: 125%; line-height: 1.2; }
-.marquee-item img { display: block; height: 200px; border-radius: 12px; }
+	css: `.marquee-item { font-size: clamp(2.5rem, 9vw, 5rem); font-weight: 450; line-height: 1.2; letter-spacing: -0.055em; }
+.marquee-item img { display: block; height: 200px; border-radius: 16px; }
 [data-component="Marquee"] { position: sticky; top: calc(50vh - 3.5rem); }
 .scroll-space { height: 150vh; }`,
 	// Only for reactToScroll

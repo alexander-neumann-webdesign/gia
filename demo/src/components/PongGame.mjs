@@ -1,7 +1,6 @@
 export default {
 	name: "PongGame",
 	description: "Pong against the computer, drawn on a canvas. It runs at the same speed on every display.",
-	icon: `<rect class="f" x="14" y="8" width="68" height="48" rx="3" stroke="none"/><path d="M48 12v40" stroke="var(--paper)" stroke-dasharray="4 5"/><path d="M22 20v16M74 28v16" stroke="var(--paper)" stroke-width="4"/><circle class="af" cx="60" cy="24" r="5"/>`,
 	layout: "bare",
 	height: 480,
 	hint: "Move the mouse up and down over the preview. All options change during the game.",

@@ -13,31 +13,33 @@
 		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 	})();
 </script>
-<link rel="preload" href="../assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
+<body class="with-sidebar">
 <a class="skip-link" href="#main">Skip to the example</a>
-<header class="topbar">
-	<a class="brand" href="../index.html">Gia <span>examples</span></a>
-	<button type="button" class="icon-button" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
 </header>
 <nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
-	<div class="sidebar__head">
-		<a class="brand" href="../index.html">Gia <span>examples</span></a>
-		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
-	</div>
 	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
 		<span class="visually-hidden">Find a component</span>
 		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
 		<kbd aria-hidden="true">/</kbd>
 	</label>
 	<div class="sidebar__list" data-ref="list">
 		<div class="sidebar__group" data-ref="group">
-			<h2>Navigation &amp; layout</h2>
+			<h2>Navigation</h2>
 			<ul>
-				<li data-ref="item" data-search="header header navigation &amp; layout"><a href="../pages/Header.html">Header</a></li>
-				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation &amp; layout"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
@@ -48,20 +50,20 @@
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Overlays &amp; notifications</h2>
+			<h2>Overlays</h2>
 			<ul>
-				<li data-ref="item" data-search="bottomsheet bottom sheet overlays &amp; notifications"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
-				<li data-ref="item" data-search="modal modal overlays &amp; notifications"><a href="../pages/Modal.html">Modal</a></li>
-				<li data-ref="item" data-search="toaster toaster overlays &amp; notifications"><a href="../pages/Toaster.html">Toaster</a></li>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Mouse &amp; interaction</h2>
+			<h2>Mouse</h2>
 			<ul>
-				<li data-ref="item" data-search="customcursor custom cursor mouse &amp; interaction"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
-				<li data-ref="item" data-search="magnetic magnetic mouse &amp; interaction"><a href="../pages/Magnetic.html">Magnetic</a></li>
-				<li data-ref="item" data-search="tooltip tooltip mouse &amp; interaction"><a href="../pages/Tooltip.html">Tooltip</a></li>
-				<li data-ref="item" data-search="tooltipnative tooltip native mouse &amp; interaction"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
@@ -74,137 +76,139 @@
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Media &amp; galleries</h2>
+			<h2>Media</h2>
 			<ul>
-				<li data-ref="item" data-search="imagecomparison image comparison media &amp; galleries"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
-				<li data-ref="item" data-search="imageholder image holder media &amp; galleries"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
-				<li data-ref="item" data-search="lightboxgallery lightbox gallery media &amp; galleries"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
-				<li data-ref="item" data-search="slider slider media &amp; galleries"><a href="../pages/Slider.html">Slider</a></li>
-				<li data-ref="item" data-search="videoholder video holder media &amp; galleries"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
-				<li data-ref="item" data-search="videoplayer video player media &amp; galleries"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Scroll &amp; visual effects</h2>
+			<h2>Scroll &amp; motion</h2>
 			<ul>
-				<li data-ref="item" data-search="marquee marquee scroll &amp; visual effects"><a href="../pages/Marquee.html">Marquee</a></li>
-				<li data-ref="item" data-search="reveal reveal scroll &amp; visual effects"><a href="../pages/Reveal.html">Reveal</a></li>
-				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; visual effects"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
-				<li data-ref="item" data-search="splittext split text scroll &amp; visual effects"><a href="../pages/SplitText.html">SplitText</a></li>
-				<li data-ref="item" data-search="textfit text fit scroll &amp; visual effects"><a href="../pages/TextFit.html">TextFit</a></li>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Forms &amp; selection</h2>
+			<h2>Forms</h2>
 			<ul>
-				<li data-ref="item" data-search="form form forms &amp; selection"><a href="../pages/Form.html">Form</a></li>
-				<li data-ref="item" data-search="multistepform multi step form forms &amp; selection"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
-				<li data-ref="item" data-search="multipleselect multiple select forms &amp; selection"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
-				<li data-ref="item" data-search="rangeslider range slider forms &amp; selection"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
-				<li data-ref="item" data-search="uploadfield upload field forms &amp; selection"><a href="../pages/UploadField.html">UploadField</a></li>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
 			</ul>
 		</div>
 		<div class="sidebar__group" data-ref="group">
-			<h2>Complex interactivity</h2>
+			<h2>Complex</h2>
 			<ul>
-				<li data-ref="item" data-search="filterablelist filterable list complex interactivity"><a href="../pages/FilterableList.html">FilterableList</a></li>
-				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex interactivity"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
-				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex interactivity"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
-				<li data-ref="item" data-search="maplibremap map libre map complex interactivity"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
-				<li data-ref="item" data-search="openstreetmap open street map complex interactivity"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
-				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex interactivity"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
-				<li data-ref="item" data-search="ponggame pong game complex interactivity"><a href="../pages/PongGame.html" aria-current="page">PongGame</a></li>
-				<li data-ref="item" data-search="todoapp todo app complex interactivity"><a href="../pages/TodoApp.html">TodoApp</a></li>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html" aria-current="page">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
 			</ul>
 		</div>
 		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
 	</div>
-	<a class="sidebar__link" href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation on GitHub</a>
 </nav>
 <main class="component" id="main">
 	<header class="component__head">
 		<h1>PongGame</h1>
 		<p class="lead">Pong against the computer, drawn on a canvas. It runs at the same speed on every display.</p>
 		<ul class="facts">
-			<li><strong>1.8 KB</strong> minified and gzipped</li>
+			<li><strong>1.9 KB</strong> minified and gzipped</li>
 		</ul>
 	</header>
 	<div class="playground" data-component="Playground">
-		<section class="stage" aria-label="Preview">
-			<div class="stage__bar">
-				<div class="presets" role="group" aria-label="Variants">
-					<button type="button" data-ref="preset" aria-pressed="true">Normal</button>
-					<button type="button" data-ref="preset" aria-pressed="false">Unfair</button>
-				</div>
-				<div class="stage__tools">
-					<div class="widths" role="group" aria-label="Width of the preview">
-						<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
-						<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
-						<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
-					</div>
-					<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
-					<a class="icon-button" href="../preview/PongGame.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
-				</div>
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Normal</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Unfair</button>
 			</div>
-			<div class="stage__view" data-ref="view" style="--stage-height: 480px">
-				<div class="ruler" aria-hidden="true"><span data-ref="size"></span></div>
-				<iframe data-ref="frame" src="../preview/PongGame.html" title="Preview of PongGame" allow="clipboard-write; fullscreen"></iframe>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/PongGame.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 480px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/PongGame.html" title="Preview of PongGame" allow="clipboard-write; fullscreen"></iframe></div>
 			</div>
 			<div class="stage__foot">
 				<p class="hint">Move the mouse up and down over the preview. All options change during the game.</p>
 				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
-				<dl class="readout" data-ref="readout" hidden><dt>State</dt><dd data-ref="state"></dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
 			</div>
 		</section>
-		<aside class="panel" aria-label="Options">
-			<div class="panel__head">
-				<h2>Adjust</h2>
-				<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
-			</div>
-			<div class="panel__body">
-				<h3>Options</h3>
-				<p class="panel__text">Passed to the component in data-options.</p>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Options<span>data-options</span></h3>
 				<div class="control" data-ref="control" data-group="options" data-key="ballSpeed">
 					<label class="control__name" for="options-ballSpeed">ballSpeed</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset ballSpeed" title="Back to the default: 5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="ballSpeed" aria-describedby="options-ballSpeed-text" min="1" max="20" step="0.5" value="5">
-					<span class="number"><input type="number" id="options-ballSpeed" data-ref="input" step="any" value="5"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset ballSpeed" title="Back to the default: 5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="ballSpeed" aria-describedby="options-ballSpeed-text" min="1" max="20" step="0.5" value="5" style="--fill: 21.1%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-ballSpeed" data-ref="input" step="any" value="5"><span>px</span></span></div>
 					<p class="control__text" id="options-ballSpeed-text">Distance in a sixtieth of a second. Counts from the next serve.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="aiSpeed">
 					<label class="control__name" for="options-aiSpeed">aiSpeed</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset aiSpeed" title="Back to the default: 4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="aiSpeed" aria-describedby="options-aiSpeed-text" min="0.5" max="20" step="0.5" value="4">
-					<span class="number"><input type="number" id="options-aiSpeed" data-ref="input" step="any" value="4"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset aiSpeed" title="Back to the default: 4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="aiSpeed" aria-describedby="options-aiSpeed-text" min="0.5" max="20" step="0.5" value="4" style="--fill: 17.9%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-aiSpeed" data-ref="input" step="any" value="4"><span>px</span></span></div>
 					<p class="control__text" id="options-aiSpeed-text">How fast the computer moves. As fast as the ball, and it never misses.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="paddleHeight">
 					<label class="control__name" for="options-paddleHeight">paddleHeight</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddleHeight" title="Back to the default: 100"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="paddleHeight" aria-describedby="options-paddleHeight-text" min="20" max="300" step="10" value="100">
-					<span class="number"><input type="number" id="options-paddleHeight" data-ref="input" step="any" value="100"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddleHeight" title="Back to the default: 100"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="paddleHeight" aria-describedby="options-paddleHeight-text" min="20" max="300" step="10" value="100" style="--fill: 28.6%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-paddleHeight" data-ref="input" step="any" value="100"><span>px</span></span></div>
 					<p class="control__text" id="options-paddleHeight-text">Length of both paddles.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="paddleWidth">
 					<label class="control__name" for="options-paddleWidth">paddleWidth</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddleWidth" title="Back to the default: 10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="paddleWidth" aria-describedby="options-paddleWidth-text" min="4" max="40" step="2" value="10">
-					<span class="number"><input type="number" id="options-paddleWidth" data-ref="input" step="any" value="10"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddleWidth" title="Back to the default: 10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="paddleWidth" aria-describedby="options-paddleWidth-text" min="4" max="40" step="2" value="10" style="--fill: 16.7%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-paddleWidth" data-ref="input" step="any" value="10"><span>px</span></span></div>
 					<p class="control__text" id="options-paddleWidth-text">Their thickness.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="paddlePadding">
 					<label class="control__name" for="options-paddlePadding">paddlePadding</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddlePadding" title="Back to the default: 20"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="paddlePadding" aria-describedby="options-paddlePadding-text" min="0" max="120" step="5" value="20">
-					<span class="number"><input type="number" id="options-paddlePadding" data-ref="input" step="any" value="20"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset paddlePadding" title="Back to the default: 20"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="paddlePadding" aria-describedby="options-paddlePadding-text" min="0" max="120" step="5" value="20" style="--fill: 16.7%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-paddlePadding" data-ref="input" step="any" value="20"><span>px</span></span></div>
 					<p class="control__text" id="options-paddlePadding-text">Their distance from the edge.</p>
 				</div>
 				<div class="control" data-ref="control" data-group="options" data-key="ballSize">
 					<label class="control__name" for="options-ballSize">ballSize</label>
-					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset ballSize" title="Back to the default: 10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-					<div class="control__input"><input type="range" data-ref="input" aria-label="ballSize" aria-describedby="options-ballSize-text" min="4" max="60" step="2" value="10">
-					<span class="number"><input type="number" id="options-ballSize" data-ref="input" step="any" value="10"><span>px</span></span></div>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset ballSize" title="Back to the default: 10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="ballSize" aria-describedby="options-ballSize-text" min="4" max="60" step="2" value="10" style="--fill: 10.7%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-ballSize" data-ref="input" step="any" value="10"><span>px</span></span></div>
 					<p class="control__text" id="options-ballSize-text">Diameter of the ball.</p>
+				</div>
+				</section>
 				</div>
 			</div>
 		</aside>
@@ -218,7 +222,7 @@
 				</div>
 				<div class="copy">
 					<span class="copy__status" role="status" data-ref="copyStatus"></span>
-					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
 				</div>
 			</div>
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
@@ -263,7 +267,7 @@ $options = [];
 			</div>
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
 				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/PongGame.scss">examples/PongGame.scss</a>. Buttons, form fields and type come from the site.</span></div>
-				<pre tabindex="0"><code data-ref="code" data-lang="scss">// The component draws a dark field, so these colours are the same in every theme
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// The game is drawn in the colour and the background colour of this element
 .pong-section {
 	--pong-height: 60vh;
 
@@ -272,8 +276,8 @@ $options = [];
 	place-items: center;
 	width: 100%;
 	min-height: var(--pong-height);
-	color: #fff;
-	background: #111827;
+	color: #f5f5f7;
+	background: #0f1014;
 	overflow: hidden;
 	touch-action: none; // The page doesn't scroll while playing
 }
@@ -310,7 +314,8 @@ $options = [];
 
 	.score {
 		font-size: 4rem;
-		font-weight: 800;
+		font-weight: 500;
+		letter-spacing: -0.05em;
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
 	}
@@ -339,7 +344,7 @@ $options = [];
 }</code></pre>
 			</div>
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
-				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/PongGame.js">examples/PongGame.js</a></span><div class="segmented segmented--code" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/PongGame.js">examples/PongGame.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
 				<pre tabindex="0"><code data-ref="code" data-lang="js">class PongGame extends gia.Component {
 	constructor(element) {
 		super(element);
@@ -389,7 +394,7 @@ $options = [];
 			return;
 		}
 
-		this.ctx = this.ref.canvas.getContext("2d", { alpha: false }); // alpha false for performance, we'll draw background manually
+		this.ctx = this.ref.canvas.getContext("2d");
 
 		// Initial setup
 		this.setState({ isPaused: this.prefersReducedMotion });
@@ -437,6 +442,11 @@ $options = [];
 		this.ref.canvas.width = Math.round(this.width * pixelRatio);
 		this.ref.canvas.height = Math.round(this.height * pixelRatio);
 		this.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+		// The game is drawn in the colours that the element has in the stylesheet
+		const { color, backgroundColor } = getComputedStyle(this.element);
+		this.color = color;
+		this.backgroundColor = backgroundColor;
 		this.draw(); // Force a draw on resize even if paused
 	}
 
@@ -634,8 +644,9 @@ $options = [];
 	draw() {
 		if (!this.ctx) return;
 
-		// Clear background
-		this.ctx.fillStyle = "#111827"; // Dark background
+		// Without a background in the stylesheet the colour is transparent, and the page shines through
+		this.ctx.clearRect(0, 0, this.width, this.height);
+		this.ctx.fillStyle = this.backgroundColor;
 		this.ctx.fillRect(0, 0, this.width, this.height);
 
 		// Draw center dashed line
@@ -643,11 +654,13 @@ $options = [];
 		this.ctx.setLineDash([10, 15]);
 		this.ctx.moveTo(this.width / 2, 0);
 		this.ctx.lineTo(this.width / 2, this.height);
-		this.ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+		this.ctx.strokeStyle = this.color;
+		this.ctx.globalAlpha = 0.15;
 		this.ctx.lineWidth = 2;
 		this.ctx.stroke();
+		this.ctx.globalAlpha = 1;
 
-		this.ctx.fillStyle = "#f3f4f6"; // Light elements
+		this.ctx.fillStyle = this.color;
 
 		// Draw Player Paddle
 		this.ctx.fillRect(this.options.paddlePadding, this.playerY, this.options.paddleWidth, this.options.paddleHeight);

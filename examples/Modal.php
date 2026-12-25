@@ -3,9 +3,9 @@
  * Modal with the button that opens it. More buttons with the same data-modal-target can be anywhere.
  *
  * get_template_part('template-parts/modal', null, [
- *     'id'      => 'cancel-booking',
- *     'button'  => 'Cancel booking',
- *     'title'   => 'Cancel this booking?',
+ *     'id'      => 'delete-project',
+ *     'button'  => 'Delete project',
+ *     'title'   => 'Delete this project?',
  *     'content' => '<p>…</p>',
  * ]);
  */

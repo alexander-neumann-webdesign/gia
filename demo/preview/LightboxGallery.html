@@ -29,7 +29,7 @@
   overflow: hidden;
 }
 [data-component=LightboxGallery] a:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
 [data-component=LightboxGallery] img {
@@ -48,15 +48,18 @@
 }
 
 .pswp.pswp {
-  --pswp-bg: #fff;
-  --pswp-icon-color: #000;
-  --pswp-icon-color-secondary: #000;
+  --pswp-bg: var(--color-bg, #fff);
+  --pswp-icon-color: var(--color-text, #111218);
+  --pswp-icon-color-secondary: var(--color-text, #111218);
 }
 .pswp.pswp .pswp__counter {
   text-shadow: none;
 }
+.pswp.pswp .pswp__button {
+  color: var(--color-text, #111218);
+}
 .pswp.pswp .pswp__button:focus-visible {
-  outline: 2px solid var(--color-accent, #0b6e99);
+  outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: -4px;
 }
 </style>
@@ -64,30 +67,30 @@
 <body class="preview preview--full">
 <div data-preview>
 <div data-component="LightboxGallery">
-	<a href="../assets/img/gallery-1.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-1.jpg" alt="Chairlift above the clouds" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-1.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-1.svg" alt="Open rings in white and pink on blue" width="1200" height="800" loading="lazy">
 	</a>
-	<a href="../assets/img/gallery-6.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-6.jpg" alt="Sea mark in calm water" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-2.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-2.svg" alt="Blue bars like an equaliser" width="1200" height="800" loading="lazy">
 	</a>
 	<!--more-->
-	<a href="../assets/img/gallery-4.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-4.jpg" alt="Cathedral behind a bridge at night" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-3.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-3.svg" alt="Three discs that mix their colours" width="1200" height="800" loading="lazy">
 	</a>
-	<a href="../assets/img/gallery-12.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-12.jpg" alt="Tuk-tuk from the front" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-4.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-4.svg" alt="Green stripes" width="1200" height="800" loading="lazy">
 	</a>
-	<a href="../assets/img/gallery-7.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-7.jpg" alt="Meadow in the evening sun" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-5.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-5.svg" alt="Grid of dots" width="1200" height="800" loading="lazy">
 	</a>
-	<a href="../assets/img/gallery-9.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-9.jpg" alt="Bench in the fog" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-6.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-6.svg" alt="Quarter circles in a checkerboard" width="1200" height="800" loading="lazy">
 	</a>
-	<a href="../assets/img/gallery-10.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-10.jpg" alt="Steel tower from below" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-7.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-7.svg" alt="Arcs in white on pink" width="1200" height="800" loading="lazy">
 	</a>
-	<a href="../assets/img/gallery-5.jpg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
-		<img src="../assets/img/gallery-5.jpg" alt="Vaulted ceiling" width="1200" height="800" loading="lazy">
+	<a href="../assets/img/art-8.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-8.svg" alt="Turned squares in blue and violet" width="1200" height="800" loading="lazy">
 	</a>
 	<!--/more-->
 </div>

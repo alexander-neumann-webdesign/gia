@@ -23,7 +23,7 @@
   width: 100%;
   min-height: var(--physics-height);
   padding: 2rem;
-  background: var(--color-soft, #edf3f6);
+  background: var(--color-soft, #f3f4f6);
   overflow: hidden;
   touch-action: none;
 }
@@ -55,11 +55,11 @@
 </head>
 <body class="preview preview--bare">
 <div data-preview>
-<section class="physics-section" data-component="MatterPhysicsBackground">
+<section class="physics-section" data-component="MatterPhysicsBackground" data-options='{"colors":["#3355ff","#8ea2ff","#ff6f7d","#ffb93d","#22c08b"]}'>
 	<canvas class="physics-canvas" data-ref="canvas" aria-hidden="true"></canvas>
 	<div class="physics-content">
-		<h2>Everything floats</h2>
-		<p>Except for what we have forgotten to tie down.</p>
+		<h2>Playful by nature</h2>
+		<p>Pick up a shape, throw it, or click for another one.</p>
 		<!-- WCAG 2.2.2: everything that moves for longer than five seconds can be stopped -->
 		<button type="button" class="btn" data-ref="pauseToggle">Pause</button>
 	</div>

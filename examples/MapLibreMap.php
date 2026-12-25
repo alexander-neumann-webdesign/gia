@@ -4,7 +4,7 @@
  *
  * get_template_part('template-parts/map', null, [
  *     'locations' => [
- *         ['lng' => 12.5503, 'lat' => 55.6660, 'title' => 'Copenhagen'],
+ *         ['lng' => 16.3738, 'lat' => 48.2082, 'title' => 'Vienna'],
  *     ],
  * ]);
  */

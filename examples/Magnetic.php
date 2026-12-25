@@ -3,7 +3,7 @@
  * Magnetic button
  *
  * get_template_part('template-parts/magnetic-button', null, [
- *     'text' => 'Book a trip',
+ *     'text' => 'Start a project',
  *     'url'  => get_permalink($page_id),
  * ]);
  */

@@ -4,7 +4,7 @@
  *
  * get_template_part('template-parts/reveal-cards', null, [
  *     'items' => [
- *         ['title' => 'Norholm', 'text' => '35 minutes'],
+ *         ['title' => 'Design', 'text' => 'Interfaces and systems'],
  *     ],
  * ]);
  *

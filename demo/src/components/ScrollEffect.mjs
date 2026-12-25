@@ -1,11 +1,10 @@
 import { scrollHint } from "../parts.mjs";
 
-const cards = [["6:00", "The first boat leaves"], ["12:30", "Lunch on the upper deck"], ["19:00", "The last one comes back"]];
+const cards = [["Discover", "What the site has to do, and for whom"], ["Design", "One system instead of thirty layouts"], ["Build", "Fast, accessible, easy to maintain"]];
 
 export default {
 	name: "ScrollEffect",
 	description: "Writes the scroll position of an element into a CSS variable, from 0 to 1. The effect itself is a line of SCSS.",
-	icon: `<path class="soft" d="M20 26h16v24H20zM40 14h16v24H40zM60 20h16v24H60z"/><path d="M20 26h16v24H20zM40 14h16v24H40z"/><path class="af" d="M60 20h16v24H60z"/><path class="a" d="M88 10v44m-4-4 4 4 4-4"/>`,
 	layout: "full",
 	height: 480,
 	hint: "Scroll inside the preview.",
@@ -22,13 +21,10 @@ export default {
 	presets: [
 		{ name: "Columns", options: { reducedMotionProgress: 0.5 } },
 		{
-			name: "Crossing",
+			name: "Sideways",
 			options: { reducedMotionProgress: 0.5 },
 			html: `<div class="scroll-crossing" data-component="ScrollEffect" {{options}}>
-	<svg width="260" height="110" viewBox="0 0 260 110" aria-hidden="true">
-		<path d="M20 70h220l-22 34H42z" fill="var(--color-accent)"/>
-		<path d="M56 44h130v26H56zM84 22h72v22H84zM128 4h16v18h-16z" fill="var(--color-text)"/>
-	</svg>
+	<strong>Moves with the page</strong>
 </div>`,
 		},
 		{
@@ -40,15 +36,16 @@ export default {
 		},
 	],
 	html: `<div class="scroll-columns" data-component="ScrollEffect" {{options}}>
-${[1, 6, 12].map((number) => `	<img src="../assets/img/gallery-${number}.jpg" alt="" width="1200" height="800">`).join("\n")}
+${[1, 3, 2].map((number) => `	<img src="../assets/img/art-${number}.svg" alt="" width="1200" height="800">`).join("\n")}
 	<!--more-->
-${[4, 7, 9].map((number) => `	<img src="../assets/img/gallery-${number}.jpg" alt="" width="1200" height="800">`).join("\n")}
+${[6, 4, 5].map((number) => `	<img src="../assets/img/art-${number}.svg" alt="" width="1200" height="800">`).join("\n")}
 	<!--/more-->
 </div>`,
 	before: scrollHint(),
 	after: scrollHint("And back up again"),
-	css: `.scroll-columns img { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 10px; object-fit: cover; }
-.scroll-crossing { margin-inline: -1.5rem; border-bottom: 2px solid var(--color-line); padding-bottom: 0; }
-.scroll-stack { display: grid; place-content: center; margin-bottom: 2rem; border-radius: 16px; background: var(--color-soft); box-shadow: 0 -8px 30px rgb(9 24 34 / 0.12); text-align: center; }
-.scroll-stack h2 { font-size: 4rem; font-stretch: 125%; }`,
+	css: `.scroll-columns img { width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 14px; object-fit: cover; }
+.scroll-crossing { margin-inline: -1.5rem; }
+.scroll-crossing strong { display: block; font-size: clamp(3rem, 14vw, 7rem); font-weight: 450; line-height: 1.1; letter-spacing: -0.06em; }
+.scroll-stack { display: grid; place-content: center; margin-bottom: 2rem; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface); text-align: center; }
+.scroll-stack h2 { font-size: 4rem; font-weight: 450; letter-spacing: -0.06em; }`,
 };

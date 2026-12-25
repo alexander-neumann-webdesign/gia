@@ -1,9 +1,9 @@
 // Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #14232d);
-$muted: var(--color-muted, #566873);
-$line: var(--color-line, #d3dee5);
-$soft: var(--color-soft, #edf3f6);
-$accent: var(--color-accent, #0b6e99);
+$text: var(--color-text, #111218);
+$muted: var(--color-muted, #62646e);
+$line: var(--color-line, #e4e5ea);
+$soft: var(--color-soft, #f3f4f6);
+$accent: var(--color-accent, #3355ff);
 
 .form-dropzone[data-component="UploadField"] {
 	--dropzone-padding: 2rem;

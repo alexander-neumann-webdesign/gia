@@ -3,9 +3,9 @@
  * Tabs
  *
  * get_template_part('template-parts/tabs', null, [
- *     'label' => 'Your trip',
+ *     'label' => 'Plans',
  *     'items' => [
- *         ['title' => 'Timetable', 'content' => '<p>Every hour from 6 am.</p>'],
+ *         ['title' => 'Features', 'content' => '<p>Everything in one place.</p>'],
  *     ],
  * ]);
  */

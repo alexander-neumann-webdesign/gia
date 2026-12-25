@@ -1,7 +1,6 @@
 export default {
 	name: "RangeSlider",
 	description: "A slider with one or two handles that stays in step with number inputs, so forms and filters can use it like any other field.",
-	icon: `<path d="M14 26h68" stroke-width="4"/><path class="a" d="M32 26h32" stroke-width="4"/><circle class="af" cx="32" cy="26" r="7"/><circle class="af" cx="64" cy="26" r="7"/><rect class="soft" x="14" y="42" width="30" height="12" rx="2"/><rect x="14" y="42" width="30" height="12" rx="2"/><rect x="52" y="42" width="30" height="12" rx="2"/>`,
 	layout: "wide",
 	height: 320,
 	library: "noUiSlider",

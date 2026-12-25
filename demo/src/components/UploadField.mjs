@@ -1,7 +1,6 @@
 export default {
 	name: "UploadField",
 	description: "A field that files can be dropped onto. They are listed below each other, and each can be removed again before the form is sent.",
-	icon: `<rect class="soft" x="16" y="10" width="64" height="44" rx="4"/><rect x="16" y="10" width="64" height="44" rx="4" stroke-dasharray="5 4"/><path class="a" d="M48 42V22m-8 8 8-8 8 8"/><path d="M36 46h24"/>`,
 	layout: "wide",
 	height: 380,
 	hint: "Nothing is uploaded: the files stay in the field until a form is sent.",

@@ -1,7 +1,6 @@
 export default {
 	name: "TodoApp",
 	description: "A list of tasks that is still there after a reload, and that tells screen readers what has changed.",
-	icon: `<path class="af" d="M18 10h9v9h-9z"/><path class="i" d="m20 14.500 2 2 3-4"/><path d="M34 14.500h44" stroke-dasharray="none"/><path class="soft" d="M18 28h9v9h-9zM18 46h9v9h-9z"/><path d="M18 28h9v9h-9zM18 46h9v9h-9zM34 32.500h32M34 50.500h38"/>`,
 	layout: "wide",
 	height: 400,
 	options: {
