@@ -92,8 +92,8 @@ function _syncWildcards(bus) {
  *
  * Dispatch follows DOM event semantics without allocating: a listener removed during an emit is
  * skipped if its turn has not come yet, and one added during an emit first runs on the next one.
- * While any emit is in progress (_depth > 0), off() sets entries to null instead of splicing, and
- * the arrays that got holes are compacted once the outermost emit has finished.
+ * off() sets entries to null, as an emit may be iterating the list. The holes are dropped right away,
+ * or once the outermost emit has finished if one is in progress (_depth > 0).
  */
 class MiniEventBus {
 	constructor() {
@@ -102,29 +102,17 @@ class MiniEventBus {
 		this._dirty = [];
 	}
 
-	/** Compacts arrays that received holes during a re-entrant off() once emitting finishes. */
+	/** Closes the holes a re-entrant off() left in the lists of these events once emitting finishes. */
 	_compact() {
-		const dirty = this._dirty;
-		for (let d = 0; d < dirty.length; d++) {
-			const list = dirty[d];
-			let w = 0;
-			for (let i = 0; i < list.length; i++) {
-				if (list[i]) list[w++] = list[i];
-			}
-			list.length = w;
-		}
-		dirty.length = 0;
+		for (const event of this._dirty) this._prune(event);
+		this._dirty = [];
 	}
 
-	/** Removes entry `idx` of `list`: in place now, or as a hole while an emit may be iterating it. */
-	_removeAt(list, idx) {
-		list[idx]?._gia_detach?.();
-		if (this._depth > 0) {
-			list[idx] = null;
-			this._dirty.push(list);
-		} else {
-			list.splice(idx, 1);
-		}
+	/** Drops the holes in the list of `event`, and the list itself when nothing is left in it. */
+	_prune(event) {
+		const list = (this._listeners[event] || []).filter(Boolean);
+		if (list.length) this._listeners[event] = list;
+		else delete this._listeners[event];
 	}
 
 	emit(event, eventObject) {
@@ -186,20 +174,19 @@ class MiniEventBus {
 	off(event, handler) {
 		const list = this._listeners[event];
 		if (!list) return 0;
-		if (!handler) {
-			let removed = 0;
-			for (let i = list.length - 1; i >= 0; i--) {
-				if (list[i]) {
-					this._removeAt(list, i);
-					removed++;
-				}
+		const target = handler && _target(list, event, handler);
+		let removed = 0;
+		for (let i = 0; i < list.length; i++) {
+			const entry = list[i];
+			// All of them, or one registration of `handler`
+			if (entry && (!handler || (entry === target && !removed))) {
+				entry._gia_detach?.();
+				list[i] = null;
+				removed++;
 			}
-			return removed;
 		}
-		const idx = list.indexOf(_target(list, event, handler));
-		if (idx === -1) return 0;
-		this._removeAt(list, idx);
-		return 1;
+		if (removed) this._depth ? this._dirty.push(event) : this._prune(event);
+		return removed;
 	}
 
 	channel(namespace) {
@@ -256,7 +243,7 @@ class EventBus extends MiniEventBus {
 		if (isWild) {
 			if (this._depth) {
 				this._hasWildcards++;
-				this._dirty.push(this._listeners[event]);
+				this._dirty.push(event);
 			} else {
 				_syncWildcards(this);
 			}

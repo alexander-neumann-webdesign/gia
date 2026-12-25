@@ -81,3 +81,42 @@ test('the UMD tag with data-auto-mount still mounts and enables auto-mounting', 
     expect(await page.evaluate(() => window.autoMount)).toBe(true);
     expect(await page.evaluate(() => window.mounted)).toBe(true);
 });
+
+// The components are registered by a script that runs after the Gia tag, as in <head> of a real page
+const REGISTER = {
+    umd: "gia.register(class Box extends gia.BaseComponent { mount() { window.mounts = (window.mounts || 0) + 1; } }, { name: 'Box' });",
+    mjs: (tier) => `import { BaseComponent, register } from '/dist/gia.${tier}.mjs';
+        register(class Box extends BaseComponent { mount() { window.mounts = (window.mounts || 0) + 1; } }, { name: 'Box' });`,
+};
+const DONE = "<script>addEventListener('load', () => setTimeout(() => { window.done = true; }, 20));</script>";
+
+for (const tier of ['full', 'mini', 'nano']) {
+    const deferred = {
+        'defer': `<script defer src="/dist/gia.${tier}.umd.js" data-auto-mount></script>
+            <script defer src="data:text/javascript,${encodeURIComponent(REGISTER.umd)}"></script>`,
+        'type="module"': `<script type="module" src="/dist/gia.${tier}.mjs?v=1" data-auto-mount></script>
+            <script type="module">${REGISTER.mjs(tier)}</script>`,
+    };
+    for (const [kind, scripts] of Object.entries(deferred)) {
+        test(`${tier}: data-auto-mount on a ${kind} tag mounts what later scripts register`, async ({ page }) => {
+            const warnings = await serve(page, `<!doctype html><head>${DONE}${scripts}</head><div data-component="Box"></div>`);
+            expect(await page.evaluate(() => window.mounts)).toBe(1);
+            expect(warnings).toEqual([]);
+        });
+    }
+
+    test(`${tier}: a tag with data-auto-mount that is inserted after the page has loaded mounts right away`, async ({ page }) => {
+        await serve(page, `<!doctype html><div data-component="Box"></div><script src="/dist/gia.${tier}.umd.js"></script>
+            <script>${REGISTER.umd}</script>${DONE}`);
+        expect(await page.evaluate(() => window.mounts)).toBe(undefined);
+        const mounts = await page.evaluate((tier) => new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.async = false; // the page is complete: there is no DOMContentLoaded to wait for
+            script.dataset.autoMount = '';
+            script.src = `/dist/gia.${tier}.umd.js?again`;
+            script.onload = () => resolve(window.mounts);
+            document.head.append(script);
+        }), tier);
+        expect(mounts).toBe(1);
+    });
+}

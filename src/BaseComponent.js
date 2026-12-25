@@ -29,9 +29,23 @@ const isExcludedMethod = (name) =>
 const noop = () => {};
 const protoMethodsCache = new WeakMap();
 
-function _withSignal(opts, signal, boolKey) {
-	if (opts && typeof opts === "object") return opts.signal ? opts : { ...opts, signal };
-	return opts === undefined ? { signal } : { [boolKey]: !!opts, signal };
+/**
+ * Shared by listen() and on(): calls `add` with options that carry a signal, and returns a function
+ * that removes the subscription. `add` returns what undoes it.
+ */
+function _subscribe(instance, opts, boolKey, add) {
+	if (instance._isDestroyed) return noop;
+	const signal = instance.signal;
+	const finalOpts = opts?.signal ? opts : { ...(typeof opts === "object" ? opts : { [boolKey]: !!opts }), signal };
+	const off = add(finalOpts);
+	const remove = () => {
+		off();
+		signal.removeEventListener("abort", remove);
+	};
+	// The caller's own signal took the place of the component's: destroy must still remove the
+	// listener. Once the caller's signal aborts, there is nothing left to remove.
+	if (finalOpts.signal !== signal) signal.addEventListener("abort", remove, { signal: finalOpts.signal });
+	return remove;
 }
 
 /**
@@ -341,7 +355,6 @@ export default class BaseComponent {
 	}
 
 	listen(target, event, handler, options) {
-		if (this._isDestroyed) return noop;
 		if (typeof target === "string" && typeof event === "function") {
 			options = handler;
 			handler = event;
@@ -352,19 +365,10 @@ export default class BaseComponent {
 		// Like delegate(): always return a cleanup function, so callers can call it unconditionally
 		if (!target?.addEventListener || typeof handler !== "function") return noop;
 
-		const signal = this.signal;
-		const finalOpts = _withSignal(options, signal, "capture");
-
-		target.addEventListener(event, handler, finalOpts);
-
-		const remove = () => {
-			target.removeEventListener(event, handler, finalOpts);
-			signal.removeEventListener("abort", remove);
-		};
-		// The caller's own signal took the place of the component's: destroy must still remove the
-		// listener. Once the caller's signal aborts, there is nothing left to remove.
-		if (finalOpts.signal !== signal) signal.addEventListener("abort", remove, { signal: finalOpts.signal });
-		return remove;
+		return _subscribe(this, options, "capture", (opts) => {
+			target.addEventListener(event, handler, opts);
+			return () => target.removeEventListener(event, handler, opts);
+		});
 	}
 
 	delegate(selector, event, handler, options) {
@@ -423,9 +427,8 @@ export default class BaseComponent {
 	}
 
 	on(event, handler, options) {
-		const off = eventbus.on(event, handler, _withSignal(options, this.signal, "once"));
 		// A bus created by an older Gia bundle returns nothing
-		return typeof off === "function" ? off : () => eventbus.off(event, handler);
+		return _subscribe(this, options, "once", (opts) => eventbus.on(event, handler, opts) || (() => eventbus.off(event, handler)));
 	}
 
 	channel(namespace) {

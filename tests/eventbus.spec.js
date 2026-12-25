@@ -477,4 +477,52 @@ test.describe('EventBus', () => {
         expect(calls).toBe(1);
         expect(eventbus._wildPrefixes).toEqual([]);
     });
+
+    test('an event without listeners leaves nothing behind', async () => {
+        const before = Object.keys(eventbus._listeners).sort();
+        const fn = () => {};
+        for (let i = 0; i < 5; i++) {
+            const controller = new AbortController();
+            eventbus.on(`gone:off:${i}`, fn)();
+            eventbus.on(`gone:all:${i}`, fn);
+            eventbus.on(`gone:all:${i}`, () => {});
+            expect(eventbus.off(`gone:all:${i}`)).toBe(2);
+            eventbus.on(`gone:signal:${i}`, fn, { signal: controller.signal });
+            controller.abort();
+            eventbus.once(`gone:once:${i}`, fn); // removed while its own emit is running
+            eventbus.emit(`gone:once:${i}`);
+            eventbus.on(`gone:${i}:*`, fn)();
+        }
+        expect(Object.keys(eventbus._listeners).sort()).toEqual(before);
+    });
+
+    test('a listener added again after the last one was removed is called', async () => {
+        const calls = [];
+        eventbus.on('again', () => {
+            calls.push('first');
+            eventbus.off('again');
+            eventbus.on('again', () => calls.push('second'));
+        });
+        eventbus.emit('again');
+        eventbus.emit('again');
+        eventbus.off('again');
+        eventbus.on('again', () => calls.push('third'));
+        eventbus.emit('again');
+        eventbus.off('again');
+        expect(calls).toEqual(['first', 'second', 'third']);
+    });
+
+    test('off() with an unknown handler does not detach a wildcard list from its dispatch', async () => {
+        const calls = [];
+        const second = () => calls.push('second');
+        eventbus.on('stale:*', () => {
+            calls.push('first');
+            eventbus.off('stale:*', second);
+        });
+        eventbus.on('stale:*', second);
+        expect(eventbus.off('stale:*', () => {})).toBe(0);
+        eventbus.emit('stale:event');
+        expect(calls).toEqual(['first']);
+        eventbus.off('stale:*');
+    });
 });

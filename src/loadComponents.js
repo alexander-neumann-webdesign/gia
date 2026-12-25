@@ -78,12 +78,11 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 
 	const proto = ctor.prototype;
 	if (
-		isComponentClass(ctor) ||
-		(proto &&
-			(proto.mount !== undefined ||
-				proto._load !== undefined ||
-				proto.stateChange !== undefined ||
-				Function.prototype.toString.call(ctor).startsWith("class ")))
+		proto &&
+		(proto.mount || // every Gia component class has it
+			proto._load ||
+			proto.stateChange ||
+			Function.prototype.toString.call(ctor).startsWith("class "))
 	) {
 		_initInstance(element, componentName, ctor, initialisedComponents);
 		return;
@@ -99,7 +98,11 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 		return;
 	}
 
-	if (typeof result?.then === "function") {
+	if (typeof result === "function") {
+		// Not an assignment, which throws for a frozen registry or a module namespace (import * as ...)
+		Reflect.set(components, componentName, result);
+		_initInstance(element, componentName, result, initialisedComponents);
+	} else if (typeof result?.then === "function") {
 		if (typeof __GIA_MINI__ !== "undefined" && __GIA_MINI__) {
 			console.warn(`Gia: "${componentName}" is a lazy loader, which needs the full build.`);
 			return;
@@ -109,7 +112,7 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 			if (!element.isConnected || storeComponents.has(element)) return;
 			const Resolved = mod?.default || mod?.[componentName] || mod;
 			if (typeof Resolved === "function") {
-				components[componentName] = Resolved;
+				Reflect.set(components, componentName, Resolved);
 				_initInstance(element, componentName, Resolved);
 			} else {
 				console.warn(`Gia: Lazy loader "${componentName}" returned no component.`);
@@ -125,9 +128,6 @@ function _instantiateOrLoad(element, componentName, ctor, components, initialise
 				console.error(`Gia: Failed to lazy load component "${componentName}".`, err);
 			},
 		);
-	} else if (typeof result === "function") {
-		components[componentName] = result;
-		_initInstance(element, componentName, result, initialisedComponents);
 	}
 }
 
@@ -150,7 +150,11 @@ function _processElement(element, attrs, components, initialisedComponents) {
 	return 1;
 }
 
-export default function loadComponents(components = {}, context = document.documentElement) {
+/**
+ * @param {boolean} [wait] - internal, for data-auto-mount: DOMContentLoaded is still to come, even
+ *   if the document is parsed already (deferred and module scripts run in between)
+ */
+export default function loadComponents(components = {}, context = document.documentElement, wait) {
 	// loadComponents(document.querySelector("#missing")) must not mount the whole page instead
 	if (components === null && arguments.length < 2) {
 		console.warn("Gia: loadComponents(null) ignored, container not found.");
@@ -160,7 +164,7 @@ export default function loadComponents(components = {}, context = document.docum
 	// If invoked in <head> while DOM is still loading, automatically defer to DOMContentLoaded
 	if (
 		typeof document !== "undefined" &&
-		document.readyState === "loading" &&
+		(document.readyState === "loading" || (wait && document.readyState !== "complete")) &&
 		context === document.documentElement
 	) {
 		document.addEventListener(
