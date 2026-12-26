@@ -214,11 +214,14 @@ class BottomSheet extends gia.Component {
 	}
 
 	handlePointerDown(e) {
+		// Only the primary button: the browser may never report that another one was released over its context menu
+		if (e.button !== 0) return;
+
 		// Ignore interactive elements so they can be clicked normally
 		if (e.target.closest("button, a, input, textarea, select, [data-bottom-sheet-no-drag]")) return;
 
 		// Ignore multi-touch: if we are already dragging with another finger
-		if (this.dragState.isDragging && this.dragState.activePointerId !== e.pointerId) return;
+		if (this.dragState.activePointerId !== null && this.dragState.activePointerId !== e.pointerId) return;
 
 		// Check if we are interacting with scrollable content inside the drawer
 		if (this.ref.scrollable && this.ref.scrollable.contains(e.target)) {
@@ -228,12 +231,14 @@ class BottomSheet extends gia.Component {
 			}
 		}
 
+		this._endDrag();
+		this.dragState.activePointerId = e.pointerId;
+
 		// Queue DOM read in next animation frame to prevent forced layout
-		this.measure(() => {
+		this.dragStart = this.measure(() => {
 			const currentY = this._getComputedTranslateY(this.ref.drawer);
 
 			this.dragState.isDragging = true;
-			this.dragState.activePointerId = e.pointerId;
 			this.dragState.startY = e.clientY - currentY;
 			this.dragState.currentY = currentY;
 			this.dragState.lastY = e.clientY;
@@ -272,6 +277,15 @@ class BottomSheet extends gia.Component {
 			// Otherwise the browser takes over if the mouse is on an image or on selected text
 			this.listen(this.ref.drawer, "dragstart", (e) => e.preventDefault()),
 		];
+	}
+
+	/** Stops listening to the pointer. The caller decides what becomes of the sheet. */
+	_endDrag() {
+		gia.clear(this.dragStart);
+		this.dragListeners.forEach((remove) => remove());
+		this.dragListeners = [];
+		this.dragState.isDragging = false;
+		this.dragState.activePointerId = null;
 	}
 
 	handlePointerMove(e) {
@@ -325,13 +339,14 @@ class BottomSheet extends gia.Component {
 	}
 
 	handlePointerUp(e) {
-		if (!this.dragState.isDragging || e.pointerId !== this.dragState.activePointerId) return;
+		if (e.pointerId !== this.dragState.activePointerId) return;
 
-		this.dragState.isDragging = false;
-		this.dragState.activePointerId = null;
-
+		const { isDragging } = this.dragState;
+		this._endDrag();
 		this.ref.drawer.releasePointerCapture(e.pointerId);
-		this.dragListeners.forEach((remove) => remove());
+
+		// A quick tap is over before the next frame, in which the drag would have begun
+		if (!isDragging) return;
 
 		this.setState({ isDragging: false });
 

@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
+const { compile } = require("sass");
 const { openExample, fakeClock, frames } = require("./helpers/examples");
 
 // What the examples do: reduced motion, input by pointer and keyboard, and cleaning up after themselves.
@@ -340,6 +341,45 @@ for (const tier of ["full", "mini"]) {
 				}
 			});
 		}
+
+		const sheet = (attributes = "", content = "<p>Text</p>") => `<button id="open" data-bottom-sheet-target="sheet">open</button>
+			<div class="bottom-sheet" data-component="BottomSheet" id="sheet" data-options='{"trapBackButton":false}' ${attributes}>
+				<div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1" style="height:400px">${content}</div></div>`;
+		const sheetCss = compile(path.join(__dirname, "../examples/BottomSheet.scss")).css;
+
+		test("BottomSheet isn't dragged by a tap that is shorter than a frame, or by the right button", async ({ page }) => {
+			await openExample(page, tier, "BottomSheet", sheet(), { css: sheetCss });
+			const el = page.locator("#sheet");
+			await page.click("#open");
+			await expect(el).toHaveAttribute("data-is-open", "true");
+			await expect.poll(() => page.evaluate(() => document.querySelector("[data-ref=drawer]").getBoundingClientRect().top)).toBe(200);
+			await page.mouse.move(500, 250);
+			for (const button of ["left", "right"]) {
+				// In one frame: Playwright waits for the browser after each input
+				await page.evaluate((button) => {
+					const drawer = document.querySelector("[data-ref=drawer]");
+					drawer.setPointerCapture = drawer.releasePointerCapture = () => {};
+					const init = { clientX: 500, clientY: 250, pointerId: 1, button: button === "left" ? 0 : 2, bubbles: true };
+					drawer.dispatchEvent(new PointerEvent("pointerdown", init));
+					// The right button opens the context menu, and that is the last the page hears of it
+					if (button === "left") drawer.dispatchEvent(new PointerEvent("pointerup", init));
+				}, button);
+				await page.mouse.move(500, 450, { steps: 5 });
+				await frames(page, 3);
+				await expect(el).not.toHaveAttribute("data-is-dragging", "true");
+				await expect(page.locator("[data-ref=drawer]")).toHaveCSS("transform", "none");
+			}
+			// Dragging still works afterwards
+			await page.evaluate(() => { for (const method of ["setPointerCapture", "releasePointerCapture"]) delete document.querySelector("[data-ref=drawer]")[method]; });
+			await page.mouse.move(500, 250);
+			await page.mouse.down();
+			await frames(page, 2);
+			await page.mouse.move(500, 300, { steps: 3 });
+			await expect(el).toHaveAttribute("data-is-dragging", "true");
+			await page.mouse.move(500, 500, { steps: 3 });
+			await page.mouse.up();
+			await expect(el).toHaveAttribute("data-is-open", "false");
+		});
 
 		test("Slider disables its buttons at both ends without loop", async ({ page }) => {
 			await openExample(page, tier, "Slider", `<div data-component="Slider" data-options='{"loop":false,"wheelGestures":false}'><div data-ref="viewport"><div data-ref="container"><div data-ref="slide">1</div><div data-ref="slide">2</div><div data-ref="slide">3</div></div></div><button data-ref="prevBtn">prev</button><button data-ref="nextBtn">next</button></div>`, {
