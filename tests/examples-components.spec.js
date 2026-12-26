@@ -512,6 +512,90 @@ for (const tier of ["full", "mini"]) {
 			await expect.poll(state).toEqual([false, false, false]);
 		});
 
+		test("LightboxGallery loads PhotoSwipe once a visitor gets to it, and opens what was clicked before", async ({ page }) => {
+			const files = ["photoswipe.js", "photoswipe-lightbox.js", "photoswipe.css"];
+			let requested, respond;
+			await page.route("http://cdn.test/*", async (route) => {
+				const file = route.request().url().split("/").pop();
+				requested.push(file);
+				if (!(await respond)) return route.abort();
+				const body = {
+					"photoswipe.js": "window.PhotoSwipe = class {};",
+					"photoswipe-lightbox.js": `window.opened = [];
+						window.PhotoSwipeLightbox = class { addFilter() {} on() {} init() {} destroy() {} loadAndOpen(index, { gallery }, point) { opened.push([index, gallery.id, point && { ...point }]); } };`,
+					"photoswipe.css": "",
+				}[file];
+				return route.fulfill({ body, contentType: file.endsWith("css") ? "text/css" : "text/javascript" });
+			});
+			const link = (id) => `<a href="#image-${id}" id="${id}" data-lightbox style="display:inline-block;width:100px;height:100px"><span>${id}</span></a>`;
+			const open = async () => {
+				requested = [];
+				await page.unroute("http://gia.test/");
+				await page.goto("about:blank");
+				await openUrl(page, tier, "LightboxGallery", `<div data-component="LightboxGallery" id="gallery" style="margin-top:100px">${["a", "b", "c"].map(link).join("")}</div>
+					<script id="photoswipe-js" data-src="http://cdn.test/photoswipe.js"></script><script id="photoswipe-lightbox-js" data-src="http://cdn.test/photoswipe-lightbox.js"></script><link id="photoswipe-css" data-href="http://cdn.test/photoswipe.css" rel="stylesheet">`);
+				await frames(page, 5);
+				expect(requested).toEqual([]);
+			};
+			const gallery = page.locator("#gallery");
+			const state = () => page.evaluate(() => ({ opened: window.opened ?? [], hash: location.hash }));
+
+			respond = true;
+			for (const reach of [() => page.hover("#a"), () => page.focus("#a")]) {
+				await open();
+				await reach();
+				await expect.poll(() => requested.toSorted()).toEqual(files.toSorted());
+				await page.waitForFunction(() => window.opened);
+				expect(await state()).toEqual({ opened: [], hash: "" });
+			}
+
+			// The first click comes long before the library, and then another one
+			let load;
+			respond = new Promise((resolve) => (load = resolve));
+			await open();
+			await page.click("#a span");
+			await expect(gallery).toHaveAttribute("data-is-loading", "true");
+			const { x, y } = await page.locator("#c").boundingBox();
+			await page.mouse.click(x + 5, y + 7);
+			expect(await state()).toEqual({ opened: [], hash: "" });
+			load(true);
+			await expect.poll(state).toEqual({ opened: [[2, "gallery", { x: x + 5, y: y + 7 }]], hash: "" });
+			await expect(gallery).toHaveAttribute("data-is-loading", "false");
+			expect(requested).toHaveLength(3);
+
+			// The keyboard has no position
+			respond = true;
+			await open();
+			await page.focus("#b");
+			await page.evaluate(() => document.querySelector("#b").click());
+			await expect.poll(state).toEqual({ opened: [[1, "gallery", null]], hash: "" });
+
+			// Without the library they are links, and with a key pressed the browser decides
+			respond = false;
+			await open();
+			await page.click("#b");
+			await expect.poll(state).toEqual({ opened: [], hash: "#image-b" });
+			await page.click("#c");
+			expect((await state()).hash).toBe("#image-c");
+			await open();
+			expect(await page.evaluate(() => document.querySelector("#a").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true })))).toBe(true);
+			await expect(gallery).not.toHaveAttribute("data-is-loading", "true");
+
+			// Destroyed while it is loading
+			respond = new Promise((resolve) => (load = resolve));
+			await open();
+			await page.click("#a");
+			await page.evaluate(() => gia.destroyInstance(document.querySelector("#gallery")));
+			const errors = [];
+			page.on("pageerror", (error) => errors.push(error.message));
+			page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+			load(true);
+			await page.waitForFunction(() => window.opened);
+			await frames(page, 3);
+			expect(await state()).toEqual({ opened: [], hash: "" });
+			expect(errors).toEqual([]);
+		});
+
 		test("LightboxGallery in a BottomSheet leaves the sheet open and Lenis stopped", async ({ page }) => {
 			await page.addInitScript(() => {
 				window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false };
@@ -519,11 +603,11 @@ for (const tier of ["full", "mini"]) {
 				const handlers = {};
 				window.lightbox = (type) => handlers[type].forEach((handler) => handler());
 				window.PhotoSwipe = class {};
-				window.PhotoSwipeLightbox = class { addFilter() {} init() {} destroy() {} on(type, handler) { (handlers[type] ||= []).push(handler); } };
+				window.PhotoSwipeLightbox = class { addFilter() {} init() {} destroy() {} loadAndOpen() {} on(type, handler) { (handlers[type] ||= []).push(handler); } };
 			});
 			await openUrl(page, tier, ["BottomSheet", "LightboxGallery"], `<button data-bottom-sheet-target="sheet">open</button>
-				<div data-component="BottomSheet" id="sheet"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1"><div data-component="LightboxGallery" id="gallery"></div></div></div>`);
-			await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("#gallery"))?.isMounted);
+				<div data-component="BottomSheet" id="sheet"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1"><div data-component="LightboxGallery" id="gallery"></div></div></div><link id="photoswipe-css" rel="stylesheet" href="data:text/css,">`);
+			await page.evaluate(() => gia.getComponentFromElement(document.querySelector("#gallery")).load());
 			const state = () => page.evaluate(() => [document.querySelector("#sheet").dataset.isOpen, lenis.isStopped, document.body.style.overflow]);
 			await page.click("button");
 			await expect.poll(state).toEqual(["true", true, "hidden"]);

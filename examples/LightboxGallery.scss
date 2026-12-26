@@ -34,6 +34,11 @@ $accent: var(--color-accent, #3355ff);
 		}
 	}
 
+	// An image was clicked while PhotoSwipe is still being loaded
+	&[data-is-loading="true"] a {
+		cursor: progress;
+	}
+
 	a:hover img {
 		scale: 1.05;
 	}

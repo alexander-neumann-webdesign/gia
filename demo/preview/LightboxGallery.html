@@ -43,6 +43,9 @@
     transition: scale 0.4s ease;
   }
 }
+[data-component=LightboxGallery][data-is-loading=true] a {
+  cursor: progress;
+}
 [data-component=LightboxGallery] a:hover img {
   scale: 1.05;
 }

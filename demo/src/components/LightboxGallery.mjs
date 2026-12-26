@@ -8,7 +8,7 @@ const link = ([number, alt]) => `	<a href="../assets/img/art-${number}.svg" data
 
 export default {
 	name: "LightboxGallery",
-	description: "Opens the images of a gallery in PhotoSwipe, growing out of their thumbnails. Pinch, swipe and keyboard work, and so does the back button.",
+	description: "Opens the images of a gallery in PhotoSwipe, growing out of their thumbnails. Pinch, swipe and keyboard work, and so does the back button. PhotoSwipe is only loaded once a visitor gets to the gallery with the mouse, a finger or the keyboard.",
 	layout: "full",
 	height: 480,
 	library: "PhotoSwipe",

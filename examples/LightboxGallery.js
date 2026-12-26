@@ -17,16 +17,7 @@ class LightboxGallery extends gia.Component {
 			zoomSVG: ``,
 		};
 		this.photoswipe = null; //stores photoswipe instance
-	}
-
-	async require() {
-		if (typeof window.PhotoSwipeLightbox === "undefined" || typeof window.PhotoSwipe === "undefined") {
-			await Promise.all([
-				this.loadScript("photoswipe-lightbox-js", "PhotoSwipeLightbox"),
-				this.loadScript("photoswipe-js", "PhotoSwipe"),
-				this.loadStyle("photoswipe-css"),
-			]);
-		}
+		this.loading = null; // Promise, once PhotoSwipe is being loaded
 	}
 
 	mount() {
@@ -40,10 +31,55 @@ class LightboxGallery extends gia.Component {
 			history.replaceState(state, "");
 		}
 
-		if (!window.PhotoSwipeLightbox || !window.PhotoSwipe) {
-			console.error("LightboxGallery: PhotoSwipe is not loaded.");
-			return;
+		// PhotoSwipe isn't needed by visitors who only pass by. It is loaded once the mouse, a finger or the focus gets to
+		// the gallery, so in most cases it is there before the click.
+		this.listen("pointerover", this.load, { once: true, passive: true });
+		this.listen("focusin", this.load, { once: true });
+		this.listen("click", this.handleClick);
+
+		// Swup integration: cleanup on page transition
+		if (typeof window.swup !== "undefined" && window.swup.hooks) {
+			window.swup.hooks.on("animation:out:start", this.handleSwupOut);
 		}
+	}
+
+	/** Loads PhotoSwipe and connects it to the gallery. Can be called more than once. */
+	load() {
+		this.loading ||= Promise.all([
+			this.loadScript("photoswipe-lightbox-js", "PhotoSwipeLightbox"),
+			this.loadScript("photoswipe-js", "PhotoSwipe"),
+			this.loadStyle("photoswipe-css"),
+		]).then(this.setUp).catch((error) => console.error("LightboxGallery: Failed to load PhotoSwipe.", error));
+		return this.loading;
+	}
+
+	/** Opens the image that was clicked before PhotoSwipe was there. After that PhotoSwipe handles the clicks itself. */
+	async handleClick(e) {
+		// With one of these keys, the browser opens the link in a new tab or window
+		if (this.photoswipe || this.hasOnlyLinks || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+
+		const index = [...this.ref.triggers].findIndex((trigger) => trigger.contains(e.target));
+		if (index === -1) return;
+		e.preventDefault();
+
+		const click = (this.lastClick = { x: e.clientX, y: e.clientY });
+		this.setState({ isLoading: true });
+		await this.load();
+		// Destroyed in the meantime, or another image was clicked
+		if (!this.element || this.lastClick !== click) return;
+		this.setState({ isLoading: false });
+
+		if (this.photoswipe) {
+			// The keyboard has no position
+			this.photoswipe.loadAndOpen(index, { gallery: this.element }, click.x || click.y ? click : null);
+		} else {
+			this.hasOnlyLinks = true;
+			this.ref.triggers[index].click();
+		}
+	}
+
+	setUp() {
+		if (!this.element) return; // Destroyed in the meantime
 
 		this.photoswipe = new window.PhotoSwipeLightbox(
 			Object.assign(
@@ -80,11 +116,6 @@ class LightboxGallery extends gia.Component {
 				history.back();
 			}
 		});
-
-		// Swup integration: cleanup on page transition
-		if (typeof window.swup !== "undefined" && window.swup.hooks) {
-			window.swup.hooks.on("animation:out:start", this.handleSwupOut);
-		}
 	}
 
 	/**
