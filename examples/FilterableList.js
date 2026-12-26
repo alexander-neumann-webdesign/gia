@@ -428,27 +428,21 @@ class FilterableList extends gia.Component {
 	_filterItems(items) {
 		const visibleItems = [];
 		const hiddenItems = [];
-		let currentItemsVisibleCount = 0;
-		let currentItemsHiddenBehindMoreButtonCount = 0;
 
 		for (let index = 0; index < items.length; index++) {
 			const item = items[index];
-			const isVisible = this._isItemVisible(item);
-
-			if (isVisible) {
-				if (this.options.maxItemCount > 0 && currentItemsVisibleCount >= this.options.maxItemCount) {
-					currentItemsHiddenBehindMoreButtonCount++;
-					hiddenItems.push(item);
-				} else {
-					currentItemsVisibleCount++;
-					visibleItems.push(item);
-				}
-			} else {
-				hiddenItems.push(item);
-			}
+			(this._isItemVisible(item) ? visibleItems : hiddenItems).push(item);
 		}
 
-		return { visibleItems, hiddenItems, currentItemsHiddenBehindMoreButtonCount };
+		return { visibleItems, hiddenItems };
+	}
+
+	/** Hides what is beyond maxItemCount. Has to come after sorting: the first items of the sorted list are shown. */
+	_limitItems(visibleItems, hiddenItems) {
+		const { maxItemCount } = this.options;
+		const itemsBehindMoreButton = maxItemCount > 0 ? visibleItems.splice(maxItemCount) : [];
+		hiddenItems.push(...itemsBehindMoreButton);
+		this._updateShowMoreVisibility(itemsBehindMoreButton.length);
 	}
 
 	_isItemVisible(item) {
@@ -724,10 +718,10 @@ class FilterableList extends gia.Component {
 		this._cancelOngoingAnimations();
 
 		const items = this.ref.item;
-		const { visibleItems, hiddenItems, currentItemsHiddenBehindMoreButtonCount } = this._filterItems(items);
+		const { visibleItems, hiddenItems } = this._filterItems(items);
 
-		this._updateShowMoreVisibility(currentItemsHiddenBehindMoreButtonCount);
 		this._sortItems(visibleItems);
+		this._limitItems(visibleItems, hiddenItems);
 		this._visibleItems = visibleItems;
 
 		// Perform DOM update

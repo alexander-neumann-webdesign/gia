@@ -599,6 +599,32 @@ for (const tier of ["full", "mini"]) {
 			expect(await page.evaluate(visibleItems)).toBe("aabb");
 		});
 
+		for (const name of ["FilterableList", "FilterableListClassic", "FilterableListGSAP"]) {
+			test(`${name} sorts all items before it limits their number`, async ({ page }) => {
+				await page.emulateMedia({ reducedMotion: "reduce" });
+				await page.goto(`file://${__dirname}/helpers/blank.html`);
+				const items = Object.entries({ a: 30, b: 10, c: 50, d: 20, e: 40 }).map(([text, price]) => `<div data-ref="item" data-price="${price}" data-type="${price > 20 ? "high" : "low"}"><a href="#">${text}</a></div>`);
+				await openExample(page, tier, name, `<div data-component="${name}" data-options='{"defaultSort":"price:asc","maxItemCount":2}'>
+					<button data-ref="filter" data-filter-type="type" data-filter-value="high">high</button><button data-ref="sorter" data-sort-value="price:desc">expensive</button>
+					<div data-ref="container">${items.join("")}</div><button data-ref="showMoreBtn"><span data-ref="showMoreBtnCount"></span> more</button></div>`, {
+					before: () => (window.gsap = window.Flip = {}),
+				});
+				const count = page.locator("[data-ref=showMoreBtnCount]");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("bd");
+				await expect(count).toHaveText("3");
+				await page.getByRole("button", { name: "expensive" }).click();
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ce");
+				await page.getByRole("button", { name: "high" }).click();
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ce");
+				await expect(count).toHaveText("1");
+				await page.getByRole("button", { name: "high" }).click();
+				await page.getByRole("button", { name: "more" }).click();
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ceadb");
+				// The first one that wasn't there before
+				await expect.poll(() => page.evaluate(() => document.activeElement.textContent)).toBe("a");
+			});
+		}
+
 		test("PongGame doesn't jump after a pause and is sharp on every display", async ({ browser }) => {
 			const page = await browser.newPage({ deviceScaleFactor: 2 });
 			await openExample(page, tier, "PongGame", `<section data-component="PongGame" style="position:relative;height:400px"><canvas data-ref="canvas" style="position:absolute;width:100%;height:100%"></canvas></section>`, { before: fakeClock });
