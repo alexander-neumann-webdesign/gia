@@ -429,8 +429,18 @@ class FilterableListGSAP extends gia.Component {
 	}
 
 	applyChanges() {
+		// Also called without a change: a search field sends "change" when it is left, and so do the fields that
+		// this component itself has changed, after a reset or with the back button
+		if (this._getSelection() === this._shownSelection) return;
+
 		this.updateURL();
 		this.updateList(true);
+	}
+
+	/** Everything that decides which items are shown, and in which order. */
+	_getSelection() {
+		const filters = Object.entries(this.activeFilters).filter(([, values]) => values.length > 0).sort();
+		return JSON.stringify([filters, this.activeSort, this.options.maxItemCount]);
 	}
 
 	_filterItems(items) {
@@ -566,6 +576,7 @@ class FilterableListGSAP extends gia.Component {
 	}
 
 	updateList(animate = true) {
+		this._shownSelection = this._getSelection();
 		const items = this.ref.item;
 		const { visibleItems, hiddenItems } = this._filterItems(items);
 

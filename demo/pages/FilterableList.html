@@ -127,7 +127,7 @@
 		<h1>FilterableList</h1>
 		<p class="lead">Filters, searches and sorts a list. The items glide to their new place in a view transition, and the filters are part of the URL.</p>
 		<ul class="facts">
-			<li><strong>4.3 KB</strong> minified and gzipped</li>
+			<li><strong>4.4 KB</strong> minified and gzipped</li>
 			<li>Shown with <a href="RangeSlider.html">RangeSlider</a></li>
 		</ul>
 	</header>
@@ -972,8 +972,18 @@ $on-accent: var(--color-on-accent, #fff);
 	}
 
 	applyChanges() {
+		// Also called without a change: a search field sends "change" when it is left, and so do the fields that
+		// this component itself has changed, after a reset or with the back button
+		if (this._getSelection() === this._shownSelection) return;
+
 		this.updateURL();
 		this.updateList(true);
+	}
+
+	/** Everything that decides which items are shown, and in which order. */
+	_getSelection() {
+		const filters = Object.entries(this.activeFilters).filter(([, values]) => values.length > 0).sort();
+		return JSON.stringify([filters, this.activeSort, this.options.maxItemCount]);
 	}
 
 	_filterItems(items) {
@@ -1266,6 +1276,7 @@ $on-accent: var(--color-on-accent, #fff);
 	}
 
 	updateList(animate = true) {
+		this._shownSelection = this._getSelection();
 		this._cancelOngoingAnimations();
 
 		const items = this.ref.item;

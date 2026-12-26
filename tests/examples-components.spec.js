@@ -942,6 +942,54 @@ for (const tier of ["full", "mini"]) {
 		});
 
 		for (const name of ["FilterableList", "FilterableListClassic", "FilterableListGSAP"]) {
+			test(`${name} only updates once for each change, and not without one`, async ({ page }) => {
+				await page.goto(`file://${__dirname}/helpers/blank.html`);
+				await openExample(page, tier, name, `<div data-component="${name}"><input type="search" data-ref="filter" data-filter-type="name-includes"><input type="range" data-ref="filter" data-filter-type="price-min" min="0" max="9" value="0">
+					<button data-ref="filter" data-filter-type="type" data-filter-value="*">all</button><button data-ref="resetBtn">reset</button>
+					<div data-ref="container"><div data-ref="item" data-name="Apple" data-price="1" data-type="a">a</div><div data-ref="item" data-name="Box" data-price="5" data-type="b">b</div></div></div>`, {
+					before: () => (window.gsap = window.Flip = { getState() {}, from() {} }),
+				});
+				await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("[data-component]"))?.isMounted);
+				await page.evaluate(() => {
+					const list = gia.getComponentFromElement(document.querySelector("[data-component]"));
+					const { updateList } = list;
+					window.updates = [];
+					list.updateList = (animate) => (window.updates.push(animate), updateList(animate));
+				});
+				// Whether each update since the last call was animated. Longer than the delay of the search field.
+				const updates = async () => (await page.waitForTimeout(400), page.evaluate(() => window.updates.splice(0)));
+				const input = page.locator("input[type=search]");
+				const reset = page.getByRole("button", { name: "reset" });
+
+				await input.pressSequentially("app");
+				expect(await updates()).toEqual([true]);
+				await input.blur();
+				expect(await updates()).toEqual([]);
+				await page.locator("input[type=range]").fill("1");
+				expect(await updates()).toEqual([true]);
+				await reset.click();
+				expect(await updates()).toEqual([true]);
+				await expect(input).toHaveValue("");
+				await expect(page.locator("input[type=range]")).toHaveValue("0");
+				await reset.click();
+				await page.getByRole("button", { name: "all" }).click();
+				expect(await updates()).toEqual([]);
+				// Leaving the field while the delay is running doesn't wait for it
+				await input.pressSequentially("box");
+				await input.blur();
+				expect(await page.evaluate(() => window.updates.splice(0))).toEqual([true]);
+				expect(await updates()).toEqual([]);
+				expect(await page.evaluate(visibleItems)).toBe("b");
+				// The back button shows the items without an animation
+				await page.evaluate(() => {
+					history.replaceState(null, "", "?filter-name-includes=apple");
+					dispatchEvent(new PopStateEvent("popstate"));
+				});
+				expect(await updates()).toEqual([false]);
+				await expect(input).toHaveValue("apple");
+				expect(await page.evaluate(visibleItems)).toBe("a");
+			});
+
 			test(`${name} finds a text with a comma again after a reload`, async ({ page }) => {
 				await page.addInitScript(() => (window.gsap = window.Flip = {}));
 				await page.emulateMedia({ reducedMotion: "reduce" });
