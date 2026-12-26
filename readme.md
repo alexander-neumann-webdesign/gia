@@ -92,7 +92,7 @@ loadComponents();
 
 **[39 examples](docs/examples/readme.md)** from accordion to video player can be copied as they are, each with JavaScript, SCSS and a WordPress template. The [demo](https://alexander-neumann-webdesign.github.io/gia/demo/) shows them with controls for all of their options.
 
-**AI agents** find the documentation in [llms.txt](llms.txt). [Gia for AI agents](docs/ai-agents.md) has a text for the `AGENTS.md` of your project.
+**AI agents** find the documentation in [llms.txt](llms.txt). [Gia for AI agents](docs/ai-agents.md) has a skill for Claude Code, and a text for the `AGENTS.md` of your project.
 
 ## Contributing
 

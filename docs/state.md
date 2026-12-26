@@ -37,7 +37,7 @@ Don't change `this.state` directly. Nobody is told about it.
 ## stateChange()
 
 - `changes` only has the keys that have changed. Check with `"key" in changes`, because a new value may be `false`, `0` or `null`.
-- It is never called before `mount()`. State from the constructor arrives in the first frame after it, so the first rendering needs no code of its own.
+- It is never called before `mount()`. State from the constructor arrives in the first frame after it, so the first rendering needs no code of its own. It also replaces what the server has rendered: leave a value out of the first state if the markup already shows it.
 - It runs together with the [`mutate()`](scheduling.md) tasks of all components. Write to the DOM here, and read sizes in `measure()`.
 - `setState()` in `stateChange()` leads to another call in the next frame.
 - Browsers pause frames in background tabs, and `stateChange()` waits with them.

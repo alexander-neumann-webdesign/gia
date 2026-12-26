@@ -24,5 +24,5 @@ Gia is a small JavaScript framework for islands of interactivity on server-rende
 - [Builds](builds.md): What Full, Mini and Nano contain
 - [Common mistakes](common-mistakes.md): What goes wrong without an error message
 - [Internals](internals.md): Several Gia bundles on one page, and what makes Gia fast
-- [Gia for AI agents](ai-agents.md): Files for agents, and a text for the `AGENTS.md` of your project
+- [Gia for AI agents](ai-agents.md): A skill, files for agents, and a text for the `AGENTS.md` of your project
 - [Examples](examples/readme.md): 39 components to copy, with their options

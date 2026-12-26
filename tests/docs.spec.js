@@ -14,7 +14,8 @@ const root = path.join(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const markdown = (folder) => fs.readdirSync(path.join(root, folder)).filter((file) => file.endsWith(".md")).map((file) => path.posix.join(folder, file));
 const guides = [...markdown("docs"), "docs/examples/readme.md"];
-const pages = ["readme.md", "AGENTS.md", ...markdown("docs"), ...markdown("docs/examples")];
+const SKILL = "skills/gia/SKILL.md";
+const pages = ["readme.md", "AGENTS.md", SKILL, ...markdown("docs"), ...markdown("docs/examples")];
 const tiers = ["full", "mini", "nano"];
 
 const withoutCode = (text) => text.replace(/^```[\s\S]*?^```$/gm, "");
@@ -93,21 +94,39 @@ test("every guide is listed, and the number of examples is right", () => {
 	expect([...listed, "docs/readme.md"].sort()).toEqual([...guides].sort());
 
 	const count = fs.readdirSync(path.join(root, "examples")).filter((file) => file.endsWith(".js")).length;
-	for (const page of ["readme.md", "AGENTS.md", ...guides]) {
+	for (const page of ["readme.md", "AGENTS.md", SKILL, "plugin/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ...guides]) {
 		for (const [, number] of read(page).matchAll(/(\d+) (?:finished )?(?:components|examples)\b/g)) expect(Number(number), page).toBe(count);
 	}
 });
 
 test("nothing tells anybody to install the package that is called gia on npm", () => {
 	for (const page of ["readme.md", ...guides]) {
-		for (const code of blocks(page, "bash")) expect(code, page).not.toMatch(/(?:install|add|i) gia\b/);
+		for (const code of blocks(page, "bash")) expect(code, page).not.toMatch(/^(?:npm|pnpm|yarn|bun) .*(?:install|add|i) gia\b/m);
 	}
+});
+
+test("the skill and the plugin are complete", () => {
+	const [, name, description] = /^---\nname: (.+)\ndescription: (.+)\n[\s\S]*?^---$/m.exec(read(SKILL));
+	expect(name).toBe(path.basename(path.dirname(SKILL)));
+	// The limit of the format. YAML would read ": " as the start of a value
+	expect(description.length).toBeLessThanOrEqual(1024);
+	expect(description).not.toMatch(/: | #/);
+	for (const [, file] of read(SKILL).matchAll(/^- `([\w/-]+\.md)`: /gm)) expect(fs.existsSync(path.join(root, "docs", file)), file).toBe(true);
+
+	const plugin = JSON.parse(read("plugin/.claude-plugin/plugin.json"));
+	const { plugins } = JSON.parse(read(".claude-plugin/marketplace.json"));
+	expect(plugins.map((entry) => [entry.name, entry.source])).toEqual([[plugin.name, "./plugin"]]);
+	// With a package.json, Claude Code would install the dependencies of this repository
+	expect(fs.readdirSync(path.join(root, "plugin")).sort()).toEqual([".claude-plugin", "docs", "examples", "skills"]);
+	// Read from the index, because a checkout on Windows can turn a link into a text file
+	const links = execFileSync("git", ["ls-files", "-s", "plugin"], { cwd: root, encoding: "utf8" }).split("\n").filter((line) => line.startsWith("120000"));
+	expect(links.map((line) => line.split("\t")[1])).toEqual(["plugin/docs", "plugin/examples", "plugin/skills"]);
 });
 
 test("the JavaScript in the guides can be parsed, and what it imports exists", async () => {
 	const exported = Object.fromEntries(tiers.map((tier) => [tier, readBuild(tier).exports]));
 	const wrong = [];
-	for (const page of ["readme.md", ...guides]) {
+	for (const page of ["readme.md", SKILL, ...guides]) {
 		for (const code of blocks(page, "javascript")) {
 			const options = { module: true, compress: false, mangle: false };
 			// Some show only the methods of a class

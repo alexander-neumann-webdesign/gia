@@ -5,6 +5,7 @@
  *   docs/examples/readme.md   only the list between the <!-- list --> comments, the rest is written by hand
  *   llms.txt                  the overview for AI agents, from docs/readme.md and docs/ai-agents.md
  *   llms-full.txt             all guides and the API reference in one file
+ *   skills/gia/SKILL.md       only what is between the <!-- pages -->, <!-- rules --> and <!-- examples --> comments
  */
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -112,6 +113,13 @@ const examplePage = (component, php) => {
 
 /* ---------------------------------------------------------------- The files for AI agents */
 
+/** Replaces what is between `<!-- name -->` and `<!-- /name -->`. */
+const fill = (markdown, name, content) => {
+	const region = new RegExp(`(<!-- ${name} -->)[\\s\\S]*(<!-- /${name} -->)`);
+	if (!region.test(markdown)) throw new Error(`There is no <!-- ${name} --> … <!-- /${name} -->`);
+	return markdown.replace(region, (match, start, end) => `${start}\n\n${content}\n\n${end}`);
+};
+
 /** Makes the links of a file in the repository absolute, but not what looks like a link in its code. */
 const absoluteLinks = (markdown, path) =>
 	markdown
@@ -133,9 +141,7 @@ export async function buildDocs() {
 
 	const entry = ({ name, description }) => `- [${name}](${name}.md): ${description}`;
 	const overview = categories.map(({ name, components }) => `### ${name}\n\n${components.map(entry).join("\n")}`).join("\n\n");
-	const examples = await source("docs/examples/readme.md");
-	if (!/<!-- list -->[\s\S]*<!-- \/list -->/.test(examples)) throw new Error("docs/examples/readme.md has no <!-- list --> … <!-- /list -->");
-	files.set("docs/examples/readme.md", examples.replace(/(<!-- list -->)[\s\S]*(<!-- \/list -->)/, (match, start, end) => `${start}\n\n${overview}\n\n${end}`));
+	files.set("docs/examples/readme.md", fill(await source("docs/examples/readme.md"), "list", overview));
 
 	// "# Title", the introduction, then the lists of pages
 	const index = await source("docs/readme.md");
@@ -162,6 +168,14 @@ ${absoluteLinks(all.map(entry).join("\n"), "docs/examples/readme.md")}
 
 - [llms-full.txt](${RAW}llms-full.txt): All guides and the API reference in one file
 `);
+
+	// The skill has no links to the pages, because it can be copied without them
+	const pageList = [...pages.matchAll(/^- \[.+?\]\((.+?)\): (.+)$/gm)].filter(([, file]) => file !== "ai-agents.md").map(([, file, text]) => `- \`${file}\`: ${text}`);
+	const names = categories.map(({ name, components }) => `- ${name}: ${components.map((component) => component.name).join(", ")}`);
+	let skill = await source("skills/gia/SKILL.md");
+	skill = fill(skill, "pages", pageList.join("\n"));
+	skill = fill(skill, "rules", rules);
+	files.set("skills/gia/SKILL.md", fill(skill, "examples", names.join("\n")));
 
 	const guides = [...pages.matchAll(/^- \[.+?\]\(([\w-]+\.md)\)/gm)].map(([, file]) => `docs/${file}`).filter((path) => path !== "docs/ai-agents.md");
 	const texts = await Promise.all(guides.map(async (path) => absoluteLinks(await source(path), path).trim()));
