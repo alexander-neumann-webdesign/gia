@@ -16,7 +16,7 @@ Use the first of these folders that exists:
 2. `${CLAUDE_PLUGIN_ROOT}/docs/`, which came with this skill (skip it if you see the name of a variable here, not a path)
 3. https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/
 
-Read the pages that the task needs, not all of them:
+Open them with your tool for reading files, because shell commands are often not allowed outside of the project. Read the pages that the task needs, not all of them:
 
 <!-- pages -->
 
