@@ -857,6 +857,27 @@ for (const tier of ["full", "mini"]) {
 		});
 
 		for (const name of ["FilterableList", "FilterableListClassic", "FilterableListGSAP"]) {
+			test(`${name} finds a text with a comma again after a reload`, async ({ page }) => {
+				await page.addInitScript(() => (window.gsap = window.Flip = {}));
+				await page.emulateMedia({ reducedMotion: "reduce" });
+				const items = [["Doe, Jane", "a"], ["Jane Roe", "b"], ["John", "c"]].map(([author, type]) => `<div data-ref="item" data-author="${author}" data-type="${type}">${type}</div>`).join("");
+				await openUrl(page, tier, name, `<div data-component="${name}"><input type="search" data-ref="filter" data-filter-type="author-includes">
+					${["a", "b"].map((value) => `<button data-ref="filter" data-filter-type="type" data-filter-value="${value}">${value}</button>`).join("")}<div data-ref="container">${items}</div></div>`);
+				const input = page.locator("input");
+				await input.fill("doe, jane");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("a");
+				const search = await page.evaluate(() => location.search);
+				await page.route("http://gia.test/?*", (route) => route.fallback({ url: "http://gia.test/" }));
+				await page.reload();
+				await expect(input).toHaveValue("doe, jane");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("a");
+				expect(await page.evaluate(() => location.search)).toBe(search);
+				// The other filters still have several values
+				await page.goto("http://gia.test/?filter-type=a,b");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ab");
+				await expect(page.locator("[aria-pressed=true]")).toHaveCount(2);
+			});
+
 			test(`${name} sorts all items before it limits their number`, async ({ page }) => {
 				await page.emulateMedia({ reducedMotion: "reduce" });
 				await page.goto(`file://${__dirname}/helpers/blank.html`);

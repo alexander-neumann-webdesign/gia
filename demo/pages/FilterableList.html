@@ -782,10 +782,12 @@ $on-accent: var(--color-on-accent, #fff);
 
 
 		const possibleFilterTypes = new Set();
+		const textFilterTypes = new Set();
 		for (let i = 0; i &lt; this.ref.filter.length; i++) {
 			const el = this.ref.filter[i];
 			const type = el.name || el.getAttribute('data-filter-type');
 			if (type) possibleFilterTypes.add(type);
+			if (type &amp;&amp; el instanceof HTMLInputElement &amp;&amp; !['checkbox', 'radio'].includes(el.type)) textFilterTypes.add(type);
 		}
 
 		if (params.get('all') === 'true') {
@@ -796,7 +798,8 @@ $on-accent: var(--color-on-accent, #fff);
 			if (key.startsWith('filter-')) {
 				const filterType = key.replace('filter-', '');
 				if (possibleFilterTypes.has(filterType)) {
-					this.activeFilters[filterType] = value.split(',').filter(Boolean);
+					// A text can contain commas itself, everything else separates its values with them
+					this.activeFilters[filterType] = (textFilterTypes.has(filterType) ? [value] : value.split(',')).filter(Boolean);
 				}
 			}
 		}

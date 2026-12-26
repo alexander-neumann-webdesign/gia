@@ -234,10 +234,12 @@ class FilterableList extends gia.Component {
 
 
 		const possibleFilterTypes = new Set();
+		const textFilterTypes = new Set();
 		for (let i = 0; i < this.ref.filter.length; i++) {
 			const el = this.ref.filter[i];
 			const type = el.name || el.getAttribute('data-filter-type');
 			if (type) possibleFilterTypes.add(type);
+			if (type && el instanceof HTMLInputElement && !['checkbox', 'radio'].includes(el.type)) textFilterTypes.add(type);
 		}
 
 		if (params.get('all') === 'true') {
@@ -248,7 +250,8 @@ class FilterableList extends gia.Component {
 			if (key.startsWith('filter-')) {
 				const filterType = key.replace('filter-', '');
 				if (possibleFilterTypes.has(filterType)) {
-					this.activeFilters[filterType] = value.split(',').filter(Boolean);
+					// A text can contain commas itself, everything else separates its values with them
+					this.activeFilters[filterType] = (textFilterTypes.has(filterType) ? [value] : value.split(',')).filter(Boolean);
 				}
 			}
 		}
