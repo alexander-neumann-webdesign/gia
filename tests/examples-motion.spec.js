@@ -41,6 +41,62 @@ for (const tier of ["full", "mini"]) {
 			}
 		});
 
+		test("CustomCursor measures the magnetic elements once per frame, and not because of itself", async ({ page }) => {
+			const buttons = Array.from({ length: 20 }, (_, i) => `<button data-magnetic id="b${i}" style="display:block;width:100px;height:20px;margin:0 0 0 400px;border-radius:7px">b</button>`).join("");
+			await openExample(page, tier, "CustomCursor", `<p id="text" data-cursor-text="Read" style="margin:0;height:40px;width:200px">text</p>${buttons}
+				<div data-component="CustomCursor"><div data-ref="dot"><span data-ref="text"></span></div></div>`, {
+				css: "[data-component] { position: fixed; inset: 0 auto auto 0 } .moved { padding-top: 60px }",
+				before: () => {
+					window.measured = 0;
+					const measure = Element.prototype.getBoundingClientRect;
+					Element.prototype.getBoundingClientRect = function () {
+						if (this.id === "b0") window.measured++;
+						return measure.call(this);
+					};
+				},
+			});
+			const measuredBy = async (action) => {
+				await frames(page, 4);
+				await page.evaluate(() => (window.measured = 0));
+				await action();
+				await frames(page, 4);
+				return page.evaluate(() => window.measured);
+			};
+			const top = () => page.evaluate(() => gia.getComponentFromElement(document.querySelector("[data-component]")).cachedMagneticElements[0].bounds.top);
+			const state = page.locator("[data-component]");
+
+			// Every change comes with a callback of the observer
+			expect(await measuredBy(() => page.evaluate(async () => {
+				for (let i = 0; i < 5; i++) {
+					document.querySelector("#text").classList.toggle(`x${i}`);
+					await new Promise((r) => queueMicrotask(() => queueMicrotask(r)));
+				}
+			}))).toBe(1);
+
+			// The cursor changes its own content, and marks the element that it pulls
+			expect(await measuredBy(async () => {
+				await page.mouse.move(100, 20);
+				await expect(state).toHaveAttribute("data-cursor-state", "text");
+				await expect(page.locator("[data-ref=text]")).toHaveText("Read");
+				await page.mouse.move(450, 50, { steps: 3 });
+				await expect(state).toHaveAttribute("data-cursor-state", "magnetic");
+				await expect(page.locator("#b0")).toHaveClass("is-magnetic-active");
+				await page.mouse.move(100, 400);
+				await expect(page.locator("#b0")).not.toHaveClass("is-magnetic-active");
+			})).toBe(0);
+			await expect(page.locator("[data-ref=dot]")).not.toHaveAttribute("style", /border-radius: 7px/);
+
+			// But everything that moves the elements still counts
+			expect(await top()).toBe(40);
+			expect(await measuredBy(() => page.evaluate(() => document.querySelector("#text").classList.add("moved")))).toBeGreaterThan(0);
+			expect(await top()).toBe(100);
+			expect(await measuredBy(() => page.evaluate(() => document.body.insertAdjacentHTML("afterbegin", `<div style="height:10px"></div>`)))).toBeGreaterThan(0);
+			expect(await top()).toBe(110);
+			await page.mouse.move(450, 120, { steps: 3 });
+			await expect(page.locator("[data-ref=dot]")).toHaveAttribute("style", /border-radius: 7px/);
+			expect(await page.evaluate(() => document.querySelector("#b0").dataset.cachedBorderRadius)).toBeUndefined();
+		});
+
 		const imageHolder = (options, wrapper = "") => `
 			<div style="height:900px" id="above"></div>
 			<div style="${wrapper}"><div data-component="ImageHolder" data-options='${JSON.stringify(options)}' style="position:relative;overflow:hidden;width:400px;height:300px">

@@ -5,30 +5,6 @@ class TooltipNative extends gia.Component {
 		this.anchorId = `tooltip-trigger-${Math.random().toString(36).substr(2, 9)}`;
 	}
 
-	async require() {
-		// Cache the loading promise statically so it only executes once globally,
-		// preventing multiple instances from logging or initiating redundant checks simultaneously.
-		if (!TooltipNative.polyfillsPromise) {
-			TooltipNative.polyfillsPromise = (async () => {
-				const promises = [];
-
-				if (!("popover" in HTMLElement.prototype)) {
-					console.info("TooltipNative: HTML Popover API not supported natively, loading polyfill...");
-					promises.push(import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js"));
-				}
-
-				if (!("anchorName" in document.documentElement.style)) {
-					console.info("TooltipNative: CSS Anchor Positioning not supported natively, loading polyfill...");
-					promises.push(import("https://unpkg.com/@oddbird/css-anchor-positioning"));
-				}
-
-				await Promise.all(promises);
-			})();
-		}
-
-		return TooltipNative.polyfillsPromise;
-	}
-
 	mount() {
 		this.text = this.element.getAttribute("data-tooltip");
 		this.position = this.element.getAttribute("data-position") || "top";
@@ -74,6 +50,13 @@ class TooltipNative extends gia.Component {
 			arrow.className = "gia-tooltip-native-arrow";
 			popup.appendChild(arrow);
 
+			if (!TooltipNative.supportsPopover()) {
+				// A fixed element instead of one in the top layer
+				popup.style.position = "fixed";
+				popup.style.zIndex = "9999";
+				popup.style.display = "none";
+			}
+
 			document.body.appendChild(popup);
 
 			const groupData = {
@@ -97,9 +80,10 @@ class TooltipNative extends gia.Component {
 		this.groupData = TooltipNative.groups.get(this.group);
 		this.groupData.triggerCount++;
 
-		// MANDATORY: Explicitly set anchor-name on the trigger for polyfill compatibility
 		this.anchorName = `--${this.anchorId}`;
 		this.element.style.anchorName = this.anchorName;
+		// Without anchor positioning the tooltip can't follow the element
+		if (!TooltipNative.supportsAnchors()) this.listen(window, "scroll", this.handleScroll, { capture: true, passive: true });
 
 		// Accessibility: associate the trigger with the tooltip content
 		this.element.setAttribute("aria-describedby", this.groupData.popup.id);
@@ -123,47 +107,72 @@ class TooltipNative extends gia.Component {
 		}
 	}
 
+	/** Browsers without them get the same with the code in here, there is nothing to load. */
+	static supportsPopover() {
+		return "popover" in HTMLElement.prototype;
+	}
+
+	static supportsAnchors() {
+		return "anchorName" in document.documentElement.style;
+	}
+
+	handleScroll() {
+		if (this.groupData.activeTrigger === this) TooltipNative.hideGroup(this.group);
+	}
+
+	/** The value of `inset` (top, right…) that puts this edge of the tooltip at one side of the element. */
+	getAnchor(inset, side) {
+		if (TooltipNative.supportsAnchors()) return `anchor(${side})`;
+
+		const rect = this.element.getBoundingClientRect();
+		const { clientWidth, clientHeight } = document.documentElement;
+		const isHorizontal = inset === "left" || inset === "right";
+		const center = isHorizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
+		const position = side === "center" ? center : rect[side];
+		if (inset === "right") return `${clientWidth - position}px`;
+		if (inset === "bottom") return `${clientHeight - position}px`;
+		return `${position}px`;
+	}
+
+	/** The preferred position. Without anchor positioning the opposite one if there is more room, like position-try in the CSS. */
+	getPosition(popup) {
+		if (TooltipNative.supportsAnchors()) return this.position;
+
+		const rect = this.element.getBoundingClientRect();
+		const { clientWidth, clientHeight } = document.documentElement;
+		const room = { top: rect.top, bottom: clientHeight - rect.bottom, left: rect.left, right: clientWidth - rect.right };
+		const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" }[this.position];
+		const needed = (this.position === "top" || this.position === "bottom" ? popup.offsetHeight : popup.offsetWidth) + 8;
+		return room[this.position] < needed && room[opposite] > room[this.position] ? opposite : this.position;
+	}
+
 	applyPositionStyles(popup) {
+		// Read before anything is written
+		const position = this.getPosition(popup);
+		const insets = {
+			top: { bottom: "top", left: "center" },
+			bottom: { top: "bottom", left: "center" },
+			left: { top: "center", right: "left" },
+			right: { top: "center", left: "right" },
+		}[position];
+		const values = { top: "auto", right: "auto", bottom: "auto", left: "auto" };
+		for (const inset in insets) values[inset] = this.getAnchor(inset, insets[inset]);
+
 		// Re-anchor the singleton popover to the newly hovered trigger
 		popup.style.positionAnchor = this.anchorName;
 
-		// Reset insets so we can recalculate them cleanly
-		popup.style.top = "auto";
-		popup.style.bottom = "auto";
-		popup.style.left = "auto";
-		popup.style.right = "auto";
-
-		// Clear custom margin properties
-		popup.style.marginTop = "0";
-		popup.style.marginBottom = "0";
-		popup.style.marginLeft = "0";
-		popup.style.marginRight = "0";
-
-		// Position using anchor() functions for maximum polyfill compatibility
-		if (this.position === "top") {
-			popup.style.bottom = "anchor(top)";
-			popup.style.left = "anchor(center)";
-			popup.style.transform = "translate(-50%, 0)";
-			popup.style.marginBottom = "8px"; // Spacing for the arrow
-		} else if (this.position === "bottom") {
-			popup.style.top = "anchor(bottom)";
-			popup.style.left = "anchor(center)";
-			popup.style.transform = "translate(-50%, 0)";
-			popup.style.marginTop = "8px";
-		} else if (this.position === "left") {
-			popup.style.top = "anchor(center)";
-			popup.style.right = "anchor(left)";
-			popup.style.transform = "translate(0, -50%)";
-			popup.style.marginRight = "8px";
-		} else if (this.position === "right") {
-			popup.style.top = "anchor(center)";
-			popup.style.left = "anchor(right)";
-			popup.style.transform = "translate(0, -50%)";
-			popup.style.marginLeft = "8px";
-		}
+		const isVertical = position === "top" || position === "bottom";
+		const spacing = "8px"; // For the arrow
+		Object.assign(popup.style, values, {
+			transform: isVertical ? "translate(-50%, 0)" : "translate(0, -50%)",
+			marginTop: position === "bottom" ? spacing : "0",
+			marginBottom: position === "top" ? spacing : "0",
+			marginLeft: position === "right" ? spacing : "0",
+			marginRight: position === "left" ? spacing : "0",
+		});
 
 		// Apply the dynamic position-try attribute so CSS knows which fallback to use
-		popup.setAttribute("data-position", this.position);
+		popup.setAttribute("data-position", position);
 	}
 
 	handleShow() {
@@ -259,18 +268,20 @@ class TooltipNative extends gia.Component {
 			popup.style.width = "auto";
 			popup.style.height = "auto";
 
+			// ⚡ BOLT OPTIMIZATION: Force layout recalculation before showing to ensure
+			// @starting-style CSS animations execute correctly on the very first render.
+			// Without a transition, which would let it glide in from where it was the last time.
+			popup.style.transition = "none";
+			popup.style.display = "block";
 			this.applyPositionStyles(popup);
+			popup.clientWidth;
+			popup.style.transition = "";
 
-			if (typeof popup.showPopover === "function") {
-				// ⚡ BOLT OPTIMIZATION: Force layout recalculation before showing to ensure
-				// @starting-style CSS animations execute correctly on the very first render
-				popup.style.display = "block";
-				popup.clientWidth;
+			if (TooltipNative.supportsPopover()) {
 				popup.style.display = "";
-
 				popup.showPopover();
 			} else {
-				popup.style.display = "block";
+				popup.classList.add(":popover-open");
 			}
 			this.groupData.isOpen = true;
 		}
@@ -310,9 +321,10 @@ class TooltipNative extends gia.Component {
 		groupData.activeTrigger = null;
 
 		// Not scheduled: it could be shown again before
-		if (typeof groupData.popup.hidePopover === "function") {
+		if (TooltipNative.supportsPopover()) {
 			groupData.popup.hidePopover();
 		} else {
+			groupData.popup.classList.remove(":popover-open");
 			groupData.popup.style.display = "none";
 		}
 	}

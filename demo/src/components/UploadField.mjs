@@ -7,13 +7,17 @@ export default {
 	options: {
 		addMoreFilesText: { default: "+ Add more files", description: "The button below the list." },
 		removeFileText: { default: "🗑️", description: "The button next to every file. Its name for screen readers contains the name of the file." },
+		wrongTypeText: { default: "This type of file is not accepted:", description: "Shown with the names of dropped files that accept doesn't allow." },
+	},
+	attributes: {
+		accept: { default: "image/*,.pdf", description: "The types of files that can be chosen or dropped, like in every file input. Empty is all of them." },
 	},
 	styles: {
 		"--dropzone-padding": { default: 2, min: 0.5, max: 8, step: 0.5, unit: "rem", description: "Space around the label." },
 	},
 	presets: [{ name: "Default", options: {} }],
 	html: `<div class="form-dropzone" data-component="UploadField" {{options}}>
-	<input type="file" id="files" name="files[]" multiple>
+	<input type="file" id="files" name="files[]" accept="{{accept}}" multiple>
 	<label class="form-dropzone-label" for="files">Drop files here, or click to choose</label>
 </div>`,
 };

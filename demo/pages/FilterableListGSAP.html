@@ -127,7 +127,7 @@
 		<h1>FilterableListGSAP</h1>
 		<p class="lead">The same list for sites that use GSAP anyway: its Flip plugin moves the items.</p>
 		<ul class="facts">
-			<li><strong>3.7 KB</strong> minified and gzipped</li>
+			<li><strong>3.8 KB</strong> minified and gzipped</li>
 			<li>Loads <strong>GSAP</strong> on demand</li>
 			<li>Shown with <a href="RangeSlider.html">RangeSlider</a></li>
 		</ul>
@@ -764,10 +764,12 @@ $on-accent: var(--color-on-accent, #fff);
 
 
 		const possibleFilterTypes = new Set();
+		const textFilterTypes = new Set();
 		for (let i = 0; i &lt; this.ref.filter.length; i++) {
 			const el = this.ref.filter[i];
 			const type = el.name || el.getAttribute('data-filter-type');
 			if (type) possibleFilterTypes.add(type);
+			if (type &amp;&amp; el instanceof HTMLInputElement &amp;&amp; !['checkbox', 'radio'].includes(el.type)) textFilterTypes.add(type);
 		}
 
 		if (params.get('all') === 'true') {
@@ -778,7 +780,8 @@ $on-accent: var(--color-on-accent, #fff);
 			if (key.startsWith('filter-')) {
 				const filterType = key.replace('filter-', '');
 				if (possibleFilterTypes.has(filterType)) {
-					this.activeFilters[filterType] = value.split(',').filter(Boolean);
+					// A text can contain commas itself, everything else separates its values with them
+					this.activeFilters[filterType] = (textFilterTypes.has(filterType) ? [value] : value.split(',')).filter(Boolean);
 				}
 			}
 		}
@@ -951,34 +954,38 @@ $on-accent: var(--color-on-accent, #fff);
 	}
 
 	applyChanges() {
+		// Also called without a change: a search field sends "change" when it is left, and so do the fields that
+		// this component itself has changed, after a reset or with the back button
+		if (this._getSelection() === this._shownSelection) return;
+
 		this.updateURL();
 		this.updateList(true);
+	}
+
+	/** Everything that decides which items are shown, and in which order. */
+	_getSelection() {
+		const filters = Object.entries(this.activeFilters).filter(([, values]) => values.length > 0).sort();
+		return JSON.stringify([filters, this.activeSort, this.options.maxItemCount]);
 	}
 
 	_filterItems(items) {
 		const visibleItems = [];
 		const hiddenItems = [];
-		let currentItemsVisibleCount = 0;
-		let currentItemsHiddenBehindMoreButtonCount = 0;
 
 		for (let index = 0; index &lt; items.length; index++) {
 			const item = items[index];
-			const isVisible = this._isItemVisible(item);
-
-			if (isVisible) {
-				if (this.options.maxItemCount > 0 &amp;&amp; currentItemsVisibleCount >= this.options.maxItemCount) {
-					currentItemsHiddenBehindMoreButtonCount++;
-					hiddenItems.push(item);
-				} else {
-					currentItemsVisibleCount++;
-					visibleItems.push(item);
-				}
-			} else {
-				hiddenItems.push(item);
-			}
+			(this._isItemVisible(item) ? visibleItems : hiddenItems).push(item);
 		}
 
-		return { visibleItems, hiddenItems, currentItemsHiddenBehindMoreButtonCount };
+		return { visibleItems, hiddenItems };
+	}
+
+	/** Hides what is beyond maxItemCount. Has to come after sorting: the first items of the sorted list are shown. */
+	_limitItems(visibleItems, hiddenItems) {
+		const { maxItemCount } = this.options;
+		const itemsBehindMoreButton = maxItemCount > 0 ? visibleItems.splice(maxItemCount) : [];
+		hiddenItems.push(...itemsBehindMoreButton);
+		this._updateShowMoreVisibility(itemsBehindMoreButton.length);
 	}
 
 	_isItemVisible(item) {
@@ -1094,11 +1101,12 @@ $on-accent: var(--color-on-accent, #fff);
 	}
 
 	updateList(animate = true) {
+		this._shownSelection = this._getSelection();
 		const items = this.ref.item;
-		const { visibleItems, hiddenItems, currentItemsHiddenBehindMoreButtonCount } = this._filterItems(items);
+		const { visibleItems, hiddenItems } = this._filterItems(items);
 
-		this._updateShowMoreVisibility(currentItemsHiddenBehindMoreButtonCount);
 		this._sortItems(visibleItems);
+		this._limitItems(visibleItems, hiddenItems);
 		this._visibleItems = visibleItems;
 
 		// Perform DOM update

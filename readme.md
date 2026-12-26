@@ -1128,6 +1128,8 @@ The demo is generated from the files above, so what it shows can't differ from w
 
 ### Overlays & Notifications
 
+`BottomSheet`, `LightboxGallery`, `Modal` and `OffCanvasMenu` can be opened on top of each other: Escape closes only the one on top, and the page behind them stays locked until the last one is closed.
+
 - **[BottomSheet](examples/BottomSheet.js)**: A highly interactive, touch-friendly bottom sheet (drawer) inspired by [Vaul](https://github.com/emilkowalski/vaul). It features responsive CSS variable-driven physics, a "mid-air catch" gesture engine, focus-trapping for WCAG accessibility, and full compatibility with Lenis smooth scrolling. If the visitor prefers reduced motion, it fades instead of sliding, and the page behind it isn't scaled.
 - **[Modal](examples/Modal.js)**: An accessible dialog leveraging the native `<dialog>` element. Supports complex triggering, click-outside logic, and URL hash syncing. Only fades if the visitor prefers reduced motion.
 - **[Toaster](examples/Toaster.js)**: A highly optimized, [Sonner-inspired](https://github.com/emilkowalski/sonner) toast notification system featuring physics-based swipe-to-dismiss gestures, dynamic hover expansion, smooth height recalculation, and comprehensive WCAG accessibility. If the visitor prefers reduced motion, toasts only fade in and out.
@@ -1135,9 +1137,9 @@ The demo is generated from the files above, so what it shows can't differ from w
 ### Mouse & Interaction
 
 - **[CustomCursor](examples/CustomCursor.js)**: A performant custom cursor replacement featuring frame-rate independent exponential smoothing for magnetic snapping and morphing.
-- **[Magnetic](examples/Magnetic.js)**: A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically.
+- **[Magnetic](examples/Magnetic.js)**: A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically. Stays in its place if the visitor prefers reduced motion.
 - **[Tooltip](examples/Tooltip.js)**: A robust tooltip component asynchronously importing the Floating UI library via `require()` for collision-aware positioning.
-- **[TooltipNative](examples/TooltipNative.js)**: A tooltip without a library, placed by the Popover API and CSS anchor positioning. In a group, one tooltip moves from element to element.
+- **[TooltipNative](examples/TooltipNative.js)**: A tooltip without a library, placed by the Popover API and CSS anchor positioning. Browsers without them get the same from a few lines of JavaScript. In a group, one tooltip moves from element to element.
 
 ### UI Elements
 
@@ -1150,7 +1152,7 @@ The demo is generated from the files above, so what it shows can't differ from w
 
 - **[ImageComparison](examples/ImageComparison.js)**: A responsive, fluid before/after comparison component utilizing CSS Grid stacking and a visually hidden range slider to dynamically adjust a `clip-path` mask via CSS variables.
 - **[ImageHolder](examples/ImageHolder.js)**: A highly optimized image component providing smooth parallax, viewport entrance tracking, and dynamic `sizes` calculations. The parallax runs on a [scroll timeline](https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline), so the image moves in the same frame as the page even while scripts are busy; browsers without it use scroll events. Without parallax if the visitor prefers reduced motion.
-- **[LightboxGallery](examples/LightboxGallery.js)**: A fully-featured gallery demonstrating dynamic script loading by pulling in the PhotoSwipe library only when actually clicked.
+- **[LightboxGallery](examples/LightboxGallery.js)**: A fully-featured gallery demonstrating dynamic script loading: the PhotoSwipe library is only pulled in once the mouse, a finger or the keyboard focus gets to the gallery.
 - **[Slider](examples/Slider.js)**: A swipeable, touch-friendly content slider demonstrating advanced pointer event handling and batched hardware-accelerated CSS transforms.
 - **[VideoHolder](examples/VideoHolder.js)**: A highly optimized, lightweight background video player acting as a rich GIF replacement. Uses IntersectionObserver to pause when out of view to save CPU/GPU. If the visitor prefers reduced motion, only its button starts the video.
 - **[VideoPlayer](examples/VideoPlayer.js)**: A custom-styled video player featuring an animated expandable volume slider, scrubbable timeline, and IntersectionObserver logic that automatically pauses playback when out of view. Doesn't autoplay if the visitor prefers reduced motion.
@@ -1160,7 +1162,7 @@ The demo is generated from the files above, so what it shows can't differ from w
 - **[Marquee](examples/Marquee.js)**: An infinite-scrolling marquee that automatically clones elements. At a constant speed the browser animates it without any JavaScript; `requestAnimationFrame` only takes over while a drag, hover, scroll or mouse movement changes the speed.
 - **[Reveal](examples/Reveal.js)**: A stagger-ready scroll-reveal component leveraging the globally shared Intersection Observer to handle hundreds of elements without memory leaks. If the visitor prefers reduced motion, everything is revealed from the start.
 - **[ScrollEffect](examples/ScrollEffect.js)**: A versatile scroll tracking component that maps viewport scroll progress to CSS variables, enabling complex animations like staggered grids and sticky stacked cards. Set `reducedMotionProgress` (e.g. `0.5`) to hold the progress there if the visitor prefers reduced motion.
-- **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API. Leaves the text in one piece if the visitor prefers reduced motion.
+- **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API. Screen readers get the text in one piece, with its links. Leaves the text in one piece for everyone if the visitor prefers reduced motion.
 - **[TextFit](examples/TextFit.js)**: A typography utility integrating the `fitty` library to seamlessly scale text to fit its container perfectly.
 
 ### Forms & Selection
@@ -1169,7 +1171,7 @@ The demo is generated from the files above, so what it shows can't differ from w
 - **[MultiStepForm](examples/MultiStepForm.js)**: A robust multi-step form manager coordinating validation, step indicators, and smooth back/forward navigation.
 - **[MultipleSelect](examples/MultipleSelect.js)**: A wrapper for `multiple-select-vanilla` dynamically loading its dependencies and exposing standard value getters/setters.
 - **[RangeSlider](examples/RangeSlider.js)**: A flexible range slider wrapping the `noUiSlider` library, implementing two-way data binding with native hidden inputs. Like a native range input, they send `input` while a handle moves and `change` once it is released.
-- **[UploadField](examples/UploadField.js)**: An accessible, drag-and-drop file upload field supporting multiple files, custom labels, and comprehensive keyboard interaction.
+- **[UploadField](examples/UploadField.js)**: An accessible, drag-and-drop file upload field supporting multiple files, custom labels, and comprehensive keyboard interaction. Dropped files have to match the `accept` attribute too; the others are named in a message.
 
 ### Complex Interactivity
 

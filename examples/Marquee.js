@@ -77,11 +77,10 @@ class Marquee extends gia.Component {
 		// Force strict stacking context to prevent overlapping layers
 		this.element.style.transform = "translateZ(0)";
 
-		this.originalItems = [];
-		const children = this.ref.track.children;
-		for (let i = 0; i < children.length; i++) {
-			this.originalItems.push(children[i]);
-		}
+		// An earlier instance on this element has left its wrapper and the copies of it, so it doesn't jump when it
+		// is destroyed. The items are in the first one.
+		const wrapper = this.ref.track.querySelector(":scope > [data-marquee-items]");
+		this.originalItems = [...(wrapper || this.ref.track).children];
 		if (this.originalItems.length === 0) return;
 
 		this.setupClones();
@@ -357,6 +356,12 @@ class Marquee extends gia.Component {
 								children[j].setAttribute("data-nosnippet", "");
 							}
 
+							// The mouse can use the links in a copy, but the keyboard gets to each of them only once
+							const focusable = cloneWrapper.querySelectorAll("a[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable], [tabindex]");
+							for (let j = 0; j < focusable.length; j++) {
+								focusable[j].tabIndex = -1;
+							}
+
 							this.clones.push(cloneWrapper);
 							this.ref.track.appendChild(cloneWrapper);
 						}
@@ -485,6 +490,7 @@ class Marquee extends gia.Component {
 		this.ref.track.replaceChildren();
 
 		const originalWrapper = document.createElement("div");
+		originalWrapper.setAttribute("data-marquee-items", "");
 		originalWrapper.style.display = "flex"; // Ensure it's inline
 		originalWrapper.style.flexShrink = "0"; // Prevent shrinking
 

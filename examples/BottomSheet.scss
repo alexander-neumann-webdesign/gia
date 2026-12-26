@@ -11,6 +11,10 @@ $line: var(--color-line, #e4e5ea);
 	flex-direction: column;
 	justify-content: flex-end;
 	pointer-events: none;
+	// Closed, neither the keyboard nor a screen reader gets to it.
+	// Switches once: right away when opening, after the animations when closing.
+	visibility: hidden;
+	transition: visibility 0s 0.5s;
 
 	[data-ref="overlay"] {
 		--bs-opacity: 0.4;
@@ -77,6 +81,8 @@ $line: var(--color-line, #e4e5ea);
 
 	&[data-is-open="true"] {
 		pointer-events: auto;
+		visibility: visible;
+		transition-delay: 0s;
 
 		[data-ref="overlay"] {
 			opacity: var(--bs-opacity);

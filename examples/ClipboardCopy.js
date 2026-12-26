@@ -8,10 +8,10 @@ class ClipboardCopy extends gia.Component {
 		};
 
 		this.ref = {
-			buttonText: null // looks for data-ref="buttonText", falls back to element.textContent if not found
+			buttonText: null // The part that shows successText. Without it, that replaces everything in the element.
 		};
 
-		this.originalText = "";
+		this.originalContent = null; // Nodes that successText has replaced
 		this.copyTimeout = null;
 
 		this.setState({
@@ -21,12 +21,6 @@ class ClipboardCopy extends gia.Component {
 
 	mount() {
 		this.listen("click", this.handleClick);
-
-		if (this.ref.buttonText) {
-			this.originalText = this.ref.buttonText.textContent;
-		} else {
-			this.originalText = this.element.textContent;
-		}
 	}
 
 	unmount() {
@@ -76,25 +70,22 @@ class ClipboardCopy extends gia.Component {
 		}
 	}
 
-	/** Changes the text of the button, but none of its other content if it has a buttonText. */
-	setText(text) {
-		(this.ref.buttonText || this.element).textContent = text;
-	}
-
 	showSuccessText() {
 		if (!this.options.successText) return;
-		this.isTextReplaced = true;
+		const target = this.ref.buttonText || this.element;
+		this.originalContent = [...target.childNodes];
 		this.originalLabel = this.element.getAttribute("aria-label");
 		this.element.setAttribute("aria-label", this.options.successText);
-		this.setText(this.options.successText);
+		target.textContent = this.options.successText;
 	}
 
 	restoreText() {
-		if (!this.isTextReplaced) return;
-		this.isTextReplaced = false;
+		if (!this.originalContent) return;
 		if (this.originalLabel === null) this.element.removeAttribute("aria-label");
 		else this.element.setAttribute("aria-label", this.originalLabel);
-		this.setText(this.originalText);
+		// The nodes themselves, with their icons and listeners, not only their text
+		(this.ref.buttonText || this.element).replaceChildren(...this.originalContent);
+		this.originalContent = null;
 	}
 
 	stateChange(stateChanges) {
@@ -107,21 +98,14 @@ class ClipboardCopy extends gia.Component {
 				this.copyTimeout = null;
 			}
 
-			// Apply DOM changes based on status
-			if (status === 'copied') {
-				this.showSuccessText();
+			// Also if copying fails while the last success is still shown
+			this.restoreText();
+			if (status === 'copied') this.showSuccessText();
 
+			if (status !== 'idle') {
 				this.copyTimeout = setTimeout(() => {
 					this.setState({ status: 'idle' });
 				}, this.options.successDuration);
-
-			} else if (status === 'error') {
-				this.copyTimeout = setTimeout(() => {
-					this.setState({ status: 'idle' });
-				}, this.options.successDuration);
-
-			} else if (status === 'idle') {
-				this.restoreText();
 			}
 		}
 	}

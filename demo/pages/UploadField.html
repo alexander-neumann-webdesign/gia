@@ -127,7 +127,7 @@
 		<h1>UploadField</h1>
 		<p class="lead">A field that files can be dropped onto. They are listed below each other, and each can be removed again before the form is sent.</p>
 		<ul class="facts">
-			<li><strong>1.5 KB</strong> minified and gzipped</li>
+			<li><strong>1.8 KB</strong> minified and gzipped</li>
 		</ul>
 	</header>
 	<div class="playground" data-component="Playground">
@@ -177,6 +177,21 @@
 					<div class="control__input"><input type="text" id="options-removeFileText" data-ref="input" value="🗑️" autocomplete="off" spellcheck="false" aria-describedby="options-removeFileText-text"></div>
 					<p class="control__text" id="options-removeFileText-text">The button next to every file. Its name for screen readers contains the name of the file.</p>
 				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="wrongTypeText">
+					<label class="control__name" for="options-wrongTypeText">wrongTypeText</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset wrongTypeText" title="Back to the default: This type of file is not accepted:"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="text" id="options-wrongTypeText" data-ref="input" value="This type of file is not accepted:" autocomplete="off" spellcheck="false" aria-describedby="options-wrongTypeText-text"></div>
+					<p class="control__text" id="options-wrongTypeText-text">Shown with the names of dropped files that accept doesn't allow.</p>
+				</div>
+				</section>
+				<section class="panel__group">
+				<h3>Attributes<span>in the markup</span></h3>
+				<div class="control" data-ref="control" data-group="attributes" data-key="accept">
+					<label class="control__name" for="attributes-accept">accept</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset accept" title="Back to the default: image/*,.pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="text" id="attributes-accept" data-ref="input" value="image/*,.pdf" autocomplete="off" spellcheck="false" aria-describedby="attributes-accept-text"></div>
+					<p class="control__text" id="attributes-accept-text">The types of files that can be chosen or dropped, like in every file input. Empty is all of them.</p>
+				</div>
 				</section>
 				<section class="panel__group">
 				<h3>Styles<span>in the SCSS</span></h3>
@@ -207,7 +222,7 @@
 			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
 				<div class="code__note"><span>The markup as it is in the preview.</span></div>
 				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div class="form-dropzone" data-component="UploadField">
-	&lt;input type="file" id="files" name="files[]" multiple>
+	&lt;input type="file" id="files" name="files[]" accept="image/*,.pdf" multiple>
 	&lt;label class="form-dropzone-label" for="files">Drop files here, or click to choose&lt;/label>
 &lt;/div></code></pre>
 			</div>
@@ -242,6 +257,7 @@ $muted: var(--color-muted, #62646e);
 $line: var(--color-line, #e4e5ea);
 $soft: var(--color-soft, #f3f4f6);
 $accent: var(--color-accent, #3355ff);
+$danger: var(--color-danger, #d1293d);
 
 .form-dropzone[data-component="UploadField"] {
 	--dropzone-padding: 2rem;
@@ -260,8 +276,8 @@ $accent: var(--color-accent, #3355ff);
 		background: color-mix(in srgb, #{$accent} 10%, transparent);
 	}
 
-	&amp;.is-focused,
-	&amp;:focus-visible {
+	// The input has the focus, but can't be seen
+	&amp;.is-focused {
 		outline: 2px solid $accent;
 		outline-offset: 2px;
 	}
@@ -279,6 +295,12 @@ $accent: var(--color-accent, #3355ff);
 	.form-dropzone-label {
 		color: $muted;
 		font-weight: 600;
+	}
+
+	// Files that were dropped, but don't have the right type
+	.form-file-error {
+		margin: 1rem 0 0;
+		color: $danger;
 	}
 
 	// The chosen files, above the input
@@ -349,14 +371,14 @@ $accent: var(--color-accent, #3355ff);
 		this.options = {
 			addMoreFilesText: '+ Add more files',
 			removeFileText: '🗑️',
+			wrongTypeText: 'This type of file is not accepted:', // Followed by the names of the files
 		};
 
 		this.originalDropzoneLabels = new Map();
 	}
 
 	mount() {
-		this.element.setAttribute('tabindex', '0');
-		this.listen('keydown', this.handleKeyDown);
+		// No keyboard handling: the input itself takes the focus and opens the dialog, and has the label as its name
 		this.listen('click', this.handleClick);
 		this.listen('dragover', this.handleDragOver);
 		this.listen('dragleave', this.handleDragLeave);
@@ -377,19 +399,6 @@ $accent: var(--color-accent, #3355ff);
 		this.formElement = this.element.closest('form');
 		if (this.formElement) {
 			this.listen(this.formElement, 'reset', this.handleFormReset);
-		}
-	}
-
-	handleKeyDown(event) {
-		// The buttons in the file list handle their own keys
-		if (event.target !== this.element) return;
-
-		if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault();
-			const fileInput = this.element.querySelector('input[type="file"]');
-			if (fileInput) {
-				fileInput.click();
-			}
 		}
 	}
 
@@ -430,6 +439,7 @@ $accent: var(--color-accent, #3355ff);
 			if (existingList) {
 				existingList.remove();
 			}
+			this._removeError();
 		});
 	}
 
@@ -461,8 +471,42 @@ $accent: var(--color-accent, #3355ff);
 
 		const fileInput = dropzone.querySelector('input[type="file"]');
 		if (fileInput) {
-			this._addFiles(fileInput, event.dataTransfer.files);
+			const accepted = [];
+			const rejected = [];
+			for (const file of event.dataTransfer.files) {
+				(this._isAccepted(file, fileInput.accept) ? accepted : rejected).push(file);
+			}
+			this._addFiles(fileInput, accepted);
+			this._showRejected(rejected);
 		}
+	}
+
+	/** The browser only applies `accept` to its own dialog. The files that are dropped have to be checked here. */
+	_isAccepted({ name, type }, accept) {
+		const types = accept.toLowerCase().split(',').map((entry) => entry.trim()).filter(Boolean);
+		if (types.length === 0) return true;
+		return types.some((entry) => {
+			if (entry === '*' || entry === '*/*') return true;
+			if (entry.startsWith('.')) return name.toLowerCase().endsWith(entry);
+			// "image/*" or "image/png"
+			return entry.endsWith('/*') ? type.startsWith(entry.slice(0, -1)) : type === entry;
+		});
+	}
+
+	_showRejected(files) {
+		if (files.length === 0) return;
+		this.mutate(() => {
+			this._removeError();
+			const error = document.createElement('p');
+			error.className = 'form-file-error';
+			error.setAttribute('role', 'alert');
+			error.textContent = `${this.options.wrongTypeText} ${files.map(({ name }) => name).join(', ')}`;
+			this.element.appendChild(error);
+		});
+	}
+
+	_removeError() {
+		this.element.querySelector('.form-file-error')?.remove();
 	}
 
 	_addFiles(fileInput, files) {
@@ -512,6 +556,7 @@ $accent: var(--color-accent, #3355ff);
 			if (existingList) {
 				existingList.remove();
 			}
+			this._removeError();
 
 			if (fileInput.files &amp;&amp; fileInput.files.length > 0) {
 				if (label) label.hidden = true;
@@ -614,7 +659,7 @@ $accent: var(--color-accent, #3355ff);
 gia.register(UploadField);</code></pre>
 			</div>
 		</section>
-		<script type="application/json" data-ref="data">{"name":"UploadField","options":{"addMoreFilesText":{"default":"+ Add more files","description":"The button below the list."},"removeFileText":{"default":"🗑️","description":"The button next to every file. Its name for screen readers contains the name of the file."}},"attributes":{},"styles":{"--dropzone-padding":{"default":2,"min":0.5,"max":8,"step":0.5,"unit":"rem","description":"Space around the label."}},"presets":[{"name":"Default","options":{}}],"html":"\u003cdiv class=\"form-dropzone\" data-component=\"UploadField\" {{options}}>\n\t\u003cinput type=\"file\" id=\"files\" name=\"files[]\" multiple>\n\t\u003clabel class=\"form-dropzone-label\" for=\"files\">Drop files here, or click to choose\u003c/label>\n\u003c/div>","php":"\u003c?php\n/**\n * Field for files that can be dropped onto it, for use in a form\n *\n * get_template_part('template-parts/upload-field', null, [\n *     'name'   => 'documents',\n *     'accept' => '.pdf,image/*',\n * ]);\n */\n\n$name   = $args['name'] ?? 'files';\n$accept = $args['accept'] ?? '';\n\n$options = [];\n?>\n\n\u003cdiv class=\"form-dropzone\" data-component=\"UploadField\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003cinput type=\"file\" id=\"\u003c?= esc_attr($name) ?>\" name=\"\u003c?= esc_attr($name) ?>[]\" accept=\"\u003c?= esc_attr($accept) ?>\" multiple>\n\t\u003clabel class=\"form-dropzone-label\" for=\"\u003c?= esc_attr($name) ?>\">\u003c?= esc_html__('Drop files here, or click to choose', 'anweb') ?>\u003c/label>\n\u003c/div>"}</script>
+		<script type="application/json" data-ref="data">{"name":"UploadField","options":{"addMoreFilesText":{"default":"+ Add more files","description":"The button below the list."},"removeFileText":{"default":"🗑️","description":"The button next to every file. Its name for screen readers contains the name of the file."},"wrongTypeText":{"default":"This type of file is not accepted:","description":"Shown with the names of dropped files that accept doesn't allow."}},"attributes":{"accept":{"default":"image/*,.pdf","description":"The types of files that can be chosen or dropped, like in every file input. Empty is all of them."}},"styles":{"--dropzone-padding":{"default":2,"min":0.5,"max":8,"step":0.5,"unit":"rem","description":"Space around the label."}},"presets":[{"name":"Default","options":{}}],"html":"\u003cdiv class=\"form-dropzone\" data-component=\"UploadField\" {{options}}>\n\t\u003cinput type=\"file\" id=\"files\" name=\"files[]\" accept=\"{{accept}}\" multiple>\n\t\u003clabel class=\"form-dropzone-label\" for=\"files\">Drop files here, or click to choose\u003c/label>\n\u003c/div>","php":"\u003c?php\n/**\n * Field for files that can be dropped onto it, for use in a form\n *\n * get_template_part('template-parts/upload-field', null, [\n *     'name'   => 'documents',\n *     'accept' => '.pdf,image/*',\n * ]);\n */\n\n$name   = $args['name'] ?? 'files';\n$accept = $args['accept'] ?? '';\n\n$options = [];\n?>\n\n\u003cdiv class=\"form-dropzone\" data-component=\"UploadField\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003cinput type=\"file\" id=\"\u003c?= esc_attr($name) ?>\" name=\"\u003c?= esc_attr($name) ?>[]\" accept=\"\u003c?= esc_attr($accept) ?>\" multiple>\n\t\u003clabel class=\"form-dropzone-label\" for=\"\u003c?= esc_attr($name) ?>\">\u003c?= esc_html__('Drop files here, or click to choose', 'anweb') ?>\u003c/label>\n\u003c/div>"}</script>
 	</div>
 	<nav class="pager" aria-label="Next and previous component">
 		<a href="RangeSlider.html" rel="prev"><span>Previous</span>RangeSlider</a>

@@ -66,8 +66,13 @@ class SplitText extends gia.Component {
 	}
 
 	startSplitting() {
-		// Accessibility: Set aria-label to original text to hide chopped up letters from screen readers
-		this.element.setAttribute("aria-label", this.originalText);
+		// Accessibility: The pieces are hidden from screen readers, which would read them out one by one. They get the
+		// original text instead: as a label, or, where there can't be one, as invisible copies (see _createCopy())
+		this.usesLabel = this._canHaveLabel();
+		if (this.usesLabel && !this.element.hasAttribute("aria-label")) {
+			this.hasAddedLabel = true;
+			this.element.setAttribute("aria-label", this.originalText);
+		}
 
 		const init = () => {
 			// Prevent execution if unmounted, or if the setting changed, while waiting for fonts
@@ -97,13 +102,21 @@ class SplitText extends gia.Component {
 		}
 	}
 
+	/** Labels are not allowed on every element, for example not on paragraphs. And they replace everything inside, also links. */
+	_canHaveLabel() {
+		return this.element.matches("h1, h2, h3, h4, h5, h6, [role=heading], a[href], button") && !this.element.querySelector("a[href], button");
+	}
+
 	stopSplitting() {
 		clearTimeout(this._resizeTimer);
 		this.unobserveResize(this.element, this.handleResize);
 		this.unobserveIntersection(this.element, this.handleIntersect);
 		this._isFirstResize = true;
 		this.revert();
-		this.element.removeAttribute("aria-label");
+		if (this.hasAddedLabel) {
+			this.hasAddedLabel = false;
+			this.element.removeAttribute("aria-label");
+		}
 	}
 
 	handleIntersect(entries) {
@@ -241,9 +254,6 @@ class SplitText extends gia.Component {
 				node.replaceChild(fragment, child);
 				this._replacements.push({ parent: node, oldChild: child, newChildren });
 			} else if (child.nodeType === Node.ELEMENT_NODE) {
-				// To prevent screen readers from reading the nested contents (since we set aria-label on root)
-				// we could set aria-hidden here, but we apply it directly to the spans anyway.
-				// Recursive call
 				this._walkAndSplit(child);
 			}
 
@@ -291,11 +301,21 @@ class SplitText extends gia.Component {
 		return chars;
 	}
 
+	/** The text in one piece, only for screen readers. It takes up no space, and isn't copied with the visible text. */
+	_createCopy(text) {
+		const copy = document.createElement("span");
+		copy.className = "split-copy";
+		copy.textContent = text;
+		copy.style.cssText = "position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; -webkit-user-select: none; user-select: none";
+		return copy;
+	}
+
 	_processTextNode(text) {
 		const doChars = this.options.split.indexOf("chars") !== -1;
 		const doWords = this.options.split.indexOf("words") !== -1 || this.options.split.indexOf("lines") !== -1;
 
 		const fragment = document.createDocumentFragment();
+		if (!this.usesLabel) fragment.appendChild(this._createCopy(text));
 
 		// Use Intl.Segmenter for word boundaries if available, fallback to regex
 		let words = this._tokenizeWords(text);

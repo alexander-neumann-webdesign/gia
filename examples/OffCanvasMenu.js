@@ -94,7 +94,8 @@ class OffCanvasMenu extends gia.Component {
 	}
 
 	handleDocumentClick(e) {
-		if (this.options.closeOnOutsideClick && !this.element.contains(e.target)) {
+		// A click in a modal that was opened from the menu isn't meant for the menu
+		if (this.options.closeOnOutsideClick && this._isOnTop() && !this.element.contains(e.target)) {
 			let isTriggerClick = false;
 			for (let i = 0; i < this.triggers.length; i++) {
 				if (this.triggers[i].contains(e.target)) {
@@ -110,7 +111,7 @@ class OffCanvasMenu extends gia.Component {
 	}
 
 	handleKeyDown(e) {
-		if (this.options.closeOnEscape && e.key === "Escape") {
+		if (this.options.closeOnEscape && e.key === "Escape" && this._isOnTop()) {
 			this.setState({ isOpen: false });
 		}
 	}
@@ -141,7 +142,8 @@ class OffCanvasMenu extends gia.Component {
 	}
 
 	handlePopState() {
-		if (this.state.isOpen) {
+		// Closing a modal that was opened from the menu leads back to the history entry of the menu
+		if (this.state.isOpen && !history.state?.giaOffCanvasMenuOpen) {
 			this.setState({ isOpen: false });
 		}
 	}
@@ -168,9 +170,27 @@ class OffCanvasMenu extends gia.Component {
 		}
 	}
 
+	/**
+	 * Every open overlay of the page, the last one on top, and whether it keeps the page from scrolling. BottomSheet,
+	 * LightboxGallery, Modal and OffCanvasMenu share it: the page scrolls again once none of them is left that
+	 * prevents it, and Escape only closes the one on top.
+	 */
+	_getOpenOverlays() {
+		return (window.giaOpenOverlays ||= new Map());
+	}
+
+	_isScrollPrevented() {
+		return [...this._getOpenOverlays().values()].some(Boolean);
+	}
+
+	_isOnTop() {
+		return [...this._getOpenOverlays().keys()].pop() === this;
+	}
+
 	_openMenu() {
 		const mainContent = (this.mainContent = this._getMainContent());
 		this.isPageLocked = true;
+		this._getOpenOverlays().set(this, this.options.preventScroll);
 
 		// stateChange() already runs in the mutate phase: another this.mutate() would only add a frame of delay
 		this._setExpanded(true);
@@ -210,6 +230,9 @@ class OffCanvasMenu extends gia.Component {
 	_hideAndUnlockPage() {
 		if (!this.isPageLocked) return;
 		this.isPageLocked = false;
+		const overlays = this._getOpenOverlays();
+		const hasPreventedScroll = overlays.get(this);
+		overlays.delete(this);
 
 		const { element, mainContent } = this;
 		const activeEl = document.activeElement;
@@ -234,8 +257,10 @@ class OffCanvasMenu extends gia.Component {
 			});
 		}
 
-		if (this.options.preventScroll && window.lenis) {
-			window.lenis.start();
+		if (hasPreventedScroll && !this._isScrollPrevented()) {
+			// Left to the menu by a modal on top of it
+			document.body.style.overflow = "";
+			if (window.lenis) window.lenis.start();
 		}
 	}
 

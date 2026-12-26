@@ -127,7 +127,7 @@
 		<h1>Magnetic</h1>
 		<p class="lead">Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.</p>
 		<ul class="facts">
-			<li><strong>1.3 KB</strong> minified and gzipped</li>
+			<li><strong>1.4 KB</strong> minified and gzipped</li>
 		</ul>
 	</header>
 	<div class="playground" data-component="Playground">
@@ -339,6 +339,19 @@ $options = [
 
 		// Update bounds if the window resizes
 		this.observeResize(this.element, this.updateBounds);
+
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+		if (!prefersReducedMotion || !this.isTicking) return;
+
+		// Back to its place at once, without the spring
+		gia.clear(this.tickUpdate);
+		this.handlePointerLeave();
+		this.mutate(this.rest);
 	}
 
 	unmount() {
@@ -362,7 +375,7 @@ $options = [
 
 	handlePointerEnter(e) {
 		// Ignore on touch devices where "hovering" physics don't translate well
-		if (e.pointerType === "touch") return;
+		if (e.pointerType === "touch" || this.prefersReducedMotion) return;
 
 		this.setState({ isHovered: true });
 		this.updateBounds(); // Always get fresh bounds on enter
@@ -437,23 +450,27 @@ $options = [
 
 		// Check if we can stop ticking (not hovered and energy is near zero)
 		if (!isHovered &amp;&amp; energy &lt; 0.05) {
-			// Snap to exact 0 to clean up floating point errors
-			this.current.x = 0;
-			this.current.y = 0;
-			this.velocity.x = 0;
-			this.velocity.y = 0;
-
-			if (this.ref.text) {
-				this.textCurrent.x = 0;
-				this.textCurrent.y = 0;
-				this.textVelocity.x = 0;
-				this.textVelocity.y = 0;
-			}
-			this.renderPosition();
-			this.isTicking = false; // Stop RAF loop
+			this.rest();
 		} else {
 			gia.mutate(this.tickUpdate);
 		}
+	}
+
+	/** Ends the movement exactly at the origin, without floating point errors. */
+	rest() {
+		this.current.x = 0;
+		this.current.y = 0;
+		this.velocity.x = 0;
+		this.velocity.y = 0;
+
+		if (this.ref.text) {
+			this.textCurrent.x = 0;
+			this.textCurrent.y = 0;
+			this.textVelocity.x = 0;
+			this.textVelocity.y = 0;
+		}
+		this.renderPosition();
+		this.isTicking = false; // Stop RAF loop
 	}
 
 	follow(current, velocity, target, amount, frames) {

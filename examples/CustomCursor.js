@@ -31,6 +31,8 @@ class CustomCursor extends gia.Component {
 
         // Cache of all magnetic elements to avoid layout thrashing during mousemove
         this.cachedMagneticElements = [];
+        this.borderRadii = new WeakMap();
+        this.isMeasuring = false; // The bounds will be updated in the next frame
 
         // Current visual state
         this.currentState = 'default';
@@ -57,8 +59,7 @@ class CustomCursor extends gia.Component {
 
         this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // Observers to keep bounds up to date
-        this.resizeObserver = null;
+        // Keeps the bounds up to date
         this.mutationObserver = null;
 
         // Preloaded images cache
@@ -84,22 +85,12 @@ class CustomCursor extends gia.Component {
 
         if (window.MutationObserver) {
             this.mutationObserver = new MutationObserver((mutations) => {
-                let shouldUpdate = false;
-                for (let i = 0; i < mutations.length; i++) {
-                    const mutation = mutations[i];
-                    if (mutation.type === 'childList' || mutation.type === 'attributes') {
-                        shouldUpdate = true;
-                        break;
-                    }
-                }
-                if (shouldUpdate) {
-                    // ⚡ BOLT OPTIMIZATION: Call _updateBounds synchronously here instead of deferring
-                    // via a boolean flag to prevent layout thrashing in the requestAnimationFrame loop.
-                    this._updateBounds();
-                    this._wakeUp();
-                }
+                // Once per frame is enough, however much changes in it
+                if (this.isMeasuring || !mutations.some(this.movesElements)) return;
+                this._updateBounds();
+                this._wakeUp();
             });
-            this.mutationObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-magnetic', 'data-cursor-stick', 'data-cursor-img', 'class'] });
+            this.mutationObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['data-magnetic', 'data-cursor-stick', 'data-cursor-img', 'class'] });
         }
 
         // Ensure bounds are calculated before starting the render loop
@@ -129,6 +120,14 @@ class CustomCursor extends gia.Component {
         }
     }
 
+    /** Whether a mutation can have moved magnetic elements. What the cursor itself changes on the page can't. */
+    movesElements({ target, attributeName, oldValue }) {
+        if (this.element.contains(target)) return false;
+        if (attributeName !== 'class') return true;
+        const others = (value) => (value || '').split(/\s+/).filter((name) => name && name !== 'is-magnetic-active').join(' ');
+        return others(oldValue) !== others(target.getAttribute('class'));
+    }
+
     _wakeUp() {
         if (!this._isRenderingFrame) {
             this._lastTime = null;
@@ -154,8 +153,7 @@ class CustomCursor extends gia.Component {
     }
 
     handleResize() {
-        // ⚡ BOLT OPTIMIZATION: Call _updateBounds synchronously here instead of deferring
-        // via a boolean flag to prevent layout thrashing in the requestAnimationFrame loop.
+        this.borderRadii = new WeakMap(); // May be different at this width
         this._updateBounds();
         this._wakeUp();
     }
@@ -456,6 +454,7 @@ class CustomCursor extends gia.Component {
         }
 
         const type = el.hasAttribute('data-cursor-stick') ? 'stick' : 'magnetic';
+        if (!this.borderRadii.has(el)) this.borderRadii.set(el, window.getComputedStyle(el).borderRadius || '0px');
 
         const bounds = {
             left: left,
@@ -466,14 +465,19 @@ class CustomCursor extends gia.Component {
             height: height,
             centerX: left + width / 2,
             centerY: top + height / 2,
-            borderRadius: el.dataset.cachedBorderRadius || (el.dataset.cachedBorderRadius = window.getComputedStyle(el).borderRadius || '0px')
+            borderRadius: this.borderRadii.get(el)
         };
 
         return { bounds, type };
     }
 
+    /** Measures all magnetic elements, in the measure phase of the next frame and only once in it. */
     _updateBounds() {
+        if (this.isMeasuring) return;
+        this.isMeasuring = true;
+
         this.measure(() => {
+            this.isMeasuring = false;
             this._preloadImages();
 
             // Rebuild the cache of all magnetic elements

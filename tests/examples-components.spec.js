@@ -1,7 +1,8 @@
 const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-const { openExample, fakeClock, frames } = require("./helpers/examples");
+const { compile } = require("sass");
+const { openExample, fakeClock, frames, accessibilityTree, withoutAnchors, withoutPopover } = require("./helpers/examples");
 
 // What the examples do: reduced motion, input by pointer and keyboard, and cleaning up after themselves.
 // With both builds, like examples.spec.js.
@@ -28,8 +29,8 @@ const recordTransitions = () => {
 };
 
 // Opens a page with a real URL, for what depends on the hash and the history
-const openUrl = async (page, tier, name, body, hash = "", css = "") => {
-	const scripts = [`dist/gia.${tier}.umd.js`, `examples/${name}.js`].map((file) => `<script>${fs.readFileSync(path.join(__dirname, "..", file), "utf8")}</script>`);
+const openUrl = async (page, tier, names, body, hash = "", css = "") => {
+	const scripts = [`dist/gia.${tier}.umd.js`, ...[names].flat().map((name) => `examples/${name}.js`)].map((file) => `<script>${fs.readFileSync(path.join(__dirname, "..", file), "utf8")}</script>`);
 	const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}${scripts.join("")}<script>gia.loadComponents()</script></body></html>`;
 	await page.route("http://gia.test/", (route) => route.fulfill({ contentType: "text/html", body: html }));
 	await page.goto(`http://gia.test/${hash}`);
@@ -108,13 +109,69 @@ for (const tier of ["full", "mini"]) {
 			await open();
 			await expect.poll(() => el.locator(".split-line").count()).toBeGreaterThan(1);
 			await expect(el).toHaveAttribute("data-is-inview", "false");
-			await expect(el).toHaveAttribute("aria-label", /^Some bold words/);
 			await page.emulateMedia({ reducedMotion: "reduce" });
 			await expectWhole();
 			// Text that was already read doesn't disappear to be animated
 			await page.emulateMedia({ reducedMotion: "no-preference" });
 			await frames(page, 5);
 			await expectWhole();
+		});
+
+		test("SplitText gives screen readers the text in one piece, with its links", async ({ page }) => {
+			const texts = {
+				p: [`Read our <a href="#t">terms of use</a> first`, ["StaticText: Read our", "link: terms of use", "StaticText: terms of use", "StaticText: first"]],
+				h2: ["A <em>quiet</em> heading", ["heading: A quiet heading"]],
+				h3: [`Our <a href="#t">new work</a>`, ["StaticText: Our", "link: new work", "StaticText: new work"]],
+				h4: ["Own label", ["heading: Label"], `aria-label="Label"`],
+			};
+			for (const [tag, [html, expected, attributes = ""]] of Object.entries(texts)) {
+				for (const split of [["words"], ["words", "chars"], ["lines"]]) {
+					await openExample(page, tier, "SplitText", `<${tag} ${attributes} data-component="SplitText" data-options='${JSON.stringify({ split, wrapLines: true })}'>${html}</${tag}>`);
+					const el = page.locator("[data-component]");
+					const isWhole = () => page.evaluate(() => !document.querySelector(".split-word"));
+					await expect.poll(isWhole).toBe(false);
+					await frames(page, 3);
+					// The name of a heading with a link is made of its content, the way the browser puts it together
+					const nodes = (await accessibilityTree(page)).filter((node) => /^(link|StaticText)/.test(node) || (tag !== "h3" && /^heading/.test(node)));
+					expect(nodes.map((node) => node.trim())).toEqual(expected);
+					// The copies are neither seen nor selected
+					expect(await page.evaluate(() => (getSelection().selectAllChildren(document.body), getSelection().toString().replace(/\s+/g, " ").trim()))).toBe(html.replace(/<[^>]+>/g, ""));
+					const { height } = await el.boundingBox();
+					await page.evaluate(() => gia.destroyInstance(document.querySelector("[data-component]")));
+					expect(await el.innerHTML()).toBe(html);
+					expect((await el.boundingBox()).height).toBe(height);
+					expect(await el.getAttribute("aria-label")).toBe(attributes ? "Label" : null);
+				}
+			}
+		});
+
+		test("Magnetic stays in its place with prefers-reduced-motion, also when the setting changes", async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openExample(page, tier, "Magnetic", `<div data-component="Magnetic" style="width:200px;height:100px"><button data-ref="element"><span data-ref="text" style="display:inline-block">x</span></button></div>`);
+			const offsets = () => page.evaluate(() => [...document.querySelectorAll("[data-ref]")].map((el) => Math.round(new DOMMatrix(el.style.transform).m41 * 10) / 10));
+			const hover = async () => {
+				await page.mouse.move(400, 400);
+				await page.mouse.move(20, 20);
+				await page.mouse.move(180, 80, { steps: 4 });
+				await frames(page, 10);
+			};
+			await hover();
+			expect(await offsets()).toEqual([0, 0]);
+
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await hover();
+			expect((await offsets())[0]).toBeGreaterThan(5);
+			expect((await offsets())[1]).toBeGreaterThan(0);
+			// At once, not with the spring, and it doesn't follow the pointer that is still there
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await frames(page, 2);
+			expect(await offsets()).toEqual([0, 0]);
+			await page.mouse.move(100, 50, { steps: 3 });
+			await frames(page, 3);
+			expect(await offsets()).toEqual([0, 0]);
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await hover();
+			expect((await offsets())[0]).toBeGreaterThan(5);
 		});
 
 		test("ScrollEffect holds the progress at reducedMotionProgress with prefers-reduced-motion", async ({ page }) => {
@@ -209,6 +266,40 @@ for (const tier of ["full", "mini"]) {
 			<div role="tablist" data-ref="tabList">${[1, 2, 3].map((i) => `<button role="tab" data-ref="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === 1}">Tab ${i}</button>`).join("")}</div>
 			<div>${[1, 2, 3].map((i) => `<div role="tabpanel" data-ref="panel" id="p${i}" ${i > 1 ? "hidden" : ""} style="height:${i * 50}px">Panel ${i}</div>`).join("")}</div></div>`;
 		const visiblePanels = () => [...document.querySelectorAll("[role=tabpanel]")].filter((p) => p.offsetParent && getComputedStyle(p).position !== "absolute").map((p) => p.id);
+
+		test("Marquee doesn't multiply its items when it is mounted again, and the keyboard gets to each link once", async ({ page }) => {
+			await openExample(page, tier, "Marquee", `<div data-component="Marquee" style="display:flex;overflow:hidden"><div data-ref="track" style="display:flex">
+				<a href="#a" id="a">One</a><span>Two <button>Button</button></span><input type="text"></div></div><button id="after">after</button>`);
+			const count = () => page.evaluate(() => {
+				const track = document.querySelector("[data-ref=track]");
+				return { links: track.querySelectorAll("a").length, wrappers: track.children.length };
+			});
+			await expect.poll(async () => (await count()).wrappers).toBeGreaterThan(2);
+			const first = await count();
+			expect(first.links).toBe(first.wrappers);
+			for (const remount of [
+				() => (gia.removeComponents(), gia.loadComponents()),
+				// Turbo stores a copy of the page with everything that the components have added
+				() => {
+					const copy = document.body.cloneNode(true);
+					gia.removeComponents();
+					document.body.replaceWith(copy);
+					gia.loadComponents();
+				},
+			]) {
+				await page.evaluate(remount);
+				await page.waitForTimeout(300);
+				expect(await count()).toEqual(first);
+				expect(await page.evaluate(() => document.querySelectorAll("#a:not([aria-hidden] *)").length)).toBe(1);
+			}
+			await page.evaluate(() => document.querySelector("#a:not([aria-hidden] *)").focus());
+			const focused = [];
+			for (let i = 0; i < 3; i++) {
+				await page.keyboard.press("Tab");
+				focused.push(await page.evaluate(() => document.activeElement.id || document.activeElement.localName));
+			}
+			expect(focused).toEqual(["button", "input", "after"]);
+		});
 
 		test("Tabs shows the panel of the last tab that was clicked, however quickly", async ({ page }) => {
 			await openExample(page, tier, "Tabs", tabs);
@@ -341,6 +432,258 @@ for (const tier of ["full", "mini"]) {
 			});
 		}
 
+		const sheet = (attributes = "", content = "<p>Text</p>") => `<button id="open" data-bottom-sheet-target="sheet">open</button>
+			<div class="bottom-sheet" data-component="BottomSheet" id="sheet" data-options='{"trapBackButton":false}' ${attributes}>
+				<div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1" style="height:400px">${content}</div></div>`;
+		const sheetCss = compile(path.join(__dirname, "../examples/BottomSheet.scss")).css;
+
+		const modal = `<dialog data-component="Modal" id="modal"><button data-ref="closeButton">close</button></dialog>`;
+		const openModal = `<button data-modal-target="modal">modal</button>`;
+		for (const [name, trigger, body] of [
+			["BottomSheet", "data-bottom-sheet-target", `<div data-component="BottomSheet" id="lower"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">${openModal}</div></div>`],
+			["OffCanvasMenu", "data-offcanvas-target", `<nav data-component="OffCanvasMenu" id="lower">${openModal}</nav>`],
+		]) {
+			test(`Modal on top of ${name} closes on its own, and the page stays locked`, async ({ page }) => {
+				await page.addInitScript(() => (window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false }));
+				await openUrl(page, tier, [name, "Modal"], `<button ${trigger}="lower">open</button>${body}${modal}`);
+				const state = () => page.evaluate(() => {
+					const { isOpen } = gia.getComponentFromElement(document.querySelector("#lower")).state;
+					return { lower: isOpen, modal: document.querySelector("dialog").open, isStopped: lenis.isStopped, overflow: document.body.style.overflow };
+				});
+				// The menu only stops Lenis
+				const overflow = name === "BottomSheet" ? "hidden" : "";
+				await page.click(`[${trigger}]`);
+				await expect.poll(state).toEqual({ lower: true, modal: false, isStopped: true, overflow });
+				for (const close of [() => page.click("[data-ref=closeButton]"), () => page.keyboard.press("Escape")]) {
+					await page.click("[data-modal-target]");
+					await expect.poll(state).toEqual({ lower: true, modal: true, isStopped: true, overflow: "hidden" });
+					await frames(page, 3);
+					await close();
+					await expect.poll(async () => (await state()).modal).toBe(false);
+					await page.waitForTimeout(100); // Also after the history entry of the modal is gone
+					expect(await state()).toEqual({ lower: true, modal: false, isStopped: true, overflow: "hidden" });
+				}
+				await page.keyboard.press("Escape");
+				await expect.poll(state).toEqual({ lower: false, modal: false, isStopped: false, overflow: "" });
+				await expect.poll(() => page.evaluate(() => location.hash + JSON.stringify(history.state))).toBe("null");
+			});
+		}
+
+		test("overlays unlock the page in any order, also when one is destroyed", async ({ page }) => {
+			await page.addInitScript(() => (window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false }));
+			const lower = `<div data-component="BottomSheet" id="lower" data-options='{"trapBackButton":false}'><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">x</div></div>`;
+			const upper = modal.replace("dialog ", `dialog data-options='{"trapBackButton":false}' `);
+			const isLocked = () => page.evaluate(() => [lenis.isStopped, document.body.style.overflow]);
+			for (const [first, second] of [["close", "close"], ["destroy", "close"], ["close", "destroy"], ["destroy", "destroy"]]) {
+				await page.unrouteAll();
+				await page.goto("about:blank");
+				await openUrl(page, tier, ["BottomSheet", "Modal"], lower + upper);
+				const act = (id, action) => page.evaluate(([id, action]) => {
+					const element = document.getElementById(id);
+					if (action === "destroy") gia.destroyInstance(element);
+					else gia.getComponentFromElement(element).setState({ isOpen: action === "open" });
+				}, [id, action]);
+				for (const id of ["lower", "modal"]) await act(id, "open"), await frames(page, 3);
+				expect(await isLocked()).toEqual([true, "hidden"]);
+				await act("lower", first);
+				await frames(page, 3);
+				expect(await isLocked()).toEqual([true, "hidden"]);
+				await act("modal", second);
+				await frames(page, 3);
+				expect(await isLocked()).toEqual([false, ""]);
+			}
+		});
+
+		test("BottomSheet on top of another one leaves the page behind both blocked", async ({ page }) => {
+			// Otherwise the ID in the URL opens the lower one again
+			const sheetWith = (id, content) => `<div data-component="BottomSheet" id="${id}" data-options='{"trapBackButton":false}'><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">${content}</div></div>`;
+			await openUrl(page, tier, "BottomSheet", `<main data-bottom-sheet-wrapper><button data-bottom-sheet-target="a">a</button></main>${sheetWith("a", `<button data-bottom-sheet-target="b">b</button>`)}${sheetWith("b", "text")}`);
+			const state = () => page.evaluate(() => [...document.querySelectorAll("#a, #b")].map((el) => el.dataset.isOpen === "true").concat(document.querySelector("main").inert));
+			await page.click("[data-bottom-sheet-target=a]");
+			await expect.poll(state).toEqual([true, false, true]);
+			await page.click("[data-bottom-sheet-target=b]");
+			await expect.poll(state).toEqual([true, true, true]);
+			await frames(page, 3);
+			await page.keyboard.press("Escape");
+			await expect.poll(state).toEqual([true, false, true]);
+			await page.waitForTimeout(100);
+			expect(await state()).toEqual([true, false, true]);
+			await page.keyboard.press("Escape");
+			await expect.poll(state).toEqual([false, false, false]);
+		});
+
+		test("LightboxGallery loads PhotoSwipe once a visitor gets to it, and opens what was clicked before", async ({ page }) => {
+			const files = ["photoswipe.js", "photoswipe-lightbox.js", "photoswipe.css"];
+			let requested, respond;
+			await page.route("http://cdn.test/*", async (route) => {
+				const file = route.request().url().split("/").pop();
+				requested.push(file);
+				if (!(await respond)) return route.abort();
+				const body = {
+					"photoswipe.js": "window.PhotoSwipe = class {};",
+					"photoswipe-lightbox.js": `window.opened = [];
+						window.PhotoSwipeLightbox = class { addFilter() {} on() {} init() {} destroy() {} loadAndOpen(index, { gallery }, point) { opened.push([index, gallery.id, point && { ...point }]); } };`,
+					"photoswipe.css": "",
+				}[file];
+				return route.fulfill({ body, contentType: file.endsWith("css") ? "text/css" : "text/javascript" });
+			});
+			const link = (id) => `<a href="#image-${id}" id="${id}" data-lightbox style="display:inline-block;width:100px;height:100px"><span>${id}</span></a>`;
+			const open = async () => {
+				requested = [];
+				await page.unroute("http://gia.test/");
+				await page.goto("about:blank");
+				await openUrl(page, tier, "LightboxGallery", `<div data-component="LightboxGallery" id="gallery" style="margin-top:100px">${["a", "b", "c"].map(link).join("")}</div>
+					<script id="photoswipe-js" data-src="http://cdn.test/photoswipe.js"></script><script id="photoswipe-lightbox-js" data-src="http://cdn.test/photoswipe-lightbox.js"></script><link id="photoswipe-css" data-href="http://cdn.test/photoswipe.css" rel="stylesheet">`);
+				await frames(page, 5);
+				expect(requested).toEqual([]);
+			};
+			const gallery = page.locator("#gallery");
+			const state = () => page.evaluate(() => ({ opened: window.opened ?? [], hash: location.hash }));
+
+			respond = true;
+			for (const reach of [() => page.hover("#a"), () => page.focus("#a")]) {
+				await open();
+				await reach();
+				await expect.poll(() => requested.toSorted()).toEqual(files.toSorted());
+				await page.waitForFunction(() => window.opened);
+				expect(await state()).toEqual({ opened: [], hash: "" });
+			}
+
+			// The first click comes long before the library, and then another one
+			let load;
+			respond = new Promise((resolve) => (load = resolve));
+			await open();
+			await page.click("#a span");
+			await expect(gallery).toHaveAttribute("data-is-loading", "true");
+			const { x, y } = await page.locator("#c").boundingBox();
+			await page.mouse.click(x + 5, y + 7);
+			expect(await state()).toEqual({ opened: [], hash: "" });
+			load(true);
+			await expect.poll(state).toEqual({ opened: [[2, "gallery", { x: x + 5, y: y + 7 }]], hash: "" });
+			await expect(gallery).toHaveAttribute("data-is-loading", "false");
+			expect(requested).toHaveLength(3);
+
+			// The keyboard has no position
+			respond = true;
+			await open();
+			await page.focus("#b");
+			await page.evaluate(() => document.querySelector("#b").click());
+			await expect.poll(state).toEqual({ opened: [[1, "gallery", null]], hash: "" });
+
+			// Without the library they are links, and with a key pressed the browser decides
+			respond = false;
+			await open();
+			await page.click("#b");
+			await expect.poll(state).toEqual({ opened: [], hash: "#image-b" });
+			await page.click("#c");
+			expect((await state()).hash).toBe("#image-c");
+			await open();
+			expect(await page.evaluate(() => document.querySelector("#a").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true })))).toBe(true);
+			await expect(gallery).not.toHaveAttribute("data-is-loading", "true");
+
+			// Destroyed while it is loading
+			respond = new Promise((resolve) => (load = resolve));
+			await open();
+			await page.click("#a");
+			await page.evaluate(() => gia.destroyInstance(document.querySelector("#gallery")));
+			const errors = [];
+			page.on("pageerror", (error) => errors.push(error.message));
+			page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+			load(true);
+			await page.waitForFunction(() => window.opened);
+			await frames(page, 3);
+			expect(await state()).toEqual({ opened: [], hash: "" });
+			expect(errors).toEqual([]);
+		});
+
+		test("LightboxGallery in a BottomSheet leaves the sheet open and Lenis stopped", async ({ page }) => {
+			await page.addInitScript(() => {
+				window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false };
+				// Only the events that the component uses
+				const handlers = {};
+				window.lightbox = (type) => handlers[type].forEach((handler) => handler());
+				window.PhotoSwipe = class {};
+				window.PhotoSwipeLightbox = class { addFilter() {} init() {} destroy() {} loadAndOpen() {} on(type, handler) { (handlers[type] ||= []).push(handler); } };
+			});
+			await openUrl(page, tier, ["BottomSheet", "LightboxGallery"], `<button data-bottom-sheet-target="sheet">open</button>
+				<div data-component="BottomSheet" id="sheet"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1"><div data-component="LightboxGallery" id="gallery"></div></div></div><link id="photoswipe-css" rel="stylesheet" href="data:text/css,">`);
+			await page.evaluate(() => gia.getComponentFromElement(document.querySelector("#gallery")).load());
+			const state = () => page.evaluate(() => [document.querySelector("#sheet").dataset.isOpen, lenis.isStopped, document.body.style.overflow]);
+			await page.click("button");
+			await expect.poll(state).toEqual(["true", true, "hidden"]);
+			await page.evaluate(() => lightbox("beforeOpen"));
+			// PhotoSwipe closes itself with Escape
+			await page.keyboard.press("Escape");
+			await page.evaluate(() => lightbox("close"));
+			await page.waitForTimeout(100);
+			expect(await state()).toEqual(["true", true, "hidden"]);
+			await page.keyboard.press("Escape");
+			await expect.poll(state).toEqual(["false", false, ""]);
+		});
+
+		test("BottomSheet can only be reached by the keyboard and by screen readers while it is open", async ({ page }) => {
+			const attributes = `role="dialog" aria-label="Team"`;
+			const body = `${sheet(attributes, `<a href="#a" id="link">link</a>`)}<button id="after">after</button>`;
+			const expectOutOfReach = async () => {
+				await page.focus("#open");
+				await page.keyboard.press("Tab");
+				await expect(page.locator("#after")).toBeFocused();
+				expect((await accessibilityTree(page)).filter((node) => /^(dialog|link)/.test(node))).toEqual([]);
+			};
+			// Before any script has loaded, with other styles that only move it, and with both
+			await page.setContent(`<style>${sheetCss}</style>${body}`);
+			await expectOutOfReach();
+			for (const css of ["[data-component] { position: fixed; top: 100% }", sheetCss]) {
+				await openExample(page, tier, "BottomSheet", body, { css });
+				await expectOutOfReach();
+			}
+			await page.click("#open");
+			await expect(page.locator("[data-ref=drawer]")).toBeFocused();
+			expect(await accessibilityTree(page)).toEqual(expect.arrayContaining(["dialog: Team", "link: link"]));
+			await page.keyboard.press("Tab");
+			await expect(page.locator("#link")).toBeFocused();
+			// It is out of reach at once, not only after its animation
+			await page.keyboard.press("Escape");
+			await expect(page.locator("#open")).toBeFocused();
+			await page.keyboard.press("Tab");
+			await expect(page.locator("#after")).toBeFocused();
+			await expect(page.locator("[data-ref=drawer]")).toBeHidden();
+		});
+
+		test("BottomSheet isn't dragged by a tap that is shorter than a frame, or by the right button", async ({ page }) => {
+			await openExample(page, tier, "BottomSheet", sheet(), { css: sheetCss });
+			const el = page.locator("#sheet");
+			await page.click("#open");
+			await expect(el).toHaveAttribute("data-is-open", "true");
+			await expect.poll(() => page.evaluate(() => document.querySelector("[data-ref=drawer]").getBoundingClientRect().top)).toBe(200);
+			await page.mouse.move(500, 250);
+			for (const button of ["left", "right"]) {
+				// In one frame: Playwright waits for the browser after each input
+				await page.evaluate((button) => {
+					const drawer = document.querySelector("[data-ref=drawer]");
+					drawer.setPointerCapture = drawer.releasePointerCapture = () => {};
+					const init = { clientX: 500, clientY: 250, pointerId: 1, button: button === "left" ? 0 : 2, bubbles: true };
+					drawer.dispatchEvent(new PointerEvent("pointerdown", init));
+					// The right button opens the context menu, and that is the last the page hears of it
+					if (button === "left") drawer.dispatchEvent(new PointerEvent("pointerup", init));
+				}, button);
+				await page.mouse.move(500, 450, { steps: 5 });
+				await frames(page, 3);
+				await expect(el).not.toHaveAttribute("data-is-dragging", "true");
+				await expect(page.locator("[data-ref=drawer]")).toHaveCSS("transform", "none");
+			}
+			// Dragging still works afterwards
+			await page.evaluate(() => { for (const method of ["setPointerCapture", "releasePointerCapture"]) delete document.querySelector("[data-ref=drawer]")[method]; });
+			await page.mouse.move(500, 250);
+			await page.mouse.down();
+			await frames(page, 2);
+			await page.mouse.move(500, 300, { steps: 3 });
+			await expect(el).toHaveAttribute("data-is-dragging", "true");
+			await page.mouse.move(500, 500, { steps: 3 });
+			await page.mouse.up();
+			await expect(el).toHaveAttribute("data-is-open", "false");
+		});
+
 		test("Slider disables its buttons at both ends without loop", async ({ page }) => {
 			await openExample(page, tier, "Slider", `<div data-component="Slider" data-options='{"loop":false,"wheelGestures":false}'><div data-ref="viewport"><div data-ref="container"><div data-ref="slide">1</div><div data-ref="slide">2</div><div data-ref="slide">3</div></div></div><button data-ref="prevBtn">prev</button><button data-ref="nextBtn">next</button></div>`, {
 				before: () => {
@@ -413,6 +756,33 @@ for (const tier of ["full", "mini"]) {
 			await expect(button.locator("svg")).toHaveCount(1);
 		});
 
+		test("ClipboardCopy without a buttonText keeps icons and other elements", async ({ page }) => {
+			const content = `<svg class="icon"></svg> <b>Copy</b> link`;
+			for (const [name, html] of [["the element", content], ["the buttonText", `<i>x</i><span data-ref="buttonText">${content}</span>`]]) {
+				await openExample(page, tier, "ClipboardCopy", `<button data-component="ClipboardCopy" data-copy-text="x" data-options='{"successDuration":100}'>${html}</button>`);
+				await page.evaluate(() => {
+					Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+					window.icon = document.querySelector(".icon");
+				});
+				const button = page.locator("button");
+				for (let i = 0; i < 2; i++) {
+					await button.click();
+					await expect(button).toHaveText(/Copied!$/);
+					await expect.poll(() => button.innerHTML(), name).toBe(html);
+				}
+				expect(await page.evaluate(() => window.icon.isConnected)).toBe(true);
+				// Fails while the last success is still shown, and is destroyed after the next one
+				await page.evaluate(() => (gia.getComponentFromElement(document.querySelector("button")).options.successDuration = 60000));
+				for (const [status, text] of [["copied", /Copied!$/], ["error", /Copy link$/], ["copied", /Copied!$/]]) {
+					await page.evaluate((status) => gia.getComponentFromElement(document.querySelector("button")).setState({ status }), status);
+					await expect(button).toHaveText(text);
+				}
+				await page.evaluate(() => gia.destroyInstance(document.querySelector("button")));
+				expect(await button.innerHTML()).toBe(html);
+				await expect(button).not.toHaveAttribute("aria-label", /./);
+			}
+		});
+
 		const tooltips = `<div style="padding:100px">
 			<button data-component="TooltipNative" data-tooltip-group="g" data-tooltip="Short" id="a">a</button>
 			<button data-component="TooltipNative" data-tooltip-group="g" data-tooltip="A much longer text for this one" id="b">b</button></div>`;
@@ -450,6 +820,145 @@ for (const tier of ["full", "mini"]) {
 			await expect(page.locator(popover)).toBeHidden();
 			await page.evaluate(() => gia.destroyInstance(document.getElementById("b")));
 			await expect(page.locator(popover)).toHaveCount(0);
+		});
+
+		test("TooltipNative looks the same in browsers without popovers and anchor positioning, and loads nothing", async ({ browser }) => {
+			const css = compile(path.join(__dirname, "../examples/TooltipNative.scss")).css;
+			const button = (id, position, style, group = id) => `<button data-component="TooltipNative" id="${id}" data-tooltip-group="${group}" data-tooltip="Tooltip of ${id}" data-position="${position}" style="position:absolute;width:80px;height:40px;${style}">${id}</button>`;
+			const body = ["top", "bottom", "left", "right"].map((position, i) => button(position, position, `left:${200 + i * 150}px;top:200px`)).join("")
+				+ button("first", "top", "left:200px;top:400px", "g") + button("second", "bottom", "left:600px;top:450px", "g")
+				+ button("edge-top", "top", "left:400px;top:0") + button("edge-left", "left", "left:0;top:300px")
+				+ `<div style="height:3000px"></div>`;
+			const results = [];
+			for (const older of [[], [withoutAnchors], [withoutPopover], [withoutAnchors, withoutPopover]]) {
+				const page = await browser.newPage();
+				const requests = [];
+				page.on("request", (request) => requests.push(request.url()));
+				await openExample(page, tier, "TooltipNative", body, { css, before: `(${older.map((change) => `(${change})()`).join(",") || 0})` });
+				const popup = (text) => page.locator(popover, { hasText: text });
+				const box = async (text) => {
+					// Until it has arrived
+					await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running"));
+					return Object.values(await popup(text).boundingBox()).map(Math.round);
+				};
+				const result = {};
+				// Only the places matter first
+				const quick = await page.addStyleTag({ content: `${popover} { transition-duration: 0.01s !important }` });
+				for (const id of ["top", "bottom", "left", "right", "edge-top", "edge-left", "first", "second", "top"]) {
+					await page.hover(`#${id}`);
+					await expect(popup(`Tooltip of ${id}`)).toHaveCSS("opacity", "1");
+					(result[id] ||= []).push(await box(`Tooltip of ${id}`));
+				}
+				// It fades in where it belongs, and doesn't glide there from the last place
+				await page.mouse.move(900, 580);
+				await expect(popup("second")).toBeHidden();
+				await quick.evaluate((style) => style.remove());
+				const start = await page.evaluate(async () => {
+					const popup = document.querySelector("#gia-tooltip-native-g");
+					document.querySelector("#first").dispatchEvent(new MouseEvent("mouseenter"));
+					await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+					return { left: Math.round(popup.getBoundingClientRect().left), isFading: getComputedStyle(popup).opacity < 1 };
+				});
+				expect(start).toEqual({ left: result.first[0][0], isFading: true });
+				// Never seen away from its element
+				if (older.includes(withoutAnchors)) {
+					await page.mouse.wheel(0, 300);
+					await expect(popup("first")).toBeHidden();
+				}
+				await page.evaluate(() => document.querySelectorAll("button").forEach((el) => gia.destroyInstance(el)));
+				await expect(page.locator(popover)).toHaveCount(0);
+				expect(requests).toEqual([]);
+				results.push(result);
+				await page.close();
+			}
+			const [native, ...others] = results;
+			const [x, y, width, height] = native.top[0];
+			expect([x + width / 2, y + height]).toEqual([240, 192]); // centered, 8px above
+			for (const other of others) expect(other).toEqual(native);
+		});
+
+		test("TooltipNative points to its element, also when it is on the opposite side for lack of room", async ({ browser }) => {
+			const css = `${compile(path.join(__dirname, "../examples/TooltipNative.scss")).css} ${popover} { transition-duration: 0.01s !important }`;
+			// In the middle there is room on all sides, at the edge that it prefers there is none
+			const edges = { top: "left:400px;top:0", bottom: "left:400px;top:560px", left: "left:0;top:300px", right: "left:920px;top:300px" };
+			const button = (position, name, style) => `<button data-component="TooltipNative" id="${name}-${position}" data-tooltip="Tooltip" data-position="${position}" style="position:fixed;width:80px;height:40px;${style}">x</button>`;
+			const positions = Object.keys(edges);
+			const body = positions.map((position, i) => button(position, "middle", `left:${200 + i * 150}px;top:200px`) + button(position, "edge", edges[position])).join("");
+			const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
+			for (const older of [[], [withoutAnchors], [withoutAnchors, withoutPopover]]) {
+				const page = await browser.newPage();
+				await openExample(page, tier, "TooltipNative", body, { css, before: `(${older.map((change) => `(${change})()`).join(",") || 0})` });
+				for (const position of positions) {
+					for (const name of ["middle", "edge"]) {
+						await page.hover(`#${name}-${position}`);
+						await page.waitForTimeout(60);
+						const result = await page.evaluate((id) => {
+							const popup = document.getElementById(`gia-tooltip-native-${gia.getComponentFromElement(document.getElementById(id)).group}`);
+							const { left, top, right, bottom } = popup.getBoundingClientRect();
+							const trigger = document.getElementById(id).getBoundingClientRect();
+							const x = (left + right) / 2;
+							const y = (top + bottom) / 2;
+							// 3px outside of each edge, where only an arrow can be. What is cut off isn't hit.
+							const points = { top: [x, top - 3], bottom: [x, bottom + 3], left: [left - 3, y], right: [right + 3, y] };
+							return {
+								side: bottom <= trigger.top ? "top" : top >= trigger.bottom ? "bottom" : right <= trigger.left ? "left" : "right",
+								arrows: Object.keys(points).filter((edge) => popup.contains(document.elementFromPoint(...points[edge]))),
+							};
+						}, `${name}-${position}`);
+						const side = name === "middle" ? position : opposite[position];
+						expect(result, `${name}-${position}`).toEqual({ side, arrows: [opposite[side]] });
+					}
+				}
+				await page.close();
+			}
+		});
+
+		test("TooltipNative leaves nothing of the arrow on the side that is cut off", async ({ browser }) => {
+			const css = `${compile(path.join(__dirname, "../examples/TooltipNative.scss")).css} body { background: #fff } ${popover} { background: #000; transition: none !important }`;
+			for (const deviceScaleFactor of [1, 2]) {
+				const page = await browser.newPage({ deviceScaleFactor });
+				await openExample(page, tier, "TooltipNative", `<button data-component="TooltipNative" id="a" data-tooltip="Tooltip" style="position:fixed;left:300px;height:40px;opacity:0"></button>`, { css });
+				// With room above and without, and with edges between two pixels
+				for (const [top, isAbove] of [[300, true], [300.5, true], [0, false], [0.5, false]]) {
+					await page.evaluate((top) => {
+						const el = document.querySelector("#a");
+						el.style.top = `${top}px`;
+						document.querySelector(".gia-tooltip-native-popover").style.paddingTop = `${7 + (top % 1)}px`;
+						el.dispatchEvent(new MouseEvent("mouseenter"));
+					}, top);
+					await frames(page, 2);
+					const { x, y, width, height } = await page.locator(popover).boundingBox();
+					expect(y < top).toBe(isAbove);
+					// The far edge looks the same where the second arrow is and next to it
+					const edge = Math.floor(isAbove ? y : y + height);
+					const shot = (left) => page.screenshot({ clip: { x: Math.round(left), y: edge - 4, width: 2, height: 8 }, animations: "allow" });
+					expect((await shot(x + width / 2 - 1)).equals(await shot(x + width / 2 - 14)), `${top}px at ${deviceScaleFactor}x`).toBe(true);
+					await page.evaluate(() => document.querySelector("#a").dispatchEvent(new MouseEvent("mouseleave")));
+					await expect(page.locator(popover)).toBeHidden();
+				}
+				await page.close();
+			}
+		});
+
+		test("TooltipNative turns its arrow around when the page is scrolled", async ({ page }) => {
+			const css = compile(path.join(__dirname, "../examples/TooltipNative.scss")).css;
+			await openExample(page, tier, "TooltipNative", `<button data-component="TooltipNative" id="a" data-tooltip="Tooltip" style="position:absolute;left:300px;top:300px;height:40px">x</button><div style="height:3000px"></div>`, { css });
+			await page.focus("#a");
+			// Where the tooltip is, and whether there is an arrow above and below it
+			const state = () => page.evaluate((selector) => {
+				const popup = document.querySelector(selector);
+				const { left, right, top, bottom } = popup.getBoundingClientRect();
+				const hasArrow = (y) => popup.contains(document.elementFromPoint((left + right) / 2, y));
+				return { isAbove: bottom <= document.querySelector("#a").getBoundingClientRect().top, above: hasArrow(top - 3), below: hasArrow(bottom + 3) };
+			}, popover);
+			await expect.poll(state).toEqual({ isAbove: true, above: false, below: true });
+			await page.evaluate(() => scrollTo(0, 290));
+			await expect.poll(state).toEqual({ isAbove: false, above: true, below: false });
+			// The browser leaves it on the side where it had room the last time, or puts it back
+			await page.evaluate(() => scrollTo(0, 0));
+			await page.waitForTimeout(500);
+			const { isAbove, above, below } = await state();
+			expect([above, below]).toEqual([!isAbove, isAbove]);
 		});
 
 		test("Tooltip stays open when the pointer comes back", async ({ page }) => {
@@ -533,11 +1042,67 @@ for (const tier of ["full", "mini"]) {
 				for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
 				const press = (target) => target.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
 				const isUnhandled = press(field.querySelector(".remove-file-btn"));
-				const openedByButton = opened;
-				press(field);
-				return { files: input.files.length, isUnhandled, openedByButton, opened };
+				return { files: input.files.length, isUnhandled, opened };
 			});
-			expect(result).toEqual({ files: 1, isUnhandled: true, openedByButton: 0, opened: 1 });
+			expect(result).toEqual({ files: 1, isUnhandled: true, opened: 0 });
+		});
+
+		test("UploadField is a single stop with a name for the keyboard", async ({ page }) => {
+			await openExample(page, tier, "UploadField", `<button id="before">before</button><div data-component="UploadField"><input type="file" id="files" multiple><label class="form-dropzone-label" for="files">Drop files</label></div><button id="after">after</button>`);
+			const field = page.locator("[data-component]");
+			await page.focus("#before");
+			await page.keyboard.press("Tab");
+			await expect(page.locator("#files")).toBeFocused();
+			await expect(field).toHaveClass(/is-focused/);
+			// Listens all the time: Playwright only catches the dialog while there is a listener, and needs a moment for it
+			let name;
+			page.on("filechooser", (chooser) => chooser.setFiles({ name, mimeType: "text/plain", buffer: Buffer.from("x") }));
+			await frames(page, 3);
+			for (const key of ["Enter", "Space"]) {
+				name = `${key}.txt`;
+				await page.keyboard.press(key);
+				await expect(field.locator(".form-file-item strong")).toHaveText([`${key}.txt`]);
+				// The label is hidden now, but still is the name
+				await expect(page.locator("#files")).toHaveAccessibleName("Drop files");
+			}
+			const focused = [];
+			for (let i = 0; i < 3; i++) {
+				await page.keyboard.press("Tab");
+				focused.push(await page.evaluate(() => document.activeElement.getAttribute("aria-label") || document.activeElement.textContent));
+			}
+			expect(focused).toEqual(["Remove Space.txt", "+ Add more files", "after"]);
+			await expect(field).not.toHaveClass(/is-focused/);
+		});
+
+		test("UploadField only takes dropped files of the accepted types, and names the others", async ({ page }) => {
+			await openExample(page, tier, "UploadField", `<form><div data-component="UploadField"><p class="form-dropzone-label">Drop</p><input type="file" multiple></div></form>`);
+			const files = [["a.PNG", "image/png"], ["b.pdf", "application/pdf"], ["c.exe", "application/x-msdownload"], ["d.csv", "application/vnd.ms-excel"], ["e", ""]];
+			const drop = (accept, names) => page.evaluate(async ([accept, files]) => {
+				const field = document.querySelector("[data-component]");
+				const input = field.querySelector("input");
+				input.accept = accept;
+				const dataTransfer = new DataTransfer();
+				for (const [name, type] of files) dataTransfer.items.add(new File(["x"], name, { type }));
+				field.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+				for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+				return [[...input.files].map(({ name }) => name).join(" "), field.querySelector("[role=alert]")?.textContent ?? ""];
+			}, [accept, files.filter(([name]) => !names || names.includes(name))]);
+			const reset = () => page.evaluate(() => document.querySelector("form").reset());
+			for (const [accept, taken, rejected] of [
+				["", "a.PNG b.pdf c.exe d.csv e", ""],
+				["*/*", "a.PNG b.pdf c.exe d.csv e", ""],
+				["image/*, .pdf", "a.PNG b.pdf", "c.exe, d.csv, e"],
+				["application/pdf,.CSV", "b.pdf d.csv", "a.PNG, c.exe, e"],
+				[".png", "a.PNG", "b.pdf, c.exe, d.csv, e"],
+			]) {
+				expect(await drop(accept), accept).toEqual([taken, rejected && `This type of file is not accepted: ${rejected}`]);
+				await reset();
+				await expect(page.locator("[role=alert]")).toHaveCount(0);
+			}
+			// The message belongs to the last files
+			expect(await drop(".pdf", ["c.exe"])).toEqual(["", "This type of file is not accepted: c.exe"]);
+			expect(await drop(".pdf", ["e"])).toEqual(["", "This type of file is not accepted: e"]);
+			expect(await drop(".pdf", ["b.pdf"])).toEqual(["b.pdf", ""]);
 		});
 
 		test("RangeSlider sends input while a handle moves and change once it is released", async ({ page }) => {
@@ -598,6 +1163,101 @@ for (const tier of ["full", "mini"]) {
 			await frames(page, 2);
 			expect(await page.evaluate(visibleItems)).toBe("aabb");
 		});
+
+		for (const name of ["FilterableList", "FilterableListClassic", "FilterableListGSAP"]) {
+			test(`${name} only updates once for each change, and not without one`, async ({ page }) => {
+				await page.goto(`file://${__dirname}/helpers/blank.html`);
+				await openExample(page, tier, name, `<div data-component="${name}"><input type="search" data-ref="filter" data-filter-type="name-includes"><input type="range" data-ref="filter" data-filter-type="price-min" min="0" max="9" value="0">
+					<button data-ref="filter" data-filter-type="type" data-filter-value="*">all</button><button data-ref="resetBtn">reset</button>
+					<div data-ref="container"><div data-ref="item" data-name="Apple" data-price="1" data-type="a">a</div><div data-ref="item" data-name="Box" data-price="5" data-type="b">b</div></div></div>`, {
+					before: () => (window.gsap = window.Flip = { getState() {}, from() {} }),
+				});
+				await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("[data-component]"))?.isMounted);
+				await page.evaluate(() => {
+					const list = gia.getComponentFromElement(document.querySelector("[data-component]"));
+					const { updateList } = list;
+					window.updates = [];
+					list.updateList = (animate) => (window.updates.push(animate), updateList(animate));
+				});
+				// Whether each update since the last call was animated. Longer than the delay of the search field.
+				const updates = async () => (await page.waitForTimeout(400), page.evaluate(() => window.updates.splice(0)));
+				const input = page.locator("input[type=search]");
+				const reset = page.getByRole("button", { name: "reset" });
+
+				await input.pressSequentially("app");
+				expect(await updates()).toEqual([true]);
+				await input.blur();
+				expect(await updates()).toEqual([]);
+				await page.locator("input[type=range]").fill("1");
+				expect(await updates()).toEqual([true]);
+				await reset.click();
+				expect(await updates()).toEqual([true]);
+				await expect(input).toHaveValue("");
+				await expect(page.locator("input[type=range]")).toHaveValue("0");
+				await reset.click();
+				await page.getByRole("button", { name: "all" }).click();
+				expect(await updates()).toEqual([]);
+				// Leaving the field while the delay is running doesn't wait for it
+				await input.pressSequentially("box");
+				await input.blur();
+				expect(await page.evaluate(() => window.updates.splice(0))).toEqual([true]);
+				expect(await updates()).toEqual([]);
+				expect(await page.evaluate(visibleItems)).toBe("b");
+				// The back button shows the items without an animation
+				await page.evaluate(() => {
+					history.replaceState(null, "", "?filter-name-includes=apple");
+					dispatchEvent(new PopStateEvent("popstate"));
+				});
+				expect(await updates()).toEqual([false]);
+				await expect(input).toHaveValue("apple");
+				expect(await page.evaluate(visibleItems)).toBe("a");
+			});
+
+			test(`${name} finds a text with a comma again after a reload`, async ({ page }) => {
+				await page.addInitScript(() => (window.gsap = window.Flip = {}));
+				await page.emulateMedia({ reducedMotion: "reduce" });
+				const items = [["Doe, Jane", "a"], ["Jane Roe", "b"], ["John", "c"]].map(([author, type]) => `<div data-ref="item" data-author="${author}" data-type="${type}">${type}</div>`).join("");
+				await openUrl(page, tier, name, `<div data-component="${name}"><input type="search" data-ref="filter" data-filter-type="author-includes">
+					${["a", "b"].map((value) => `<button data-ref="filter" data-filter-type="type" data-filter-value="${value}">${value}</button>`).join("")}<div data-ref="container">${items}</div></div>`);
+				const input = page.locator("input");
+				await input.fill("doe, jane");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("a");
+				const search = await page.evaluate(() => location.search);
+				await page.route("http://gia.test/?*", (route) => route.fallback({ url: "http://gia.test/" }));
+				await page.reload();
+				await expect(input).toHaveValue("doe, jane");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("a");
+				expect(await page.evaluate(() => location.search)).toBe(search);
+				// The other filters still have several values
+				await page.goto("http://gia.test/?filter-type=a,b");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ab");
+				await expect(page.locator("[aria-pressed=true]")).toHaveCount(2);
+			});
+
+			test(`${name} sorts all items before it limits their number`, async ({ page }) => {
+				await page.emulateMedia({ reducedMotion: "reduce" });
+				await page.goto(`file://${__dirname}/helpers/blank.html`);
+				const items = Object.entries({ a: 30, b: 10, c: 50, d: 20, e: 40 }).map(([text, price]) => `<div data-ref="item" data-price="${price}" data-type="${price > 20 ? "high" : "low"}"><a href="#">${text}</a></div>`);
+				await openExample(page, tier, name, `<div data-component="${name}" data-options='{"defaultSort":"price:asc","maxItemCount":2}'>
+					<button data-ref="filter" data-filter-type="type" data-filter-value="high">high</button><button data-ref="sorter" data-sort-value="price:desc">expensive</button>
+					<div data-ref="container">${items.join("")}</div><button data-ref="showMoreBtn"><span data-ref="showMoreBtnCount"></span> more</button></div>`, {
+					before: () => (window.gsap = window.Flip = {}),
+				});
+				const count = page.locator("[data-ref=showMoreBtnCount]");
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("bd");
+				await expect(count).toHaveText("3");
+				await page.getByRole("button", { name: "expensive" }).click();
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ce");
+				await page.getByRole("button", { name: "high" }).click();
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ce");
+				await expect(count).toHaveText("1");
+				await page.getByRole("button", { name: "high" }).click();
+				await page.getByRole("button", { name: "more" }).click();
+				await expect.poll(() => page.evaluate(visibleItems)).toBe("ceadb");
+				// The first one that wasn't there before
+				await expect.poll(() => page.evaluate(() => document.activeElement.textContent)).toBe("a");
+			});
+		}
 
 		test("PongGame doesn't jump after a pause and is sharp on every display", async ({ browser }) => {
 			const page = await browser.newPage({ deviceScaleFactor: 2 });

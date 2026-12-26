@@ -127,7 +127,7 @@
 		<h1>BottomSheet</h1>
 		<p class="lead">A sheet that comes up from the bottom edge and can be dragged, thrown and caught halfway, like in a native app.</p>
 		<ul class="facts">
-			<li><strong>2.4 KB</strong> minified and gzipped</li>
+			<li><strong>2.6 KB</strong> minified and gzipped</li>
 		</ul>
 	</header>
 	<div class="playground" data-component="Playground">
@@ -345,6 +345,10 @@ $line: var(--color-line, #e4e5ea);
 	flex-direction: column;
 	justify-content: flex-end;
 	pointer-events: none;
+	// Closed, neither the keyboard nor a screen reader gets to it.
+	// Switches once: right away when opening, after the animations when closing.
+	visibility: hidden;
+	transition: visibility 0s 0.5s;
 
 	[data-ref="overlay"] {
 		--bs-opacity: 0.4;
@@ -411,6 +415,8 @@ $line: var(--color-line, #e4e5ea);
 
 	&amp;[data-is-open="true"] {
 		pointer-events: auto;
+		visibility: visible;
+		transition-delay: 0s;
 
 		[data-ref="overlay"] {
 			opacity: var(--bs-opacity);
@@ -536,6 +542,9 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 
 		this.wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
 
+		// Below the edge of the screen, but the keyboard and screen readers would still get there
+		this.element.inert = true;
+
 		this.listen(document, "keydown", this.handleKeyDown);
 		if (this.options.trapBackButton) {
 			this.listen(window, "popstate", this.handlePopState);
@@ -563,16 +572,39 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 		}
 	}
 
+	/**
+	 * Every open overlay of the page, the last one on top, and whether it keeps the page from scrolling. BottomSheet,
+	 * LightboxGallery, Modal and OffCanvasMenu share it: the page scrolls again once none of them is left that
+	 * prevents it, and Escape only closes the one on top.
+	 */
+	_getOpenOverlays() {
+		return (window.giaOpenOverlays ||= new Map());
+	}
+
+	_isScrollPrevented() {
+		return [...this._getOpenOverlays().values()].some(Boolean);
+	}
+
+	_isOnTop() {
+		return [...this._getOpenOverlays().keys()].pop() === this;
+	}
+
 	/** Gives the page around the sheet back. Does nothing if the sheet isn't open. */
 	_unlockPage() {
 		if (!this.isPageLocked) return;
 		this.isPageLocked = false;
 
-		if (this.wrapper) {
+		const overlays = this._getOpenOverlays();
+		const hasPreventedScroll = overlays.get(this);
+		overlays.delete(this);
+
+		this.element.inert = true;
+		// Another sheet below this one still needs it
+		if (this.wrapper &amp;&amp; ![...overlays.keys()].some((overlay) => overlay.wrapper === this.wrapper)) {
 			this.wrapper.removeAttribute("inert");
 		}
 
-		if (this.options.preventScroll) {
+		if (hasPreventedScroll &amp;&amp; !this._isScrollPrevented()) {
 			document.body.style.overflow = "";
 		}
 
@@ -581,7 +613,7 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 		gia.mutate(() => {
 			this._setExpanded(false);
 
-			if (this.options.preventScroll &amp;&amp; window.lenis) window.lenis.start();
+			if (hasPreventedScroll &amp;&amp; !this._isScrollPrevented() &amp;&amp; window.lenis) window.lenis.start();
 
 			if (this.isBackgroundScaled) {
 				this.wrapper.removeAttribute("data-bottom-sheet-scaled");
@@ -614,7 +646,7 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 	}
 
 	handleKeyDown(e) {
-		if (this.options.closeOnEscape &amp;&amp; this.state.isOpen &amp;&amp; e.key === "Escape") {
+		if (this.options.closeOnEscape &amp;&amp; this.state.isOpen &amp;&amp; e.key === "Escape" &amp;&amp; this._isOnTop()) {
 			this.close();
 		}
 	}
@@ -674,11 +706,14 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 	}
 
 	handlePointerDown(e) {
+		// Only the primary button: the browser may never report that another one was released over its context menu
+		if (e.button !== 0) return;
+
 		// Ignore interactive elements so they can be clicked normally
 		if (e.target.closest("button, a, input, textarea, select, [data-bottom-sheet-no-drag]")) return;
 
 		// Ignore multi-touch: if we are already dragging with another finger
-		if (this.dragState.isDragging &amp;&amp; this.dragState.activePointerId !== e.pointerId) return;
+		if (this.dragState.activePointerId !== null &amp;&amp; this.dragState.activePointerId !== e.pointerId) return;
 
 		// Check if we are interacting with scrollable content inside the drawer
 		if (this.ref.scrollable &amp;&amp; this.ref.scrollable.contains(e.target)) {
@@ -688,12 +723,14 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 			}
 		}
 
+		this._endDrag();
+		this.dragState.activePointerId = e.pointerId;
+
 		// Queue DOM read in next animation frame to prevent forced layout
-		this.measure(() => {
+		this.dragStart = this.measure(() => {
 			const currentY = this._getComputedTranslateY(this.ref.drawer);
 
 			this.dragState.isDragging = true;
-			this.dragState.activePointerId = e.pointerId;
 			this.dragState.startY = e.clientY - currentY;
 			this.dragState.currentY = currentY;
 			this.dragState.lastY = e.clientY;
@@ -732,6 +769,15 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 			// Otherwise the browser takes over if the mouse is on an image or on selected text
 			this.listen(this.ref.drawer, "dragstart", (e) => e.preventDefault()),
 		];
+	}
+
+	/** Stops listening to the pointer. The caller decides what becomes of the sheet. */
+	_endDrag() {
+		gia.clear(this.dragStart);
+		this.dragListeners.forEach((remove) => remove());
+		this.dragListeners = [];
+		this.dragState.isDragging = false;
+		this.dragState.activePointerId = null;
 	}
 
 	handlePointerMove(e) {
@@ -785,13 +831,14 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 	}
 
 	handlePointerUp(e) {
-		if (!this.dragState.isDragging || e.pointerId !== this.dragState.activePointerId) return;
+		if (e.pointerId !== this.dragState.activePointerId) return;
 
-		this.dragState.isDragging = false;
-		this.dragState.activePointerId = null;
-
+		const { isDragging } = this.dragState;
+		this._endDrag();
 		this.ref.drawer.releasePointerCapture(e.pointerId);
-		this.dragListeners.forEach((remove) => remove());
+
+		// A quick tap is over before the next frame, in which the drag would have begun
+		if (!isDragging) return;
 
 		this.setState({ isDragging: false });
 
@@ -836,6 +883,8 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
+				this._getOpenOverlays().set(this, this.options.preventScroll);
+				this.element.inert = false;
 				this.isBackgroundScaled =
 					this.options.scaleBackground &amp;&amp; !!this.wrapper &amp;&amp; !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

@@ -91,7 +91,7 @@ class Modal extends gia.Component {
 				element.close();
 			}
 			this._setExpanded(false);
-			this._unlockScroll();
+			this._unlockPage();
 		});
 	}
 
@@ -113,9 +113,22 @@ class Modal extends gia.Component {
 		}
 	}
 
-	_lockScroll() {
+	/**
+	 * Every open overlay of the page, the last one on top, and whether it keeps the page from scrolling. BottomSheet,
+	 * LightboxGallery, Modal and OffCanvasMenu share it: the page scrolls again once none of them is left that
+	 * prevents it, and Escape only closes the one on top.
+	 */
+	_getOpenOverlays() {
+		return (window.giaOpenOverlays ||= new Map());
+	}
+
+	_isScrollPrevented() {
+		return [...this._getOpenOverlays().values()].some(Boolean);
+	}
+
+	_lockPage() {
+		this._getOpenOverlays().set(this, this.options.preventScroll);
 		if (!this.options.preventScroll) return;
-		this.isScrollLocked = true;
 		document.body.style.overflow = "hidden";
 
 		// Lenis integration: Stop smooth scrolling
@@ -124,9 +137,11 @@ class Modal extends gia.Component {
 		}
 	}
 
-	_unlockScroll() {
-		if (!this.isScrollLocked) return;
-		this.isScrollLocked = false;
+	_unlockPage() {
+		const overlays = this._getOpenOverlays();
+		const hasPreventedScroll = overlays.get(this);
+		overlays.delete(this);
+		if (!hasPreventedScroll || this._isScrollPrevented()) return;
 		document.body.style.overflow = "";
 
 		// Lenis integration: Resume smooth scrolling
@@ -196,7 +211,7 @@ class Modal extends gia.Component {
 					this.element.showModal();
 				}
 
-				this._lockScroll();
+				this._lockPage();
 
 				// Write modal ID to URL
 				if (this.options.trapBackButton && this.modalId && !this._isHash(this.modalId)) {
@@ -223,7 +238,7 @@ class Modal extends gia.Component {
 					}
 				}
 
-				this._unlockScroll();
+				this._unlockPage();
 
 				// Remove modal ID from URL
 				if (this.options.trapBackButton && this._isHash(this.modalId)) {
