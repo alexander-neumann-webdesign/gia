@@ -8,11 +8,15 @@ import destroyInstance from "./destroyInstance.js";
 
 export default function removeComponents(context = document.documentElement) {
 	// Defensive handling if called as removeComponents(components, context)
-	if (context && typeof context.querySelectorAll !== "function" && typeof arguments[1]?.querySelectorAll === "function") {
+	if (context && typeof context.querySelectorAll !== "function" && arguments.length > 1) {
 		context = arguments[1];
 	}
 
-	if (typeof context?.querySelectorAll !== "function") return;
+	if (typeof context?.querySelectorAll !== "function") {
+		// null is fine, a querySelector() without a match. With a selector, everything would stay mounted unnoticed.
+		if (context) console.warn("Gia: removeComponents() needs an element, got:", context);
+		return;
+	}
 
 	const attrs = getAttrs();
 	const components = context.querySelectorAll(attrs[2]);

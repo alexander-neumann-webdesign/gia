@@ -25,7 +25,7 @@ class Gallery extends Component {
 - Set `this.ref` in the constructor, after `super(element)`. A [class field](common-mistakes.md#class-fields-for-ref-or-options) doesn't work.
 - `this.ref = {}` collects every ref of the markup, each as an array.
 - If several elements have the name of a single ref, the first one is used.
-- `listen()` ignores a missing element, so an optional button needs no `if`.
+- `listen()`, `observeIntersection()` and `observeResize()` ignore a missing element, so an optional button needs no `if`.
 
 ## Refs and nested components
 

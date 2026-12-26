@@ -40,7 +40,7 @@ class Hero extends Component {
 > [!IMPORTANT]
 > The array and the objects with the scroll position and the window size are used again for the next call. Read what you need right away, as above, and don't keep them.
 
-The element has to exist. Check a ref that may be missing before you observe it, otherwise the method throws an error.
+`observeIntersection()` and `observeResize()` ignore a missing element, like `listen()`. An optional ref needs no `if`.
 
 ## Visibility
 

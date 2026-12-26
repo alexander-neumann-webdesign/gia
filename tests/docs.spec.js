@@ -344,9 +344,14 @@ for (const tier of tiers) {
 				found.lateRef.push(!!refs.ref.late);
 
 				document.querySelector("main").id = "main";
-				gia.removeComponents("#main");
+				const { warn } = console;
+				let warnings = 0;
+				console.warn = () => warnings++;
 				gia.removeComponents(null);
-				found.removedBySelector = !gia.getComponentFromElement(refs.element);
+				found.removeWithoutElement = [warnings];
+				gia.removeComponents("#main");
+				found.removeWithoutElement.push(warnings, !!gia.getComponentFromElement(refs.element));
+				console.warn = warn;
 
 				const merged = await create(class extends Base {
 					constructor(element) {
@@ -359,11 +364,10 @@ for (const tier of tiers) {
 				found.mergedOptions = merged.options;
 
 				if (Base.prototype.observeResize) {
-					found.observeNothing = "went on";
 					await create(class extends Base {
 						mount() {
-							found.observeNothing = "stopped";
 							this.observeResize(null, () => {});
+							this.observeIntersection(undefined, () => {});
 							found.observeNothing = "went on";
 						}
 					});
@@ -381,9 +385,9 @@ for (const tier of tiers) {
 				options: { pagination: { clickable: true }, speed: 500 },
 				unmountedByRemove: 0,
 				lateRef: [false, true],
-				removedBySelector: false,
+				removeWithoutElement: [0, 1, true],
 				mergedOptions: { speed: 300, pagination: { clickable: true, type: "dots" }, id: 7, zip: "007", items: "[1, 2]" },
-				...(tier === "nano" ? {} : { observeNothing: "stopped" }),
+				...(tier === "nano" ? {} : { observeNothing: "went on" }),
 			});
 		});
 

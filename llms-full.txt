@@ -12,7 +12,7 @@ Install it with `npm install github:alexander-neumann-webdesign/gia`, or load a 
 - Update the DOM in `stateChange()`. Strings, numbers and booleans in the state are also written to `data-*` attributes of the root element (`isOpen` becomes `data-is-open="true"`), so prefer CSS for styling by state.
 - Configure components with `data-*` attributes or JSON in `data-options`. Every option needs a default in the constructor. Use `""` for IDs and phone numbers, because `007` becomes `7` with any default that isn't a string. Objects in `data-options` replace the default, they aren't merged.
 - Methods are bound to the component, except those that start with an underscore. Don't use the names of Gia's own methods, such as `find`, `on`, `emit`, `listen` or `channel`, for your own.
-- For visibility, sizes, scrolling and media queries use `this.observeIntersection()`, `this.observeResize()`, `this.observeScroll()`, `this.observeWindowResize()` and `this.observeMediaQuery()`. Read their arguments at once and don't keep them. The element has to exist.
+- For visibility, sizes, scrolling and media queries use `this.observeIntersection()`, `this.observeResize()`, `this.observeScroll()`, `this.observeWindowResize()` and `this.observeMediaQuery()`. Read their arguments at once and don't keep them.
 - Read sizes in `this.measure()` and write in `this.mutate()` if both happen together.
 - Components talk over the event bus: `this.emit("cart:add", { id })` and `this.on("cart:add", this.method)`.
 - Load libraries in `async require()` with `this.loadScript(url, "GlobalName")` and `this.loadStyle(url)`. This needs `Component`, not `BaseComponent`.
@@ -308,7 +308,7 @@ class Gallery extends Component {
 - Set `this.ref` in the constructor, after `super(element)`. A [class field](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/common-mistakes.md#class-fields-for-ref-or-options) doesn't work.
 - `this.ref = {}` collects every ref of the markup, each as an array.
 - If several elements have the name of a single ref, the first one is used.
-- `listen()` ignores a missing element, so an optional button needs no `if`.
+- `listen()`, `observeIntersection()` and `observeResize()` ignore a missing element, so an optional button needs no `if`.
 
 ## Refs and nested components
 
@@ -780,7 +780,7 @@ class Hero extends Component {
 > [!IMPORTANT]
 > The array and the objects with the scroll position and the window size are used again for the next call. Read what you need right away, as above, and don't keep them.
 
-The element has to exist. Check a ref that may be missing before you observe it, otherwise the method throws an error.
+`observeIntersection()` and `observeResize()` ignore a missing element, like `listen()`. An optional ref needs no `if`.
 
 ## Visibility
 
@@ -1248,7 +1248,7 @@ With `import { … } from "gia"`, or as `gia.…` with a script tag.
 | --- | --- | --- |
 | `loadComponents([components], [context])` | All | Mounts the components in `context`, or on the whole page. `context` is an element or the document, not a selector. Without `components`, the registered ones are used. `loadComponents(context)` works too. See [Mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md). |
 | `register(ComponentClass, [options])` | All | Makes a class known by its name. `options` are `name` (default: the name of the class) and `priority` (default: `0`). In Full, the class can be a [function that loads it](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#load-the-code-later); then `name` is required. |
-| `removeComponents([context])` | All | Destroys all components in `context` and the one of `context` itself, by default on the whole page. `context` is an element or the document: with a selector or `null`, nothing happens. Also takes the arguments of `loadComponents()`, but the first one is ignored. |
+| `removeComponents([context])` | All | Destroys all components in `context` and the one of `context` itself, by default on the whole page. `context` is an element or the document. With `null` nothing happens, with a selector Gia only logs a warning. Also takes the arguments of `loadComponents()`, but the first one is ignored. |
 | `createInstance(element, name, ComponentClass, [options])` | All | Creates a component for one element and mounts it. Returns the instance, the existing one if there is one, or `null` if the constructor failed. |
 | `destroyInstance(element)` | All | Destroys the component of an element. Takes the element, an ID or a selector. |
 | `getComponentFromElement(element)` | All | Returns the component of an element, or `null`. Takes the element, an ID or a selector. |
@@ -1375,8 +1375,8 @@ The callbacks are described in [Observers](https://raw.githubusercontent.com/ale
 
 | Method | Builds | Description |
 | --- | --- | --- |
-| `observeIntersection(element, callback, [options])` | Full, Mini | Watches whether an element is visible. `options` are those of `IntersectionObserver` and `once`. |
-| `observeResize(element, callback)` | Full, Mini | Watches the size of an element. |
+| `observeIntersection(element, callback, [options])` | Full, Mini | Watches whether an element is visible. Does nothing if the element is `null`. `options` are those of `IntersectionObserver` and `once`. |
+| `observeResize(element, callback)` | Full, Mini | Watches the size of an element. Does nothing if it is `null`. |
 | `observeScroll(callback)` | Full, Mini | Watches the scroll position of the window. |
 | `observeWindowResize(callback)` | Full, Mini | Watches the size of the window. |
 | `observeMediaQuery(query, callback)` | Full, Mini | Watches a media query. Returns a function that stops it. |
@@ -1565,21 +1565,17 @@ It needs Full and `config.set("autoBindActions", true)` before the components ar
 ## Passing a selector instead of an element
 
 ```javascript
-removeComponents("#main"); // Wrong: nothing is destroyed, and there is no warning
+removeComponents("#main"); // Wrong: nothing is destroyed, and Gia logs a warning
 removeComponents(document.querySelector("#main")); // Right
 ```
 
-The same is true for `loadComponents()`. Only `getComponentFromElement()` and `destroyInstance()` take a selector.
+`loadComponents()` doesn't take one either, and only complains that it doesn't find the classes. Only `getComponentFromElement()` and `destroyInstance()` take a selector.
 
 ## Refs that stay empty
 
 - The element is in a nested component. It needs the [prefix](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/refs.md#refs-and-nested-components).
 - The element was added later. Call `this.updateRefs()`.
 - The name in `data-ref` isn't in `this.ref`.
-
-## Observing an element that is missing
-
-`listen()` ignores `null`, but `observeResize()` and `observeIntersection()` throw an error, and the rest of `mount()` doesn't run. Check optional refs first: `if (this.ref.image) this.observeResize(this.ref.image, this.handleSize)`.
 
 ## Keeping what an observer passes
 

@@ -77,9 +77,9 @@ loadComponents();
 
 | Build | Import | Description | UMD, gzipped (raw) | ESM, gzipped (raw) |
 | --- | --- | --- | --- | --- |
-| **Full Build** | `gia` | Everything, including `data-action`, automatic mounting, `import()` of components and wildcard events | ~10.4 KB (27.7 KB) | ~10.2 KB (27.3 KB) |
-| **Mini Build** | `gia/mini` | Without these four. Enough for most websites and all examples | ~8.5 KB (22.4 KB) | ~8.3 KB (22.0 KB) |
-| **Nano Build** | `gia/nano` | Also without observers, script loading, `require()` and state in attributes | ~6.2 KB (16.3 KB) | ~6.0 KB (15.9 KB) |
+| **Full Build** | `gia` | Everything, including `data-action`, automatic mounting, `import()` of components and wildcard events | ~10.4 KB (27.8 KB) | ~10.2 KB (27.4 KB) |
+| **Mini Build** | `gia/mini` | Without these four. Enough for most websites and all examples | ~8.5 KB (22.5 KB) | ~8.3 KB (22.1 KB) |
+| **Nano Build** | `gia/nano` | Also without observers, script loading, `require()` and state in attributes | ~6.2 KB (16.3 KB) | ~6.0 KB (16.0 KB) |
 
 [Builds](docs/builds.md) compares them feature by feature.
 

@@ -12,7 +12,7 @@ With `import { … } from "gia"`, or as `gia.…` with a script tag.
 | --- | --- | --- |
 | `loadComponents([components], [context])` | All | Mounts the components in `context`, or on the whole page. `context` is an element or the document, not a selector. Without `components`, the registered ones are used. `loadComponents(context)` works too. See [Mounting](mounting.md). |
 | `register(ComponentClass, [options])` | All | Makes a class known by its name. `options` are `name` (default: the name of the class) and `priority` (default: `0`). In Full, the class can be a [function that loads it](mounting.md#load-the-code-later); then `name` is required. |
-| `removeComponents([context])` | All | Destroys all components in `context` and the one of `context` itself, by default on the whole page. `context` is an element or the document: with a selector or `null`, nothing happens. Also takes the arguments of `loadComponents()`, but the first one is ignored. |
+| `removeComponents([context])` | All | Destroys all components in `context` and the one of `context` itself, by default on the whole page. `context` is an element or the document. With `null` nothing happens, with a selector Gia only logs a warning. Also takes the arguments of `loadComponents()`, but the first one is ignored. |
 | `createInstance(element, name, ComponentClass, [options])` | All | Creates a component for one element and mounts it. Returns the instance, the existing one if there is one, or `null` if the constructor failed. |
 | `destroyInstance(element)` | All | Destroys the component of an element. Takes the element, an ID or a selector. |
 | `getComponentFromElement(element)` | All | Returns the component of an element, or `null`. Takes the element, an ID or a selector. |
@@ -139,8 +139,8 @@ The callbacks are described in [Observers](observers.md).
 
 | Method | Builds | Description |
 | --- | --- | --- |
-| `observeIntersection(element, callback, [options])` | Full, Mini | Watches whether an element is visible. `options` are those of `IntersectionObserver` and `once`. |
-| `observeResize(element, callback)` | Full, Mini | Watches the size of an element. |
+| `observeIntersection(element, callback, [options])` | Full, Mini | Watches whether an element is visible. Does nothing if the element is `null`. `options` are those of `IntersectionObserver` and `once`. |
+| `observeResize(element, callback)` | Full, Mini | Watches the size of an element. Does nothing if it is `null`. |
 | `observeScroll(callback)` | Full, Mini | Watches the scroll position of the window. |
 | `observeWindowResize(callback)` | Full, Mini | Watches the size of the window. |
 | `observeMediaQuery(query, callback)` | Full, Mini | Watches a media query. Returns a function that stops it. |

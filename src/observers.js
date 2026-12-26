@@ -203,8 +203,9 @@ const resizeRegistry = _registry(
 	true,
 );
 
+// Like listen(), both ignore a missing element, e.g. an optional ref
 export function observeResize(instance, element, callback) {
-	if (!globalThis.ResizeObserver) return;
+	if (!element || !globalThis.ResizeObserver) return;
 	if (!globalResizeObserver) {
 		globalResizeObserver = new ResizeObserver((entries) => _dispatchEntries(resizeRegistry, entries));
 		resizeRegistry._late = _late(ResizeObserver);
@@ -259,7 +260,7 @@ function _intersectionRegistry(options) {
 }
 
 export function observeIntersection(instance, element, callback, options) {
-	if (!globalThis.IntersectionObserver) return;
+	if (!element || !globalThis.IntersectionObserver) return;
 
 	const once = !!options?.once;
 	const reg = _intersectionRegistry(once ? { ...options, once: undefined } : options || {});

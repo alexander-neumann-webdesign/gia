@@ -170,22 +170,22 @@ export class BaseComponent<
 
 	/**
 	 * Calls `callback` with a one-entry array (`([entry]) => ...`). The array is reused between
-	 * calls: read it synchronously and do not keep a reference to it.
+	 * calls: read it synchronously and do not keep a reference to it. Does nothing if the element is null.
 	 */
-	observeResize(element: Element, callback: (entries: ResizeObserverEntry[]) => void): void;
-	unobserveResize(element: Element, callback?: ((entries: ResizeObserverEntry[]) => void) | null): void;
+	observeResize(element: Element | null | undefined, callback: (entries: ResizeObserverEntry[]) => void): void;
+	unobserveResize(element: Element | null | undefined, callback?: ((entries: ResizeObserverEntry[]) => void) | null): void;
 
 	/**
 	 * Calls `callback` with a one-entry array (`([entry]) => ...`). The array is reused between
-	 * calls: read it synchronously and do not keep a reference to it.
+	 * calls: read it synchronously and do not keep a reference to it. Does nothing if the element is null.
 	 */
 	observeIntersection(
-		element: Element,
+		element: Element | null | undefined,
 		callback: (entries: IntersectionObserverEntry[]) => void,
 		options?: GiaIntersectionObserverInit
 	): void;
 	unobserveIntersection(
-		element: Element,
+		element: Element | null | undefined,
 		callback?: ((entries: IntersectionObserverEntry[]) => void) | null
 	): void;
 

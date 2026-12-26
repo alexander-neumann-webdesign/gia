@@ -6,6 +6,7 @@ import createInstance from '../src/createInstance.js';
 import destroyInstance from '../src/destroyInstance.js';
 import loadComponents from '../src/loadComponents.js';
 import removeComponents from '../src/removeComponents.js';
+import getComponentFromElement from '../src/getComponentFromElement.js';
 import eventbus from '../src/eventbus.js';
 import config from '../src/config.js';
 import { components } from '../src/store.js';
@@ -1346,6 +1347,30 @@ test.describe('Regression tests', () => {
             class Box extends BaseComponent {}
             expect(() => loadComponents({ Box }, null)).not.toThrow();
             expect(() => removeComponents(null)).not.toThrow();
+        });
+
+        test('removeComponents warns about a selector, which it does not take, but not about a missing element', () => {
+            class Box extends BaseComponent {}
+            const el = mk('<div data-component="Box"></div>');
+            loadComponents({ Box }, el);
+            const warnings = [];
+            const orig = console.warn;
+            console.warn = (...args) => warnings.push(args);
+            try {
+                removeComponents(null);
+                removeComponents({ Box }, null);
+                expect(warnings).toEqual([]);
+                removeComponents('#box');
+                removeComponents({ Box }, '.box');
+                removeComponents([el]);
+            } finally {
+                console.warn = orig;
+            }
+            expect(warnings.map(([, value]) => value)).toEqual(['#box', '.box', [el]]);
+            expect(warnings[0][0]).toContain('removeComponents()');
+            expect(getComponentFromElement(el)).toBeInstanceOf(Box);
+            removeComponents(el);
+            expect(getComponentFromElement(el)).toBeNull();
         });
 
         test('setState with repeated NaN does not trigger redundant stateChange calls', async () => {

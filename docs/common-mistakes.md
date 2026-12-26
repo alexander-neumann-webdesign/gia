@@ -118,21 +118,17 @@ It needs Full and `config.set("autoBindActions", true)` before the components ar
 ## Passing a selector instead of an element
 
 ```javascript
-removeComponents("#main"); // Wrong: nothing is destroyed, and there is no warning
+removeComponents("#main"); // Wrong: nothing is destroyed, and Gia logs a warning
 removeComponents(document.querySelector("#main")); // Right
 ```
 
-The same is true for `loadComponents()`. Only `getComponentFromElement()` and `destroyInstance()` take a selector.
+`loadComponents()` doesn't take one either, and only complains that it doesn't find the classes. Only `getComponentFromElement()` and `destroyInstance()` take a selector.
 
 ## Refs that stay empty
 
 - The element is in a nested component. It needs the [prefix](refs.md#refs-and-nested-components).
 - The element was added later. Call `this.updateRefs()`.
 - The name in `data-ref` isn't in `this.ref`.
-
-## Observing an element that is missing
-
-`listen()` ignores `null`, but `observeResize()` and `observeIntersection()` throw an error, and the rest of `mount()` doesn't run. Check optional refs first: `if (this.ref.image) this.observeResize(this.ref.image, this.handleSize)`.
 
 ## Keeping what an observer passes
 

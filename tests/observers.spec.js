@@ -546,6 +546,21 @@ test.describe('Centralized Observers Engine (observers.js)', () => {
         });
     });
 
+    test('a missing element is ignored, like in listen(), and creates no observer', () => {
+        const resizeObservers = MockResizeObserver.instances.length;
+        const intersectionObservers = mockIntersectionObservers.length;
+        const comp = {};
+        for (const missing of [null, undefined]) {
+            observeResize(comp, missing, () => {});
+            observeIntersection(comp, missing, () => {}, { threshold: 0.123 });
+            unobserveResize(comp, missing);
+            unobserveIntersection(comp, missing);
+        }
+        expect(comp._obs).toBeUndefined();
+        expect(MockResizeObserver.instances.length).toBe(resizeObservers);
+        expect(mockIntersectionObservers.length).toBe(intersectionObservers);
+    });
+
     test.describe('Component Observer Lifecycle & Auto-Teardown', () => {
         test('should automatically unobserve all scroll, resize, and intersection observers on component destruction', () => {
             const container = document.createElement('div');
