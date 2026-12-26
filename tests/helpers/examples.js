@@ -47,4 +47,24 @@ const accessibilityTree = async (page) => {
 	return read(nodes[0]).filter((node) => !node.ignored).map((node) => `${node.role?.value}: ${node.name?.value ?? ""}`);
 };
 
-module.exports = { openExample, fakeClock, frames, accessibilityTree };
+// Like a browser without CSS anchor positioning: element.style doesn't know the properties, and takes no anchor()
+const withoutAnchors = () => {
+	const unknown = /^(anchor-?name|position-?(anchor|try|area))/i;
+	const { get, ...rest } = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "style");
+	Object.defineProperty(HTMLElement.prototype, "style", {
+		...rest,
+		get() {
+			return new Proxy(get.call(this), {
+				has: (style, key) => !unknown.test(String(key)) && key in style,
+				get: (style, key) => (typeof style[key] === "function" ? style[key].bind(style) : style[key]),
+				set: (style, key, value) => (unknown.test(key) || /anchor\(/.test(value) || (style[key] = value), true),
+			});
+		},
+	});
+};
+
+const withoutPopover = () => {
+	for (const key of ["popover", "showPopover", "hidePopover", "togglePopover"]) delete HTMLElement.prototype[key];
+};
+
+module.exports = { openExample, fakeClock, frames, accessibilityTree, withoutAnchors, withoutPopover };

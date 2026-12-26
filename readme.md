@@ -1139,7 +1139,7 @@ The demo is generated from the files above, so what it shows can't differ from w
 - **[CustomCursor](examples/CustomCursor.js)**: A performant custom cursor replacement featuring frame-rate independent exponential smoothing for magnetic snapping and morphing.
 - **[Magnetic](examples/Magnetic.js)**: A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically. Stays in its place if the visitor prefers reduced motion.
 - **[Tooltip](examples/Tooltip.js)**: A robust tooltip component asynchronously importing the Floating UI library via `require()` for collision-aware positioning.
-- **[TooltipNative](examples/TooltipNative.js)**: A tooltip without a library, placed by the Popover API and CSS anchor positioning. In a group, one tooltip moves from element to element.
+- **[TooltipNative](examples/TooltipNative.js)**: A tooltip without a library, placed by the Popover API and CSS anchor positioning. Browsers without them get the same from a few lines of JavaScript. In a group, one tooltip moves from element to element.
 
 ### UI Elements
 

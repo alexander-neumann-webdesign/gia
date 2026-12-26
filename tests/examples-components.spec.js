@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
 const { compile } = require("sass");
-const { openExample, fakeClock, frames, accessibilityTree } = require("./helpers/examples");
+const { openExample, fakeClock, frames, accessibilityTree, withoutAnchors, withoutPopover } = require("./helpers/examples");
 
 // What the examples do: reduced motion, input by pointer and keyboard, and cleaning up after themselves.
 // With both builds, like examples.spec.js.
@@ -820,6 +820,61 @@ for (const tier of ["full", "mini"]) {
 			await expect(page.locator(popover)).toBeHidden();
 			await page.evaluate(() => gia.destroyInstance(document.getElementById("b")));
 			await expect(page.locator(popover)).toHaveCount(0);
+		});
+
+		test("TooltipNative looks the same in browsers without popovers and anchor positioning, and loads nothing", async ({ browser }) => {
+			const css = compile(path.join(__dirname, "../examples/TooltipNative.scss")).css;
+			const button = (id, position, style, group = id) => `<button data-component="TooltipNative" id="${id}" data-tooltip-group="${group}" data-tooltip="Tooltip of ${id}" data-position="${position}" style="position:absolute;width:80px;height:40px;${style}">${id}</button>`;
+			const body = ["top", "bottom", "left", "right"].map((position, i) => button(position, position, `left:${200 + i * 150}px;top:200px`)).join("")
+				+ button("first", "top", "left:200px;top:400px", "g") + button("second", "bottom", "left:600px;top:450px", "g")
+				+ button("edge-top", "top", "left:400px;top:0") + button("edge-left", "left", "left:0;top:300px")
+				+ `<div style="height:3000px"></div>`;
+			const results = [];
+			for (const older of [[], [withoutAnchors], [withoutPopover], [withoutAnchors, withoutPopover]]) {
+				const page = await browser.newPage();
+				const requests = [];
+				page.on("request", (request) => requests.push(request.url()));
+				await openExample(page, tier, "TooltipNative", body, { css, before: `(${older.map((change) => `(${change})()`).join(",") || 0})` });
+				const popup = (text) => page.locator(popover, { hasText: text });
+				const box = async (text) => {
+					// Until it has arrived
+					await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === "running"));
+					return Object.values(await popup(text).boundingBox()).map(Math.round);
+				};
+				const result = {};
+				// Only the places matter first
+				const quick = await page.addStyleTag({ content: `${popover} { transition-duration: 0.01s !important }` });
+				for (const id of ["top", "bottom", "left", "right", "edge-top", "edge-left", "first", "second", "top"]) {
+					await page.hover(`#${id}`);
+					await expect(popup(`Tooltip of ${id}`)).toHaveCSS("opacity", "1");
+					(result[id] ||= []).push(await box(`Tooltip of ${id}`));
+				}
+				// It fades in where it belongs, and doesn't glide there from the last place
+				await page.mouse.move(900, 580);
+				await expect(popup("second")).toBeHidden();
+				await quick.evaluate((style) => style.remove());
+				const start = await page.evaluate(async () => {
+					const popup = document.querySelector("#gia-tooltip-native-g");
+					document.querySelector("#first").dispatchEvent(new MouseEvent("mouseenter"));
+					await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+					return { left: Math.round(popup.getBoundingClientRect().left), isFading: getComputedStyle(popup).opacity < 1 };
+				});
+				expect(start).toEqual({ left: result.first[0][0], isFading: true });
+				// Never seen away from its element
+				if (older.includes(withoutAnchors)) {
+					await page.mouse.wheel(0, 300);
+					await expect(popup("first")).toBeHidden();
+				}
+				await page.evaluate(() => document.querySelectorAll("button").forEach((el) => gia.destroyInstance(el)));
+				await expect(page.locator(popover)).toHaveCount(0);
+				expect(requests).toEqual([]);
+				results.push(result);
+				await page.close();
+			}
+			const [native, ...others] = results;
+			const [x, y, width, height] = native.top[0];
+			expect([x + width / 2, y + height]).toEqual([240, 192]); // centered, 8px above
+			for (const other of others) expect(other).toEqual(native);
 		});
 
 		test("Tooltip stays open when the pointer comes back", async ({ page }) => {

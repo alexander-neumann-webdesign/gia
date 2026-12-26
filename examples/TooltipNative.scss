@@ -33,7 +33,7 @@ $on-tooltip: var(--color-bg, #fff);
 		transition-property: opacity, overlay, display;
 	}
 
-	// The class is set by the polyfill for older browsers
+	// The component sets the class in older browsers without popovers
 	&:is(:popover-open, .\:popover-open) {
 		opacity: 1;
 	}
