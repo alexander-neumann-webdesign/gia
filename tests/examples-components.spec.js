@@ -29,8 +29,8 @@ const recordTransitions = () => {
 };
 
 // Opens a page with a real URL, for what depends on the hash and the history
-const openUrl = async (page, tier, name, body, hash = "", css = "") => {
-	const scripts = [`dist/gia.${tier}.umd.js`, `examples/${name}.js`].map((file) => `<script>${fs.readFileSync(path.join(__dirname, "..", file), "utf8")}</script>`);
+const openUrl = async (page, tier, names, body, hash = "", css = "") => {
+	const scripts = [`dist/gia.${tier}.umd.js`, ...[names].flat().map((name) => `examples/${name}.js`)].map((file) => `<script>${fs.readFileSync(path.join(__dirname, "..", file), "utf8")}</script>`);
 	const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}${scripts.join("")}<script>gia.loadComponents()</script></body></html>`;
 	await page.route("http://gia.test/", (route) => route.fulfill({ contentType: "text/html", body: html }));
 	await page.goto(`http://gia.test/${hash}`);
@@ -346,6 +346,106 @@ for (const tier of ["full", "mini"]) {
 			<div class="bottom-sheet" data-component="BottomSheet" id="sheet" data-options='{"trapBackButton":false}' ${attributes}>
 				<div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1" style="height:400px">${content}</div></div>`;
 		const sheetCss = compile(path.join(__dirname, "../examples/BottomSheet.scss")).css;
+
+		const modal = `<dialog data-component="Modal" id="modal"><button data-ref="closeButton">close</button></dialog>`;
+		const openModal = `<button data-modal-target="modal">modal</button>`;
+		for (const [name, trigger, body] of [
+			["BottomSheet", "data-bottom-sheet-target", `<div data-component="BottomSheet" id="lower"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">${openModal}</div></div>`],
+			["OffCanvasMenu", "data-offcanvas-target", `<nav data-component="OffCanvasMenu" id="lower">${openModal}</nav>`],
+		]) {
+			test(`Modal on top of ${name} closes on its own, and the page stays locked`, async ({ page }) => {
+				await page.addInitScript(() => (window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false }));
+				await openUrl(page, tier, [name, "Modal"], `<button ${trigger}="lower">open</button>${body}${modal}`);
+				const state = () => page.evaluate(() => {
+					const { isOpen } = gia.getComponentFromElement(document.querySelector("#lower")).state;
+					return { lower: isOpen, modal: document.querySelector("dialog").open, isStopped: lenis.isStopped, overflow: document.body.style.overflow };
+				});
+				// The menu only stops Lenis
+				const overflow = name === "BottomSheet" ? "hidden" : "";
+				await page.click(`[${trigger}]`);
+				await expect.poll(state).toEqual({ lower: true, modal: false, isStopped: true, overflow });
+				for (const close of [() => page.click("[data-ref=closeButton]"), () => page.keyboard.press("Escape")]) {
+					await page.click("[data-modal-target]");
+					await expect.poll(state).toEqual({ lower: true, modal: true, isStopped: true, overflow: "hidden" });
+					await frames(page, 3);
+					await close();
+					await expect.poll(async () => (await state()).modal).toBe(false);
+					await page.waitForTimeout(100); // Also after the history entry of the modal is gone
+					expect(await state()).toEqual({ lower: true, modal: false, isStopped: true, overflow: "hidden" });
+				}
+				await page.keyboard.press("Escape");
+				await expect.poll(state).toEqual({ lower: false, modal: false, isStopped: false, overflow: "" });
+				await expect.poll(() => page.evaluate(() => location.hash + JSON.stringify(history.state))).toBe("null");
+			});
+		}
+
+		test("overlays unlock the page in any order, also when one is destroyed", async ({ page }) => {
+			await page.addInitScript(() => (window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false }));
+			const lower = `<div data-component="BottomSheet" id="lower" data-options='{"trapBackButton":false}'><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">x</div></div>`;
+			const upper = modal.replace("dialog ", `dialog data-options='{"trapBackButton":false}' `);
+			const isLocked = () => page.evaluate(() => [lenis.isStopped, document.body.style.overflow]);
+			for (const [first, second] of [["close", "close"], ["destroy", "close"], ["close", "destroy"], ["destroy", "destroy"]]) {
+				await page.unrouteAll();
+				await page.goto("about:blank");
+				await openUrl(page, tier, ["BottomSheet", "Modal"], lower + upper);
+				const act = (id, action) => page.evaluate(([id, action]) => {
+					const element = document.getElementById(id);
+					if (action === "destroy") gia.destroyInstance(element);
+					else gia.getComponentFromElement(element).setState({ isOpen: action === "open" });
+				}, [id, action]);
+				for (const id of ["lower", "modal"]) await act(id, "open"), await frames(page, 3);
+				expect(await isLocked()).toEqual([true, "hidden"]);
+				await act("lower", first);
+				await frames(page, 3);
+				expect(await isLocked()).toEqual([true, "hidden"]);
+				await act("modal", second);
+				await frames(page, 3);
+				expect(await isLocked()).toEqual([false, ""]);
+			}
+		});
+
+		test("BottomSheet on top of another one leaves the page behind both blocked", async ({ page }) => {
+			// Otherwise the ID in the URL opens the lower one again
+			const sheetWith = (id, content) => `<div data-component="BottomSheet" id="${id}" data-options='{"trapBackButton":false}'><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1">${content}</div></div>`;
+			await openUrl(page, tier, "BottomSheet", `<main data-bottom-sheet-wrapper><button data-bottom-sheet-target="a">a</button></main>${sheetWith("a", `<button data-bottom-sheet-target="b">b</button>`)}${sheetWith("b", "text")}`);
+			const state = () => page.evaluate(() => [...document.querySelectorAll("#a, #b")].map((el) => el.dataset.isOpen === "true").concat(document.querySelector("main").inert));
+			await page.click("[data-bottom-sheet-target=a]");
+			await expect.poll(state).toEqual([true, false, true]);
+			await page.click("[data-bottom-sheet-target=b]");
+			await expect.poll(state).toEqual([true, true, true]);
+			await frames(page, 3);
+			await page.keyboard.press("Escape");
+			await expect.poll(state).toEqual([true, false, true]);
+			await page.waitForTimeout(100);
+			expect(await state()).toEqual([true, false, true]);
+			await page.keyboard.press("Escape");
+			await expect.poll(state).toEqual([false, false, false]);
+		});
+
+		test("LightboxGallery in a BottomSheet leaves the sheet open and Lenis stopped", async ({ page }) => {
+			await page.addInitScript(() => {
+				window.lenis = { stop: () => (lenis.isStopped = true), start: () => (lenis.isStopped = false), isStopped: false };
+				// Only the events that the component uses
+				const handlers = {};
+				window.lightbox = (type) => handlers[type].forEach((handler) => handler());
+				window.PhotoSwipe = class {};
+				window.PhotoSwipeLightbox = class { addFilter() {} init() {} destroy() {} on(type, handler) { (handlers[type] ||= []).push(handler); } };
+			});
+			await openUrl(page, tier, ["BottomSheet", "LightboxGallery"], `<button data-bottom-sheet-target="sheet">open</button>
+				<div data-component="BottomSheet" id="sheet"><div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1"><div data-component="LightboxGallery" id="gallery"></div></div></div>`);
+			await page.waitForFunction(() => gia.getComponentFromElement(document.querySelector("#gallery"))?.isMounted);
+			const state = () => page.evaluate(() => [document.querySelector("#sheet").dataset.isOpen, lenis.isStopped, document.body.style.overflow]);
+			await page.click("button");
+			await expect.poll(state).toEqual(["true", true, "hidden"]);
+			await page.evaluate(() => lightbox("beforeOpen"));
+			// PhotoSwipe closes itself with Escape
+			await page.keyboard.press("Escape");
+			await page.evaluate(() => lightbox("close"));
+			await page.waitForTimeout(100);
+			expect(await state()).toEqual(["true", true, "hidden"]);
+			await page.keyboard.press("Escape");
+			await expect.poll(state).toEqual(["false", false, ""]);
+		});
 
 		test("BottomSheet can only be reached by the keyboard and by screen readers while it is open", async ({ page }) => {
 			const attributes = `role="dialog" aria-label="Team"`;

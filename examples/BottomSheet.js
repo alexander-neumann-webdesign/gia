@@ -106,17 +106,39 @@ class BottomSheet extends gia.Component {
 		}
 	}
 
+	/**
+	 * Every open overlay of the page, the last one on top, and whether it keeps the page from scrolling. BottomSheet,
+	 * LightboxGallery, Modal and OffCanvasMenu share it: the page scrolls again once none of them is left that
+	 * prevents it, and Escape only closes the one on top.
+	 */
+	_getOpenOverlays() {
+		return (window.giaOpenOverlays ||= new Map());
+	}
+
+	_isScrollPrevented() {
+		return [...this._getOpenOverlays().values()].some(Boolean);
+	}
+
+	_isOnTop() {
+		return [...this._getOpenOverlays().keys()].pop() === this;
+	}
+
 	/** Gives the page around the sheet back. Does nothing if the sheet isn't open. */
 	_unlockPage() {
 		if (!this.isPageLocked) return;
 		this.isPageLocked = false;
 
+		const overlays = this._getOpenOverlays();
+		const hasPreventedScroll = overlays.get(this);
+		overlays.delete(this);
+
 		this.element.inert = true;
-		if (this.wrapper) {
+		// Another sheet below this one still needs it
+		if (this.wrapper && ![...overlays.keys()].some((overlay) => overlay.wrapper === this.wrapper)) {
 			this.wrapper.removeAttribute("inert");
 		}
 
-		if (this.options.preventScroll) {
+		if (hasPreventedScroll && !this._isScrollPrevented()) {
 			document.body.style.overflow = "";
 		}
 
@@ -125,7 +147,7 @@ class BottomSheet extends gia.Component {
 		gia.mutate(() => {
 			this._setExpanded(false);
 
-			if (this.options.preventScroll && window.lenis) window.lenis.start();
+			if (hasPreventedScroll && !this._isScrollPrevented() && window.lenis) window.lenis.start();
 
 			if (this.isBackgroundScaled) {
 				this.wrapper.removeAttribute("data-bottom-sheet-scaled");
@@ -158,7 +180,7 @@ class BottomSheet extends gia.Component {
 	}
 
 	handleKeyDown(e) {
-		if (this.options.closeOnEscape && this.state.isOpen && e.key === "Escape") {
+		if (this.options.closeOnEscape && this.state.isOpen && e.key === "Escape" && this._isOnTop()) {
 			this.close();
 		}
 	}
@@ -395,6 +417,7 @@ class BottomSheet extends gia.Component {
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
+				this._getOpenOverlays().set(this, this.options.preventScroll);
 				this.element.inert = false;
 				this.isBackgroundScaled =
 					this.options.scaleBackground && !!this.wrapper && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

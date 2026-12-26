@@ -62,11 +62,10 @@ class LightboxGallery extends gia.Component {
 
 		// Events
 		this.photoswipe.on("beforeOpen", () => {
-			if (!window.lenis) return;
-			this.hasStoppedLenis = true;
-			window.lenis.stop();
+			this._getOpenOverlays().set(this, true);
+			if (window.lenis) window.lenis.stop();
 		});
-		this.photoswipe.on("close", this.restartLenis);
+		this.photoswipe.on("close", this.unlockPage);
 
 		// The history entry only needs watching while the lightbox is open
 		let removePopState = () => {};
@@ -88,11 +87,25 @@ class LightboxGallery extends gia.Component {
 		}
 	}
 
-	/** Only if the lightbox has stopped it: a menu or a modal may be open and need the page to stand still. */
-	restartLenis() {
-		if (!this.hasStoppedLenis) return;
-		this.hasStoppedLenis = false;
-		window.lenis.start();
+	/**
+	 * Every open overlay of the page, the last one on top, and whether it keeps the page from scrolling. BottomSheet,
+	 * LightboxGallery, Modal and OffCanvasMenu share it: the page scrolls again once none of them is left that
+	 * prevents it, and Escape only closes the one on top.
+	 */
+	_getOpenOverlays() {
+		return (window.giaOpenOverlays ||= new Map());
+	}
+
+	_isScrollPrevented() {
+		return [...this._getOpenOverlays().values()].some(Boolean);
+	}
+
+	/** Does nothing if the lightbox isn't open. */
+	unlockPage() {
+		if (!this._getOpenOverlays().delete(this) || this._isScrollPrevented()) return;
+		// Left to the lightbox by an overlay that was closed below it
+		document.body.style.overflow = "";
+		if (window.lenis) window.lenis.start();
 	}
 
 	handlePopState() {
@@ -120,7 +133,7 @@ class LightboxGallery extends gia.Component {
 		}
 
 		// Failsafe: Ensure smooth scrolling is re-enabled if unmounted abruptly
-		this.restartLenis();
+		this.unlockPage();
 	}
 
 	stateChange(stateChanges) {}
