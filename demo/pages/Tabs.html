@@ -1,79 +1,730 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Tabs.* and demo/src/components/Tabs.mjs -->
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tabs - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs – Gia examples</title>
+<meta name="description" content="Tabs with arrow key navigation. The panels change in a view transition, and a link with the ID of a tab opens it.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">&larr; Back to all components</a>
-  </nav>
-  
-  <h1>Tabs</h1>
-  <p>Demo showcasing all configuration options for <strong>Tabs</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>No default options found.</code></pre>
-  
-  <section id="Tabs">
-    <h2>Interactive Demo</h2>
-    <h2>Tabs</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Sample Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1">Tab 1</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" tabindex="-1">Tab
-            2</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3" tabindex="-1">Tab
-            3</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
-            <h3>Full-width Tab 1</h3>
-            <p>This tabs layout adapts to different screen sizes using grid. We added some extra content here so you can
-              see how heights change depending on what's active.</p>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
-            <h3>Shorter Tab 2</h3>
-            <p>Just a small amount of text here.</p>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
-            <h3>Tab 3 with ImageHolder</h3>
-            <p>This panel contains the requested ImageHolder component.</p>
-            <div data-component="ImageHolder"
-              data-options='{"parallaxSpeed": 0.2, "parallaxCssVar": false, "startFromTop": false}'
-              style="height: 300px; width: 100%;">
-              <img data-ref="img" src="../assets/img/gallery-1.jpg" sizes="100vw" alt="A nice image" loading="lazy" />
-            </div>
-          </div>
-        </div>
-      </div>
+<body class="with-sidebar">
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html" aria-current="page">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; motion</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>Tabs</h1>
+		<p class="lead">Tabs with arrow key navigation. The panels change in a view transition, and a link with the ID of a tab opens it.</p>
+		<ul class="facts">
+			<li><strong>1.8 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Horizontal</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Vertical</button>
+			</div>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/Tabs.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 400px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/Tabs.html" title="Preview of Tabs" allow="clipboard-write; fullscreen"></iframe></div>
+			</div>
+			<div class="stage__foot">
+				
+				<dl class="readout"><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Attributes<span>in the markup</span></h3>
+				<div class="control" data-ref="control" data-group="attributes" data-key="orientation">
+					<span class="control__name">orientation</span>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset orientation" title="Back to the default: horizontal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><div class="segmented" role="radiogroup" aria-label="orientation" aria-describedby="attributes-orientation-text"><label><input type="radio" name="attributes-orientation" data-ref="input" value="&quot;horizontal&quot;" checked><span>horizontal</span></label><label><input type="radio" name="attributes-orientation" data-ref="input" value="&quot;vertical&quot;"><span>vertical</span></label></div></div>
+					<p class="control__text" id="attributes-orientation-text">Also decides which arrow keys change the tab.</p>
+				</div>
+				</section>
+				<section class="panel__group">
+				<h3>Styles<span>in the SCSS</span></h3>
+				<div class="control" data-ref="control" data-group="styles" data-key="--tabs-duration">
+					<label class="control__name" for="styles-tabs-duration">--tabs-duration</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --tabs-duration" title="Back to the default: 0.3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--tabs-duration" aria-describedby="styles-tabs-duration-text" min="0" max="1.5" step="0.05" value="0.3" style="--fill: 20%">
+					<span class="number" style="--unit: 1ch"><input type="number" id="styles-tabs-duration" data-ref="input" step="any" value="0.3"><span>s</span></span></div>
+					<p class="control__text" id="styles-tabs-duration-text">Time the marker needs to reach the next tab.</p>
+				</div>
+				</section>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div data-component="Tabs">
+	&lt;div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Plans">
+		&lt;button type="button" data-ref="tab" role="tab" id="tab-features" aria-controls="panel-features" aria-selected="true">Features&lt;/button>
+		&lt;button type="button" data-ref="tab" role="tab" id="tab-pricing" aria-controls="panel-pricing" aria-selected="false" tabindex="-1">Pricing&lt;/button>
+		&lt;button type="button" data-ref="tab" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">Support&lt;/button>
+	&lt;/div>
+	&lt;div class="tab-panels">
+		&lt;div data-ref="panel" role="tabpanel" id="panel-features" aria-labelledby="tab-features">
+			&lt;h3>Everything in one place&lt;/h3>
+			&lt;p>Pages, forms, redirects and statistics share one interface, so nobody has to remember five logins.&lt;/p>
+			&lt;p>New features arrive every two weeks, and nothing changes its place overnight.&lt;/p>
+		&lt;/div>
+		&lt;div data-ref="panel" role="tabpanel" id="panel-pricing" aria-labelledby="tab-pricing" hidden>
+			&lt;h3>One price per website&lt;/h3>
+			&lt;p>29 euros a month, with as many people as you like. The first 14 days are free.&lt;/p>
+		&lt;/div>
+		&lt;div data-ref="panel" role="tabpanel" id="panel-support" aria-labelledby="tab-support" hidden>
+			&lt;h3>Answers from people&lt;/h3>
+			&lt;p>On working days you hear back within two hours, from somebody who can look at the problem right away.&lt;/p>
+		&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Tabs.php">examples/Tabs.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Tabs
+ *
+ * get_template_part('template-parts/tabs', null, [
+ *     'label' => 'Plans',
+ *     'items' => [
+ *         ['title' => 'Features', 'content' => '&lt;p>Everything in one place.&lt;/p>'],
+ *     ],
+ * ]);
+ */
 
+$items       = $args['items'] ?? [];
+$label       = $args['label'] ?? '';
+$prefix      = wp_unique_id('tabs-');
+$orientation = 'horizontal';
+?>
 
-    </div>
-  </section>
+&lt;div data-component="Tabs">
+	&lt;div data-ref="tabList" role="tablist" aria-orientation="&lt;?= esc_attr($orientation) ?>" aria-label="&lt;?= esc_attr($label) ?>">
+		&lt;?php foreach ($items as $i => $item) : ?>
+			&lt;button type="button" data-ref="tab" role="tab" id="&lt;?= esc_attr("$prefix-tab-$i") ?>" aria-controls="&lt;?= esc_attr("$prefix-panel-$i") ?>" aria-selected="&lt;?= $i === 0 ? 'true' : 'false' ?>" &lt;?= $i === 0 ? '' : 'tabindex="-1"' ?>>
+				&lt;?= esc_html($item['title']) ?>
+			&lt;/button>
+		&lt;?php endforeach ?>
+	&lt;/div>
+	&lt;div class="tab-panels">
+		&lt;?php foreach ($items as $i => $item) : ?>
+			&lt;div data-ref="panel" role="tabpanel" id="&lt;?= esc_attr("$prefix-panel-$i") ?>" aria-labelledby="&lt;?= esc_attr("$prefix-tab-$i") ?>" &lt;?= $i === 0 ? '' : 'hidden' ?>>
+				&lt;?= wp_kses_post($item['content']) ?>
+			&lt;/div>
+		&lt;?php endforeach ?>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Tabs.scss">examples/Tabs.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #111218);
+$muted: var(--color-muted, #62646e);
+$soft: var(--color-soft, #f3f4f6);
+$surface: var(--color-surface, #fff);
+$accent: var(--color-accent, #3355ff);
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/ImageHolder.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+div[data-component="Tabs"] {
+	--tabs-duration: 0.3s;
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+	[role="tablist"] {
+		position: relative;
+		display: inline-flex;
+		max-width: 100%;
+		padding: 4px;
+		border-radius: 10px;
+		background: $soft;
+
+		// The component moves it to the active tab
+		&amp;::before {
+			content: "";
+			position: absolute;
+			top: 4px;
+			bottom: 4px;
+			left: var(--indicator-left, 4px);
+			width: var(--indicator-width, 0);
+			border-radius: 7px;
+			background: $surface;
+			box-shadow: 0 1px 3px rgb(14 15 20 / 0.18);
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: left var(--tabs-duration) ease, width var(--tabs-duration) ease;
+			}
+		}
+	}
+
+	[role="tab"] {
+		position: relative;
+		padding: 0.5rem 1.1rem;
+		border: 0;
+		border-radius: 7px;
+		color: $muted;
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+		transition: color 0.2s ease;
+
+		&amp;:hover,
+		&amp;[aria-selected="true"] {
+			color: $text;
+		}
+
+		&amp;:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 2px;
+		}
+	}
+
+	// All panels share one cell, so the outgoing one doesn't push the incoming one down
+	.tab-panels {
+		display: grid;
+		padding-top: 1.25rem;
+
+		> * {
+			grid-area: 1 / 1;
+			min-width: 0;
+		}
+	}
+
+	[role="tabpanel"][hidden] {
+		display: none;
+	}
+
+	// Tabs below each other, next to the panel
+	&amp;:has([aria-orientation="vertical"]) {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 2rem;
+		align-items: start;
+
+		[role="tablist"] {
+			flex-direction: column;
+
+			&amp;::before {
+				display: none;
+			}
+		}
+
+		[role="tab"] {
+			text-align: start;
+
+			&amp;[aria-selected="true"] {
+				background: $surface;
+				box-shadow: 0 1px 3px rgb(14 15 20 / 0.18);
+			}
+		}
+
+		.tab-panels {
+			padding-top: 0.25rem;
+		}
+	}
+}
+
+// The component changes the panel in a view transition and sets the direction on &lt;html>
+html[data-tabs-direction] {
+	&amp;::view-transition-old(tab-panels),
+	&amp;::view-transition-new(tab-panels) {
+		height: 100%;
+	}
+
+	&amp;::view-transition-old(tabs-panel-old) {
+		animation: tabs-out 0.3s ease forwards;
+	}
+
+	&amp;::view-transition-new(tabs-panel-new) {
+		animation: tabs-in 0.3s ease forwards;
+	}
+}
+
+html[data-tabs-direction="forward"] {
+	--tabs-shift: 20px;
+}
+
+html[data-tabs-direction="backward"] {
+	--tabs-shift: -20px;
+}
+
+@keyframes tabs-out {
+	to {
+		opacity: 0;
+		transform: translateX(calc(var(--tabs-shift) * -1));
+	}
+}
+
+@keyframes tabs-in {
+	from {
+		opacity: 0;
+		transform: translateX(var(--tabs-shift));
+	}
+}</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/Tabs.js">examples/Tabs.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class Tabs extends gia.Component {
+	constructor(element) {
+		super(element);
+
+		this._id = Math.random().toString(36).substring(2, 9);
+
+		this.ref = {
+			tabList: null, // [role="tablist"] could be mapped to this, or explicitly marked
+			tab: [],       // [role="tab"]
+			panel: []      // [role="tabpanel"]
+		};
+
+		this.setState({
+			activeTabIndex: -1
+		});
+
+	}
+
+	mount() {
+		// If refs aren't mapped via data-ref attributes in the DOM,
+		// we fallback to querying them manually to support native ARIA markup smoothly.
+		if (!this.ref.tabList) {
+			this.ref.tabList = this.element.querySelector('[role="tablist"]');
+		}
+		if (this.ref.tab.length === 0) {
+			this.ref.tab = this.element.querySelectorAll('[role="tab"]');
+		}
+		if (this.ref.panel.length === 0) {
+			this.ref.panel = this.element.querySelectorAll('[role="tabpanel"]');
+		}
+
+		if (!this.ref.tabList || this.ref.tab.length === 0 || this.ref.panel.length === 0) {
+			console.warn("Tabs component is missing required ARIA roles or data-refs.");
+			return;
+		}
+
+		// Initialize state based on DOM and URL hash.
+		let initialIndex = 0;
+		let foundHashMatch = false;
+
+		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations
+		for (let index = 0; index &lt; this.ref.tab.length; index++) {
+			const tab = this.ref.tab[index];
+
+			// this.listen() removes the listeners on destroy, so the inline handlers need no bookkeeping
+			this.listen(tab, 'click', (e) => this.handleClick(e, index));
+			this.listen(tab, 'keydown', (e) => this.handleKeydown(e, index));
+
+			// Check if URL hash matches the tab's ID or its controlled panel's ID
+			if (this._isHash(tab.id) || this._isHash(tab.getAttribute('aria-controls'))) {
+				initialIndex = index;
+				foundHashMatch = true;
+			} else if (!foundHashMatch &amp;&amp; tab.getAttribute('aria-selected') === 'true') {
+				initialIndex = index;
+			}
+		}
+
+		if (this.ref.tab.length > 0) {
+			this.setState({ activeTabIndex: initialIndex });
+
+			if (foundHashMatch) {
+				setTimeout(() => {
+					const { matches: prefersReducedMotion } = window.matchMedia('(prefers-reduced-motion: reduce)');
+					this.element?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' }); // Unless it is destroyed by then
+				}, 100);
+			}
+		}
+
+		// The layout is up to date inside a ResizeObserver callback, so the indicator moves in the same frame.
+		// The tabs also change their size without the list, for example when a web font has loaded.
+		this.observeResize(this.ref.tabList, this.updateIndicator);
+		for (let index = 0; index &lt; this.ref.tab.length; index++) {
+			this.observeResize(this.ref.tab[index], this.updateIndicator);
+		}
+	}
+
+	/** Whether the URL points to this ID. Browsers encode the hash ('#h%C3%A4ufig'), but not the ID ('häufig'). */
+	_isHash(id) {
+		const hash = window.location.hash.slice(1);
+		if (!id || !hash) return false;
+		if (hash === id) return true;
+		try {
+			return decodeURIComponent(hash) === id;
+		} catch (err) {
+			return false; // Broken encoding, e.g. '#100%'
+		}
+	}
+
+	handleClick(event, index) {
+		this.setState({ activeTabIndex: index });
+		this.setFocus(index);
+	}
+
+	handleKeydown(event, currentIndex) {
+		let newIndex = currentIndex;
+
+		// Determine tab orientation
+		const isVertical = this.ref.tabList.getAttribute('aria-orientation') === 'vertical';
+
+		const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight';
+		const prevKey = isVertical ? 'ArrowUp' : 'ArrowLeft';
+		const tabCount = this.ref.tab.length;
+
+		switch (event.key) {
+			case nextKey:
+				event.preventDefault();
+				newIndex = (currentIndex + 1) % tabCount;
+				break;
+			case prevKey:
+				event.preventDefault();
+				newIndex = (currentIndex - 1 + tabCount) % tabCount;
+				break;
+			case 'Home':
+				event.preventDefault();
+				newIndex = 0;
+				break;
+			case 'End':
+				event.preventDefault();
+				newIndex = tabCount - 1;
+				break;
+			case 'Enter':
+			case ' ':
+				event.preventDefault();
+				if (this.state.activeTabIndex !== currentIndex) {
+					this.setState({ activeTabIndex: currentIndex });
+				}
+				return;
+		}
+
+		if (newIndex !== currentIndex) {
+			this.setState({ activeTabIndex: newIndex });
+			this.setFocus(newIndex);
+		}
+	}
+
+	setFocus(index) {
+		const tab = this.ref.tab[index];
+		if (tab) {
+			// requestAnimationFrame ensures focus happens after stateChange finishes updating DOM
+			requestAnimationFrame(() => {
+				tab.focus();
+			});
+		}
+	}
+
+	updateIndicator() {
+		const activeTab = this.ref.tab[this.state.activeTabIndex];
+		if (!activeTab) return;
+
+		const left = activeTab.offsetLeft;
+		const width = activeTab.offsetWidth;
+		if (this._indicatorLeft === left &amp;&amp; this._indicatorWidth === width) return;
+		this._indicatorLeft = left;
+		this._indicatorWidth = width;
+
+		this.ref.tabList.style.setProperty('--indicator-left', `${left}px`);
+		this.ref.tabList.style.setProperty('--indicator-width', `${width}px`);
+	}
+
+	/** The panel that a tab controls: the one in its aria-controls, otherwise the one at the same position. */
+	getPanel(index) {
+		const controlsId = this.ref.tab[index].getAttribute('aria-controls');
+		if (controlsId) {
+			for (let i = 0; i &lt; this.ref.panel.length; i++) {
+				if (this.ref.panel[i].id === controlsId) return this.ref.panel[i];
+			}
+		}
+		return this.ref.panel[index];
+	}
+
+	_selectTab(activeIndex) {
+		// ⚡ BOLT OPTIMIZATION: Avoid Array.forEach closure allocations
+		for (let index = 0; index &lt; this.ref.tab.length; index++) {
+			const tab = this.ref.tab[index];
+			const isSelected = index === activeIndex;
+			tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+			tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+		}
+	}
+
+	/** Shows a panel without animation. */
+	_showPanel(activePanel) {
+		for (let index = 0; index &lt; this.ref.panel.length; index++) {
+			this.ref.panel[index].hidden = this.ref.panel[index] !== activePanel;
+		}
+	}
+
+	/** Panels that leave must not take part in the layout. */
+	_setLeaving({ style }, isLeaving) {
+		style.position = isLeaving ? 'absolute' : '';
+		style.top = isLeaving ? '0' : '';
+		style.left = isLeaving ? '0' : '';
+		style.width = isLeaving ? '100%' : '';
+	}
+
+	/** Runs in the frame of the click: first everything is read, then the final layout is applied and animated to. */
+	_animateTransition(panelsContainer, newIndex, direction) {
+		const newPanel = this.getPanel(newIndex);
+		const startHeight = panelsContainer.offsetHeight;
+
+		// Panels that are visible start where they are, also in the middle of a transition
+		const starts = new Map();
+		for (let index = 0; index &lt; this.ref.panel.length; index++) {
+			const panel = this.ref.panel[index];
+			if (panel.hidden) continue;
+			const { opacity, transform } = getComputedStyle(panel);
+			starts.set(panel, { opacity, transform });
+		}
+
+		this._cancelAnimations();
+		this._selectTab(newIndex);
+
+		for (let index = 0; index &lt; this.ref.panel.length; index++) {
+			this._setLeaving(this.ref.panel[index], this.ref.panel[index] !== newPanel);
+		}
+		newPanel.hidden = false;
+		panelsContainer.style.position = 'relative';
+
+		// Synchronous read (forces 1 layout recalculation, but perfectly prevents the 1-frame page jump)
+		const endHeight = panelsContainer.offsetHeight;
+		this.updateIndicator();
+
+		panelsContainer.style.overflow = 'hidden';
+
+		const animations = (this._animations = []);
+
+		if (startHeight !== endHeight) {
+			animations.push(panelsContainer.animate(
+				[ { height: `${startHeight}px` }, { height: `${endHeight}px` } ],
+				{ duration: 300, easing: 'ease', fill: 'forwards' }
+			));
+		}
+
+		starts.forEach((start, panel) => {
+			if (panel === newPanel) return;
+			animations.push(panel.animate(
+				[ start, { opacity: 0, transform: `translateX(${direction * -20}px)` } ],
+				{ duration: 250, easing: 'ease', fill: 'forwards' }
+			));
+		});
+
+		animations.push(newPanel.animate(
+			[
+				starts.get(newPanel) || { opacity: 0, transform: `translateX(${direction * 20}px)` },
+				{ opacity: 1, transform: 'translateX(0px)' }
+			],
+			{ duration: 300, easing: 'ease', fill: 'forwards' }
+		));
+
+		Promise.all(animations.map((animation) => animation.finished)).then(() => {
+			if (this._animations === animations) this._endTransition(newPanel);
+		}, () => {}); // Rejected when they are cancelled
+	}
+
+	_cancelAnimations() {
+		if (!this._animations) return;
+		for (let i = 0; i &lt; this._animations.length; i++) this._animations[i].cancel();
+		this._animations = null;
+	}
+
+	_endTransition(activePanel) {
+		this._cancelAnimations();
+		// The hidden panels stay out of the layout, even if the CSS delays their `display: none`
+		this._showPanel(activePanel);
+
+		const { style } = this.ref.panel[0].parentElement;
+		style.overflow = '';
+		style.position = '';
+		this.element.removeAttribute('data-direction');
+	}
+
+	unmount() {
+		if (this._animations) this._endTransition(this.getPanel(this.state.activeTabIndex));
+
+		for (let index = 0; index &lt; this.ref.panel.length; index++) {
+			this._setLeaving(this.ref.panel[index], false);
+		}
+	}
+
+	stateChange(stateChanges) {
+		if ('activeTabIndex' in stateChanges) {
+			const activeIndex = stateChanges.activeTabIndex;
+			const oldIndex = this._currentActiveIndex;
+
+			if (activeIndex === oldIndex || !this.ref.tab[activeIndex]) return;
+			this._currentActiveIndex = activeIndex;
+
+			const panelsContainer = this.ref.panel[0]?.parentElement;
+			const canAnimate = oldIndex !== undefined &amp;&amp; panelsContainer?.animate &amp;&amp; this.getPanel(activeIndex);
+
+			if (canAnimate &amp;&amp; !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				const direction = activeIndex > oldIndex ? 1 : -1;
+				this.element.setAttribute('data-direction', direction > 0 ? 'forward' : 'backward');
+				this._animateTransition(panelsContainer, activeIndex, direction);
+			} else {
+				if (this._animations) this._endTransition(this.getPanel(activeIndex));
+				this._selectTab(activeIndex);
+				this._showPanel(this.getPanel(activeIndex));
+				// Initially the observer calls it, when the layout is up to date
+				if (oldIndex !== undefined) this.updateIndicator();
+			}
+		}
+	}
+}
+
+gia.register(Tabs);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"Tabs","options":{},"attributes":{"orientation":{"default":"horizontal","choices":["horizontal","vertical"],"description":"Also decides which arrow keys change the tab."}},"styles":{"--tabs-duration":{"default":0.3,"min":0,"max":1.5,"step":0.05,"unit":"s","description":"Time the marker needs to reach the next tab."}},"presets":[{"name":"Horizontal","options":{}},{"name":"Vertical","options":{},"attributes":{"orientation":"vertical"}}],"html":"\u003cdiv data-component=\"Tabs\">\n\t\u003cdiv data-ref=\"tabList\" role=\"tablist\" aria-orientation=\"{{orientation}}\" aria-label=\"Plans\">\n\t\t\u003cbutton type=\"button\" data-ref=\"tab\" role=\"tab\" id=\"tab-features\" aria-controls=\"panel-features\" aria-selected=\"true\">Features\u003c/button>\n\t\t\u003cbutton type=\"button\" data-ref=\"tab\" role=\"tab\" id=\"tab-pricing\" aria-controls=\"panel-pricing\" aria-selected=\"false\" tabindex=\"-1\">Pricing\u003c/button>\n\t\t\u003cbutton type=\"button\" data-ref=\"tab\" role=\"tab\" id=\"tab-support\" aria-controls=\"panel-support\" aria-selected=\"false\" tabindex=\"-1\">Support\u003c/button>\n\t\u003c/div>\n\t\u003cdiv class=\"tab-panels\">\n\t\t\u003cdiv data-ref=\"panel\" role=\"tabpanel\" id=\"panel-features\" aria-labelledby=\"tab-features\">\n\t\t\t\u003ch3>Everything in one place\u003c/h3>\n\t\t\t\u003cp>Pages, forms, redirects and statistics share one interface, so nobody has to remember five logins.\u003c/p>\n\t\t\t\u003cp>New features arrive every two weeks, and nothing changes its place overnight.\u003c/p>\n\t\t\u003c/div>\n\t\t\u003cdiv data-ref=\"panel\" role=\"tabpanel\" id=\"panel-pricing\" aria-labelledby=\"tab-pricing\" hidden>\n\t\t\t\u003ch3>One price per website\u003c/h3>\n\t\t\t\u003cp>29 euros a month, with as many people as you like. The first 14 days are free.\u003c/p>\n\t\t\u003c/div>\n\t\t\u003cdiv data-ref=\"panel\" role=\"tabpanel\" id=\"panel-support\" aria-labelledby=\"tab-support\" hidden>\n\t\t\t\u003ch3>Answers from people\u003c/h3>\n\t\t\t\u003cp>On working days you hear back within two hours, from somebody who can look at the problem right away.\u003c/p>\n\t\t\u003c/div>\n\t\u003c/div>\n\u003c/div>","php":"\u003c?php\n/**\n * Tabs\n *\n * get_template_part('template-parts/tabs', null, [\n *     'label' => 'Plans',\n *     'items' => [\n *         ['title' => 'Features', 'content' => '\u003cp>Everything in one place.\u003c/p>'],\n *     ],\n * ]);\n */\n\n$items       = $args['items'] ?? [];\n$label       = $args['label'] ?? '';\n$prefix      = wp_unique_id('tabs-');\n$orientation = 'horizontal';\n?>\n\n\u003cdiv data-component=\"Tabs\">\n\t\u003cdiv data-ref=\"tabList\" role=\"tablist\" aria-orientation=\"\u003c?= esc_attr($orientation) ?>\" aria-label=\"\u003c?= esc_attr($label) ?>\">\n\t\t\u003c?php foreach ($items as $i => $item) : ?>\n\t\t\t\u003cbutton type=\"button\" data-ref=\"tab\" role=\"tab\" id=\"\u003c?= esc_attr(\"$prefix-tab-$i\") ?>\" aria-controls=\"\u003c?= esc_attr(\"$prefix-panel-$i\") ?>\" aria-selected=\"\u003c?= $i === 0 ? 'true' : 'false' ?>\" \u003c?= $i === 0 ? '' : 'tabindex=\"-1\"' ?>>\n\t\t\t\t\u003c?= esc_html($item['title']) ?>\n\t\t\t\u003c/button>\n\t\t\u003c?php endforeach ?>\n\t\u003c/div>\n\t\u003cdiv class=\"tab-panels\">\n\t\t\u003c?php foreach ($items as $i => $item) : ?>\n\t\t\t\u003cdiv data-ref=\"panel\" role=\"tabpanel\" id=\"\u003c?= esc_attr(\"$prefix-panel-$i\") ?>\" aria-labelledby=\"\u003c?= esc_attr(\"$prefix-tab-$i\") ?>\" \u003c?= $i === 0 ? '' : 'hidden' ?>>\n\t\t\t\t\u003c?= wp_kses_post($item['content']) ?>\n\t\t\t\u003c/div>\n\t\t\u003c?php endforeach ?>\n\t\u003c/div>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="Accordion.html" rel="prev"><span>Previous</span>Accordion</a>
+		<a href="BottomSheet.html" rel="next"><span>Next</span>BottomSheet</a>
+	</nav>
 </main>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
 </body>
 </html>

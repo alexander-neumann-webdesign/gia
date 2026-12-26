@@ -1,0 +1,17 @@
+[data-component="MapLibreMap"] {
+	--map-height: 420px;
+
+	// The map needs a height, otherwise nothing can be seen
+	height: var(--map-height);
+	border-radius: 12px;
+	background: var(--color-soft, #f3f4f6);
+	overflow: hidden;
+
+	// The popups stay light in a dark theme, like the map
+	.maplibregl-popup-content {
+		padding: 0.6rem 2rem 0.6rem 0.9rem;
+		border-radius: 8px;
+		color: #111218;
+		font: 600 0.875rem/1.4 inherit;
+	}
+}

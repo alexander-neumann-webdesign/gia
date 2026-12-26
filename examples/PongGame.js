@@ -47,7 +47,7 @@ class PongGame extends gia.Component {
 			return;
 		}
 
-		this.ctx = this.ref.canvas.getContext("2d", { alpha: false }); // alpha false for performance, we'll draw background manually
+		this.ctx = this.ref.canvas.getContext("2d");
 
 		// Initial setup
 		this.setState({ isPaused: this.prefersReducedMotion });
@@ -95,6 +95,11 @@ class PongGame extends gia.Component {
 		this.ref.canvas.width = Math.round(this.width * pixelRatio);
 		this.ref.canvas.height = Math.round(this.height * pixelRatio);
 		this.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+		// The game is drawn in the colours that the element has in the stylesheet
+		const { color, backgroundColor } = getComputedStyle(this.element);
+		this.color = color;
+		this.backgroundColor = backgroundColor;
 		this.draw(); // Force a draw on resize even if paused
 	}
 
@@ -292,8 +297,9 @@ class PongGame extends gia.Component {
 	draw() {
 		if (!this.ctx) return;
 
-		// Clear background
-		this.ctx.fillStyle = "#111827"; // Dark background
+		// Without a background in the stylesheet the colour is transparent, and the page shines through
+		this.ctx.clearRect(0, 0, this.width, this.height);
+		this.ctx.fillStyle = this.backgroundColor;
 		this.ctx.fillRect(0, 0, this.width, this.height);
 
 		// Draw center dashed line
@@ -301,11 +307,13 @@ class PongGame extends gia.Component {
 		this.ctx.setLineDash([10, 15]);
 		this.ctx.moveTo(this.width / 2, 0);
 		this.ctx.lineTo(this.width / 2, this.height);
-		this.ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+		this.ctx.strokeStyle = this.color;
+		this.ctx.globalAlpha = 0.15;
 		this.ctx.lineWidth = 2;
 		this.ctx.stroke();
+		this.ctx.globalAlpha = 1;
 
-		this.ctx.fillStyle = "#f3f4f6"; // Light elements
+		this.ctx.fillStyle = this.color;
 
 		// Draw Player Paddle
 		this.ctx.fillRect(this.options.paddlePadding, this.playerY, this.options.paddleWidth, this.options.paddleHeight);
@@ -333,123 +341,3 @@ class PongGame extends gia.Component {
 }
 
 gia.register(PongGame, { priority: -50 });
-
-/*
-========================================
-EXPECTED HTML
-========================================
-
-<section class="pong-section" data-component="PongGame">
-    <!-- The canvas sits in the background -->
-    <canvas class="pong-canvas" data-ref="PongGame:canvas" aria-hidden="true"></canvas>
-
-    <!-- Content overlay -->
-    <div class="pong-content">
-        <h2>Interactive Background</h2>
-        <p>The canvas runs a Pong simulation you can interact with!</p>
-
-        <div class="pong-scoreboard">
-            <div class="score-card">
-                <span>Player</span>
-                <span class="score" data-ref="PongGame:playerScoreDisplay">0</span>
-            </div>
-            <div class="score-card">
-                <span>AI</span>
-                <span class="score" data-ref="PongGame:aiScoreDisplay">0</span>
-            </div>
-        </div>
-
-        <button type="button" class="pong-pause-btn" data-ref="PongGame:pauseToggle" aria-label="Pause Background Animation" title="Pause Background Animation">
-            <!-- Icon will be injected by component state -->
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path style="transition: d 0.3s ease;" d="M 6 5 L 10 5 L 10 19 L 6 19 Z M 14 5 L 18 5 L 18 19 L 14 19 Z"/></svg>
-        </button>
-    </div>
-</section>
-
-========================================
-SUGGESTED SCSS
-========================================
-
-.pong-section {
-    position: relative;
-    width: 100%;
-    min-height: 60vh;
-    overflow: hidden;
-    background-color: #111827; // Fallback
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    // Crucial: The container receives pointer events
-    touch-action: none; // Prevent scrolling on touch devices when playing
-}
-
-.pong-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    pointer-events: none; // Let events pass through to section or content
-}
-
-.pong-content {
-    position: relative;
-    z-index: 10; // Keep above canvas
-    color: white;
-    text-align: center;
-    pointer-events: auto; // Content needs to be clickable
-    background: rgba(17, 24, 39, 0.7);
-    padding: 2rem;
-    border-radius: 1rem;
-    backdrop-filter: blur(8px);
-}
-
-.pong-scoreboard {
-    display: flex;
-    gap: 2rem;
-    justify-content: center;
-    margin: 2rem 0;
-
-    .score-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-
-        span:first-child {
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #9ca3af;
-        }
-
-        .score {
-            font-size: 3rem;
-            font-weight: bold;
-            font-variant-numeric: tabular-nums;
-        }
-    }
-}
-
-.pong-pause-btn {
-    appearance: none;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: white;
-    padding: 0.5rem;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background-color 0.2s, transform 0.2s;
-
-    &:hover, &:focus-visible {
-        background: rgba(255, 255, 255, 0.2);
-        outline: none;
-    }
-
-    &:active {
-        transform: scale(0.95);
-    }
-}
-*/

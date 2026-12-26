@@ -1,0 +1,76 @@
+// Colours: set the custom properties on :root, or replace the values here
+$tooltip: var(--color-text, #111218);
+$on-tooltip: var(--color-bg, #fff);
+
+// The component adds the popover to the end of <body>, one for each group
+.gia-tooltip-native-popover {
+	--tooltip-duration: 0.4s;
+
+	inset: auto;
+	margin: 0;
+	padding: 0.45rem 0.85rem;
+	border: 0;
+	border-radius: 8px;
+	color: $on-tooltip;
+	background: $tooltip;
+	font-size: 0.875rem;
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: visible; // Otherwise the arrow would be cut off
+	opacity: 0;
+
+	// The size and the position are animated as well: that is what lets one tooltip move from
+	// element to element within a group
+	transition:
+		opacity 0.3s ease,
+		inset var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1),
+		width var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1),
+		height var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1),
+		overlay 0.3s allow-discrete,
+		display 0.3s allow-discrete;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-property: opacity, overlay, display;
+	}
+
+	// The class is set by the polyfill for older browsers
+	&:is(:popover-open, .\:popover-open) {
+		opacity: 1;
+	}
+
+	&:is([data-position="top"], [data-position="bottom"]) {
+		position-try: flip-block;
+	}
+
+	&:is([data-position="left"], [data-position="right"]) {
+		position-try: flip-inline;
+	}
+
+	.gia-tooltip-native-arrow {
+		position: absolute;
+		width: 10px;
+		height: 10px;
+		background: inherit;
+		transform: rotate(45deg);
+	}
+
+	&[data-position="top"] .gia-tooltip-native-arrow {
+		bottom: -4px;
+		left: calc(50% - 5px);
+	}
+
+	&[data-position="bottom"] .gia-tooltip-native-arrow {
+		top: -4px;
+		left: calc(50% - 5px);
+	}
+
+	&[data-position="left"] .gia-tooltip-native-arrow {
+		top: calc(50% - 5px);
+		right: -4px;
+	}
+
+	&[data-position="right"] .gia-tooltip-native-arrow {
+		top: calc(50% - 5px);
+		left: -4px;
+	}
+}

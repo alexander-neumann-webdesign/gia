@@ -1,138 +1,807 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SplitText - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/SplitText.* and demo/src/components/SplitText.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitText – Gia examples</title>
+<meta name="description" content="Splits a text into lines, words or characters that can be animated one by one. Bold words, links and emoji survive it.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>SplitText</h1>
-  <p>Demo showcasing all configuration options for <strong>SplitText</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	split: ["words"], // Can be any combination of lines, words, chars
-	threshold: 0.1,
-	rootMargin: "0px",
-	once: true,
-	wrapLines: false, // Physically wrap lines in a &lt;span class="split-line"&gt;
+<body class="with-sidebar">
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; motion</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html" aria-current="page">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>SplitText</h1>
+		<p class="lead">Splits a text into lines, words or characters that can be animated one by one. Bold words, links and emoji survive it.</p>
+		<ul class="facts">
+			<li><strong>2.2 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Words</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Characters</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Lines</button>
+			</div>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/SplitText.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 400px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/SplitText.html" title="Preview of SplitText" allow="clipboard-write; fullscreen"></iframe></div>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">The button above the preview starts it again.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Options<span>data-options</span></h3>
+				<div class="control" data-ref="control" data-group="options" data-key="split">
+					<span class="control__name">split</span>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset split" title="Back to the default: words"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><div class="segmented" role="radiogroup" aria-label="split" aria-describedby="options-split-text"><label><input type="radio" name="options-split" data-ref="input" value="[&quot;lines&quot;]"><span>lines</span></label><label><input type="radio" name="options-split" data-ref="input" value="[&quot;words&quot;]" checked><span>words</span></label><label><input type="radio" name="options-split" data-ref="input" value="[&quot;words&quot;,&quot;chars&quot;]"><span>words + chars</span></label><label><input type="radio" name="options-split" data-ref="input" value="[&quot;lines&quot;,&quot;words&quot;,&quot;chars&quot;]"><span>lines + words + chars</span></label></div></div>
+					<p class="control__text" id="options-split-text">The pieces that get an element and a number.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="wrapLines">
+					<label class="control__name" for="options-wrapLines">wrapLines</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset wrapLines" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-wrapLines" data-ref="input" aria-describedby="options-wrapLines-text"></div>
+					<p class="control__text" id="options-wrapLines-text">Puts every line into an element of its own. Needs lines.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="once">
+					<label class="control__name" for="options-once">once</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset once" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-once" data-ref="input" aria-describedby="options-once-text" checked></div>
+					<p class="control__text" id="options-once-text">Stays visible. Otherwise it starts again every time it scrolls into view.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="threshold">
+					<label class="control__name" for="options-threshold">threshold</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset threshold" title="Back to the default: 0.1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="threshold" aria-describedby="options-threshold-text" min="0" max="1" step="0.05" value="0.1" style="--fill: 10%">
+					<span class="number"><input type="number" id="options-threshold" data-ref="input" step="any" value="0.1"></span></div>
+					<p class="control__text" id="options-threshold-text">How much has to be visible: 1 is all of it.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="rootMargin">
+					<label class="control__name" for="options-rootMargin">rootMargin</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset rootMargin" title="Back to the default: 0px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="text" id="options-rootMargin" data-ref="input" value="0px" autocomplete="off" spellcheck="false" aria-describedby="options-rootMargin-text"></div>
+					<p class="control__text" id="options-rootMargin-text">Makes the window larger or smaller, e.g. 0px 0px -200px for a later start.</p>
+				</div>
+				</section>
+				<section class="panel__group">
+				<h3>Styles<span>in the SCSS</span></h3>
+				<div class="control" data-ref="control" data-group="styles" data-key="--split-distance">
+					<label class="control__name" for="styles-split-distance">--split-distance</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --split-distance" title="Back to the default: 0.6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--split-distance" aria-describedby="styles-split-distance-text" min="-3" max="3" step="0.1" value="0.6" style="--fill: 60%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="styles-split-distance" data-ref="input" step="any" value="0.6"><span>em</span></span></div>
+					<p class="control__text" id="styles-split-distance-text">How far the pieces move.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--split-duration">
+					<label class="control__name" for="styles-split-duration">--split-duration</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --split-duration" title="Back to the default: 0.6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--split-duration" aria-describedby="styles-split-duration-text" min="0.1" max="3" step="0.1" value="0.6" style="--fill: 17.2%">
+					<span class="number" style="--unit: 1ch"><input type="number" id="styles-split-duration" data-ref="input" step="any" value="0.6"><span>s</span></span></div>
+					<p class="control__text" id="styles-split-duration-text">Time each piece takes.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--split-stagger">
+					<label class="control__name" for="styles-split-stagger">--split-stagger</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --split-stagger" title="Back to the default: 0.04"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--split-stagger" aria-describedby="styles-split-stagger-text" min="0" max="0.3" step="0.01" value="0.04" style="--fill: 13.3%">
+					<span class="number" style="--unit: 1ch"><input type="number" id="styles-split-stagger" data-ref="input" step="any" value="0.04"><span>s</span></span></div>
+					<p class="control__text" id="styles-split-stagger-text">Pause between two pieces.</p>
+				</div>
+				</section>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;h2 data-component="SplitText">Good design is &lt;em>quiet&lt;/em>. It answers at once and leaves the attention to what matters&lt;/h2></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/SplitText.php">examples/SplitText.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Heading whose words appear one after the other. Tags such as &lt;strong> are kept.
+ *
+ * get_template_part('template-parts/split-heading', null, [
+ *     'text' => 'Good design is &lt;em>quiet&lt;/em>',
+ * ]);
+ */
+
+$text = $args['text'] ?? '';
+
+$options = [];
+?>
+
+&lt;h2 data-component="SplitText" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">&lt;?= wp_kses_post($text) ?>&lt;/h2></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/SplitText.scss">examples/SplitText.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// The component wraps the words and the characters in elements, and numbers them. Whichever is the
+// smallest piece appears one after the other.
+[data-component="SplitText"] {
+	--split-distance: 0.6em;
+	--split-duration: 0.6s;
+	--split-stagger: 0.04s;
+
+	// Hidden until it is split, so the text isn't seen in one piece before
+	&amp;:not([data-initialized="true"]) {
+		visibility: hidden;
+	}
+
+	// No line break within a word
+	.split-word {
+		white-space: nowrap;
+	}
+
+	.split-char,
+	.split-word:not(:has(.split-char)) {
+		opacity: 0;
+		transform: translateY(var(--split-distance));
+		transition: opacity var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1);
+		transition-delay: calc(var(--word-index) * var(--split-stagger));
+	}
+
+	.split-char {
+		transition-delay: calc(var(--char-index) * var(--split-stagger));
+	}
+
+	// Split into lines, all words of a line start together
+	.split-word[style*="--line-index"]:not(:has(.split-char)) {
+		transition-delay: calc(var(--line-index) * var(--split-stagger) * 4);
+	}
+
+	// With wrapLines each line has an element of its own, and its words rise from behind the edge
+	.split-line {
+		overflow: hidden;
+	}
+
+	&amp;[data-is-inview="true"] :is(.split-char, .split-word:not(:has(.split-char))) {
+		opacity: 1;
+		transform: none;
+	}
 }</code></pre>
-  
-  <section id="SplitText">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <h3>Splitting Lines</h3>
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Splitting Lines Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-1" id="tab-preview-1">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-1" id="tab-html-1" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-1" id="tab-css-1" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-1" aria-labelledby="tab-preview-1">
-            <p data-component="SplitText" class="split-lines-demo" data-options='{"split": ["lines"], "wrapLines": true}'>
-              This is a longer text that spans across multiple lines. We can apply <strong>bold</strong> words
-              or <em>italic</em> words in-between to show that formatting is preserved. As you scroll down and this comes
-              into view, the lines will animate in one by one.
-            </p>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-1" aria-labelledby="tab-html-1" hidden>
-            <pre class="options-pre"><code>&lt;p data-component="SplitText" class="split-lines-demo" data-options='{"split": ["lines"], "wrapLines": true}'&gt;
-  This is a longer text that spans across multiple lines. We can apply &lt;strong&gt;bold&lt;/strong&gt; words
-  or &lt;em&gt;italic&lt;/em&gt; words in-between to show that formatting is preserved. As you scroll down and this comes
-  into view, the lines will animate in one by one.
-&lt;/p&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-1" aria-labelledby="tab-css-1" hidden>
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/SplitText.js">examples/SplitText.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class SplitText extends gia.Component {
+	constructor(element) {
+		super(element);
 
-    <div class="demo-block">
-      <h3>Splitting Words</h3>
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Splitting Words Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-2" id="tab-preview-2">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-2" id="tab-html-2" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-2" id="tab-css-2" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-2" aria-labelledby="tab-preview-2">
-            <p data-component="SplitText" class="split-words-demo" data-options='{"split": ["words"]}'>
-              Here is another paragraph demonstrating word splitting. It also spans multiple lines, but instead of the
-              entire line fading in at once, each <strong>individual word</strong> pops in sequentially when this block
-              reaches the viewport threshold.
-            </p>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-2" aria-labelledby="tab-html-2" hidden>
-            <pre class="options-pre"><code>&lt;p data-component="SplitText" class="split-words-demo" data-options='{"split": ["words"]}'&gt;
-  Here is another paragraph demonstrating word splitting. It also spans multiple lines, but instead of the
-  entire line fading in at once, each &lt;strong&gt;individual word&lt;/strong&gt; pops in sequentially when this block
-  reaches the viewport threshold.
-&lt;/p&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-2" aria-labelledby="tab-css-2" hidden>
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
+		this.options = {
+			split: ["words"], // Can be any combination of lines, words, chars
+			threshold: 0.1,
+			rootMargin: "0px",
+			once: true,
+			wrapLines: false, // Physically wrap lines in a &lt;span class="split-line">
+		};
 
-    <div class="demo-block">
-      <h3>Splitting Characters</h3>
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Splitting Characters Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview-3" id="tab-preview-3">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html-3" id="tab-html-3" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css-3" id="tab-css-3" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview-3" aria-labelledby="tab-preview-3">
-            <p data-component="SplitText" class="split-chars-demo" data-options='{"split": ["words", "chars"]}'>
-              Finally, this block demonstrates character-by-character splitting. Even with complex graphemes like
-              👨‍👩‍👧‍👦 or formatted text like <strong>bold</strong> and <em>italic</em>, it cleanly splits and animates
-              each letter.
-            </p>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html-3" aria-labelledby="tab-html-3" hidden>
-            <pre class="options-pre"><code>&lt;p data-component="SplitText" class="split-chars-demo" data-options='{"split": ["words", "chars"]}'&gt;
-  Finally, this block demonstrates character-by-character splitting. Even with complex graphemes like
-  👨‍👩‍👧‍👦 or formatted text like &lt;strong&gt;bold&lt;/strong&gt; and &lt;em&gt;italic&lt;/em&gt;, it cleanly splits and animates
-  each letter.
-&lt;/p&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css-3" aria-labelledby="tab-css-3" hidden>
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+		// Save the original text for accessibility
+		this.originalText = this.element.textContent.trim();
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/SplitText.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		// Initial state variables
+		this.words = [];
+		this.chars = [];
+		this.lines = [];
+		this.isSplit = false;
+		this._replacements = [];
+		this._lineWrappers = [];
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+		this.setState({
+			isInview: false,
+		});
+
+		// Global counters across all nodes
+		this._charIndex = 0;
+		this._wordIndex = 0;
+		this._lineIndex = 0;
+
+		// Pre-bind methods for high-frequency callbacks to avoid GC overhead
+		// handleResize and handleIntersect are auto-bound by BaseComponent, _applyLineStyles needs manual binding
+		this._applyLineStyles = this._applyLineStyles.bind(this);
+
+		// Initialize/Cache Segmenters once for performance
+		this._initSegmenters();
+
+		this._isFirstResize = true;
+	}
+
+	_initSegmenters() {
+		if (window.Intl &amp;&amp; Intl.Segmenter) {
+			if (!SplitText._graphemeSegmenter) {
+				SplitText._graphemeSegmenter = new Intl.Segmenter(navigator.language || "en", { granularity: "grapheme" });
+			}
+		}
+	}
+
+	mount() {
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+
+		if (prefersReducedMotion) {
+			// The text is only split to animate its parts: leave it in one piece, visible from the start
+			this.stopSplitting();
+			this.setState({ initialized: true, isInview: true });
+		} else if (!this.options.once || !this.state.isInview) {
+			this.startSplitting();
+		}
+	}
+
+	startSplitting() {
+		// Accessibility: Set aria-label to original text to hide chopped up letters from screen readers
+		this.element.setAttribute("aria-label", this.originalText);
+
+		const init = () => {
+			// Prevent execution if unmounted, or if the setting changed, while waiting for fonts
+			if (!this.element || this.prefersReducedMotion) return;
+
+			this.split();
+
+			if (this.options.split.indexOf("lines") !== -1) {
+				this.observeResize(this.element, this.handleResize);
+			}
+
+			this.observeIntersection(this.element, this.handleIntersect, {
+				threshold: this.options.threshold,
+				rootMargin: this.options.rootMargin,
+			});
+
+			// Set initialized state to potentially trigger CSS transitions/visibility
+			// BaseComponent auto-maps boolean state to data-[kebab-case] attributes,
+			// and automatically batches state changes in requestAnimationFrame via mutate().
+			this.setState({ initialized: true });
+		};
+
+		if (document.fonts &amp;&amp; document.fonts.ready) {
+			document.fonts.ready.then(init);
+		} else {
+			init();
+		}
+	}
+
+	stopSplitting() {
+		clearTimeout(this._resizeTimer);
+		this.unobserveResize(this.element, this.handleResize);
+		this.unobserveIntersection(this.element, this.handleIntersect);
+		this._isFirstResize = true;
+		this.revert();
+		this.element.removeAttribute("aria-label");
+	}
+
+	handleIntersect(entries) {
+		const entry = entries[entries.length - 1];
+		if (!entry) return;
+
+		if (entry.isIntersecting) {
+			this.setState({ isInview: true });
+
+			if (this.options.once) {
+				this.unobserveIntersection(this.element, this.handleIntersect);
+			}
+		} else if (!this.options.once) {
+			this.setState({ isInview: false });
+		}
+	}
+
+	handleResize() {
+		if (this._isFirstResize) {
+			this._isFirstResize = false;
+			return; // Initial lines already calculated synchronously in mount() via split()
+		}
+
+		if (this.options.split.indexOf("lines") !== -1) {
+			// Debounce line recalculation during window resize to prevent layout thrashing
+			// (reading offsetTop after writing custom CSS variables in the previous frame)
+			clearTimeout(this._resizeTimer);
+			this._resizeTimer = setTimeout(() => {
+				if (this.options.wrapLines) {
+					// Physical blocks break native text reflow, so we must fully revert and resplit
+					this.split();
+				} else {
+					this.calculateLines();
+				}
+			}, 150);
+		}
+	}
+
+	split() {
+		if (this.isSplit) {
+			this.revert();
+		}
+
+		// Reset references
+		this.words = [];
+		this.chars = [];
+		this.lines = [];
+		this._charIndex = 0;
+		this._wordIndex = 0;
+
+		const doLines = this.options.split.indexOf("lines") !== -1;
+
+		// 1. Walk the DOM and replace text nodes with split spans
+		// We walk the original element directly instead of a clone.
+		// Cloning destroys nested components and event listeners because they are bound to the original DOM nodes.
+		this._walkAndSplit(this.element);
+
+		this.isSplit = true;
+
+		// Now process lines if needed
+		if (doLines) {
+			this.calculateLines();
+		}
+	}
+
+	revert() {
+		if (this._measureTask) {
+			gia.clear(this._measureTask);
+			this._measureTask = null;
+		}
+		if (this._mutateTask) {
+			gia.clear(this._mutateTask);
+			this._mutateTask = null;
+		}
+		this.ticking = false; // The canceled tasks can't reset it anymore
+
+		if (!this.isSplit) return;
+
+		// 1. Unwrap physical lines if any
+		if (this._lineWrappers) {
+			for (const wrapper of this._lineWrappers) {
+				if (wrapper.parentNode) {
+					const children = Array.from(wrapper.childNodes);
+					for (const c of children) {
+						wrapper.parentNode.insertBefore(c, wrapper);
+					}
+					wrapper.parentNode.removeChild(wrapper);
+				}
+			}
+			this._lineWrappers = [];
+		}
+
+		// 2. Restore original text nodes
+		for (let i = this._replacements.length - 1; i >= 0; i--) {
+			const { parent, oldChild, newChildren } = this._replacements[i];
+			if (newChildren.length > 0 &amp;&amp; parent.contains(newChildren[0])) {
+				parent.insertBefore(oldChild, newChildren[0]);
+				for (const c of newChildren) {
+					parent.removeChild(c);
+				}
+			} else if (newChildren.length === 0) {
+				parent.appendChild(oldChild);
+			}
+		}
+
+		this._replacements = [];
+		this.words = [];
+		this.chars = [];
+		this.lines = [];
+		this.isSplit = false;
+		this._charIndex = 0;
+		this._wordIndex = 0;
+		this._lineIndex = 0;
+	}
+
+	_walkAndSplit(node) {
+		let child = node.firstChild;
+		while (child) {
+			const next = child.nextSibling;
+
+			if (child.nodeType === Node.TEXT_NODE) {
+				// Process text node
+				const text = child.nodeValue;
+
+				// Skip completely empty text nodes or nodes that are purely whitespace
+				// But preserve standard whitespace flow
+				if (!text.trim() &amp;&amp; text.length > 0) {
+					// It's just whitespace, leave it alone to preserve layout
+					child = next;
+					continue;
+				}
+
+				const fragment = this._processTextNode(text);
+				const newChildren = Array.from(fragment.childNodes);
+				node.replaceChild(fragment, child);
+				this._replacements.push({ parent: node, oldChild: child, newChildren });
+			} else if (child.nodeType === Node.ELEMENT_NODE) {
+				// To prevent screen readers from reading the nested contents (since we set aria-label on root)
+				// we could set aria-hidden here, but we apply it directly to the spans anyway.
+				// Recursive call
+				this._walkAndSplit(child);
+			}
+
+			child = next;
+		}
+	}
+
+	_tokenizeWords(text) {
+		let words = [];
+		// Use regex split to preserve punctuation attached to words.
+		// Intl.Segmenter separates punctuation, creating unwanted detached single-character spans.
+		const parts = text.split(/(\s+)/);
+		for (let i = 0; i &lt; parts.length; i++) {
+			const part = parts[i];
+			if (part.length > 0) {
+				// Micro-optimization: part.trim().length is faster than Regex /\S/.test() in a tight loop
+				words.push({ text: part, isWordLike: part.trim().length > 0 });
+			}
+		}
+		return words;
+	}
+
+	_tokenizeChars(wordText) {
+		let chars = [];
+		if (SplitText._graphemeSegmenter) {
+			const segments = SplitText._graphemeSegmenter.segment(wordText);
+			for (const segment of segments) {
+				chars.push(segment.segment);
+			}
+		} else {
+			// Robust fallback for older browsers (like Firefox &lt; 112) that lack Intl.Segmenter.
+			// This regex (inspired by GSAP) handles complex emojis (ZWS, flags, family emojis).
+			// We use `new RegExp` to prevent SyntaxErrors during script compilation on very old browsers.
+			try {
+				const emojiRegex = new RegExp("\\p{RI}\\p{RI}|\\p{Emoji}(\\p{EMod}|\\u{FE0F}\\u{20E3}?|[\\u{E0020}-\\u{E007E}]+\\u{E007F})?(\\u{200D}\\p{Emoji}(\\p{EMod}|\\u{FE0F}\\u{20E3}?|[\\u{E0020}-\\u{E007E}]+\\u{E007F})?)*|.", "gu");
+				let match;
+				while ((match = emojiRegex.exec(wordText)) !== null) {
+					chars.push(match[0]);
+				}
+			} catch(e) {
+				// Ultimate fallback if Unicode Property Escapes (\p{}) aren't supported
+				chars = [...wordText];
+			}
+		}
+		return chars;
+	}
+
+	_processTextNode(text) {
+		const doChars = this.options.split.indexOf("chars") !== -1;
+		const doWords = this.options.split.indexOf("words") !== -1 || this.options.split.indexOf("lines") !== -1;
+
+		const fragment = document.createDocumentFragment();
+
+		// Use Intl.Segmenter for word boundaries if available, fallback to regex
+		let words = this._tokenizeWords(text);
+
+		for (const wordObj of words) {
+			const wordText = wordObj.text;
+
+			if (!wordObj.isWordLike || (!wordText.trim() &amp;&amp; wordText.length > 0)) {
+				// It's whitespace or punctuation that shouldn't be wrapped as a "word" in the animation sense
+				// Wait, punctuation attached to words is handled by Segmenter (often separately).
+				// If it's just spaces, we definitely just append as text to preserve flow.
+				if (!wordText.trim()) {
+					fragment.appendChild(document.createTextNode(wordText));
+					continue;
+				}
+			}
+
+			// Even if it's punctuation, we probably want it wrapped as a word/char so it animates.
+			// Let's treat non-whitespace as a wrappable element.
+
+			let wordEl;
+			if (doWords || doChars) {
+				wordEl = document.createElement("span");
+				wordEl.className = "split-word";
+				wordEl.setAttribute("aria-hidden", "true");
+				wordEl.style.display = "inline-block"; // Necessary for word measuring
+				wordEl.style.setProperty("--word-index", this._wordIndex++);
+				this.words.push(wordEl);
+			}
+
+			if (doChars) {
+				// Use Intl.Segmenter for graphemes (characters/emojis)
+				let chars = this._tokenizeChars(wordText);
+
+				for (let j = 0; j &lt; chars.length; j++) {
+					const charEl = document.createElement("span");
+					charEl.className = "split-char";
+					charEl.setAttribute("aria-hidden", "true");
+					charEl.textContent = chars[j];
+					charEl.style.display = "inline-block";
+					charEl.style.setProperty("--char-index", this._charIndex++);
+
+					wordEl.appendChild(charEl);
+					this.chars.push(charEl);
+				}
+			} else if (doWords) {
+				wordEl.textContent = wordText;
+			}
+
+			if (wordEl) {
+				fragment.appendChild(wordEl);
+			}
+		}
+
+		return fragment;
+	}
+
+	calculateLines() {
+		if (this.words.length === 0) return;
+		if (this.ticking) return; // Prevent concurrent recalculations during rapid resizing
+
+		this.ticking = true;
+
+		this._measureTask = this.measure(() => {
+			// Phase 1: STRICT DOM READS
+			// We read all offsets into an array first to prevent layout thrashing (forced reflows)
+			const offsetTops = new Array(this.words.length);
+			for (let i = 0; i &lt; this.words.length; i++) {
+				offsetTops[i] = this.words[i].offsetTop;
+			}
+
+			// Group words into lines based on cached offsets
+			let currentLine = [];
+			let currentTop = null;
+			const linesArray = [];
+
+			for (let i = 0; i &lt; this.words.length; i++) {
+				const word = this.words[i];
+				const top = offsetTops[i];
+
+				if (currentTop === null || Math.abs(currentTop - top) > 2) {
+					currentLine = [];
+					linesArray.push(currentLine);
+					currentTop = top;
+				}
+				currentLine.push(word);
+			}
+
+			// Phase 2: STRICT DOM WRITES
+			// Defer applying styles until the next frame to keep main thread unblocked
+			this._linesArrayToApply = linesArray;
+			this._mutateTask = this.mutate(this._applyLineStyles);
+		});
+	}
+
+	_applyLineStyles() {
+		if (!this._linesArrayToApply) return;
+
+		for (let i = 0; i &lt; this._linesArrayToApply.length; i++) {
+			const lineWords = this._linesArrayToApply[i];
+
+			for (let j = 0; j &lt; lineWords.length; j++) {
+				const wordEl = lineWords[j];
+
+				if (wordEl._currentLineIndex !== i) {
+					wordEl.style.setProperty("--line-index", i);
+					wordEl._currentLineIndex = i;
+				}
+
+				// Instead of querySelectorAll (which is a read operation), we iterate children directly
+				// if they exist, since we know we appended .split-char spans as direct children.
+				const children = wordEl.children;
+				for (let k = 0; k &lt; children.length; k++) {
+					const child = children[k];
+					// Micro-optimization: We know all children are split-chars, 
+					// so we can skip the expensive child.classList.contains("split-char") check
+					if (child._currentLineIndex !== i) {
+						child.style.setProperty("--line-index", i);
+						child._currentLineIndex = i;
+					}
+				}
+			}
+		}
+
+		if (this.options.wrapLines) {
+			this._wrapLinesPhysically(this._linesArrayToApply);
+		}
+
+		this._linesArrayToApply = null;
+		this.ticking = false;
+	}
+
+	_wrapLinesPhysically(linesArray) {
+		this._lineWrappers = [];
+		for (let i = 0; i &lt; linesArray.length; i++) {
+			const lineWords = linesArray[i];
+			if (lineWords.length === 0) continue;
+
+			const firstWord = lineWords[0];
+			const lastWord = lineWords[lineWords.length - 1];
+
+			// Only wrap if they share the same parent to avoid breaking nested DOM structures
+			if (firstWord.parentNode &amp;&amp; firstWord.parentNode === lastWord.parentNode) {
+				const parent = firstWord.parentNode;
+				const lineWrapper = document.createElement("span");
+				lineWrapper.className = "split-line";
+				lineWrapper.style.display = "block"; // Lines are blocks
+				lineWrapper.style.setProperty("--line-index", i);
+
+				parent.insertBefore(lineWrapper, firstWord);
+
+				let currentNode = firstWord;
+				let reachedLast = false;
+				const nodesToMove = [];
+				
+				while (currentNode) {
+					nodesToMove.push(currentNode);
+					if (currentNode === lastWord) {
+						reachedLast = true;
+						break;
+					}
+					currentNode = currentNode.nextSibling;
+				}
+
+				if (reachedLast) {
+					for (const node of nodesToMove) {
+						lineWrapper.appendChild(node);
+					}
+					this._lineWrappers.push(lineWrapper);
+				} else {
+					lineWrapper.remove();
+				}
+			}
+		}
+	}
+
+	unmount() {
+		this.stopSplitting();
+	}
+}
+
+gia.register(SplitText);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"SplitText","options":{"split":{"default":["words"],"choices":[["lines"],["words"],["words","chars"],["lines","words","chars"]],"description":"The pieces that get an element and a number."},"wrapLines":{"default":false,"description":"Puts every line into an element of its own. Needs lines."},"once":{"default":true,"description":"Stays visible. Otherwise it starts again every time it scrolls into view."},"threshold":{"default":0.1,"min":0,"max":1,"step":0.05,"description":"How much has to be visible: 1 is all of it."},"rootMargin":{"default":"0px","description":"Makes the window larger or smaller, e.g. 0px 0px -200px for a later start."}},"attributes":{},"styles":{"--split-distance":{"default":0.6,"min":-3,"max":3,"step":0.1,"unit":"em","description":"How far the pieces move."},"--split-duration":{"default":0.6,"min":0.1,"max":3,"step":0.1,"unit":"s","description":"Time each piece takes."},"--split-stagger":{"default":0.04,"min":0,"max":0.3,"step":0.01,"unit":"s","description":"Pause between two pieces."}},"presets":[{"name":"Words","options":{}},{"name":"Characters","options":{"split":["words","chars"]},"styles":{"--split-stagger":0.02}},{"name":"Lines","options":{"split":["lines"],"wrapLines":true},"styles":{"--split-distance":1.2}}],"html":"\u003ch2 data-component=\"SplitText\" {{options}}>Good design is \u003cem>quiet\u003c/em>. It answers at once and leaves the attention to what matters\u003c/h2>","php":"\u003c?php\n/**\n * Heading whose words appear one after the other. Tags such as \u003cstrong> are kept.\n *\n * get_template_part('template-parts/split-heading', null, [\n *     'text' => 'Good design is \u003cem>quiet\u003c/em>',\n * ]);\n */\n\n$text = $args['text'] ?? '';\n\n$options = [];\n?>\n\n\u003ch2 data-component=\"SplitText\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\u003c?= wp_kses_post($text) ?>\u003c/h2>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="ScrollEffect.html" rel="prev"><span>Previous</span>ScrollEffect</a>
+		<a href="TextFit.html" rel="next"><span>Next</span>TextFit</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

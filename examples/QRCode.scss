@@ -1,0 +1,15 @@
+[data-component="QRCode"] {
+	--qr-size: 220px;
+
+	width: var(--qr-size);
+	// Scanners need the light border around the code, in the dark theme too
+	padding: 12px;
+	border-radius: 10px;
+	background: #fff;
+
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}

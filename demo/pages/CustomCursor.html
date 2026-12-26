@@ -1,24 +1,424 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CustomCursor - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
-  <link rel="stylesheet" href="../cursor.css">
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/CustomCursor.* and demo/src/components/CustomCursor.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CustomCursor – Gia examples</title>
+<meta name="description" content="Replaces the mouse cursor with one that shows text, images or icons, and that snaps to buttons.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>CustomCursor</h1>
-  <p>Demo showcasing all configuration options for <strong>CustomCursor</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
+<body class="with-sidebar">
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html" aria-current="page">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; motion</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>CustomCursor</h1>
+		<p class="lead">Replaces the mouse cursor with one that shows text, images or icons, and that snaps to buttons.</p>
+		<ul class="facts">
+			<li><strong>3.3 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Responsive</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Slow and elastic</button>
+			</div>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/CustomCursor.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 460px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/CustomCursor.html" title="Preview of CustomCursor" allow="clipboard-write; fullscreen"></iframe></div>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Move the mouse over the cards. Touch screens keep their normal behaviour.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Options<span>data-options</span></h3>
+				<div class="control" data-ref="control" data-group="options" data-key="friction">
+					<label class="control__name" for="options-friction">friction</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset friction" title="Back to the default: 0.8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="friction" aria-describedby="options-friction-text" min="0.05" max="1" step="0.05" value="0.8" style="--fill: 78.9%">
+					<span class="number"><input type="number" id="options-friction" data-ref="input" step="any" value="0.8"></span></div>
+					<p class="control__text" id="options-friction-text">How directly the cursor follows the mouse. 1 is without any delay.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="magneticStrength">
+					<label class="control__name" for="options-magneticStrength">magneticStrength</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset magneticStrength" title="Back to the default: 0.3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="magneticStrength" aria-describedby="options-magneticStrength-text" min="0" max="1" step="0.05" value="0.3" style="--fill: 30%">
+					<span class="number"><input type="number" id="options-magneticStrength" data-ref="input" step="any" value="0.3"></span></div>
+					<p class="control__text" id="options-magneticStrength-text">How far data-magnetic elements move towards the mouse.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="magneticPadding">
+					<label class="control__name" for="options-magneticPadding">magneticPadding</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset magneticPadding" title="Back to the default: 40"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="magneticPadding" aria-describedby="options-magneticPadding-text" min="0" max="150" step="5" value="40" style="--fill: 26.7%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="options-magneticPadding" data-ref="input" step="any" value="40"><span>px</span></span></div>
+					<p class="control__text" id="options-magneticPadding-text">Distance at which they start to be attracted.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="skewing">
+					<label class="control__name" for="options-skewing">skewing</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset skewing" title="Back to the default: 3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="skewing" aria-describedby="options-skewing-text" min="0" max="10" step="0.5" value="3" style="--fill: 30%">
+					<span class="number"><input type="number" id="options-skewing" data-ref="input" step="any" value="3"></span></div>
+					<p class="control__text" id="options-skewing-text">How much the dot stretches in the direction it moves.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="skewingText">
+					<label class="control__name" for="options-skewingText">skewingText</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset skewingText" title="Back to the default: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="skewingText" aria-describedby="options-skewingText-text" min="0" max="10" step="0.5" value="0" style="--fill: 0%">
+					<span class="number"><input type="number" id="options-skewingText" data-ref="input" step="any" value="0"></span></div>
+					<p class="control__text" id="options-skewingText-text">The same while it shows a text, which gets hard to read.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="skewingIcon">
+					<label class="control__name" for="options-skewingIcon">skewingIcon</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset skewingIcon" title="Back to the default: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="skewingIcon" aria-describedby="options-skewingIcon-text" min="0" max="10" step="0.5" value="0" style="--fill: 0%">
+					<span class="number"><input type="number" id="options-skewingIcon" data-ref="input" step="any" value="0"></span></div>
+					<p class="control__text" id="options-skewingIcon-text">The same while it shows an icon.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="skewingMedia">
+					<label class="control__name" for="options-skewingMedia">skewingMedia</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset skewingMedia" title="Back to the default: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="skewingMedia" aria-describedby="options-skewingMedia-text" min="0" max="10" step="0.5" value="0" style="--fill: 0%">
+					<span class="number"><input type="number" id="options-skewingMedia" data-ref="input" step="any" value="0"></span></div>
+					<p class="control__text" id="options-skewingMedia-text">The same while it shows an image or a video.</p>
+				</div>
+				</section>
+				<section class="panel__group">
+				<h3>Styles<span>in the SCSS</span></h3>
+				<div class="control" data-ref="control" data-group="styles" data-key="--cursor-size">
+					<label class="control__name" for="styles-cursor-size">--cursor-size</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --cursor-size" title="Back to the default: 18"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--cursor-size" aria-describedby="styles-cursor-size-text" min="6" max="60" step="2" value="18" style="--fill: 22.2%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="styles-cursor-size" data-ref="input" step="any" value="18"><span>px</span></span></div>
+					<p class="control__text" id="styles-cursor-size-text">Size of the dot.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="styles" data-key="--cursor-size-active">
+					<label class="control__name" for="styles-cursor-size-active">--cursor-size-active</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --cursor-size-active" title="Back to the default: 96"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--cursor-size-active" aria-describedby="styles-cursor-size-active-text" min="40" max="200" step="4" value="96" style="--fill: 35%">
+					<span class="number" style="--unit: 2ch"><input type="number" id="styles-cursor-size-active" data-ref="input" step="any" value="96"><span>px</span></span></div>
+					<p class="control__text" id="styles-cursor-size-active-text">Size while it shows something.</p>
+				</div>
+				</section>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div class="cards">
+	&lt;article data-cursor-text="Read more">Text&lt;/article>
+	&lt;article data-cursor-img="img/art-1.svg">Image&lt;/article>
+	&lt;article data-cursor-icon="icon-play">Icon&lt;/article>
+	&lt;article>&lt;button type="button" class="btn" data-magnetic>Magnetic&lt;/button>&lt;/article>
+	&lt;article data-cursor-stick>Stick&lt;/article>
+&lt;/div>
+
+&lt;!-- Once per page, outside of the content -->
+&lt;div class="custom-cursor" data-component="CustomCursor" data-cursor-state="default" aria-hidden="true">
+	&lt;div class="custom-cursor__dot" data-ref="dot">
+		&lt;span class="custom-cursor__text" data-ref="text">&lt;/span>
+		&lt;div class="custom-cursor__media-box" data-ref="mediaBox">&lt;/div>
+		&lt;div class="custom-cursor__icon" data-ref="icon">&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/CustomCursor.php">examples/CustomCursor.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Custom cursor. Once per page, e.g. in footer.php outside of the content.
+ *
+ * What it shows depends on attributes of the element below it:
+ * data-cursor-text="Read more"   a text
+ * data-cursor-img="image.jpg"    an image, data-cursor-video="video.mp4" a video
+ * data-cursor-icon="icon-play"   a symbol of the SVG sprite on the page
+ * data-magnetic                  the cursor takes the shape of the element and pulls it along
+ * data-cursor-stick              the cursor sticks to the middle of the element
+ */
+
+$options = [];
+?>
+
+&lt;div class="custom-cursor" data-component="CustomCursor" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>" data-cursor-state="default" aria-hidden="true">
+	&lt;div class="custom-cursor__dot" data-ref="dot">
+		&lt;span class="custom-cursor__text" data-ref="text">&lt;/span>
+		&lt;div class="custom-cursor__media-box" data-ref="mediaBox">&lt;/div>
+		&lt;div class="custom-cursor__icon" data-ref="icon">&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/CustomCursor.scss">examples/CustomCursor.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$cursor: var(--color-text, #111218);
+$on-cursor: var(--color-bg, #fff);
+
+// Only with a mouse. Without JavaScript, the page keeps the normal cursor.
+@media (pointer: fine) {
+	html:has([data-component="CustomCursor"][data-cursor-state]) {
+		&amp;,
+		a,
+		button,
+		[data-magnetic],
+		[data-cursor-text] {
+			cursor: none;
+		}
+	}
+}
+
+.custom-cursor {
+	--cursor-size: 18px;
+	--cursor-size-active: 96px;
+
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none; // Lets the clicks through
+
+	@media (hover: none) and (pointer: coarse) {
+		display: none;
+	}
+}
+
+.custom-cursor__dot {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: var(--cursor-size);
+	height: var(--cursor-size);
+	// The centre of the dot is where the mouse is
+	margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
+	border: 2px solid transparent;
+	border-radius: 50%;
+	color: $on-cursor;
+	background-color: $cursor;
+	overflow: hidden;
+	// Changes of the state, but not of the position: that is up to the component
+	transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+	transition-property: width, height, margin, border-radius, border-color, background-color;
+	will-change: transform;
+
+	> * {
+		grid-area: 1 / 1;
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+}
+
+.custom-cursor__text {
+	font-size: 0.875rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.custom-cursor__media-box {
+	width: 100%;
+	height: 100%;
+
+	img,
+	video {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.custom-cursor__icon svg {
+	display: block;
+	width: 28px;
+	height: 28px;
+	fill: currentColor;
+}
+
+// States
+[data-cursor-state="text"],
+[data-cursor-state="media"],
+[data-cursor-state="icon"] {
+	.custom-cursor__dot {
+		width: var(--cursor-size-active);
+		height: var(--cursor-size-active);
+		margin: calc(var(--cursor-size-active) / -2) 0 0 calc(var(--cursor-size-active) / -2);
+	}
+}
+
+[data-cursor-state="text"] .custom-cursor__text,
+[data-cursor-state="media"] .custom-cursor__media-box,
+[data-cursor-state="icon"] .custom-cursor__icon {
+	opacity: 1;
+}
+
+// The dot takes the shape of the element, which the component writes into its style
+[data-cursor-state="magnetic"] .custom-cursor__dot,
+[data-cursor-state="stick"] .custom-cursor__dot {
+	border-color: $cursor;
+	background-color: transparent;
+}
+
+// Elements that are attracted by the cursor
+[data-magnetic],
+[data-cursor-stick] {
+	transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+	&amp;.is-magnetic-active {
+		transition: none;
+	}
+}</code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/CustomCursor.js">examples/CustomCursor.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class CustomCursor extends gia.Component {
+    constructor(element) {
+        super(element);
+
+        this.options = {
             friction: 0.8, // The lerp friction. Lower = slower. 0.8 is quite responsive
             magneticStrength: 0.3, // How much the magnetic element is pulled towards the mouse
             magneticPadding: 40, // The extended magnetic zone beyond the element bounds
@@ -26,125 +426,648 @@
             skewingText: 0, // Skew amount when in text state (usually 0 to keep text readable)
             skewingIcon: 0,
             skewingMedia: 0
-        }</code></pre>
-  
-  <section id="CustomCursor">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div style="padding: 0;">
-              <div style="padding: 2.5rem; display: flex; flex-direction: column; gap: 2rem; align-items: flex-start;">
+        };
 
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%;">
-                <article class="news-card" data-cursor-text="Read more" style="padding: 2rem; border: 1px dashed var(--border-color); flex: 1; border-radius: 12px;">
-                    <h3 style="margin-top: 0;">Text Cursor</h3>
-                    <p style="margin-bottom: 0;">Hover me for a text cursor state.</p>
-                </article>
+        this.ref = {
+            dot: null, // The main cursor dot
+            text: null, // The text container inside the cursor
+            mediaBox: null, // The media wrapper
+            icon: null // The icon container
+        };
 
-                <article class="news-card" data-cursor-img="https://picsum.photos/400/400?1" style="padding: 2rem; border: 1px dashed var(--border-color); flex: 1; border-radius: 12px;">
-                    <h3 style="margin-top: 0;">Image Cursor</h3>
-                    <p style="margin-bottom: 0;">Hover me to see an image inside the cursor.</p>
-                </article>
+        // Pre-bind methods for performance in requestAnimationFrame and event listeners
 
-                <article class="news-card" data-cursor-icon="icon-play" style="padding: 2rem; border: 1px dashed var(--border-color); flex: 1; border-radius: 12px;">
-                    <h3 style="margin-top: 0;">Icon Cursor</h3>
-                    <p style="margin-bottom: 0;">Hover me to see an SVG icon inside the cursor.</p>
-                </article>
-            </div>
+        this.mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        this.cursor = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        this.scroll = { x: typeof window !== 'undefined' ? (window.scrollX || window.pageXOffset) : 0, y: typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset) : 0 };
 
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%;">
-                <div data-cursor-stick="" style="padding: 3rem; background: #f9fafb; border: 1px solid var(--border-color); border-radius: 12px; flex: 1; display: flex; align-items: center; justify-content: center;">
-                    <span style="font-weight: 500; color: var(--text-color);">data-cursor-stick</span>
-                </div>
+        // For magnetic target
+        this.magneticTarget = null;
+        this.magneticBounds = null;
 
-                <div style="padding: 3rem; background: #f3f4f6; border: 1px solid var(--border-color); border-radius: 12px; flex: 1; display: flex; align-items: center; justify-content: center;">
-                    <button type="button" data-magnetic="" style="padding: 1rem 2rem; background: var(--text-color); color: #fff; border: none; border-radius: 30px; font-weight: 500;">
-                        data-magnetic
-                    </button>
-                </div>
-            </div>
+        // Cache of all magnetic elements to avoid layout thrashing during mousemove
+        this.cachedMagneticElements = [];
 
-            <div style="width: 100%; text-align: center; margin-top: 1rem;">
-                <p style="margin-bottom: 0;">Move your mouse around quickly to see the <strong>skewing</strong> velocity distortion effect!</p>
-            </div>
-        </div>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;div style="padding: 2.5rem; display: flex; flex-direction: column; gap: 2rem; align-items: flex-start;"&gt;
+        // Current visual state
+        this.currentState = 'default';
+        this.currentText = '';
+        this.currentImg = '';
+        this.currentVideo = '';
+        this.currentIcon = '';
 
-            &lt;div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%;"&gt;
-                &lt;article class="news-card" data-cursor-text="Read more" style="padding: 2rem; border: 1px dashed var(--border-color); flex: 1; border-radius: 12px;"&gt;
-                    &lt;h3 style="margin-top: 0;"&gt;Text Cursor&lt;/h3&gt;
-                    &lt;p style="margin-bottom: 0;"&gt;Hover me for a text cursor state.&lt;/p&gt;
-                &lt;/article&gt;
+        // Velocity &amp; Skew
+        this._lastPos = { x: this.cursor.x, y: this.cursor.y };
+        this._velocity = { x: 0, y: 0 };
+        this._skewAngle = 0;
+        this._skewIntensity = 0;
 
-                &lt;article class="news-card" data-cursor-img="https://picsum.photos/400/400?1" style="padding: 2rem; border: 1px dashed var(--border-color); flex: 1; border-radius: 12px;"&gt;
-                    &lt;h3 style="margin-top: 0;"&gt;Image Cursor&lt;/h3&gt;
-                    &lt;p style="margin-bottom: 0;"&gt;Hover me to see an image inside the cursor.&lt;/p&gt;
-                &lt;/article&gt;
+        // Animation loop control
+        this._rafId = null;
+        this._isRenderingFrame = false;
+        this._lastTime = null; // Time of the previous frame, null after a pause
+        this._frameInterval = 1000 / 60;
+        this._lastDotTransform = '';
+        this._lastMagneticTransform = '';
+        this._currentPullX = 0;
+        this._currentPullY = 0;
 
-                &lt;article class="news-card" data-cursor-icon="icon-play" style="padding: 2rem; border: 1px dashed var(--border-color); flex: 1; border-radius: 12px;"&gt;
-                    &lt;h3 style="margin-top: 0;"&gt;Icon Cursor&lt;/h3&gt;
-                    &lt;p style="margin-bottom: 0;"&gt;Hover me to see an SVG icon inside the cursor.&lt;/p&gt;
-                &lt;/article&gt;
-            &lt;/div&gt;
+        this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            &lt;div style="display: flex; gap: 1rem; flex-wrap: wrap; width: 100%;"&gt;
-                &lt;div data-cursor-stick="" style="padding: 3rem; background: #f9fafb; border: 1px solid var(--border-color); border-radius: 12px; flex: 1; display: flex; align-items: center; justify-content: center;"&gt;
-                    &lt;span style="font-weight: 500; color: var(--text-color);"&gt;data-cursor-stick&lt;/span&gt;
-                &lt;/div&gt;
+        // Observers to keep bounds up to date
+        this.resizeObserver = null;
+        this.mutationObserver = null;
 
-                &lt;div style="padding: 3rem; background: #f3f4f6; border: 1px solid var(--border-color); border-radius: 12px; flex: 1; display: flex; align-items: center; justify-content: center;"&gt;
-                    &lt;button type="button" data-magnetic="" style="padding: 1rem 2rem; background: var(--text-color); color: #fff; border: none; border-radius: 30px; font-weight: 500;"&gt;
-                        data-magnetic
-                    &lt;/button&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+        // Preloaded images cache
+        this.preloadedImages = new Set();
+    }
 
-            &lt;div style="width: 100%; text-align: center; margin-top: 1rem;"&gt;
-                &lt;p style="margin-bottom: 0;"&gt;Move your mouse around quickly to see the &lt;strong&gt;skewing&lt;/strong&gt; velocity distortion effect!&lt;/p&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="custom-cursor" data-component="CustomCursor" data-cursor-state="default">
-      <div class="custom-cursor__dot" data-ref="CustomCursor:dot">
-          <span class="custom-cursor__text" data-ref="CustomCursor:text"></span>
-          <div class="custom-cursor__media-box" data-ref="CustomCursor:mediaBox"></div>
-          <div class="custom-cursor__icon" data-ref="CustomCursor:icon"></div>
-      </div>
-  </div>
-
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/CustomCursor.js"></script>
-  <script src="../../examples/Tabs.js"></script>
-
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
+    mount() {
+        if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+            return;
         }
-    });
-  </script>
-</main>
 
-</body></html>
+        if (this.prefersReducedMotion) {
+            // If user prefers reduced motion, disable friction for instant snapping
+            this.options.friction = 1;
+        }
+
+        this.listen(window, 'mousemove', this.handleMouseMove, { passive: true });
+        this.observeScroll(this.handleScroll);
+        this.observeWindowResize(this.handleResize);
+
+        // Setup observers to trigger bounds updates
+        this.observeResize(document.body, this.handleResize);
+
+        if (window.MutationObserver) {
+            this.mutationObserver = new MutationObserver((mutations) => {
+                let shouldUpdate = false;
+                for (let i = 0; i &lt; mutations.length; i++) {
+                    const mutation = mutations[i];
+                    if (mutation.type === 'childList' || mutation.type === 'attributes') {
+                        shouldUpdate = true;
+                        break;
+                    }
+                }
+                if (shouldUpdate) {
+                    // ⚡ BOLT OPTIMIZATION: Call _updateBounds synchronously here instead of deferring
+                    // via a boolean flag to prevent layout thrashing in the requestAnimationFrame loop.
+                    this._updateBounds();
+                    this._wakeUp();
+                }
+            });
+            this.mutationObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-magnetic', 'data-cursor-stick', 'data-cursor-img', 'class'] });
+        }
+
+        // Ensure bounds are calculated before starting the render loop
+        this._updateBounds();
+
+        // Start the render loop initially
+        this._isRenderingFrame = true;
+        this._rafId = requestAnimationFrame(this.render);
+    }
+
+    unmount() {
+        if (this.mutationObserver) {
+            this.mutationObserver.disconnect();
+        }
+
+        this._isRenderingFrame = false;
+        if (this._rafId) {
+            cancelAnimationFrame(this._rafId);
+        }
+
+        // Reset any currently active magnetic element
+        if (this.magneticTarget) {
+            this.magneticTarget.style.transform = '';
+            this._lastMagneticTransform = '';
+            this.magneticTarget.classList.remove('is-magnetic-active');
+            this.magneticTarget = null;
+        }
+    }
+
+    _wakeUp() {
+        if (!this._isRenderingFrame) {
+            this._lastTime = null;
+            this._isRenderingFrame = true;
+            this._rafId = requestAnimationFrame(this.render);
+        }
+    }
+
+    handleMouseMove(e) {
+        this.mouse.x = e.clientX;
+        this.mouse.y = e.clientY;
+
+        this._wakeUp();
+
+        // Process interactions via event delegation
+        this._processInteractions(e.target);
+    }
+
+    handleScroll(payload) {
+        this.scroll.x = window.scrollX || window.pageXOffset;
+        this.scroll.y = payload ? payload.scroll : (window.scrollY || window.pageYOffset);
+        this._wakeUp();
+    }
+
+    handleResize() {
+        // ⚡ BOLT OPTIMIZATION: Call _updateBounds synchronously here instead of deferring
+        // via a boolean flag to prevent layout thrashing in the requestAnimationFrame loop.
+        this._updateBounds();
+        this._wakeUp();
+    }
+
+    _updateTargetState(target) {
+        if (this._lastInteractionTarget !== target) {
+            this._lastInteractionTarget = target;
+
+            // ⚡ BOLT OPTIMIZATION: Combine multiple target.closest() calls into a single query
+            // to drastically reduce synchronous DOM traversals during high-frequency mousemove events.
+            const interactiveEl = target.closest('[data-hover-text], [data-cursor-text], [data-cursor-icon], [data-cursor-img], [data-cursor-video]');
+
+            this._cachedTargetState = 'default';
+            this._cachedTargetText = '';
+            this._cachedTargetIcon = '';
+            this._cachedTargetImg = '';
+            this._cachedTargetVideo = '';
+
+            if (interactiveEl) {
+                if (interactiveEl.hasAttribute('data-cursor-img')) {
+                    this._cachedTargetState = 'media';
+                    this._cachedTargetImg = interactiveEl.getAttribute('data-cursor-img');
+                } else if (interactiveEl.hasAttribute('data-cursor-video')) {
+                    this._cachedTargetState = 'media';
+                    this._cachedTargetVideo = interactiveEl.getAttribute('data-cursor-video');
+                } else if (interactiveEl.hasAttribute('data-cursor-icon')) {
+                    this._cachedTargetState = 'icon';
+                    this._cachedTargetIcon = interactiveEl.getAttribute('data-cursor-icon');
+                } else {
+                    this._cachedTargetState = 'text';
+                    this._cachedTargetText = interactiveEl.getAttribute('data-hover-text') || interactiveEl.getAttribute('data-cursor-text');
+                }
+            }
+        }
+    }
+
+    _findClosestMagneticElement(docMouseX, docMouseY) {
+        let closestMagneticEl = null;
+        let isSnapped = false;
+        let isStick = false;
+        let minDistanceSq = Infinity;
+
+        for (let i = 0; i &lt; this.cachedMagneticElements.length; i++) {
+            const item = this.cachedMagneticElements[i];
+            const { el, bounds, type } = item;
+
+            // ⚡ BOLT OPTIMIZATION: 1D Spatial Partitioning checks.
+            // If the element's top bound (minus padding) is below the cursor, all subsequent elements
+            // in the sorted array will also be below the cursor. We can safely break the loop early.
+            if (bounds.top - this.options.magneticPadding > docMouseY) {
+                break;
+            }
+
+            // If the element's bottom bound (plus padding) is above the cursor, skip to the next element.
+            if (bounds.bottom + this.options.magneticPadding &lt; docMouseY) {
+                continue;
+            }
+
+            // Check horizontal padded bounds (we already checked vertical via the spatial partitioning above)
+            if (
+                docMouseX >= bounds.left - this.options.magneticPadding &amp;&amp;
+                docMouseX &lt;= bounds.right + this.options.magneticPadding
+            ) {
+                // Find the closest one by center distance to handle overlapping padded zones
+                const dx = docMouseX - bounds.centerX;
+                const dy = docMouseY - bounds.centerY;
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq &lt; minDistanceSq) {
+                    minDistanceSq = distSq;
+                    closestMagneticEl = el;
+                    this.magneticBounds = bounds;
+
+                    // Check if directly over or very near the element itself
+                    isSnapped = (
+                        docMouseX >= bounds.left - 5 &amp;&amp;
+                        docMouseX &lt;= bounds.right + 5 &amp;&amp;
+                        docMouseY >= bounds.top - 5 &amp;&amp;
+                        docMouseY &lt;= bounds.bottom + 5
+                    );
+
+                    isStick = type === 'stick';
+                }
+            }
+        }
+
+        return { closestMagneticEl, isSnapped, isStick };
+    }
+
+    _handleMagneticPullZone(closestMagneticEl) {
+        if (closestMagneticEl &amp;&amp; this.magneticTarget !== closestMagneticEl) {
+            const previousTarget = this.magneticTarget;
+            this.magneticTarget = closestMagneticEl;
+            this._currentPullX = 0;
+            this._currentPullY = 0;
+            this._lastMagneticTransform = '';
+
+            // The magnetic elements are not part of the cursor: reset them even if it is destroyed by then
+            gia.mutate(() => {
+                if (previousTarget) {
+                    previousTarget.style.transform = '';
+                    previousTarget.classList.remove('is-magnetic-active');
+                }
+                if (this.isMounted) closestMagneticEl.classList.add('is-magnetic-active');
+            });
+        } else if (!closestMagneticEl &amp;&amp; this.magneticTarget) {
+            const previousTarget = this.magneticTarget;
+            this.magneticTarget = null;
+            this.magneticBounds = null;
+            this._lastMagneticTransform = '';
+
+            gia.mutate(() => {
+                previousTarget.style.transform = '';
+                previousTarget.classList.remove('is-magnetic-active');
+            });
+        }
+    }
+
+    _updateVisualState(finalState, closestMagneticEl, targetState, targetText, targetImg, targetVideo, targetIcon) {
+        if (this.currentState !== finalState || this._snappedTarget !== closestMagneticEl || this.currentText !== targetText || this.currentImg !== targetImg || this.currentVideo !== targetVideo || this.currentIcon !== targetIcon) {
+            
+            const prevState = this.currentState;
+            
+            // Update tracking properties immediately so subsequent events don't re-trigger
+            this.currentState = finalState;
+            this.currentText = targetText;
+            this.currentImg = targetImg;
+            this.currentVideo = targetVideo;
+            this.currentIcon = targetIcon;
+            this._snappedTarget = closestMagneticEl;
+
+            this.mutate(() => {
+                // Inline cleanup
+                if (prevState === 'media' &amp;&amp; targetState !== 'media' &amp;&amp; this.ref.mediaBox) {
+                    this.ref.mediaBox.replaceChildren();
+                }
+                if (prevState === 'icon' &amp;&amp; targetState !== 'icon' &amp;&amp; this.ref.icon) {
+                    this.ref.icon.replaceChildren();
+                }
+                if ((prevState === 'magnetic' || prevState === 'stick') &amp;&amp; (finalState !== 'magnetic' &amp;&amp; finalState !== 'stick')) {
+                    if (this.ref.dot) {
+                        this.ref.dot.style.width = '';
+                        this.ref.dot.style.height = '';
+                        this.ref.dot.style.marginLeft = '';
+                        this.ref.dot.style.marginTop = '';
+                        this.ref.dot.style.borderRadius = '';
+                    }
+                }
+
+                // Inline properties
+                this.element.setAttribute('data-cursor-state', finalState);
+
+                // DOM Content
+                this._updateDOMContent(targetState, targetText, targetImg, targetVideo, targetIcon);
+
+                // Snapping Visuals
+                if (finalState === 'magnetic' &amp;&amp; this.ref.dot &amp;&amp; this.magneticBounds) {
+                    const borderRadius = this.magneticBounds.borderRadius;
+                    this.ref.dot.style.width = `${this.magneticBounds.width}px`;
+                    this.ref.dot.style.height = `${this.magneticBounds.height}px`;
+                    this.ref.dot.style.marginLeft = `${-this.magneticBounds.width / 2}px`;
+                    this.ref.dot.style.marginTop = `${-this.magneticBounds.height / 2}px`;
+                    this.ref.dot.style.borderRadius = borderRadius;
+                } else if (finalState === 'stick' &amp;&amp; this.ref.dot) {
+                    this.ref.dot.style.width = '';
+                    this.ref.dot.style.height = '';
+                    this.ref.dot.style.marginLeft = '';
+                    this.ref.dot.style.marginTop = '';
+                    this.ref.dot.style.borderRadius = '';
+                }
+            });
+        }
+    }
+
+    _processInteractions(target) {
+        // Check states based on attributes
+        // Only run expensive DOM traversal if target changed
+        this._updateTargetState(target);
+
+        let targetState = this._cachedTargetState;
+        let targetText = this._cachedTargetText;
+        let targetIcon = this._cachedTargetIcon;
+        let targetImg = this._cachedTargetImg;
+        let targetVideo = this._cachedTargetVideo;
+
+        // Magnetic and Stick Hover logic
+        const scrollX = this.scroll.x;
+        const scrollY = this.scroll.y;
+        const docMouseX = this.mouse.x + scrollX;
+        const docMouseY = this.mouse.y + scrollY;
+
+        const { closestMagneticEl, isSnapped, isStick } = this._findClosestMagneticElement(docMouseX, docMouseY);
+
+        this._handleMagneticPullZone(closestMagneticEl);
+
+        // Determine final target state considering magnetic snapping
+        let finalState = targetState;
+        if (isSnapped) {
+            finalState = isStick ? 'stick' : 'magnetic';
+        }
+
+        this._updateVisualState(finalState, closestMagneticEl, targetState, targetText, targetImg, targetVideo, targetIcon);
+    }
+
+    _updateDOMContent(targetState, targetText, targetImg, targetVideo, targetIcon) {
+        if (targetState === 'text' &amp;&amp; this.ref.text) {
+            this.ref.text.textContent = targetText || '';
+        } else if (targetState === 'media' &amp;&amp; this.ref.mediaBox) {
+            this.ref.mediaBox.replaceChildren();
+            if (targetImg) {
+                const img = document.createElement('img');
+                img.src = targetImg;
+                this.ref.mediaBox.appendChild(img);
+            } else if (targetVideo) {
+                const vid = document.createElement('video');
+                vid.src = targetVideo;
+                vid.autoplay = true;
+                vid.loop = true;
+                vid.muted = true;
+                vid.playsInline = true;
+                this.ref.mediaBox.appendChild(vid);
+            }
+        } else if (targetState === 'icon' &amp;&amp; this.ref.icon) {
+            // Basic SVG use handling; can be customized based on project's icon strategy
+            this.ref.icon.replaceChildren();
+            if (targetIcon) {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+                use.setAttribute('href', `#${targetIcon}`);
+                svg.appendChild(use);
+                this.ref.icon.appendChild(svg);
+            }
+        }
+    }
+
+    _preloadImages() {
+        const imageElements = document.querySelectorAll('[data-cursor-img]');
+        for (let i = 0; i &lt; imageElements.length; i++) {
+            const el = imageElements[i];
+            const src = el.getAttribute('data-cursor-img');
+            if (src &amp;&amp; !this.preloadedImages.has(src)) {
+                this.preloadedImages.add(src);
+                const img = new Image();
+                img.src = src;
+            }
+        }
+    }
+
+    render(time) {
+        if (!this._isRenderingFrame) return;
+
+        // Calculate delta time for frame-rate independent lerp
+        // Cap deltaTime to 100ms to avoid huge jumps on tab switch
+        // The first frame after a pause counts as a full one, so the cursor moves right away
+        const deltaTime = this._lastTime === null ? this._frameInterval : Math.min(time - this._lastTime, 100);
+        this._lastTime = time;
+        this._frameInterval = deltaTime;
+
+        // timeScale normalizes delta against a standard 60fps frame (16.66ms)
+        const timeScale = deltaTime / 16.666;
+
+        let targetX = this.mouse.x;
+        let targetY = this.mouse.y;
+
+        // If hovering magnetic element, pull the target to its center
+        const magneticPull = this._calculateMagneticPull(targetX, targetY);
+        targetX = magneticPull.targetX;
+        targetY = magneticPull.targetY;
+
+        // Frame-rate independent exponential smoothing
+        // Math.pow(1 - friction, timeScale) calculates remaining distance
+        const interpolationFactor = 1 - Math.pow(1 - this.options.friction, timeScale);
+
+        this.cursor.x += (targetX - this.cursor.x) * interpolationFactor;
+        this.cursor.y += (targetY - this.cursor.y) * interpolationFactor;
+
+        // Calculate Skew based on velocity
+        const skewStr = this._calculateSkew(interpolationFactor, timeScale);
+
+        // Apply to DOM
+        this._applyDOMTransform(skewStr);
+
+        // Check if cursor has essentially reached the mouse to put loop to sleep
+        this._checkSleep(targetX, targetY);
+    }
+
+    _calculateElementBounds(el, scrollX, scrollY) {
+        let rect = el.getBoundingClientRect();
+
+        let left = rect.left + scrollX;
+        let top = rect.top + scrollY;
+        let width = rect.width;
+        let height = rect.height;
+
+        if (el === this.magneticTarget) {
+            left -= this._currentPullX;
+            top -= this._currentPullY;
+        }
+
+        const type = el.hasAttribute('data-cursor-stick') ? 'stick' : 'magnetic';
+
+        const bounds = {
+            left: left,
+            top: top,
+            right: left + width,
+            bottom: top + height,
+            width: width,
+            height: height,
+            centerX: left + width / 2,
+            centerY: top + height / 2,
+            borderRadius: el.dataset.cachedBorderRadius || (el.dataset.cachedBorderRadius = window.getComputedStyle(el).borderRadius || '0px')
+        };
+
+        return { bounds, type };
+    }
+
+    _updateBounds() {
+        this.measure(() => {
+            this._preloadImages();
+
+            // Rebuild the cache of all magnetic elements
+            const elements = document.querySelectorAll('[data-magnetic], [data-cursor-stick]');
+            this.cachedMagneticElements.length = 0;
+
+            const scrollX = this.scroll.x;
+            const scrollY = this.scroll.y;
+
+            // DEFERRED BOUNDS CALCULATION: Calculates bounds without synchronous layout thrashing
+            for (let i = 0; i &lt; elements.length; i++) {
+                const el = elements[i];
+                const { bounds, type } = this._calculateElementBounds(el, scrollX, scrollY);
+
+                this.cachedMagneticElements.push({ el, bounds, type });
+
+                if (el === this.magneticTarget) {
+                    this.magneticBounds = bounds;
+                }
+            }
+
+            // ⚡ BOLT OPTIMIZATION: 1D Spatial Partitioning.
+            // Sort elements by their top bound to allow early exit in the high-frequency O(N) loop.
+            this.cachedMagneticElements.sort((a, b) => a.bounds.top - b.bounds.top);
+        });
+    }
+
+    _calculateMagneticPull(targetX, targetY) {
+        if (this.magneticTarget &amp;&amp; this.magneticBounds) {
+            const scrollX = this.scroll.x;
+            const scrollY = this.scroll.y;
+            const docMouseX = this.mouse.x + scrollX;
+            const docMouseY = this.mouse.y + scrollY;
+
+            // Compute distance from mouse to the actual element's edges
+            const dxToEdge = Math.max(0, Math.abs(docMouseX - this.magneticBounds.centerX) - this.magneticBounds.width / 2);
+            const dyToEdge = Math.max(0, Math.abs(docMouseY - this.magneticBounds.centerY) - this.magneticBounds.height / 2);
+
+            const maxDistToEdge = Math.max(dxToEdge, dyToEdge);
+
+            // Intensity is 1 when inside the element bounds (maxDistToEdge = 0),
+            // and approaches 0 as we reach the padding boundary
+            let intensity = Math.max(0, 1 - (maxDistToEdge / this.options.magneticPadding));
+            // Apply smoothstep to intensity for a more natural, non-linear magnetic falloff
+            intensity = intensity * intensity * (3 - 2 * intensity);
+
+            const pullX = (docMouseX - this.magneticBounds.centerX) * this.options.magneticStrength * intensity;
+
+            const pullY = (docMouseY - this.magneticBounds.centerY) * this.options.magneticStrength * intensity;
+
+            // Only snap the cursor target to the element if actually snapped (magnetic or stick)
+            if (this.currentState === 'magnetic') {
+                targetX = (this.magneticBounds.centerX - scrollX) + pullX;
+                targetY = (this.magneticBounds.centerY - scrollY) + pullY;
+            } else if (this.currentState === 'stick') {
+                // Parallax effect for stick: let the cursor follow the mouse slightly more than the element
+                const dx = docMouseX - this.magneticBounds.centerX;
+                const dy = docMouseY - this.magneticBounds.centerY;
+                targetX = (this.magneticBounds.centerX - scrollX) + pullX + (dx - pullX) * 0.2; // parallax effect
+                targetY = (this.magneticBounds.centerY - scrollY) + pullY + (dy - pullY) * 0.2; // parallax effect
+            }
+
+            this._currentPullX = pullX;
+            this._currentPullY = pullY;
+
+            // Also move the magnetic element itself slightly towards the mouse
+            const magneticTransformStr = `translate3d(${pullX.toFixed(4)}px, ${pullY.toFixed(4)}px, 0px)`;
+            if (this._lastMagneticTransform !== magneticTransformStr) {
+                this.magneticTarget.style.transform = magneticTransformStr;
+                this._lastMagneticTransform = magneticTransformStr;
+            }
+        }
+        return { targetX, targetY };
+    }
+
+    _calculateSkew(interpolationFactor, timeScale) {
+        let skewStr = '';
+        if (this.options.skewing) {
+            // Determine active skew multiplier based on state
+            let skewMultiplier = this.options.skewing;
+            if (this.currentState === 'text') skewMultiplier = this.options.skewingText;
+            else if (this.currentState === 'icon') skewMultiplier = this.options.skewingIcon;
+            else if (this.currentState === 'media') skewMultiplier = this.options.skewingMedia;
+
+            if (skewMultiplier > 0 &amp;&amp; this.currentState !== 'magnetic' &amp;&amp; this.currentState !== 'stick') {
+                this._velocity.x = (this.cursor.x - this._lastPos.x);
+                this._velocity.y = (this.cursor.y - this._lastPos.y);
+
+                const distance = Math.sqrt(this._velocity.x * this._velocity.x + this._velocity.y * this._velocity.y);
+                // The more frames per second, the shorter the distance per frame: compare the speed instead
+                const speed = timeScale > 0 ? distance / timeScale : 0;
+
+                // Calculate Skew angle
+                if (distance > 0) {
+                    this._skewAngle = Math.atan2(this._velocity.y, this._velocity.x);
+                }
+
+                // Calculate Skew Intensity (cap at max)
+                const targetSkewIntensity = Math.min(speed * 0.5, 30) * skewMultiplier;
+
+                // Lerp skew intensity for smoothness
+                this._skewIntensity += (targetSkewIntensity - this._skewIntensity) * interpolationFactor;
+
+                if (Math.abs(this._skewIntensity) > 0.1) {
+                    // We apply rotation then scale.
+                    // e.g. skewing visually distorts the circle into an ellipse in the direction of motion
+                    // We can rotate to the direction of velocity, then scale down the Y and up the X
+                    // Or we can just use skewX / skewY
+                    // Here we use rotate + scale to stretch the dot
+                    const angleDeg = this._skewAngle * (180 / Math.PI);
+                    const scaleX = 1 + (this._skewIntensity * 0.01);
+                    const scaleY = Math.max(1 - (this._skewIntensity * 0.01), 0.1);
+                    skewStr = ' rotate(' + angleDeg + 'deg) scale(' + scaleX + ', ' + scaleY + ')';
+                }
+            } else {
+                // Decay skew
+                this._skewIntensity += (0 - this._skewIntensity) * interpolationFactor;
+            }
+
+            this._lastPos.x = this.cursor.x;
+            this._lastPos.y = this.cursor.y;
+        }
+        return skewStr;
+    }
+
+    _applyDOMTransform(skewStr) {
+        if (this.ref.dot) {
+            let dotTransformStr = 'translate3d(' + this.cursor.x + 'px, ' + this.cursor.y + 'px, 0px)';
+            if (skewStr) {
+                dotTransformStr += skewStr;
+            }
+            if (this._lastDotTransform !== dotTransformStr) {
+                this.ref.dot.style.transform = dotTransformStr;
+                this._lastDotTransform = dotTransformStr;
+            }
+        }
+    }
+
+    _checkSleep(targetX, targetY) {
+        const dx = targetX - this.cursor.x;
+        const dy = targetY - this.cursor.y;
+
+        // Use squared distance for performance (avoids Math.sqrt)
+        const distSq = dx * dx + dy * dy;
+
+        // We also need to check if skewIntensity is essentially zero before sleeping
+        if (distSq &lt; 0.01 &amp;&amp; Math.abs(this._skewIntensity) &lt; 0.1) {
+            // Snap exactly and sleep
+            this.cursor.x = targetX;
+            this.cursor.y = targetY;
+            if (this.ref.dot) {
+                const dotTransformStr = 'translate3d(' + this.cursor.x + 'px, ' + this.cursor.y + 'px, 0px)';
+                if (this._lastDotTransform !== dotTransformStr) {
+                    this.ref.dot.style.transform = dotTransformStr;
+                    this._lastDotTransform = dotTransformStr;
+                }
+            }
+            this._isRenderingFrame = false;
+        } else {
+            // Keep rendering
+            this._rafId = requestAnimationFrame(this.render);
+        }
+    }
+}
+
+gia.register(CustomCursor);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"CustomCursor","options":{"friction":{"default":0.8,"min":0.05,"max":1,"step":0.05,"live":true,"description":"How directly the cursor follows the mouse. 1 is without any delay."},"magneticStrength":{"default":0.3,"min":0,"max":1,"step":0.05,"live":true,"description":"How far data-magnetic elements move towards the mouse."},"magneticPadding":{"default":40,"min":0,"max":150,"step":5,"unit":"px","live":true,"description":"Distance at which they start to be attracted."},"skewing":{"default":3,"min":0,"max":10,"step":0.5,"live":true,"description":"How much the dot stretches in the direction it moves."},"skewingText":{"default":0,"min":0,"max":10,"step":0.5,"live":true,"description":"The same while it shows a text, which gets hard to read."},"skewingIcon":{"default":0,"min":0,"max":10,"step":0.5,"live":true,"description":"The same while it shows an icon."},"skewingMedia":{"default":0,"min":0,"max":10,"step":0.5,"live":true,"description":"The same while it shows an image or a video."}},"attributes":{},"styles":{"--cursor-size":{"default":18,"min":6,"max":60,"step":2,"unit":"px","description":"Size of the dot."},"--cursor-size-active":{"default":96,"min":40,"max":200,"step":4,"unit":"px","description":"Size while it shows something."}},"presets":[{"name":"Responsive","options":{}},{"name":"Slow and elastic","options":{"friction":0.15,"skewing":8,"magneticStrength":0.6}}],"html":"\u003cdiv class=\"cards\">\n\t\u003carticle data-cursor-text=\"Read more\">Text\u003c/article>\n\t\u003carticle data-cursor-img=\"../assets/img/art-1.svg\">Image\u003c/article>\n\t\u003carticle data-cursor-icon=\"icon-play\">Icon\u003c/article>\n\t\u003carticle>\u003cbutton type=\"button\" class=\"btn\" data-magnetic>Magnetic\u003c/button>\u003c/article>\n\t\u003carticle data-cursor-stick>Stick\u003c/article>\n\u003c/div>\n\n\u003c!-- Once per page, outside of the content -->\n\u003cdiv class=\"custom-cursor\" data-component=\"CustomCursor\" {{options}} data-cursor-state=\"default\" aria-hidden=\"true\">\n\t\u003cdiv class=\"custom-cursor__dot\" data-ref=\"dot\">\n\t\t\u003cspan class=\"custom-cursor__text\" data-ref=\"text\">\u003c/span>\n\t\t\u003cdiv class=\"custom-cursor__media-box\" data-ref=\"mediaBox\">\u003c/div>\n\t\t\u003cdiv class=\"custom-cursor__icon\" data-ref=\"icon\">\u003c/div>\n\t\u003c/div>\n\u003c/div>","after":"\u003csvg hidden>\u003csymbol id=\"icon-play\" viewBox=\"0 0 24 24\">\u003cpath d=\"M7 4v16l13-8z\"/>\u003c/symbol>\u003c/svg>","php":"\u003c?php\n/**\n * Custom cursor. Once per page, e.g. in footer.php outside of the content.\n *\n * What it shows depends on attributes of the element below it:\n * data-cursor-text=\"Read more\"   a text\n * data-cursor-img=\"image.jpg\"    an image, data-cursor-video=\"video.mp4\" a video\n * data-cursor-icon=\"icon-play\"   a symbol of the SVG sprite on the page\n * data-magnetic                  the cursor takes the shape of the element and pulls it along\n * data-cursor-stick              the cursor sticks to the middle of the element\n */\n\n$options = [];\n?>\n\n\u003cdiv class=\"custom-cursor\" data-component=\"CustomCursor\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\" data-cursor-state=\"default\" aria-hidden=\"true\">\n\t\u003cdiv class=\"custom-cursor__dot\" data-ref=\"dot\">\n\t\t\u003cspan class=\"custom-cursor__text\" data-ref=\"text\">\u003c/span>\n\t\t\u003cdiv class=\"custom-cursor__media-box\" data-ref=\"mediaBox\">\u003c/div>\n\t\t\u003cdiv class=\"custom-cursor__icon\" data-ref=\"icon\">\u003c/div>\n\t\u003c/div>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="Toaster.html" rel="prev"><span>Previous</span>Toaster</a>
+		<a href="Magnetic.html" rel="next"><span>Next</span>Magnetic</a>
+	</nav>
+</main>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/MapLibreMap.* and demo/src/components/MapLibreMap.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MapLibreMap – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=MapLibreMap] {
+  --map-height: 420px;
+  height: var(--map-height);
+  border-radius: 12px;
+  background: var(--color-soft, #f3f4f6);
+  overflow: hidden;
+}
+[data-component=MapLibreMap] .maplibregl-popup-content {
+  padding: 0.6rem 2rem 0.6rem 0.9rem;
+  border-radius: 8px;
+  color: #111218;
+  font: 600 0.875rem/1.4 inherit;
+}
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div data-component="MapLibreMap" data-options='{"projection":"globe","initialZoomLevel":1.5,"locations":[{"lng":16.3738,"lat":48.2082,"title":"Vienna"},{"lng":-74.006,"lat":40.7128,"title":"New York"},{"lng":77.5946,"lat":12.9716,"title":"Bengaluru"}]}'></div>
+</div>
+<link id="maplibre-css" rel="stylesheet" data-href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<script id="maplibre-js" data-src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/MapLibreMap.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="MapLibreMap"></script>
+</body>
+</html>

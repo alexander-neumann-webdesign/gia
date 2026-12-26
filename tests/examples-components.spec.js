@@ -611,13 +611,23 @@ for (const tier of ["full", "mini"]) {
 				runFrames(60, 50);
 				const before = game.ballX;
 				runFrames(0.1, 10000); // one frame after 10 seconds
-				return { width, height, distance: Math.abs(game.ballX - before) };
+				const distance = Math.abs(game.ballX - before);
+				// Without a background colour the page shines through, also where the ball has been
+				Object.assign(game, { ballX: 200, ballY: 100 });
+				game.draw();
+				const ballPixel = () => game.ctx.getImageData(410, 210, 1, 1).data[3];
+				const drawn = ballPixel();
+				game.ballX = 600;
+				game.draw();
+				return { width, height, distance, drawn, trail: ballPixel() };
 			});
 			await page.close();
 			expect(result.width).toBe(2000);
 			expect(result.height).toBe(800);
 			expect(result.distance).toBeGreaterThan(0);
 			expect(result.distance).toBeLessThan(50);
+			expect(result.drawn).toBe(255);
+			expect(result.trail).toBe(0);
 		});
 
 		test("TodoApp keeps the focus on the task that was toggled", async ({ page }) => {

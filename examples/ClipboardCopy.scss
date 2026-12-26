@@ -1,0 +1,77 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #111218);
+$line: var(--color-muted, #62646e);
+$soft: var(--color-soft, #f3f4f6);
+$success: var(--color-success, #0f7a52);
+$danger: var(--color-danger, #d1293d);
+
+button[data-component="ClipboardCopy"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem 1.25rem;
+	border: 2px dashed $line;
+	border-radius: 10px;
+	color: $text;
+	background: $soft;
+	font: 600 1.25rem/1.2 ui-monospace, Menlo, Consolas, monospace;
+	cursor: pointer;
+	transition: color 0.2s ease, border-color 0.2s ease;
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+
+	&[data-status="copied"] {
+		border-color: $success;
+		color: $success;
+	}
+
+	&[data-status="error"] {
+		border-color: $danger;
+		color: $danger;
+	}
+
+	// Both texts lie on top of each other, so the button is always as wide as the longer one
+	.stack-children {
+		display: grid;
+		justify-items: center;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		.sizer {
+			visibility: hidden;
+		}
+	}
+
+	svg {
+		width: 1.2em;
+		height: 1.2em;
+	}
+
+	.copy-icon {
+		transition: opacity 0.2s ease;
+	}
+
+	.check-icon {
+		stroke-dasharray: 24;
+		stroke-dashoffset: 24;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: stroke-dashoffset 0.4s ease;
+		}
+	}
+
+	&[data-status="copied"] {
+		.copy-icon {
+			opacity: 0;
+		}
+
+		.check-icon {
+			stroke-dashoffset: 0;
+		}
+	}
+}

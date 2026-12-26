@@ -42,7 +42,22 @@ class RangeSlider extends gia.Component {
             this.ref.inputs = Array.from(this.element.querySelectorAll('input'));
         }
 
-        this.sliderInstance = window.noUiSlider.create(sliderElement, this.options);
+        // As many decimal places as the step has, instead of always two ("20.00")
+        const [, decimals = ""] = String(this.options.step).split(".");
+        const format = { to: (value) => value.toFixed(decimals.length), from: Number };
+
+        // Screen readers announce each handle with the name of its input
+        const { inputs } = this.ref;
+        const handleAttributes = inputs.map((input) => ({
+            'aria-label': input.getAttribute('aria-label') || input.labels?.[0]?.textContent.trim() || input.name,
+        }));
+        const hasInputForEveryHandle = inputs.length === [].concat(this.options.start).length;
+
+        this.sliderInstance = window.noUiSlider.create(sliderElement, {
+            format,
+            ...(hasInputForEveryHandle && { handleAttributes }),
+            ...this.options,
+        });
 
         // Sync slider changes to inputs
         if (this.ref.inputs.length > 0) {
@@ -100,18 +115,3 @@ class RangeSlider extends gia.Component {
 }
 
 gia.register(RangeSlider);
-
-/*
-========================================
-EXPECTED HTML
-========================================
-
-<div data-component="RangeSlider" data-options='{"start": [20, 80], "range": {"min": 0, "max": 100}}'>
-    <div data-ref="slider"></div>
-
-    <div style="margin-top: 1rem; display: flex; gap: 1rem;">
-        <input type="number" data-ref="inputs" />
-        <input type="number" data-ref="inputs" />
-    </div>
-</div>
-*/

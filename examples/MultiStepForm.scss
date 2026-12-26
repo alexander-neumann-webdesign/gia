@@ -1,0 +1,63 @@
+// Colours: set the custom properties on :root, or replace the values here
+$muted: var(--color-muted, #62646e);
+$line: var(--color-line, #e4e5ea);
+$accent: var(--color-accent, #3355ff);
+
+[data-component="MultiStepForm"] {
+	[hidden] {
+		display: none !important;
+	}
+
+	.step-indicators {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+
+	.step-indicator {
+		padding: 0.6rem 0 0;
+		border: 0;
+		border-top: 4px solid $line;
+		color: $muted;
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		text-align: start;
+		cursor: pointer;
+		transition: border-color 0.2s ease;
+
+		&.is-active {
+			border-color: $accent;
+			color: $accent;
+		}
+
+		// The steps before it aren't complete yet
+		&:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 4px;
+		}
+	}
+
+	[data-ref="MultiStepForm:step"] {
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	.step-buttons {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+}
+
+// The component changes the step in a view transition
+::view-transition-group(multi-step-form) {
+	animation-duration: 0.3s;
+}

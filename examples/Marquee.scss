@@ -1,0 +1,24 @@
+[data-component="Marquee"] {
+	--marquee-gap: 3rem;
+	--marquee-fade: 10%;
+
+	display: flex;
+	width: 100%;
+	contain: layout paint style;
+	overflow: hidden;
+	user-select: none;
+	touch-action: pan-y;
+	// Both ends fade out
+	mask: linear-gradient(90deg, transparent, #000 var(--marquee-fade) calc(100% - var(--marquee-fade)), transparent);
+
+	.marquee-track {
+		display: flex;
+		will-change: transform;
+	}
+
+	// A margin instead of a gap, because the component puts copies of the items behind each other
+	.marquee-item {
+		flex-shrink: 0;
+		margin-right: var(--marquee-gap);
+	}
+}

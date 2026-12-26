@@ -1,0 +1,96 @@
+// Colours: set the custom properties on :root, or replace the values here
+$line: var(--color-line, #e4e5ea);
+$accent: var(--color-accent, #3355ff);
+
+// Allows the browser to animate to "height: auto"
+:root {
+	interpolate-size: allow-keywords;
+}
+
+details[data-component="Accordion"] {
+	--accordion-duration: 0.4s;
+
+	border-bottom: 1px solid $line;
+
+	@supports (interpolate-size: allow-keywords) {
+		&::details-content {
+			display: block;
+			height: 0;
+			overflow: clip;
+			opacity: 0;
+
+			// Without it, the browser opens and closes the element at once
+			@media (prefers-reduced-motion: no-preference) {
+				transition: height var(--accordion-duration) ease, opacity var(--accordion-duration) ease, content-visibility var(--accordion-duration) allow-discrete;
+			}
+		}
+
+		&[open]::details-content {
+			height: auto;
+			opacity: 1;
+		}
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.1rem 0;
+		font-weight: 600;
+		list-style: none;
+		cursor: pointer;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+
+		&:hover {
+			color: $accent;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 2px;
+			border-radius: 4px;
+		}
+	}
+
+	.content {
+		max-width: 60ch;
+		padding-bottom: 1.25rem;
+
+		> :first-child {
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	// The component adds the icon to the summary
+	.accordion-icon {
+		flex-shrink: 0;
+		color: $accent;
+
+		&,
+		.vertical-line {
+			transform-origin: center;
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: transform var(--accordion-duration) ease;
+			}
+		}
+	}
+
+	&[open] {
+		.accordion-icon--arrow {
+			transform: rotate(180deg);
+		}
+
+		.accordion-icon--plus .vertical-line {
+			transform: rotate(90deg);
+		}
+	}
+}

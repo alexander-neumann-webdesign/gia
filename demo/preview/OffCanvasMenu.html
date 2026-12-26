@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/OffCanvasMenu.* and demo/src/components/OffCanvasMenu.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OffCanvasMenu – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=OffCanvasMenu] {
+  --off-canvas-width: 340px;
+  --off-canvas-duration: 0.4s;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1000;
+  width: min(var(--off-canvas-width), 88vw);
+  color: var(--color-text, #111218);
+  background: var(--color-surface, #fff);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform var(--off-canvas-duration) cubic-bezier(0.32, 0.72, 0, 1), visibility 0s var(--off-canvas-duration);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-component=OffCanvasMenu] {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0s 0.3s;
+  }
+}
+[data-component=OffCanvasMenu].is-open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+[data-component=OffCanvasMenu] .offcanvas-content {
+  height: 100%;
+  padding: 1.25rem 1.5rem 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-component=OffCanvasMenu] ul {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+[data-component=OffCanvasMenu] li a {
+  display: block;
+  margin-inline: -0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+[data-component=OffCanvasMenu] li a:hover {
+  background: var(--color-soft, #f3f4f6);
+}
+[data-component=OffCanvasMenu] li a:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+}
+
+[data-offcanvas-target],
+[data-component=OffCanvasMenu] [data-ref=closeButtons] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: var(--color-soft, #f3f4f6);
+  cursor: pointer;
+}
+[data-offcanvas-target]:focus-visible,
+[data-component=OffCanvasMenu] [data-ref=closeButtons]:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 2px;
+}
+
+html.off-canvas-menu-open::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(14, 15, 20, 0.5);
+  animation: off-canvas-backdrop 0.4s ease;
+}
+
+@keyframes off-canvas-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+</style>
+<style>
+.site-header { position: absolute; top: 1.25rem; left: 1.5rem; }
+</style>
+</head>
+<body class="preview preview--page">
+<div data-preview>
+<header class="site-header">
+	<button type="button" data-offcanvas-target="main-menu" aria-label="Open menu" aria-expanded="false" aria-controls="main-menu">
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+	</button>
+</header>
+
+<!-- Outside of <main>: the main content becomes inert while the menu is open -->
+<div data-component="OffCanvasMenu" id="main-menu" role="dialog" aria-modal="true" aria-label="Main navigation" aria-hidden="true">
+	<div class="offcanvas-content">
+		<button type="button" data-ref="closeButtons" aria-label="Close menu">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+		</button>
+		<nav>
+			<ul>
+				<li><a href="/work">Work</a></li>
+				<li><a href="/services">Services</a></li>
+				<li><a href="/journal">Journal</a></li>
+				<li><a href="/contact">Contact</a></li>
+			</ul>
+		</nav>
+	</div>
+</div>
+<main>
+<article class="page">
+	<img class="page__image" src="../assets/img/art-1.svg" alt="" width="1200" height="800">
+	<h1>Websites that stay simple</h1>
+	<h2>Structure first</h2>
+	<p>Content decides about the layout, not the other way round. Every page starts as plain HTML that already works.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Then the details</h2>
+	<p>Spacing, type and colour follow one system, so a new section fits in without another exception.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Movement with a reason</h2>
+	<p>An animation shows where something comes from or where it goes. If it doesn't, it is left out.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+</article>
+</main>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/OffCanvasMenu.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="OffCanvasMenu"></script>
+</body>
+</html>

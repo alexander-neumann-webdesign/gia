@@ -1,0 +1,39 @@
+// Colours: set the custom properties on :root, or replace the values here
+$surface: var(--color-surface, #fff);
+$soft: var(--color-soft, #f3f4f6);
+
+.physics-section {
+	--physics-height: 60vh;
+
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	min-height: var(--physics-height);
+	padding: 2rem;
+	background: $soft;
+	overflow: hidden;
+	touch-action: none; // Dragging a shape doesn't scroll the page
+}
+
+.physics-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.physics-content {
+	position: relative;
+	max-width: 26rem;
+	padding: 2rem;
+	border-radius: 16px;
+	background: color-mix(in srgb, #{$surface} 85%, transparent);
+	backdrop-filter: blur(8px);
+	text-align: center;
+	pointer-events: none; // The shapes behind it can be reached
+
+	:is(a, button) {
+		pointer-events: auto;
+	}
+}

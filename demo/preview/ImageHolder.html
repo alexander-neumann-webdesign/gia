@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ImageHolder.* and demo/src/components/ImageHolder.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ImageHolder – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=ImageHolder] {
+  --image-fade: 0.9s;
+  position: relative;
+  overflow: hidden;
+  contain: strict;
+}
+[data-component=ImageHolder] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.001;
+  transition: opacity var(--image-fade) ease;
+}
+[data-component=ImageHolder][data-is-near=true] img {
+  will-change: transform;
+}
+[data-component=ImageHolder][data-is-visible=true][data-is-loaded=true] img {
+  opacity: 1;
+}
+[data-component=ImageHolder][data-options*='"parallaxCssVar":true'] img {
+  transform: scale(calc(1 + var(--parallax-scroll-progress, 0) * 0.5));
+}
+</style>
+<style>
+[data-component="ImageHolder"] { border-radius: 16px; }
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div class="scroll-hint">Scroll down</div>
+<div data-component="ImageHolder" style="aspect-ratio: 3 / 2">
+	<img data-ref="img" src="../assets/img/art-8.svg" alt="Turned squares in blue and violet" width="1200" height="800" loading="lazy">
+</div>
+<div class="scroll-hint">And back up again</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ImageHolder.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="ImageHolder"></script>
+</body>
+</html>

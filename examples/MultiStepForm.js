@@ -235,35 +235,3 @@ class MultiStepForm extends gia.Component {
 }
 
 gia.register(MultiStepForm);
-
-/*
-========================================
-EXPECTED HTML
-========================================
-
-<!-- Refs inside of a nested component need the "MultiStepForm:" prefix. Without the nested Form
-     (the form is then submitted natively) it can be left out. -->
-<div data-component="MultiStepForm">
-  <div data-component="Form" data-options='{"ajaxUrl": "/wp-admin/admin-ajax.php", "action": "my_contact_form"}'>
-    <button type="button" data-ref="MultiStepForm:stepIndicator">Step 1</button>
-    <button type="button" data-ref="MultiStepForm:stepIndicator">Step 2</button>
-
-    <form data-ref="form" method="POST">
-      <div data-ref="MultiStepForm:step">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" required />
-        <button type="button" data-ref="MultiStepForm:nextBtn">Next</button>
-      </div>
-      <div data-ref="MultiStepForm:step" hidden>
-        <label for="city">City</label>
-        <input type="text" id="city" name="city" />
-        <button type="button" data-ref="MultiStepForm:prevBtn">Previous</button>
-        <button type="submit" data-ref="submitBtn">Send</button>
-      </div>
-    </form>
-
-    <div data-ref="successMessage" hidden role="status">Thank you for your message.</div>
-    <div data-ref="errorMessage" hidden role="alert">Please try again later.</div>
-  </div>
-</div>
-*/

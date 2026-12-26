@@ -13,6 +13,7 @@ class MatterPhysicsBackground extends gia.Component {
 			density: 0.04,
 			restitution: 0.8,
 			cursorSize: 20,
+			colors: [], // e.g. ["#3355ff", "#22c08b"]. Empty: every shape has a random colour
 		};
 
 		this.setState({
@@ -89,9 +90,8 @@ class MatterPhysicsBackground extends gia.Component {
 		this.offsetLeft = rect.left + window.scrollX;
 		this.offsetTop = rect.top + window.scrollY;
 
-		// create renderer
+		// create renderer. Without the element: Matter.js would move the canvas to its end, in front of the content
 		this.render = Render.create({
-			element: this.element,
 			engine: this.engine,
 			canvas: this.ref.canvas,
 			options: {
@@ -206,6 +206,9 @@ class MatterPhysicsBackground extends gia.Component {
 	}
 
 	_getRandomColor() {
+		const { colors } = this.options;
+		if (colors.length) return colors[(Math.random() * colors.length) | 0];
+
 		const hue = (Math.random() * 360) | 0;
 		return "hsl(" + hue + ", 80%, 60%)";
 	}
@@ -398,71 +401,3 @@ class MatterPhysicsBackground extends gia.Component {
 }
 
 gia.register(MatterPhysicsBackground, { priority: -50 });
-
-/*
-========================================
-EXPECTED HTML
-========================================
-
-<section class="physics-section" data-component="MatterPhysicsBackground">
-    <!-- The canvas sits in the background -->
-    <canvas class="physics-canvas" data-ref="MatterPhysicsBackground:canvas" aria-hidden="true"></canvas>
-
-    <!-- Content overlay -->
-    <div class="physics-content">
-        <h2>Physics Background</h2>
-        <p>Powered by Matter.js. Click anywhere to drop shapes!</p>
-
-        <button type="button" class="btn" data-ref="pauseToggle">
-            Pause Physics
-        </button>
-    </div>
-</section>
-
-========================================
-SUGGESTED SCSS
-========================================
-
-.physics-section {
-    position: relative;
-    width: 100%;
-    min-height: 60vh;
-    overflow: hidden;
-    background-color: #f8fafc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    // The container receives pointer events
-    touch-action: none; // Prevent scrolling when dragging shapes
-}
-
-.physics-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-
-    // allow canvas to intercept mouse events for Matter.js MouseConstraint
-    pointer-events: auto;
-}
-
-.physics-content {
-    position: relative;
-    z-index: 10;
-    text-align: center;
-    pointer-events: none; // Let events pass through to canvas
-    background: rgba(255, 255, 255, 0.8);
-    padding: 2rem;
-    border-radius: 1rem;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-
-    // Re-enable pointer events on interactive children
-    * {
-        pointer-events: auto;
-    }
-}
-*/

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/VideoHolder.* and demo/src/components/VideoHolder.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VideoHolder – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=VideoHolder] {
+  --video-button: 48px;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+[data-component=VideoHolder] video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-component=VideoHolder] [data-ref=playPauseButton] {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: var(--video-button);
+  height: var(--video-button);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+}
+[data-component=VideoHolder] [data-ref=playPauseButton]:hover {
+  background: rgba(0, 0, 0, 0.55);
+}
+[data-component=VideoHolder] [data-ref=playPauseButton]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+[data-component=VideoHolder] [data-ref=playPauseButton] .icon-shape {
+  transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+[data-component=VideoHolder]:is(:hover, :focus-within) [data-ref=playPauseButton] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-component=VideoHolder] [data-ref=playPauseButton].is-paused {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: none) {
+  [data-component=VideoHolder] [data-ref=playPauseButton] {
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div data-component="VideoHolder">
+	<video data-ref="video" src="../assets/video/loop.mp4" loop muted playsinline preload="metadata"></video>
+	<!-- The component adds the icon -->
+	<button type="button" class="is-paused" data-ref="playPauseButton" aria-label="Play or pause the video" aria-pressed="false"></button>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/VideoHolder.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="VideoHolder"></script>
+</body>
+</html>

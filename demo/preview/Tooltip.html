@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Tooltip.* and demo/src/components/Tooltip.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tooltip – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.gia-tooltip-popover {
+  --tooltip-duration: 0.2s;
+  inset: auto;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-bg, #fff);
+  background: var(--color-text, #111218);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity var(--tooltip-duration) ease, transform var(--tooltip-duration) cubic-bezier(0.34, 1.56, 0.64, 1), overlay var(--tooltip-duration) allow-discrete, display var(--tooltip-duration) allow-discrete;
+}
+.gia-tooltip-popover:popover-open {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .gia-tooltip-popover:popover-open {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gia-tooltip-popover {
+    transition-property: opacity, overlay, display;
+  }
+}
+.gia-tooltip-popover .gia-tooltip-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<button type="button" class="btn" data-component="Tooltip" data-tooltip="Saves the report as a PDF" data-position="top">
+	Export
+</button>
+</div>
+<script id="floating-ui-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/core@1.6.0"></script>
+<script id="floating-ui-dom-js" data-src="https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.3"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Tooltip.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Tooltip"></script>
+</body>
+</html>

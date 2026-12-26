@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/LightboxGallery.* and demo/src/components/LightboxGallery.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LightboxGallery – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=LightboxGallery] {
+  --gallery-item: 160px;
+  --gallery-gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-item)), 1fr));
+  gap: var(--gallery-gap);
+}
+[data-component=LightboxGallery] a {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+[data-component=LightboxGallery] a:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 2px;
+}
+[data-component=LightboxGallery] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-component=LightboxGallery] img {
+    transition: scale 0.4s ease;
+  }
+}
+[data-component=LightboxGallery] a:hover img {
+  scale: 1.05;
+}
+
+.pswp.pswp {
+  --pswp-bg: var(--color-bg, #fff);
+  --pswp-icon-color: var(--color-text, #111218);
+  --pswp-icon-color-secondary: var(--color-text, #111218);
+}
+.pswp.pswp .pswp__counter {
+  text-shadow: none;
+}
+.pswp.pswp .pswp__button {
+  color: var(--color-text, #111218);
+}
+.pswp.pswp .pswp__button:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: -4px;
+}
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div data-component="LightboxGallery">
+	<a href="../assets/img/art-1.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-1.svg" alt="Open rings in white and pink on blue" width="1200" height="800" loading="lazy">
+	</a>
+	<a href="../assets/img/art-2.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-2.svg" alt="Blue bars like an equaliser" width="1200" height="800" loading="lazy">
+	</a>
+	<!--more-->
+	<a href="../assets/img/art-3.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-3.svg" alt="Three discs that mix their colours" width="1200" height="800" loading="lazy">
+	</a>
+	<a href="../assets/img/art-4.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-4.svg" alt="Green stripes" width="1200" height="800" loading="lazy">
+	</a>
+	<a href="../assets/img/art-5.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-5.svg" alt="Grid of dots" width="1200" height="800" loading="lazy">
+	</a>
+	<a href="../assets/img/art-6.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-6.svg" alt="Quarter circles in a checkerboard" width="1200" height="800" loading="lazy">
+	</a>
+	<a href="../assets/img/art-7.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-7.svg" alt="Arcs in white on pink" width="1200" height="800" loading="lazy">
+	</a>
+	<a href="../assets/img/art-8.svg" data-lightbox data-cropped="true" data-pswp-width="1200" data-pswp-height="800">
+		<img src="../assets/img/art-8.svg" alt="Turned squares in blue and violet" width="1200" height="800" loading="lazy">
+	</a>
+	<!--/more-->
+</div>
+</div>
+<link id="photoswipe-css" rel="stylesheet" data-href="https://unpkg.com/photoswipe@5.4.3/dist/photoswipe.css">
+<script id="photoswipe-js" data-src="https://unpkg.com/photoswipe@5.4.3/dist/umd/photoswipe.umd.min.js"></script>
+<script id="photoswipe-lightbox-js" data-src="https://unpkg.com/photoswipe@5.4.3/dist/umd/photoswipe-lightbox.umd.min.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/LightboxGallery.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="LightboxGallery"></script>
+</body>
+</html>

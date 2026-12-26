@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/CountUp.* and demo/src/components/CountUp.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CountUp – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=CountUp] {
+  font-variant-numeric: tabular-nums;
+}
+</style>
+<style>
+.stat { margin: 0; color: var(--color-muted); font-size: 1.125rem; text-align: center; }
+.stat strong { display: block; color: var(--color-text); font-size: clamp(3rem, 14vw, 6rem); font-weight: 450; line-height: 1.1; letter-spacing: -0.06em; }
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<p class="stat">
+	<strong data-component="CountUp">11,500+</strong>
+	requests per second
+</p>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/CountUp.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="CountUp"></script>
+</body>
+</html>

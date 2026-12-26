@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Header.* and demo/src/components/Header.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Header – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+header[data-component=Header] {
+  --header-padding: 1.75rem;
+  --header-padding-scrolled: 0.75rem;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  padding-block: var(--header-padding);
+  color: var(--color-text, #111218);
+  view-transition-name: main-header;
+}
+@media (prefers-reduced-motion: no-preference) {
+  header[data-component=Header] {
+    transition: transform 0.3s ease, padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+}
+header[data-component=Header] .header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+header[data-component=Header] nav {
+  display: flex;
+  gap: 1.5rem;
+}
+header[data-component=Header] a {
+  color: inherit;
+  text-decoration: none;
+}
+header[data-component=Header] a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+header[data-component=Header] .logo {
+  font-weight: 700;
+}
+header[data-component=Header][data-is-scrolled=true] {
+  padding-block: var(--header-padding-scrolled);
+  background-color: var(--color-surface, #fff);
+  box-shadow: 0 1px 0 var(--color-line, #e4e5ea);
+}
+header[data-component=Header][data-is-hidden=true] {
+  transform: translateY(-100%);
+}
+header[data-component=Header][style*="--header-progress"] {
+  padding-block: calc(var(--header-padding) + (var(--header-padding-scrolled) - var(--header-padding)) * var(--header-progress));
+  background-color: color-mix(in srgb, var(--color-surface, #fff) calc(var(--header-progress) * 100%), transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-line, #e4e5ea) calc(var(--header-progress) * 100%), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  header[data-component=Header][style*="--header-progress"] {
+    transition: transform 0.3s ease;
+  }
+}
+
+::view-transition-group(main-header) {
+  z-index: 100;
+}
+</style>
+</head>
+<body class="preview preview--page">
+<div data-preview>
+<header data-component="Header" id="main-header" data-options='{"scrollEvents":true}'>
+	<div class="header-inner">
+		<a class="logo" href="/">Formwerk</a>
+		<nav aria-label="Main">
+			<a href="/work">Work</a>
+			<a href="/services">Services</a>
+			<a href="/contact">Contact</a>
+		</nav>
+	</div>
+</header>
+<article class="page">
+	<img class="page__image" src="../assets/img/art-1.svg" alt="" width="1200" height="800">
+	<h1>Websites that stay simple</h1>
+	<h2>Structure first</h2>
+	<p>Content decides about the layout, not the other way round. Every page starts as plain HTML that already works.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Then the details</h2>
+	<p>Spacing, type and colour follow one system, so a new section fits in without another exception.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Movement with a reason</h2>
+	<p>An animation shows where something comes from or where it goes. If it doesn't, it is left out.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Fast by default</h2>
+	<p>Scripts load when they are needed. What the browser can do by itself is left to the browser.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+	<h2>Made to last</h2>
+	<p>Clear names, small files and no surprises, so the next change is as easy as the first one.</p>
+	<p>Good interfaces are quiet. They answer at once, stay out of the way, and leave the attention to what the visitor has come for.</p>
+</article>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Header.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Header"></script>
+</body>
+</html>

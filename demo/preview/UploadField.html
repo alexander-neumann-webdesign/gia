@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/UploadField.* and demo/src/components/UploadField.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UploadField – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.form-dropzone[data-component=UploadField] {
+  --dropzone-padding: 2rem;
+  position: relative;
+  padding: var(--dropzone-padding);
+  border: 2px dashed color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.form-dropzone[data-component=UploadField].is-dragover {
+  border-color: var(--color-accent, #3355ff);
+  background: color-mix(in srgb, var(--color-accent, #3355ff) 10%, transparent);
+}
+.form-dropzone[data-component=UploadField].is-focused, .form-dropzone[data-component=UploadField]:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 2px;
+}
+.form-dropzone[data-component=UploadField] input[type=file] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.form-dropzone[data-component=UploadField] .form-dropzone-label {
+  color: var(--color-muted, #62646e);
+  font-weight: 600;
+}
+.form-dropzone[data-component=UploadField] .form-file-list {
+  position: relative;
+  z-index: 1;
+  text-align: start;
+  cursor: default;
+}
+.form-dropzone[data-component=UploadField] .form-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-line, #e4e5ea);
+}
+.form-dropzone[data-component=UploadField] .form-file-info {
+  min-width: 0;
+}
+.form-dropzone[data-component=UploadField] .form-file-info strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-dropzone[data-component=UploadField] .form-file-info small {
+  color: var(--color-muted, #62646e);
+}
+.form-dropzone[data-component=UploadField] .remove-file-btn,
+.form-dropzone[data-component=UploadField] .add-more-files-btn {
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text, #111218);
+  background: var(--color-soft, #f3f4f6);
+  font: inherit;
+  cursor: pointer;
+}
+.form-dropzone[data-component=UploadField] .remove-file-btn:focus-visible,
+.form-dropzone[data-component=UploadField] .add-more-files-btn:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 2px;
+}
+.form-dropzone[data-component=UploadField] .remove-file-btn {
+  flex: none;
+  padding: 0.35rem 0.7rem;
+}
+.form-dropzone[data-component=UploadField] .add-more-files-btn {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div class="form-dropzone" data-component="UploadField">
+	<input type="file" id="files" name="files[]" multiple>
+	<label class="form-dropzone-label" for="files">Drop files here, or click to choose</label>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/UploadField.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="UploadField"></script>
+</body>
+</html>

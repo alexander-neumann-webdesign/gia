@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/RangeSlider.* and demo/src/components/RangeSlider.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RangeSlider – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=RangeSlider] {
+  --range-track: 6px;
+  --range-handle: 24px;
+}
+[data-component=RangeSlider] .noUi-target.noUi-horizontal {
+  height: var(--range-track);
+  margin: calc((var(--range-handle) - var(--range-track)) / 2) calc(var(--range-handle) / 2);
+  border: 0;
+  border-radius: 100px;
+  background: var(--color-line, #e4e5ea);
+  box-shadow: none;
+}
+[data-component=RangeSlider] .noUi-connects {
+  border-radius: 100px;
+}
+[data-component=RangeSlider] .noUi-connect {
+  background: var(--color-accent, #3355ff);
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle {
+  top: calc((var(--range-track) - var(--range-handle)) / 2);
+  right: calc(var(--range-handle) / -2);
+  width: var(--range-handle);
+  height: var(--range-handle);
+  border: 3px solid var(--color-bg, #fff);
+  border-radius: 50%;
+  background: var(--color-accent, #3355ff);
+  box-shadow: 0 0 0 1px var(--color-accent, #3355ff);
+  cursor: grab;
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle:active {
+  cursor: grabbing;
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 4px;
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle::before, [data-component=RangeSlider] .noUi-horizontal .noUi-handle::after {
+  display: none;
+}
+[data-component=RangeSlider] .noUi-tooltip {
+  bottom: calc(100% + 8px);
+  padding: 0.1rem 0.5rem;
+  border: 0;
+  border-radius: 5px;
+  color: var(--color-bg, #fff);
+  background: var(--color-text, #111218);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-component=RangeSlider]:has(.noUi-tooltip) {
+  padding-top: 2.25rem;
+}
+[data-component=RangeSlider] .range-inputs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div data-component="RangeSlider" data-options='{"start":[20,80]}'>
+	<div data-ref="slider"></div>
+	<div class="range-inputs">
+		<label>From <input type="number" data-ref="inputs" name="price_min"></label>
+		<label>To <input type="number" data-ref="inputs" name="price_max"></label>
+	</div>
+</div>
+</div>
+<link id="nouislider-css" rel="stylesheet" data-href="https://unpkg.com/nouislider@15.8.1/dist/nouislider.min.css">
+<script id="nouislider-js" data-src="https://unpkg.com/nouislider@15.8.1/dist/nouislider.min.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/RangeSlider.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="RangeSlider"></script>
+</body>
+</html>

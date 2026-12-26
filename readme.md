@@ -1093,7 +1093,28 @@ To run smooth animations at the full refresh rate of the display, even on low-en
 
 ## Interactive Examples
 
-A comprehensive suite of examples demonstrating best practices is available. You can view the [Live Demo](https://alexander-neumann-webdesign.github.io/gia/demo/) or inspect their source code.
+The [Live Demo](https://alexander-neumann-webdesign.github.io/gia/demo/) shows every example next to controls for all of its options. A change is visible in the preview at once, and the HTML, PHP and SCSS are rewritten with it, ready to be copied.
+
+Every example consists of files that can be used as they are:
+
+| File | Content |
+| ---- | ------- |
+| `examples/<Name>.js` | The component. The demo also offers it as an ES module for bundlers. |
+| `examples/<Name>.scss` | Its styles. Buttons (`.btn`), form fields and type come from the site. The colours are custom properties with a fallback, listed at the top of the file. |
+| `examples/<Name>.php` | A template part for WordPress, with its arguments described at the top. |
+
+The examples work with the Full and the Mini build.
+
+<details>
+<summary>Working on the examples and the demo</summary>
+
+The demo is generated from the files above, so what it shows can't differ from what is copied. `demo/src/components/<Name>.mjs` adds the markup of the preview, the presets, and a description of every option, attribute and custom property.
+
+- `npm run dev` serves the demo and builds it again whenever one of these files changes.
+- `npm run build:demo` builds it once. Commit the result: a test fails if `demo/` is older than its sources, or if an option is described with another default than the component has.
+- For a new example, add the four files and its name to `demo/src/categories.mjs`.
+
+</details>
 
 ### Navigation & Layout
 
@@ -1116,6 +1137,7 @@ A comprehensive suite of examples demonstrating best practices is available. You
 - **[CustomCursor](examples/CustomCursor.js)**: A performant custom cursor replacement featuring frame-rate independent exponential smoothing for magnetic snapping and morphing.
 - **[Magnetic](examples/Magnetic.js)**: A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically.
 - **[Tooltip](examples/Tooltip.js)**: A robust tooltip component asynchronously importing the Floating UI library via `require()` for collision-aware positioning.
+- **[TooltipNative](examples/TooltipNative.js)**: A tooltip without a library, placed by the Popover API and CSS anchor positioning. In a group, one tooltip moves from element to element.
 
 ### UI Elements
 

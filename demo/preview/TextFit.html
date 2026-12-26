@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/TextFit.* and demo/src/components/TextFit.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TextFit – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=TextFit] {
+  display: inline-block;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+</style>
+<style>
+[data-preview] { grid-template-columns: 100%; }
+.text-fit { width: 70%; min-width: 60px; max-width: 100%; padding: 0.5rem 0; outline: 1px dashed var(--color-muted); outline-offset: 0.5rem; resize: horizontal; overflow: hidden; }
+.text-fit h2 { margin: 0; }
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<div class="text-fit">
+	<h2 data-component="TextFit" data-options='{"multiLine":false}'>Made to fit</h2>
+</div>
+</div>
+<script id="fitty-js" data-src="https://unpkg.com/fitty@2.4.2/dist/fitty.min.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/TextFit.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="TextFit"></script>
+</body>
+</html>

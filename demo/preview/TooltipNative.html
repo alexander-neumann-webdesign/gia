@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/TooltipNative.* and demo/src/components/TooltipNative.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TooltipNative – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.gia-tooltip-native-popover {
+  --tooltip-duration: 0.4s;
+  inset: auto;
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-bg, #fff);
+  background: var(--color-text, #111218);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.3s ease, inset var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1), width var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1), height var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gia-tooltip-native-popover {
+    transition-property: opacity, overlay, display;
+  }
+}
+.gia-tooltip-native-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+}
+.gia-tooltip-native-popover:is([data-position=top], [data-position=bottom]) {
+  position-try: flip-block;
+}
+.gia-tooltip-native-popover:is([data-position=left], [data-position=right]) {
+  position-try: flip-inline;
+}
+.gia-tooltip-native-popover .gia-tooltip-native-arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.gia-tooltip-native-popover[data-position=top] .gia-tooltip-native-arrow {
+  bottom: -4px;
+  left: calc(50% - 5px);
+}
+.gia-tooltip-native-popover[data-position=bottom] .gia-tooltip-native-arrow {
+  top: -4px;
+  left: calc(50% - 5px);
+}
+.gia-tooltip-native-popover[data-position=left] .gia-tooltip-native-arrow {
+  top: calc(50% - 5px);
+  right: -4px;
+}
+.gia-tooltip-native-popover[data-position=right] .gia-tooltip-native-arrow {
+  top: calc(50% - 5px);
+  left: -4px;
+}
+</style>
+</head>
+<body class="preview preview--row">
+<div data-preview>
+<!-- Elements with the same data-tooltip-group share one tooltip -->
+<button type="button" class="btn" data-component="TooltipNative" data-tooltip="Name, email and photo" data-tooltip-group="account" data-position="top">Profile</button>
+<button type="button" class="btn" data-component="TooltipNative" data-tooltip="Who has access to the project" data-tooltip-group="account" data-position="top">Team</button>
+<button type="button" class="btn" data-component="TooltipNative" data-tooltip="Invoices and payment methods" data-tooltip-group="account" data-position="top">Billing</button>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/TooltipNative.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="TooltipNative"></script>
+</body>
+</html>

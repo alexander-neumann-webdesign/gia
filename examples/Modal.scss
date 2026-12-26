@@ -1,0 +1,85 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #111218);
+$surface: var(--color-surface, #fff);
+$soft: var(--color-soft, #f3f4f6);
+
+dialog[data-component="Modal"] {
+	--modal-width: 28rem;
+	--modal-duration: 0.4s;
+	// How far it moves while it fades in and out
+	--modal-shift: 12px;
+
+	@media (prefers-reduced-motion: reduce) {
+		--modal-shift: 0px;
+	}
+
+	width: min(var(--modal-width), calc(100vw - 2rem));
+	margin: auto;
+	inset: 0;
+	padding: 2rem;
+	border: 0;
+	border-radius: 14px;
+	color: $text;
+	background: $surface;
+	box-shadow: 0 24px 60px rgb(14 15 20 / 0.3);
+	opacity: 0;
+	transform: translateY(var(--modal-shift));
+	transition: opacity var(--modal-duration) ease, transform var(--modal-duration) ease, overlay var(--modal-duration) allow-discrete, display var(--modal-duration) allow-discrete;
+
+	&::backdrop {
+		background: rgb(14 15 20 / 0.55);
+		opacity: 0;
+		transition: opacity 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+	}
+
+	&[open] {
+		opacity: 1;
+		// Not "none": the browser would animate that change too, even with --modal-shift: 0px
+		transform: translateY(0);
+
+		&::backdrop {
+			opacity: 1;
+		}
+	}
+
+	@starting-style {
+		&[open] {
+			opacity: 0;
+			transform: translateY(var(--modal-shift));
+
+			&::backdrop {
+				opacity: 0;
+			}
+		}
+	}
+
+	&[data-is-closing="true"] {
+		opacity: 0;
+		transform: translateY(var(--modal-shift));
+
+		&::backdrop {
+			opacity: 0;
+		}
+	}
+
+	.modal-close {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: inherit;
+		background: $soft;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: 2px;
+		}
+	}
+}

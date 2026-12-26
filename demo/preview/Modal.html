@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/Modal.* and demo/src/components/Modal.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Modal – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+dialog[data-component=Modal] {
+  --modal-width: 28rem;
+  --modal-duration: 0.4s;
+  --modal-shift: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[data-component=Modal] {
+    --modal-shift: 0px;
+  }
+}
+dialog[data-component=Modal] {
+  width: min(var(--modal-width), 100vw - 2rem);
+  margin: auto;
+  inset: 0;
+  padding: 2rem;
+  border: 0;
+  border-radius: 14px;
+  color: var(--color-text, #111218);
+  background: var(--color-surface, #fff);
+  box-shadow: 0 24px 60px rgba(14, 15, 20, 0.3);
+  opacity: 0;
+  transform: translateY(var(--modal-shift));
+  transition: opacity var(--modal-duration) ease, transform var(--modal-duration) ease, overlay var(--modal-duration) allow-discrete, display var(--modal-duration) allow-discrete;
+}
+dialog[data-component=Modal]::backdrop {
+  background: rgba(14, 15, 20, 0.55);
+  opacity: 0;
+  transition: opacity 0.4s ease, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+}
+dialog[data-component=Modal][open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+dialog[data-component=Modal][open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog[data-component=Modal][open] {
+    opacity: 0;
+    transform: translateY(var(--modal-shift));
+  }
+  dialog[data-component=Modal][open]::backdrop {
+    opacity: 0;
+  }
+}
+dialog[data-component=Modal][data-is-closing=true] {
+  opacity: 0;
+  transform: translateY(var(--modal-shift));
+}
+dialog[data-component=Modal][data-is-closing=true]::backdrop {
+  opacity: 0;
+}
+dialog[data-component=Modal] .modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: var(--color-soft, #f3f4f6);
+  cursor: pointer;
+}
+dialog[data-component=Modal] .modal-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+</style>
+</head>
+<body class="preview preview--center">
+<div data-preview>
+<!-- Triggers can be anywhere on the page -->
+<button type="button" class="btn" data-modal-target="my-modal" aria-expanded="false" aria-controls="my-modal">Delete project</button>
+
+<dialog data-component="Modal" id="my-modal" aria-labelledby="modal-title">
+	<button type="button" class="modal-close" data-ref="closeButton" aria-label="Close">
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+	</button>
+	<h2 id="modal-title">Delete this project?</h2>
+	<p>All pages, images and statistics go with it. You can bring it back within 30 days.</p>
+	<!-- Every element with this ref closes it -->
+	<button type="button" class="btn" data-ref="closeButton">Keep it</button>
+</dialog>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/Modal.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="Modal"></script>
+</body>
+</html>

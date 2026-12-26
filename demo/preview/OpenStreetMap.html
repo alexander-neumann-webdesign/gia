@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/OpenStreetMap.* and demo/src/components/OpenStreetMap.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OpenStreetMap – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=OpenStreetMap] {
+  --map-height: 400px;
+  height: var(--map-height);
+  border-radius: 12px;
+  background: var(--color-soft, #f3f4f6);
+  isolation: isolate;
+}
+[data-component=OpenStreetMap] .leaflet-control-attribution {
+  margin: 0 8px 8px 0;
+  padding: 0;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.85);
+}
+[data-component=OpenStreetMap] .osm-attribution-details {
+  display: flex;
+  align-items: center;
+}
+[data-component=OpenStreetMap] .osm-attribution-details[open] {
+  padding-right: 10px;
+}
+[data-component=OpenStreetMap] .osm-attribution-summary {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  list-style: none;
+  cursor: pointer;
+}
+[data-component=OpenStreetMap] .osm-attribution-summary::-webkit-details-marker {
+  display: none;
+}
+
+.animated-dot {
+  --dot-size: 16px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  translate: -50% -50%;
+}
+.animated-dot > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-accent, #3355ff);
+}
+.animated-dot .middle-dot {
+  border: 2px solid #fff;
+}
+.animated-dot .signal,
+.animated-dot .signal2 {
+  inset: calc(var(--dot-size) * -1);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animated-dot .signal,
+  .animated-dot .signal2 {
+    animation: dot-signal 2s cubic-bezier(0, 0.55, 0.55, 1) infinite;
+  }
+}
+.animated-dot .signal2 {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot-signal {
+  from {
+    opacity: 0.35;
+    scale: 0;
+  }
+  60%, to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div data-component="OpenStreetMap" data-options='{"useAnimatedDot":true,"initialZoomLevel":12,"locations":[{"lat":48.2082,"lng":16.3738,"title":"Vienna"},{"lat":48.2,"lng":16.35,"title":"Another place"}]}'></div>
+</div>
+<link id="leaflet-css" rel="stylesheet" data-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script id="leaflet-js" data-src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/OpenStreetMap.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="OpenStreetMap"></script>
+</body>
+</html>

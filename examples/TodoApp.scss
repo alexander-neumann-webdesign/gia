@@ -1,0 +1,109 @@
+// Colours: set the custom properties on :root, or replace the values here
+$text: var(--color-text, #111218);
+$muted: var(--color-muted, #62646e);
+$line: var(--color-line, #e4e5ea);
+$soft: var(--color-soft, #f3f4f6);
+$accent: var(--color-accent, #3355ff);
+
+.todo-app {
+	--todo-width: 30rem;
+
+	max-width: var(--todo-width);
+	margin-inline: auto;
+
+	// The component sets it as soon as there is a task
+	&[data-has-tasks="true"] .todo-empty {
+		display: none;
+	}
+}
+
+.todo-form {
+	display: flex;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.todo-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.todo-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.todo-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 0.35rem;
+	border-bottom: 1px solid $line;
+
+	&.is-completed .todo-text {
+		color: $muted;
+		text-decoration: line-through;
+	}
+}
+
+.todo-label {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-width: 0;
+	padding-block: 0.5rem;
+	cursor: pointer;
+}
+
+.todo-text {
+	overflow-wrap: anywhere;
+}
+
+.todo-checkbox {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0;
+	accent-color: $accent;
+}
+
+.todo-delete-btn {
+	padding: 0.3rem 0.7rem;
+	border: 0;
+	border-radius: 6px;
+	color: $text;
+	background: $soft;
+	font: inherit;
+	font-size: 0.875rem;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid $accent;
+		outline-offset: 2px;
+	}
+}
+
+.todo-empty {
+	margin: 0;
+	color: $muted;
+}
+
+// For screen readers only
+.todo-app .visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+// The tasks move to their new place in a view transition
+::view-transition-group(*) {
+	animation-duration: 0.3s;
+	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

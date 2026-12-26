@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/MultipleSelect.* and demo/src/components/MultipleSelect.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MultipleSelect – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+.ms-parent {
+  --select-height: 46px;
+  --ms-choice-height: var(--select-height);
+  --ms-choice-line-height: var(--select-height);
+  --ms-choice-bgcolor: var(--color-surface, #fff);
+  --ms-choice-color: var(--color-text, #111218);
+  --ms-choice-border: 1px solid color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
+  --ms-choice-border-radius: 8px;
+  --ms-choice-focus-border-color: var(--color-accent, #3355ff);
+  --ms-placeholder-color: var(--color-muted, #62646e);
+  --ms-icon-color: var(--color-muted, #62646e);
+  --ms-icon-color-hover: var(--color-text, #111218);
+  --ms-checkbox-color: var(--color-accent, #3355ff);
+  --ms-checkbox-hover-color: var(--color-accent, #3355ff);
+  --ms-drop-background: var(--color-surface, #fff);
+  --ms-drop-border: 1px solid var(--color-line, #e4e5ea);
+  --ms-drop-border-radius: 8px;
+  --ms-drop-color: var(--color-text, #111218);
+  --ms-drop-hide-radio-hover-bgcolor: var(--color-soft, #f3f4f6);
+  --ms-option-highlight-bg-color: var(--color-soft, #f3f4f6);
+  --ms-search-input-bg-color: var(--color-surface, #fff);
+  --ms-search-input-border: 1px solid var(--color-line, #e4e5ea);
+  --ms-search-input-color: var(--color-text, #111218);
+  --ms-search-input-border-radius: 6px;
+  --ms-search-input-min-height: 38px;
+  --ms-search-min-height: 46px;
+  --ms-select-all-text-color: var(--color-accent, #3355ff);
+  max-width: 100%;
+  font: inherit;
+}
+.ms-parent.ms-parent .ms-choice {
+  box-sizing: border-box;
+  height: var(--select-height);
+  border: 1px solid color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
+  border-radius: 8px;
+  font: inherit;
+}
+.ms-parent.ms-parent .ms-choice:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 1px;
+}
+.ms-parent.ms-parent .ms-drop {
+  box-shadow: 0 12px 32px rgba(14, 15, 20, 0.18);
+}
+</style>
+<style>
+select, .ms-parent { width: 100% !important; }
+label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.ms-drop label { margin: 0; font-weight: 400; }
+.ms-search input { width: 100%; }
+</style>
+</head>
+<body class="preview preview--top">
+<div data-preview>
+<label for="fruits">Favourite fruits</label>
+<select id="fruits" name="fruits[]" multiple data-component="MultipleSelect" data-options='{"placeholder":"Choose some fruits","filter":true}'>
+	<option value="apple" selected>Apples</option>
+	<option value="banana">Bananas</option>
+	<option value="cherry">Cherries</option>
+	<option value="mango">Mangos</option>
+	<option value="orange">Oranges</option>
+</select>
+</div>
+<link id="multiple-select-css" rel="stylesheet" data-href="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/styles/css/multiple-select.css">
+<script id="multiple-select-js" type="module" data-src="https://unpkg.com/multiple-select-vanilla@4.4.1/dist/browser/multiple-select.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/MultipleSelect.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="MultipleSelect"></script>
+</body>
+</html>

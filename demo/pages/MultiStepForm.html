@@ -1,208 +1,639 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MultiStepForm - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/MultiStepForm.* and demo/src/components/MultiStepForm.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiStepForm – Gia examples</title>
+<meta name="description" content="Splits a form into steps. The next one opens once the fields before it are valid, and the Form component sends it.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>MultiStepForm</h1>
-  <p>Demo showcasing all configuration options for <strong>MultiStepForm</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	scrollToTopOnStep: true,
+<body class="with-sidebar">
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; motion</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html" aria-current="page">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>MultiStepForm</h1>
+		<p class="lead">Splits a form into steps. The next one opens once the fields before it are valid, and the Form component sends it.</p>
+		<ul class="facts">
+			<li><strong>1.4 KB</strong> minified and gzipped</li>
+			<li>Shown with <a href="Form.html">Form</a></li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Default</button>
+			</div>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/MultiStepForm.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 440px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/MultiStepForm.html" title="Preview of MultiStepForm" allow="clipboard-write; fullscreen"></iframe></div>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Nothing is sent: the preview answers itself after a second.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Options<span>data-options</span></h3>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="scrollToTopOnStep" data-changed>
+					<label class="control__name" for="options-scrollToTopOnStep">scrollToTopOnStep</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset scrollToTopOnStep" title="Back to the default: true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-scrollToTopOnStep" data-ref="input" aria-describedby="options-scrollToTopOnStep-text"></div>
+					<p class="control__text" id="options-scrollToTopOnStep-text">Scrolls back to the beginning of the form with every step. For long forms.</p>
+				</div>
+				</section>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div data-component="MultiStepForm" data-options='{"scrollToTopOnStep":false}'>
+	&lt;!-- Refs inside of a nested component need the prefix "MultiStepForm:" -->
+	&lt;div data-component="Form" data-options='{"ajaxUrl":"/wp-admin/admin-ajax.php","action":"project_form"}'>
+		&lt;div class="step-indicators">
+			&lt;button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">1. You&lt;/button>
+			&lt;button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">2. Project&lt;/button>
+			&lt;button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">3. Check&lt;/button>
+		&lt;/div>
+		&lt;form data-ref="form" method="post">
+			&lt;div data-ref="MultiStepForm:step">
+				&lt;div class="form-group">
+					&lt;label for="ms_name">Name&lt;/label>
+					&lt;input type="text" id="ms_name" name="ms_name" autocomplete="name" required>
+				&lt;/div>
+				&lt;div class="form-group">
+					&lt;label for="ms_email">Email&lt;/label>
+					&lt;input type="email" id="ms_email" name="ms_email" autocomplete="email" required>
+				&lt;/div>
+				&lt;div class="step-buttons">
+					&lt;button type="button" class="btn" data-ref="MultiStepForm:nextBtn">Next&lt;/button>
+				&lt;/div>
+			&lt;/div>
+			&lt;div data-ref="MultiStepForm:step" hidden>
+				&lt;div class="form-group">
+					&lt;label for="ms_date">Start&lt;/label>
+					&lt;input type="date" id="ms_date" name="ms_date">
+				&lt;/div>
+				&lt;div class="form-group">
+					&lt;label for="ms_type">Type&lt;/label>
+					&lt;select id="ms_type" name="ms_type">
+						&lt;option>Website&lt;/option>
+						&lt;option>Online shop&lt;/option>
+						&lt;option>Web app&lt;/option>
+					&lt;/select>
+				&lt;/div>
+				&lt;div class="step-buttons">
+					&lt;button type="button" class="btn btn--quiet" data-ref="MultiStepForm:prevBtn">Previous&lt;/button>
+					&lt;button type="button" class="btn" data-ref="MultiStepForm:nextBtn">Next&lt;/button>
+				&lt;/div>
+			&lt;/div>
+			&lt;div data-ref="MultiStepForm:step" hidden>
+				&lt;label class="form-check">
+					&lt;input type="checkbox" name="ms_terms" required> I have read the privacy policy
+				&lt;/label>
+				&lt;div class="step-buttons">
+					&lt;button type="button" class="btn btn--quiet" data-ref="MultiStepForm:prevBtn">Previous&lt;/button>
+					&lt;button type="submit" class="btn" data-ref="submitBtn">Send&lt;/button>
+				&lt;/div>
+			&lt;/div>
+		&lt;/form>
+		&lt;div class="form-success" data-ref="successMessage" role="status" hidden>Thank you. You will hear from us within two days.&lt;/div>
+		&lt;div class="form-error" data-ref="errorMessage" role="alert" hidden>That did not work. Please try again.&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/MultiStepForm.php">examples/MultiStepForm.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Form in several steps. The nested Form sends it, see Form.php for the other half in functions.php.
+ *
+ * get_template_part('template-parts/project-form');
+ *
+ * Refs inside of a nested component need the prefix "MultiStepForm:". Without the nested Form, the
+ * browser submits the form and the prefix can be left out.
+ */
+
+$options = [
+	'scrollToTopOnStep' => false,
+];
+
+$form_options = [
+	'ajaxUrl' => admin_url('admin-ajax.php'),
+	'action'  => 'project_form',
+];
+
+$steps = [__('You', 'anweb'), __('Project', 'anweb'), __('Check', 'anweb')];
+?>
+
+&lt;div data-component="MultiStepForm" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>">
+	&lt;div data-component="Form" data-options="&lt;?= esc_attr(wp_json_encode($form_options)) ?>">
+		&lt;div class="step-indicators">
+			&lt;?php foreach ($steps as $i => $step) : ?>
+				&lt;button type="button" class="step-indicator" data-ref="MultiStepForm:stepIndicator">&lt;?= esc_html(($i + 1) . '. ' . $step) ?>&lt;/button>
+			&lt;?php endforeach ?>
+		&lt;/div>
+		&lt;form data-ref="form" method="post">
+			&lt;?php wp_nonce_field('project_form') ?>
+			&lt;div data-ref="MultiStepForm:step">
+				&lt;div class="form-group">
+					&lt;label for="ms_name">&lt;?= esc_html__('Name', 'anweb') ?>&lt;/label>
+					&lt;input type="text" id="ms_name" name="ms_name" autocomplete="name" required>
+				&lt;/div>
+				&lt;div class="form-group">
+					&lt;label for="ms_email">&lt;?= esc_html__('Email', 'anweb') ?>&lt;/label>
+					&lt;input type="email" id="ms_email" name="ms_email" autocomplete="email" required>
+				&lt;/div>
+				&lt;div class="step-buttons">
+					&lt;button type="button" class="btn" data-ref="MultiStepForm:nextBtn">&lt;?= esc_html__('Next', 'anweb') ?>&lt;/button>
+				&lt;/div>
+			&lt;/div>
+			&lt;div data-ref="MultiStepForm:step" hidden>
+				&lt;div class="form-group">
+					&lt;label for="ms_date">&lt;?= esc_html__('Start', 'anweb') ?>&lt;/label>
+					&lt;input type="date" id="ms_date" name="ms_date">
+				&lt;/div>
+				&lt;div class="step-buttons">
+					&lt;button type="button" class="btn btn--quiet" data-ref="MultiStepForm:prevBtn">&lt;?= esc_html__('Previous', 'anweb') ?>&lt;/button>
+					&lt;button type="button" class="btn" data-ref="MultiStepForm:nextBtn">&lt;?= esc_html__('Next', 'anweb') ?>&lt;/button>
+				&lt;/div>
+			&lt;/div>
+			&lt;div data-ref="MultiStepForm:step" hidden>
+				&lt;label class="form-check">
+					&lt;input type="checkbox" name="ms_terms" required> &lt;?= esc_html__('I have read the privacy policy', 'anweb') ?>
+				&lt;/label>
+				&lt;div class="step-buttons">
+					&lt;button type="button" class="btn btn--quiet" data-ref="MultiStepForm:prevBtn">&lt;?= esc_html__('Previous', 'anweb') ?>&lt;/button>
+					&lt;button type="submit" class="btn" data-ref="submitBtn">&lt;?= esc_html__('Send', 'anweb') ?>&lt;/button>
+				&lt;/div>
+			&lt;/div>
+		&lt;/form>
+		&lt;div class="form-success" data-ref="successMessage" role="status" hidden>&lt;?= esc_html__('Thank you. You will hear from us within two days.', 'anweb') ?>&lt;/div>
+		&lt;div class="form-error" data-ref="errorMessage" role="alert" hidden>&lt;?= esc_html__('That did not work. Please try again.', 'anweb') ?>&lt;/div>
+	&lt;/div>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/MultiStepForm.scss">examples/MultiStepForm.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// Colours: set the custom properties on :root, or replace the values here
+$muted: var(--color-muted, #62646e);
+$line: var(--color-line, #e4e5ea);
+$accent: var(--color-accent, #3355ff);
+
+[data-component="MultiStepForm"] {
+	[hidden] {
+		display: none !important;
+	}
+
+	.step-indicators {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+
+	.step-indicator {
+		padding: 0.6rem 0 0;
+		border: 0;
+		border-top: 4px solid $line;
+		color: $muted;
+		background: none;
+		font: inherit;
+		font-weight: 600;
+		text-align: start;
+		cursor: pointer;
+		transition: border-color 0.2s ease;
+
+		&amp;.is-active {
+			border-color: $accent;
+			color: $accent;
+		}
+
+		// The steps before it aren't complete yet
+		&amp;:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		&amp;:focus-visible {
+			outline: 2px solid $accent;
+			outline-offset: 4px;
+		}
+	}
+
+	[data-ref="MultiStepForm:step"] {
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	.step-buttons {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+}
+
+// The component changes the step in a view transition
+::view-transition-group(multi-step-form) {
+	animation-duration: 0.3s;
 }</code></pre>
-  
-  <section id="MultiStepForm">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <div data-component="MultiStepForm" data-options="{&quot;scrollToTopOnStep&quot;: false}">
-        <div data-component="Form" data-options="{&quot;ajaxUrl&quot;: &quot;https://httpbin.org/post&quot;, &quot;action&quot;: &quot;test_action_multistep&quot;}">
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/MultiStepForm.js">examples/MultiStepForm.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class MultiStepForm extends gia.Component {
+	constructor(element) {
+		super(element);
 
-          <div class="step-indicators">
-            <button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator">Step 1: Personal</button>
-            <button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator">Step 2: Details</button>
-            <button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator">Step 3: Submit</button>
-          </div>
+		this.options = {
+			scrollToTopOnStep: true,
+		};
 
-          <form data-ref="form" method="POST">
+		this.ref = {
+			form: null,
+			step: [],
+			nextBtn: [],
+			prevBtn: [],
+			stepIndicator: [],
+			submitBtn: null,
+		};
 
-            <div data-ref="MultiStepForm:step">
-              <h3 style="margin-bottom: 1rem;">Personal Information</h3>
-              <div style="margin-bottom: 1rem;">
-                <label for="ms_name" style="display: block; margin-bottom: 0.5rem;">Name *</label>
-                <input type="text" id="ms_name" name="ms_name" required="" style="width: 100%; padding: 0.5rem;">
-              </div>
-              <div style="margin-bottom: 1rem;">
-                <label for="ms_email" style="display: block; margin-bottom: 0.5rem;">Email *</label>
-                <input type="email" id="ms_email" name="ms_email" required="" style="width: 100%; padding: 0.5rem;">
-              </div>
-              <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-                <button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Next
-                  Step</button>
-              </div>
-            </div>
+		this.setState({
+			currentStep: 0,
+		});
 
-            <div data-ref="MultiStepForm:step" hidden="">
-              <h3 style="margin-bottom: 1rem;">Additional Details</h3>
-              <div style="margin-bottom: 1rem;">
-                <label for="ms_age" style="display: block; margin-bottom: 0.5rem;">Age</label>
-                <input type="number" id="ms_age" name="ms_age" min="18" max="100" style="width: 100%; padding: 0.5rem;">
-              </div>
-              <div style="margin-bottom: 1rem;">
-                <label for="ms_city" style="display: block; margin-bottom: 0.5rem;">City</label>
-                <input type="text" id="ms_city" name="ms_city" style="width: 100%; padding: 0.5rem;">
-              </div>
-              <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
-                <button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Previous
-                  Step</button>
-                <button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Next
-                  Step</button>
-              </div>
-            </div>
+		this._updateIndicatorsState = this._updateIndicatorsState.bind(this);
+	}
 
-            <div data-ref="MultiStepForm:step" hidden="">
-              <h3 style="margin-bottom: 1rem;">Review &amp; Submit</h3>
-              <p style="margin-bottom: 1rem;">Please confirm your details and submit the form.</p>
-              <div style="margin-bottom: 1rem;">
-                <label style="display: block; margin-bottom: 0.5rem; cursor: pointer;">
-                  <input type="checkbox" name="ms_terms" required=""> I agree to the terms and conditions *
-                </label>
-              </div>
-              <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
-                <button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Previous
-                  Step</button>
-                <button type="submit" data-ref="submitBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;">Submit
-                  Form</button>
-              </div>
-            </div>
 
-          </form>
 
-          <div data-ref="successMessage" hidden="" class="form-success" role="status">
-            Thank you! Your multi-step form has been submitted.
-          </div>
-          <div data-ref="errorMessage" hidden="" class="form-error" role="alert">
-            There was an error. Please try again later.
-          </div>
-        </div>
-      </div>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;div data-component="MultiStepForm" data-options="{"scrollToTopOnStep": false}"&gt;
-        &lt;div data-component="Form" data-options="{"ajaxUrl": "https://httpbin.org/post", "action": "test_action_multistep"}"&gt;
+	mount() {
+		if (this.element instanceof HTMLFormElement) {
+			this.formElement = this.element;
+		} else if (this.ref.form) {
+			this.formElement = this.ref.form;
+		} else {
+			this.formElement = this.element.querySelector('form');
+		}
 
-          &lt;div class="step-indicators"&gt;
-            &lt;button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator"&gt;Step 1: Personal&lt;/button&gt;
-            &lt;button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator"&gt;Step 2: Details&lt;/button&gt;
-            &lt;button type="button" data-ref="MultiStepForm:stepIndicator" class="step-indicator"&gt;Step 3: Submit&lt;/button&gt;
-          &lt;/div&gt;
+		if (this.formElement) {
+			// A nested Form component needs the submit button as its own ref, so fall back to the form's button
+			this.submitBtn = this.ref.submitBtn || this.formElement.querySelector('[type="submit"]');
 
-          &lt;form data-ref="form" method="POST"&gt;
+			this.listen(this.formElement, 'submit', this.handleSubmit);
 
-            &lt;div data-ref="MultiStepForm:step"&gt;
-              &lt;h3 style="margin-bottom: 1rem;"&gt;Personal Information&lt;/h3&gt;
-              &lt;div style="margin-bottom: 1rem;"&gt;
-                &lt;label for="ms_name" style="display: block; margin-bottom: 0.5rem;"&gt;Name *&lt;/label&gt;
-                &lt;input type="text" id="ms_name" name="ms_name" required="" style="width: 100%; padding: 0.5rem;"&gt;
-              &lt;/div&gt;
-              &lt;div style="margin-bottom: 1rem;"&gt;
-                &lt;label for="ms_email" style="display: block; margin-bottom: 0.5rem;"&gt;Email *&lt;/label&gt;
-                &lt;input type="email" id="ms_email" name="ms_email" required="" style="width: 100%; padding: 0.5rem;"&gt;
-              &lt;/div&gt;
-              &lt;div style="margin-top: 2rem; display: flex; justify-content: flex-end;"&gt;
-                &lt;button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Next
-                  Step&lt;/button&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
+			const nextBtns = this.ref.nextBtn;
+			for (let i = 0; i &lt; nextBtns.length; i++) {
+				this.listen(nextBtns[i], 'click', this.handleNextStep);
+			}
 
-            &lt;div data-ref="MultiStepForm:step" hidden=""&gt;
-              &lt;h3 style="margin-bottom: 1rem;"&gt;Additional Details&lt;/h3&gt;
-              &lt;div style="margin-bottom: 1rem;"&gt;
-                &lt;label for="ms_age" style="display: block; margin-bottom: 0.5rem;"&gt;Age&lt;/label&gt;
-                &lt;input type="number" id="ms_age" name="ms_age" min="18" max="100" style="width: 100%; padding: 0.5rem;"&gt;
-              &lt;/div&gt;
-              &lt;div style="margin-bottom: 1rem;"&gt;
-                &lt;label for="ms_city" style="display: block; margin-bottom: 0.5rem;"&gt;City&lt;/label&gt;
-                &lt;input type="text" id="ms_city" name="ms_city" style="width: 100%; padding: 0.5rem;"&gt;
-              &lt;/div&gt;
-              &lt;div style="margin-top: 2rem; display: flex; justify-content: space-between;"&gt;
-                &lt;button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Previous
-                  Step&lt;/button&gt;
-                &lt;button type="button" data-ref="MultiStepForm:nextBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Next
-                  Step&lt;/button&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
+			const prevBtns = this.ref.prevBtn;
+			for (let i = 0; i &lt; prevBtns.length; i++) {
+				this.listen(prevBtns[i], 'click', this.handlePrevStep);
+			}
 
-            &lt;div data-ref="MultiStepForm:step" hidden=""&gt;
-              &lt;h3 style="margin-bottom: 1rem;"&gt;Review &amp; Submit&lt;/h3&gt;
-              &lt;p style="margin-bottom: 1rem;"&gt;Please confirm your details and submit the form.&lt;/p&gt;
-              &lt;div style="margin-bottom: 1rem;"&gt;
-                &lt;label style="display: block; margin-bottom: 0.5rem; cursor: pointer;"&gt;
-                  &lt;input type="checkbox" name="ms_terms" required=""&gt; I agree to the terms and conditions *
-                &lt;/label&gt;
-              &lt;/div&gt;
-              &lt;div style="margin-top: 2rem; display: flex; justify-content: space-between;"&gt;
-                &lt;button type="button" data-ref="MultiStepForm:prevBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Previous
-                  Step&lt;/button&gt;
-                &lt;button type="submit" data-ref="submitBtn" style="padding: 0.75rem 1.5rem; cursor: pointer;"&gt;Submit
-                  Form&lt;/button&gt;
-              &lt;/div&gt;
-            &lt;/div&gt;
+			const stepIndicators = this.ref.stepIndicator;
+			for (let i = 0; i &lt; stepIndicators.length; i++) {
+				this.listen(stepIndicators[i], 'click', this.handleStepIndicatorClick);
+			}
 
-          &lt;/form&gt;
+			// Re-evaluate validity when inputs change
+			this.listen(this.formElement, 'change', this.handleInputChange);
+			this.listen(this.formElement, 'input', this.handleInputChange);
+			this.listen(this.formElement, 'reset', this.handleReset);
 
-          &lt;div data-ref="successMessage" hidden="" class="form-success" role="status"&gt;
-            Thank you! Your multi-step form has been submitted.
-          &lt;/div&gt;
-          &lt;div data-ref="errorMessage" hidden="" class="form-error" role="alert"&gt;
-            There was an error. Please try again later.
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+			this._updateIndicatorsState();
+		} else {
+			console.warn("MultiStepForm component: No form element found.");
+		}
+	}
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/Form.js"></script>
-  <script src="../../examples/MultiStepForm.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+	handleInputChange() {
+		// Once every handler of the event has run: a nested Form may show or hide required fields
+		this.mutate(this._updateIndicatorsState);
+	}
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+	handleSubmit(event) {
+		const steps = this.ref.step;
+		if (steps.length > 0 &amp;&amp; this.state.currentStep &lt; steps.length - 1) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			this.handleNextStep(event);
+			return;
+		}
+		// If on the last step, let the event pass through to the inner Form or native submit
+	}
+
+	// Also called when the nested Form resets after a successful submit
+	handleReset() {
+		// The fields are emptied after the event
+		this.mutate(() => {
+			this._updateIndicatorsState();
+			this.setStep(0);
+		});
+	}
+
+	_isStepValid(stepIndex, report = false) {
+		const steps = this.ref.step;
+		if (!steps || stepIndex &lt; 0 || stepIndex >= steps.length) return true;
+
+		const stepElement = steps[stepIndex];
+		const inputsToValidate = stepElement.querySelectorAll('input, select, textarea');
+
+		for (let i = 0; i &lt; inputsToValidate.length; i++) {
+			const input = inputsToValidate[i];
+			// Not checkValidity(): it sends an "invalid" event for every field, with every key that is pressed
+			if (input.willValidate &amp;&amp; !input.validity.valid) {
+				if (report) {
+					input.reportValidity();
+				}
+				return false;
+			}
+		}
+		return true;
+	}
+
+	_updateIndicatorsState() {
+		const steps = this.ref.step;
+		const indicators = this.ref.stepIndicator;
+
+		// The steps after the first invalid one can't be reached
+		let validCount = 0;
+		while (validCount &lt; steps.length &amp;&amp; this._isStepValid(validCount)) validCount++;
+
+		for (let index = 0; index &lt; indicators.length; index++) {
+			const indicator = indicators[index];
+			const isDisabled = index > validCount;
+			indicator.classList.toggle('is-disabled', isDisabled);
+			if (indicator instanceof HTMLButtonElement) {
+				indicator.disabled = isDisabled;
+			}
+		}
+
+		if (this.submitBtn) {
+			const isDisabled = validCount &lt; steps.length;
+			this.submitBtn.disabled = isDisabled;
+			this.submitBtn.classList.toggle('is-disabled', isDisabled);
+		}
+	}
+
+	handleStepIndicatorClick(event) {
+		event.preventDefault();
+		if (!event.currentTarget.disabled &amp;&amp; !event.currentTarget.classList.contains('is-disabled')) {
+			const index = this.ref.stepIndicator.indexOf(event.currentTarget);
+			this.setStep(index);
+		}
+	}
+
+	handleNextStep(event) {
+		event.preventDefault();
+
+		const steps = this.ref.step;
+		if (!steps.length || this.state.currentStep >= steps.length - 1) return;
+
+		if (this._isStepValid(this.state.currentStep, true)) {
+			this.setStep(this.state.currentStep + 1);
+		}
+	}
+
+	handlePrevStep(event) {
+		event.preventDefault();
+		if (this.state.currentStep > 0) {
+			this.setStep(this.state.currentStep - 1);
+		}
+	}
+
+	setStep(nextStep) {
+		this.setState({ currentStep: nextStep });
+	}
+
+	_animateStepChange() {
+		const { element } = this;
+		element.style.viewTransitionName = 'multi-step-form';
+
+		const transition = document.startViewTransition(() => {
+			// The change itself has to be in here, a setState() would only be applied after the transition has
+			// taken its snapshot. The step may have changed again since.
+			if (this.isMounted) this._updateStepUI(this.state.currentStep);
+		});
+		this._transition = transition;
+
+		transition.ready.catch(() => {});
+		transition.finished.catch(() => {
+			// Ignore AbortError when transition is skipped
+		}).finally(() => {
+			// The name still is in use if the next transition has already started
+			if (this._transition === transition) element.style.viewTransitionName = '';
+		});
+	}
+
+	_updateStepUI(currentStep) {
+		const steps = this.ref.step;
+		if (!steps || steps.length === 0) return;
+
+		for (let i = 0; i &lt; steps.length; i++) {
+			steps[i].hidden = i !== currentStep;
+		}
+
+		const indicators = this.ref.stepIndicator;
+		for (let i = 0; i &lt; indicators.length; i++) {
+			const indicator = indicators[i];
+			if (i === currentStep) {
+				indicator.setAttribute('aria-current', 'step');
+				indicator.classList.add('is-active');
+			} else {
+				indicator.removeAttribute('aria-current');
+				indicator.classList.remove('is-active');
+			}
+		}
+
+		if (this.submitBtn) {
+			this.submitBtn.hidden = currentStep !== steps.length - 1;
+		}
+
+		if (this.options.scrollToTopOnStep &amp;&amp; currentStep > 0) {
+			window.setTimeout(() => {
+				this.mutate(() => {
+					if (this.formElement) {
+						const { matches: prefersReducedMotion } = window.matchMedia('(prefers-reduced-motion: reduce)');
+						this.formElement.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+					}
+				});
+			}, 50);
+		}
+	}
+
+	stateChange(stateChanges) {
+		if ('currentStep' in stateChanges) {
+			const isFirst = !this._hasStep;
+			this._hasStep = true;
+
+			if (isFirst || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				this._updateStepUI(stateChanges.currentStep);
+			} else {
+				this._animateStepChange();
+			}
+		}
+	}
+}
+
+gia.register(MultiStepForm);</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"MultiStepForm","options":{"scrollToTopOnStep":{"default":true,"live":true,"description":"Scrolls back to the beginning of the form with every step. For long forms."}},"attributes":{},"styles":{},"presets":[{"name":"Default","options":{"scrollToTopOnStep":false}}],"html":"\u003cdiv data-component=\"MultiStepForm\" {{options}}>\n\t\u003c!-- Refs inside of a nested component need the prefix \"MultiStepForm:\" -->\n\t\u003cdiv data-component=\"Form\" data-options='{\"ajaxUrl\":\"/wp-admin/admin-ajax.php\",\"action\":\"project_form\"}'>\n\t\t\u003cdiv class=\"step-indicators\">\n\t\t\t\u003cbutton type=\"button\" class=\"step-indicator\" data-ref=\"MultiStepForm:stepIndicator\">1. You\u003c/button>\n\t\t\t\u003cbutton type=\"button\" class=\"step-indicator\" data-ref=\"MultiStepForm:stepIndicator\">2. Project\u003c/button>\n\t\t\t\u003cbutton type=\"button\" class=\"step-indicator\" data-ref=\"MultiStepForm:stepIndicator\">3. Check\u003c/button>\n\t\t\u003c/div>\n\t\t\u003cform data-ref=\"form\" method=\"post\">\n\t\t\t\u003cdiv data-ref=\"MultiStepForm:step\">\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_name\">Name\u003c/label>\n\t\t\t\t\t\u003cinput type=\"text\" id=\"ms_name\" name=\"ms_name\" autocomplete=\"name\" required>\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_email\">Email\u003c/label>\n\t\t\t\t\t\u003cinput type=\"email\" id=\"ms_email\" name=\"ms_email\" autocomplete=\"email\" required>\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"step-buttons\">\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"MultiStepForm:nextBtn\">Next\u003c/button>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv data-ref=\"MultiStepForm:step\" hidden>\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_date\">Start\u003c/label>\n\t\t\t\t\t\u003cinput type=\"date\" id=\"ms_date\" name=\"ms_date\">\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_type\">Type\u003c/label>\n\t\t\t\t\t\u003cselect id=\"ms_type\" name=\"ms_type\">\n\t\t\t\t\t\t\u003coption>Website\u003c/option>\n\t\t\t\t\t\t\u003coption>Online shop\u003c/option>\n\t\t\t\t\t\t\u003coption>Web app\u003c/option>\n\t\t\t\t\t\u003c/select>\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"step-buttons\">\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn btn--quiet\" data-ref=\"MultiStepForm:prevBtn\">Previous\u003c/button>\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"MultiStepForm:nextBtn\">Next\u003c/button>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv data-ref=\"MultiStepForm:step\" hidden>\n\t\t\t\t\u003clabel class=\"form-check\">\n\t\t\t\t\t\u003cinput type=\"checkbox\" name=\"ms_terms\" required> I have read the privacy policy\n\t\t\t\t\u003c/label>\n\t\t\t\t\u003cdiv class=\"step-buttons\">\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn btn--quiet\" data-ref=\"MultiStepForm:prevBtn\">Previous\u003c/button>\n\t\t\t\t\t\u003cbutton type=\"submit\" class=\"btn\" data-ref=\"submitBtn\">Send\u003c/button>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c/div>\n\t\t\u003c/form>\n\t\t\u003cdiv class=\"form-success\" data-ref=\"successMessage\" role=\"status\" hidden>Thank you. You will hear from us within two days.\u003c/div>\n\t\t\u003cdiv class=\"form-error\" data-ref=\"errorMessage\" role=\"alert\" hidden>That did not work. Please try again.\u003c/div>\n\t\u003c/div>\n\u003c/div>","php":"\u003c?php\n/**\n * Form in several steps. The nested Form sends it, see Form.php for the other half in functions.php.\n *\n * get_template_part('template-parts/project-form');\n *\n * Refs inside of a nested component need the prefix \"MultiStepForm:\". Without the nested Form, the\n * browser submits the form and the prefix can be left out.\n */\n\n$options = [\n\t'scrollToTopOnStep' => false,\n];\n\n$form_options = [\n\t'ajaxUrl' => admin_url('admin-ajax.php'),\n\t'action'  => 'project_form',\n];\n\n$steps = [__('You', 'anweb'), __('Project', 'anweb'), __('Check', 'anweb')];\n?>\n\n\u003cdiv data-component=\"MultiStepForm\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\">\n\t\u003cdiv data-component=\"Form\" data-options=\"\u003c?= esc_attr(wp_json_encode($form_options)) ?>\">\n\t\t\u003cdiv class=\"step-indicators\">\n\t\t\t\u003c?php foreach ($steps as $i => $step) : ?>\n\t\t\t\t\u003cbutton type=\"button\" class=\"step-indicator\" data-ref=\"MultiStepForm:stepIndicator\">\u003c?= esc_html(($i + 1) . '. ' . $step) ?>\u003c/button>\n\t\t\t\u003c?php endforeach ?>\n\t\t\u003c/div>\n\t\t\u003cform data-ref=\"form\" method=\"post\">\n\t\t\t\u003c?php wp_nonce_field('project_form') ?>\n\t\t\t\u003cdiv data-ref=\"MultiStepForm:step\">\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_name\">\u003c?= esc_html__('Name', 'anweb') ?>\u003c/label>\n\t\t\t\t\t\u003cinput type=\"text\" id=\"ms_name\" name=\"ms_name\" autocomplete=\"name\" required>\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_email\">\u003c?= esc_html__('Email', 'anweb') ?>\u003c/label>\n\t\t\t\t\t\u003cinput type=\"email\" id=\"ms_email\" name=\"ms_email\" autocomplete=\"email\" required>\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"step-buttons\">\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"MultiStepForm:nextBtn\">\u003c?= esc_html__('Next', 'anweb') ?>\u003c/button>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv data-ref=\"MultiStepForm:step\" hidden>\n\t\t\t\t\u003cdiv class=\"form-group\">\n\t\t\t\t\t\u003clabel for=\"ms_date\">\u003c?= esc_html__('Start', 'anweb') ?>\u003c/label>\n\t\t\t\t\t\u003cinput type=\"date\" id=\"ms_date\" name=\"ms_date\">\n\t\t\t\t\u003c/div>\n\t\t\t\t\u003cdiv class=\"step-buttons\">\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn btn--quiet\" data-ref=\"MultiStepForm:prevBtn\">\u003c?= esc_html__('Previous', 'anweb') ?>\u003c/button>\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn\" data-ref=\"MultiStepForm:nextBtn\">\u003c?= esc_html__('Next', 'anweb') ?>\u003c/button>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c/div>\n\t\t\t\u003cdiv data-ref=\"MultiStepForm:step\" hidden>\n\t\t\t\t\u003clabel class=\"form-check\">\n\t\t\t\t\t\u003cinput type=\"checkbox\" name=\"ms_terms\" required> \u003c?= esc_html__('I have read the privacy policy', 'anweb') ?>\n\t\t\t\t\u003c/label>\n\t\t\t\t\u003cdiv class=\"step-buttons\">\n\t\t\t\t\t\u003cbutton type=\"button\" class=\"btn btn--quiet\" data-ref=\"MultiStepForm:prevBtn\">\u003c?= esc_html__('Previous', 'anweb') ?>\u003c/button>\n\t\t\t\t\t\u003cbutton type=\"submit\" class=\"btn\" data-ref=\"submitBtn\">\u003c?= esc_html__('Send', 'anweb') ?>\u003c/button>\n\t\t\t\t\u003c/div>\n\t\t\t\u003c/div>\n\t\t\u003c/form>\n\t\t\u003cdiv class=\"form-success\" data-ref=\"successMessage\" role=\"status\" hidden>\u003c?= esc_html__('Thank you. You will hear from us within two days.', 'anweb') ?>\u003c/div>\n\t\t\u003cdiv class=\"form-error\" data-ref=\"errorMessage\" role=\"alert\" hidden>\u003c?= esc_html__('That did not work. Please try again.', 'anweb') ?>\u003c/div>\n\t\u003c/div>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="Form.html" rel="prev"><span>Previous</span>Form</a>
+		<a href="MultipleSelect.html" rel="next"><span>Next</span>MultipleSelect</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>

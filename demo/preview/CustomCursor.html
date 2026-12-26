@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/CustomCursor.* and demo/src/components/CustomCursor.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CustomCursor – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+@media (pointer: fine) {
+  html:has([data-component=CustomCursor][data-cursor-state]),
+  html:has([data-component=CustomCursor][data-cursor-state]) a,
+  html:has([data-component=CustomCursor][data-cursor-state]) button,
+  html:has([data-component=CustomCursor][data-cursor-state]) [data-magnetic],
+  html:has([data-component=CustomCursor][data-cursor-state]) [data-cursor-text] {
+    cursor: none;
+  }
+}
+.custom-cursor {
+  --cursor-size: 18px;
+  --cursor-size-active: 96px;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .custom-cursor {
+    display: none;
+  }
+}
+
+.custom-cursor__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  color: var(--color-bg, #fff);
+  background-color: var(--color-text, #111218);
+  overflow: hidden;
+  transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  transition-property: width, height, margin, border-radius, border-color, background-color;
+  will-change: transform;
+}
+.custom-cursor__dot > * {
+  grid-area: 1/1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.custom-cursor__text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.custom-cursor__media-box {
+  width: 100%;
+  height: 100%;
+}
+.custom-cursor__media-box img,
+.custom-cursor__media-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.custom-cursor__icon svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+[data-cursor-state=text] .custom-cursor__dot,
+[data-cursor-state=media] .custom-cursor__dot,
+[data-cursor-state=icon] .custom-cursor__dot {
+  width: var(--cursor-size-active);
+  height: var(--cursor-size-active);
+  margin: calc(var(--cursor-size-active) / -2) 0 0 calc(var(--cursor-size-active) / -2);
+}
+
+[data-cursor-state=text] .custom-cursor__text,
+[data-cursor-state=media] .custom-cursor__media-box,
+[data-cursor-state=icon] .custom-cursor__icon {
+  opacity: 1;
+}
+
+[data-cursor-state=magnetic] .custom-cursor__dot,
+[data-cursor-state=stick] .custom-cursor__dot {
+  border-color: var(--color-text, #111218);
+  background-color: transparent;
+}
+
+[data-magnetic],
+[data-cursor-stick] {
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-magnetic].is-magnetic-active,
+[data-cursor-stick].is-magnetic-active {
+  transition: none;
+}
+</style>
+<style>
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+.cards article { display: grid; place-items: center; min-height: 11.5rem; border-radius: 16px; background: var(--color-soft); font-weight: 500; }
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div class="cards">
+	<article data-cursor-text="Read more">Text</article>
+	<article data-cursor-img="../assets/img/art-1.svg">Image</article>
+	<article data-cursor-icon="icon-play">Icon</article>
+	<article><button type="button" class="btn" data-magnetic>Magnetic</button></article>
+	<article data-cursor-stick>Stick</article>
+</div>
+
+<!-- Once per page, outside of the content -->
+<div class="custom-cursor" data-component="CustomCursor" data-cursor-state="default" aria-hidden="true">
+	<div class="custom-cursor__dot" data-ref="dot">
+		<span class="custom-cursor__text" data-ref="text"></span>
+		<div class="custom-cursor__media-box" data-ref="mediaBox"></div>
+		<div class="custom-cursor__icon" data-ref="icon"></div>
+	</div>
+</div>
+<svg hidden><symbol id="icon-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol></svg>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/CustomCursor.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="CustomCursor"></script>
+</body>
+</html>

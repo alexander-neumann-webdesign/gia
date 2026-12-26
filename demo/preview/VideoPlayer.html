@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/VideoPlayer.* and demo/src/components/VideoPlayer.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VideoPlayer – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=VideoPlayer] {
+  --video-control: 48px;
+  --video-edge: 16px;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+[data-component=VideoPlayer]:focus-visible {
+  outline: 3px solid var(--color-accent, #3355ff);
+  outline-offset: 3px;
+}
+[data-component=VideoPlayer] video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-component=VideoPlayer] .video-controls,
+[data-component=VideoPlayer] .timeline-container {
+  position: absolute;
+  bottom: var(--video-edge);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+[data-component=VideoPlayer]:is(:hover, :focus-within):not([data-has-started=false]) :is(.video-controls, .timeline-container) {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-component=VideoPlayer] .video-controls:has(.is-paused) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+[data-component=VideoPlayer] .video-controls {
+  right: var(--video-edge);
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+[data-component=VideoPlayer] .video-controls button {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--video-control);
+  height: var(--video-control);
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+[data-component=VideoPlayer] .video-controls button:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+[data-component=VideoPlayer] .video-controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+[data-component=VideoPlayer] .video-controls .icon-shape {
+  transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+[data-component=VideoPlayer] .timeline-container {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  left: var(--video-edge);
+  right: calc(var(--video-edge) + 3 * var(--video-control) + 24px);
+  display: flex;
+  align-items: center;
+  height: var(--video-control);
+  padding-inline: 18px;
+  border-radius: 100px;
+}
+[data-component=VideoPlayer] .timeline-slider {
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+[data-component=VideoPlayer] .timeline-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff calc(6px + var(--timeline-progress, 0) * (100% - 12px)), rgba(255, 255, 255, 0.35) 0);
+}
+[data-component=VideoPlayer] .timeline-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff calc(6px + var(--timeline-progress, 0) * (100% - 12px)), rgba(255, 255, 255, 0.35) 0);
+}
+[data-component=VideoPlayer] .timeline-slider::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  margin-top: -4px;
+  appearance: none;
+}
+[data-component=VideoPlayer] .timeline-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+[data-component=VideoPlayer] .timeline-slider:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+[data-component=VideoPlayer] .timeline-slider {
+  width: 100%;
+  height: 32px;
+}
+[data-component=VideoPlayer] .mute-container {
+  position: relative;
+}
+[data-component=VideoPlayer] .volume-slider-wrapper {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--video-control);
+  height: var(--video-control);
+  border-radius: 100px;
+  opacity: 0;
+  overflow: hidden;
+  transition: height 0.3s ease, opacity 0.3s ease;
+}
+[data-component=VideoPlayer] .mute-container:is(:hover, :focus-within) .volume-slider-wrapper {
+  height: calc(var(--video-control) + 116px);
+  opacity: 1;
+}
+[data-component=VideoPlayer] .volume-slider {
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+[data-component=VideoPlayer] .volume-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff calc(6px + var(--volume-progress, 1) * (100% - 12px)), rgba(255, 255, 255, 0.35) 0);
+}
+[data-component=VideoPlayer] .volume-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff calc(6px + var(--volume-progress, 1) * (100% - 12px)), rgba(255, 255, 255, 0.35) 0);
+}
+[data-component=VideoPlayer] .volume-slider::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  margin-top: -4px;
+  appearance: none;
+}
+[data-component=VideoPlayer] .volume-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+[data-component=VideoPlayer] .volume-slider:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+[data-component=VideoPlayer] .volume-slider {
+  position: absolute;
+  bottom: calc(var(--video-control) + 50px);
+  left: 50%;
+  width: 90px;
+  height: 32px;
+  margin: 0 0 -16px -45px;
+  rotate: -90deg;
+}
+[data-component=VideoPlayer] .big-play-button {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin: auto;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, scale 0.3s ease, visibility 0.3s;
+}
+[data-component=VideoPlayer] .big-play-button svg {
+  width: 44px;
+}
+[data-component=VideoPlayer] .big-play-button:hover {
+  scale: 1.08;
+}
+[data-component=VideoPlayer] .big-play-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+[data-component=VideoPlayer][data-has-started=false] .big-play-button {
+  opacity: 1;
+  visibility: visible;
+}
+</style>
+</head>
+<body class="preview preview--wide">
+<div data-preview>
+<div data-component="VideoPlayer" tabindex="0" role="region" aria-label="Video player">
+	<video data-ref="video" src="../assets/video/loop.mp4" loop muted playsinline preload="metadata">
+		<track kind="subtitles" srclang="en" label="English" src="../assets/video/sample-subtitles.vtt">
+	</video>
+	<!-- Only for playOnClick -->
+	<button type="button" class="big-play-button" data-ref="bigPlayButton" aria-label="Start the video">
+		<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>
+	</button>
+	<div class="timeline-container">
+		<input type="range" class="timeline-slider" data-ref="timelineSlider" min="0" max="0" step="0.01" value="0" aria-label="Position in the video">
+	</div>
+	<!-- The component adds the icons -->
+	<div class="video-controls">
+		<button type="button" class="is-paused" data-ref="playPauseButton" aria-label="Play or pause the video" aria-pressed="false"></button>
+		<button type="button" class="is-disabled" data-ref="subtitleButton" aria-label="Show subtitles" aria-pressed="false"></button>
+		<div class="mute-container">
+			<div class="volume-slider-wrapper">
+				<input type="range" class="volume-slider" data-ref="volumeSlider" min="0" max="1" step="0.01" aria-label="Volume">
+			</div>
+			<button type="button" class="is-muted" data-ref="muteButton" aria-label="Turn the sound on or off" aria-pressed="true"></button>
+		</div>
+	</div>
+</div>
+</div>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/VideoPlayer.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="VideoPlayer"></script>
+</body>
+</html>

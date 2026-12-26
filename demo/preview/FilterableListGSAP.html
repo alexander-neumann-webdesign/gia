@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/FilterableListGSAP.* and demo/src/components/FilterableListGSAP.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FilterableListGSAP – Preview</title>
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="stylesheet" href="../assets/css/preview.css">
+<style data-preview-styles>
+[data-component=RangeSlider] {
+  --range-track: 6px;
+  --range-handle: 24px;
+}
+[data-component=RangeSlider] .noUi-target.noUi-horizontal {
+  height: var(--range-track);
+  margin: calc((var(--range-handle) - var(--range-track)) / 2) calc(var(--range-handle) / 2);
+  border: 0;
+  border-radius: 100px;
+  background: var(--color-line, #e4e5ea);
+  box-shadow: none;
+}
+[data-component=RangeSlider] .noUi-connects {
+  border-radius: 100px;
+}
+[data-component=RangeSlider] .noUi-connect {
+  background: var(--color-accent, #3355ff);
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle {
+  top: calc((var(--range-track) - var(--range-handle)) / 2);
+  right: calc(var(--range-handle) / -2);
+  width: var(--range-handle);
+  height: var(--range-handle);
+  border: 3px solid var(--color-bg, #fff);
+  border-radius: 50%;
+  background: var(--color-accent, #3355ff);
+  box-shadow: 0 0 0 1px var(--color-accent, #3355ff);
+  cursor: grab;
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle:active {
+  cursor: grabbing;
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle:focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 4px;
+}
+[data-component=RangeSlider] .noUi-horizontal .noUi-handle::before, [data-component=RangeSlider] .noUi-horizontal .noUi-handle::after {
+  display: none;
+}
+[data-component=RangeSlider] .noUi-tooltip {
+  bottom: calc(100% + 8px);
+  padding: 0.1rem 0.5rem;
+  border: 0;
+  border-radius: 5px;
+  color: var(--color-bg, #fff);
+  background: var(--color-text, #111218);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-component=RangeSlider]:has(.noUi-tooltip) {
+  padding-top: 2.25rem;
+}
+[data-component=RangeSlider] .range-inputs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+[data-component=FilterableListGSAP] {
+  --item-width: 150px;
+  --item-gap: 1rem;
+}
+[data-component=FilterableListGSAP] .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+[data-component=FilterableListGSAP] .filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+[data-component=FilterableListGSAP] .filter-buttons button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-line, #e4e5ea);
+  border-radius: 100px;
+  color: var(--color-text, #111218);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+[data-component=FilterableListGSAP] .filter-buttons button.is-active {
+  border-color: var(--color-accent, #3355ff);
+  color: var(--color-on-accent, #fff);
+  background: var(--color-accent, #3355ff);
+}
+[data-component=FilterableListGSAP] :is(select, input[type=text]) {
+  width: auto;
+  max-width: 11rem;
+}
+[data-component=FilterableListGSAP] .price-filter {
+  flex: 1 1 10rem;
+  max-width: 16rem;
+  color: var(--color-muted, #62646e);
+  font-size: 0.875rem;
+}
+[data-component=FilterableListGSAP] .price-filter div:first-child {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+[data-component=FilterableListGSAP] .results-announcer {
+  margin-bottom: 1rem;
+  color: var(--color-muted, #62646e);
+}
+[data-component=FilterableListGSAP] .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--item-width)), 1fr));
+  gap: var(--item-gap);
+}
+[data-component=FilterableListGSAP] .item {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 1.5rem 1rem 1.1rem;
+  border-radius: 12px;
+  background: var(--color-soft, #f3f4f6);
+}
+[data-component=FilterableListGSAP] .item[hidden] {
+  display: none;
+}
+[data-component=FilterableListGSAP] .item-name {
+  font-weight: 600;
+}
+[data-component=FilterableListGSAP] .price-tag {
+  color: var(--color-muted, #62646e);
+  font-size: 0.875rem;
+}
+[data-component=FilterableListGSAP] .shape-visual {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.75rem;
+  background: var(--shape-color);
+}
+[data-component=FilterableListGSAP] .shape-visual[data-shape=circle] {
+  border-radius: 50%;
+}
+[data-component=FilterableListGSAP] .shape-visual[data-shape=square] {
+  border-radius: 8px;
+}
+[data-component=FilterableListGSAP] .shape-visual[data-shape=triangle] {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+[data-component=FilterableListGSAP] .shape-visual[data-color=red] {
+  --shape-color: #ff5a6e;
+}
+[data-component=FilterableListGSAP] .shape-visual[data-color=blue] {
+  --shape-color: #4d6bff;
+}
+[data-component=FilterableListGSAP] .shape-visual[data-color=green] {
+  --shape-color: #22c08b;
+}
+[data-component=FilterableListGSAP] .shape-visual[data-color=yellow] {
+  --shape-color: #ffb93d;
+}
+[data-component=FilterableListGSAP] .show-more {
+  display: none;
+  margin: 1.25rem auto 0;
+}
+[data-component=FilterableListGSAP] .show-more.visible {
+  display: flex;
+}
+[data-component=FilterableListGSAP] :is(button, select, input):focus-visible {
+  outline: 2px solid var(--color-accent, #3355ff);
+  outline-offset: 2px;
+}
+</style>
+</head>
+<body class="preview preview--full">
+<div data-preview>
+<div data-component="FilterableListGSAP" data-options='{"defaultSort":"name:asc"}'>
+	<!-- Refs inside of a nested component, here the RangeSlider, need the prefix. If one has it, all do. -->
+	<div class="controls">
+		<div class="filter-buttons">
+			<button type="button" data-ref="FilterableListGSAP:filter" data-filter-type="shape" data-filter-value="*">All shapes</button>
+			<button type="button" data-ref="FilterableListGSAP:filter" data-filter-type="shape" data-filter-value="circle">Circle</button>
+			<button type="button" data-ref="FilterableListGSAP:filter" data-filter-type="shape" data-filter-value="square">Square</button>
+			<button type="button" data-ref="FilterableListGSAP:filter" data-filter-type="shape" data-filter-value="triangle">Triangle</button>
+		</div>
+		<select id="color-select" data-ref="FilterableListGSAP:filter" data-filter-type="color" aria-label="Colour">
+			<option value="">All colours</option>
+			<option value="red">Red</option>
+			<option value="blue">Blue</option>
+			<option value="green">Green</option>
+			<option value="yellow">Yellow</option>
+		</select>
+		<input type="text" id="search-name" data-ref="FilterableListGSAP:filter" data-filter-type="name-includes" placeholder="Search by name" aria-label="Search by name">
+		<div class="price-filter">
+			<div>
+				<label for="price-min"><output for="price-min">0</output> €</label>
+				<label for="price-max"><output for="price-max">50</output> €</label>
+			</div>
+			<div data-component="RangeSlider" data-options='{"start":[0,50],"range":{"min":0,"max":50},"tooltips":false}'>
+				<div data-ref="slider"></div>
+				<input type="range" id="price-min" data-ref="FilterableListGSAP:filter" data-filter-type="price-min" min="0" max="50" value="0" aria-label="Lowest price" hidden>
+				<input type="range" id="price-max" data-ref="FilterableListGSAP:filter" data-filter-type="price-max" min="0" max="50" value="50" aria-label="Highest price" hidden>
+			</div>
+		</div>
+		<select data-ref="sorter" aria-label="Sort by">
+			<option value="name:asc">Name (A-Z)</option>
+			<option value="name:desc">Name (Z-A)</option>
+			<option value="price:asc">Price (low to high)</option>
+			<option value="price:desc">Price (high to low)</option>
+		</select>
+	</div>
+	<div class="results-announcer" data-ref="announcer" aria-live="polite">
+		<span data-ref="announcerSingular" hidden><span data-ref="announcerCount">1</span> item</span>
+		<span data-ref="announcerPlural"><span data-ref="announcerCount">12</span> items</span>
+		<span data-ref="announcerEmpty" hidden>Nothing matches. <button type="button" class="btn btn--quiet" data-ref="resetBtn">Reset filters</button></span>
+	</div>
+	<div class="grid" data-ref="container">
+		<article class="item" data-ref="item" data-name="Apple" data-shape="circle" data-color="red" data-price="10">
+			<div class="shape-visual" data-shape="circle" data-color="red"></div>
+			<span class="item-name">Apple</span>
+			<span class="price-tag">10 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Box" data-shape="square" data-color="blue" data-price="20">
+			<div class="shape-visual" data-shape="square" data-color="blue"></div>
+			<span class="item-name">Box</span>
+			<span class="price-tag">20 €</span>
+		</article>
+		<!--more-->
+		<article class="item" data-ref="item" data-name="Blueberry" data-shape="circle" data-color="blue" data-price="5">
+			<div class="shape-visual" data-shape="circle" data-color="blue"></div>
+			<span class="item-name">Blueberry</span>
+			<span class="price-tag">5 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Tree" data-shape="triangle" data-color="green" data-price="15">
+			<div class="shape-visual" data-shape="triangle" data-color="green"></div>
+			<span class="item-name">Tree</span>
+			<span class="price-tag">15 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Sun" data-shape="circle" data-color="yellow" data-price="50">
+			<div class="shape-visual" data-shape="circle" data-color="yellow"></div>
+			<span class="item-name">Sun</span>
+			<span class="price-tag">50 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Brick" data-shape="square" data-color="red" data-price="2">
+			<div class="shape-visual" data-shape="square" data-color="red"></div>
+			<span class="item-name">Brick</span>
+			<span class="price-tag">2 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Tent" data-shape="triangle" data-color="blue" data-price="30">
+			<div class="shape-visual" data-shape="triangle" data-color="blue"></div>
+			<span class="item-name">Tent</span>
+			<span class="price-tag">30 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Grass" data-shape="square" data-color="green" data-price="8">
+			<div class="shape-visual" data-shape="square" data-color="green"></div>
+			<span class="item-name">Grass</span>
+			<span class="price-tag">8 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Lime" data-shape="circle" data-color="green" data-price="6">
+			<div class="shape-visual" data-shape="circle" data-color="green"></div>
+			<span class="item-name">Lime</span>
+			<span class="price-tag">6 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Yield sign" data-shape="triangle" data-color="red" data-price="40">
+			<div class="shape-visual" data-shape="triangle" data-color="red"></div>
+			<span class="item-name">Yield sign</span>
+			<span class="price-tag">40 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Sticky note" data-shape="square" data-color="yellow" data-price="1">
+			<div class="shape-visual" data-shape="square" data-color="yellow"></div>
+			<span class="item-name">Sticky note</span>
+			<span class="price-tag">1 €</span>
+		</article>
+		<article class="item" data-ref="item" data-name="Cheese" data-shape="triangle" data-color="yellow" data-price="12">
+			<div class="shape-visual" data-shape="triangle" data-color="yellow"></div>
+			<span class="item-name">Cheese</span>
+			<span class="price-tag">12 €</span>
+		</article>
+		<!--/more-->
+	</div>
+</div>
+</div>
+<script id="gsap" data-src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script id="Flip" data-src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<link id="nouislider-css" rel="stylesheet" data-href="https://unpkg.com/nouislider@15.8.1/dist/nouislider.min.css">
+<script id="nouislider-js" data-src="https://unpkg.com/nouislider@15.8.1/dist/nouislider.min.js"></script>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/RangeSlider.js"></script>
+<script src="../../examples/FilterableListGSAP.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/preview.js" data-name="FilterableListGSAP"></script>
+</body>
+</html>

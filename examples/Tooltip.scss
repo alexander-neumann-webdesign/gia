@@ -1,0 +1,45 @@
+// Colours: set the custom properties on :root, or replace the values here
+$tooltip: var(--color-text, #111218);
+$on-tooltip: var(--color-bg, #fff);
+
+// The component adds the popover to the end of <body>
+.gia-tooltip-popover {
+	--tooltip-duration: 0.2s;
+
+	inset: auto;
+	margin: 0;
+	padding: 0.4rem 0.75rem;
+	border: 0;
+	border-radius: 6px;
+	color: $on-tooltip;
+	background: $tooltip;
+	font-size: 0.875rem;
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: visible; // Otherwise the arrow would be cut off
+	opacity: 0;
+	transform: scale(0.9);
+	transition: opacity var(--tooltip-duration) ease, transform var(--tooltip-duration) cubic-bezier(0.34, 1.56, 0.64, 1), overlay var(--tooltip-duration) allow-discrete, display var(--tooltip-duration) allow-discrete;
+
+	&:popover-open {
+		opacity: 1;
+		transform: none;
+
+		@starting-style {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-property: opacity, overlay, display;
+	}
+
+	.gia-tooltip-arrow {
+		position: absolute;
+		width: 8px;
+		height: 8px;
+		background: inherit;
+		transform: rotate(45deg);
+	}
+}

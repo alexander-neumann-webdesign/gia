@@ -1,0 +1,19 @@
+// The component only reacts to the mouse on this element, which itself never moves.
+// More padding means that the element inside is attracted from further away.
+.magnetic-wrap {
+	--magnetic-reach: 2rem;
+
+	display: inline-block;
+	padding: var(--magnetic-reach);
+
+	[data-ref="element"] {
+		// No transition of the transform: the component calculates every frame
+		will-change: transform;
+	}
+
+	[data-ref="text"] {
+		display: inline-block;
+		pointer-events: none;
+		will-change: transform;
+	}
+}

@@ -1,120 +1,759 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ImageHolder - Gia Components Demo</title>
-  
-  <!-- Component Dependencies -->
-  <link rel="stylesheet" href="../assets/css/demo.css">
-  
+<!DOCTYPE html>
+<html lang="en">
+<!-- Built by scripts/demo.mjs from examples/ImageHolder.* and demo/src/components/ImageHolder.mjs -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImageHolder – Gia examples</title>
+<meta name="description" content="An image that moves more slowly than the page. The browser drives the parallax itself where it can, so it never lags behind.">
+<script>
+	(() => {
+		let theme;
+		try { theme = localStorage.getItem("gia-demo-theme"); } catch {}
+		document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+	})();
+</script>
+<link rel="preload" href="../assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/demo.css">
 </head>
-<body>
-<main class="demo-container">
-  <nav>
-    <a href="../index.html">← Back to all components</a>
-  </nav>
-  
-  <h1>ImageHolder</h1>
-  <p>Demo showcasing all configuration options for <strong>ImageHolder</strong>.</p>
-  
-  <h2>Available Options</h2>
-  <pre class="options-pre"><code>{
-	parallaxSpeed: 0.3,
-	parallaxDirection: "vertical",
-	parallaxCssVar: false,
-	startFromTop: false,
+<body class="with-sidebar">
+<a class="skip-link" href="#main">Skip to the example</a>
+<header class="bar">
+	<a class="brand" href="../index.html">Gia<span>Examples</span></a>
+	<div class="bar__links">
+		<a href="https://github.com/alexander-neumann-webdesign/gia#readme">Documentation</a>
+		<a class="icon-button" href="https://github.com/alexander-neumann-webdesign/gia" aria-label="Gia on GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.600.070-.600 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.550-1.110-4.550-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.930.360.310.680.920.680 1.850V21c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></svg></a>
+		<button type="button" class="icon-button theme-toggle" data-component="ThemeToggle" data-storage-key="gia-demo-theme" aria-label="Switch between light and dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+		<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+	</div>
+</header>
+<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
+	<label class="search">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+		<span class="visually-hidden">Find a component</span>
+		<input type="search" data-ref="search" placeholder="Find a component" autocomplete="off" spellcheck="false">
+		<kbd aria-hidden="true">/</kbd>
+	</label>
+	<div class="sidebar__list" data-ref="list">
+		<div class="sidebar__group" data-ref="group">
+			<h2>Navigation</h2>
+			<ul>
+				<li data-ref="item" data-search="header header navigation"><a href="../pages/Header.html">Header</a></li>
+				<li data-ref="item" data-search="offcanvasmenu off canvas menu navigation"><a href="../pages/OffCanvasMenu.html">OffCanvasMenu</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Accordions &amp; tabs</h2>
+			<ul>
+				<li data-ref="item" data-search="accordion accordion accordions &amp; tabs"><a href="../pages/Accordion.html">Accordion</a></li>
+				<li data-ref="item" data-search="tabs tabs accordions &amp; tabs"><a href="../pages/Tabs.html">Tabs</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Overlays</h2>
+			<ul>
+				<li data-ref="item" data-search="bottomsheet bottom sheet overlays"><a href="../pages/BottomSheet.html">BottomSheet</a></li>
+				<li data-ref="item" data-search="modal modal overlays"><a href="../pages/Modal.html">Modal</a></li>
+				<li data-ref="item" data-search="toaster toaster overlays"><a href="../pages/Toaster.html">Toaster</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Mouse</h2>
+			<ul>
+				<li data-ref="item" data-search="customcursor custom cursor mouse"><a href="../pages/CustomCursor.html">CustomCursor</a></li>
+				<li data-ref="item" data-search="magnetic magnetic mouse"><a href="../pages/Magnetic.html">Magnetic</a></li>
+				<li data-ref="item" data-search="tooltip tooltip mouse"><a href="../pages/Tooltip.html">Tooltip</a></li>
+				<li data-ref="item" data-search="tooltipnative tooltip native mouse"><a href="../pages/TooltipNative.html">TooltipNative</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>UI elements</h2>
+			<ul>
+				<li data-ref="item" data-search="clipboardcopy clipboard copy ui elements"><a href="../pages/ClipboardCopy.html">ClipboardCopy</a></li>
+				<li data-ref="item" data-search="countup count up ui elements"><a href="../pages/CountUp.html">CountUp</a></li>
+				<li data-ref="item" data-search="themetoggle theme toggle ui elements"><a href="../pages/ThemeToggle.html">ThemeToggle</a></li>
+				<li data-ref="item" data-search="qrcode qrcode ui elements"><a href="../pages/QRCode.html">QRCode</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Media</h2>
+			<ul>
+				<li data-ref="item" data-search="imagecomparison image comparison media"><a href="../pages/ImageComparison.html">ImageComparison</a></li>
+				<li data-ref="item" data-search="imageholder image holder media"><a href="../pages/ImageHolder.html" aria-current="page">ImageHolder</a></li>
+				<li data-ref="item" data-search="lightboxgallery lightbox gallery media"><a href="../pages/LightboxGallery.html">LightboxGallery</a></li>
+				<li data-ref="item" data-search="slider slider media"><a href="../pages/Slider.html">Slider</a></li>
+				<li data-ref="item" data-search="videoholder video holder media"><a href="../pages/VideoHolder.html">VideoHolder</a></li>
+				<li data-ref="item" data-search="videoplayer video player media"><a href="../pages/VideoPlayer.html">VideoPlayer</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Scroll &amp; motion</h2>
+			<ul>
+				<li data-ref="item" data-search="marquee marquee scroll &amp; motion"><a href="../pages/Marquee.html">Marquee</a></li>
+				<li data-ref="item" data-search="reveal reveal scroll &amp; motion"><a href="../pages/Reveal.html">Reveal</a></li>
+				<li data-ref="item" data-search="scrolleffect scroll effect scroll &amp; motion"><a href="../pages/ScrollEffect.html">ScrollEffect</a></li>
+				<li data-ref="item" data-search="splittext split text scroll &amp; motion"><a href="../pages/SplitText.html">SplitText</a></li>
+				<li data-ref="item" data-search="textfit text fit scroll &amp; motion"><a href="../pages/TextFit.html">TextFit</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Forms</h2>
+			<ul>
+				<li data-ref="item" data-search="form form forms"><a href="../pages/Form.html">Form</a></li>
+				<li data-ref="item" data-search="multistepform multi step form forms"><a href="../pages/MultiStepForm.html">MultiStepForm</a></li>
+				<li data-ref="item" data-search="multipleselect multiple select forms"><a href="../pages/MultipleSelect.html">MultipleSelect</a></li>
+				<li data-ref="item" data-search="rangeslider range slider forms"><a href="../pages/RangeSlider.html">RangeSlider</a></li>
+				<li data-ref="item" data-search="uploadfield upload field forms"><a href="../pages/UploadField.html">UploadField</a></li>
+			</ul>
+		</div>
+		<div class="sidebar__group" data-ref="group">
+			<h2>Complex</h2>
+			<ul>
+				<li data-ref="item" data-search="filterablelist filterable list complex"><a href="../pages/FilterableList.html">FilterableList</a></li>
+				<li data-ref="item" data-search="filterablelistclassic filterable list classic complex"><a href="../pages/FilterableListClassic.html">FilterableListClassic</a></li>
+				<li data-ref="item" data-search="filterablelistgsap filterable list gsap complex"><a href="../pages/FilterableListGSAP.html">FilterableListGSAP</a></li>
+				<li data-ref="item" data-search="maplibremap map libre map complex"><a href="../pages/MapLibreMap.html">MapLibreMap</a></li>
+				<li data-ref="item" data-search="openstreetmap open street map complex"><a href="../pages/OpenStreetMap.html">OpenStreetMap</a></li>
+				<li data-ref="item" data-search="matterphysicsbackground matter physics background complex"><a href="../pages/MatterPhysicsBackground.html">MatterPhysicsBackground</a></li>
+				<li data-ref="item" data-search="ponggame pong game complex"><a href="../pages/PongGame.html">PongGame</a></li>
+				<li data-ref="item" data-search="todoapp todo app complex"><a href="../pages/TodoApp.html">TodoApp</a></li>
+			</ul>
+		</div>
+		<p class="sidebar__empty" data-ref="empty" hidden>Nothing has that name.</p>
+	</div>
+</nav>
+<main class="component" id="main">
+	<header class="component__head">
+		<h1>ImageHolder</h1>
+		<p class="lead">An image that moves more slowly than the page. The browser drives the parallax itself where it can, so it never lags behind.</p>
+		<ul class="facts">
+			<li><strong>2.3 KB</strong> minified and gzipped</li>
+		</ul>
+	</header>
+	<div class="playground" data-component="Playground">
+		<div class="toolbar">
+			<div class="presets" role="group" aria-label="Variants">
+				<button type="button" data-ref="preset" aria-pressed="true">Parallax</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Sideways</button>
+				<button type="button" data-ref="preset" aria-pressed="false">Zoom</button>
+			</div>
+			<div class="toolbar__tools">
+				<span class="size" data-ref="size" aria-hidden="true"></span>
+				<div class="widths" role="group" aria-label="Width of the preview">
+					<button type="button" class="icon-button" data-ref="width" data-width="390" aria-pressed="false" aria-label="Phone, 390 pixels" title="Phone, 390 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="768" aria-pressed="false" aria-label="Tablet, 768 pixels" title="Tablet, 768 px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/></svg></button>
+					<button type="button" class="icon-button" data-ref="width" data-width="" aria-pressed="true" aria-label="Full width" title="Full width"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+				</div>
+				<button type="button" class="icon-button" data-ref="replay" aria-label="Start again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
+				<a class="icon-button" href="../preview/ImageHolder.html" target="_blank" rel="noopener" aria-label="Open the preview in a new tab" title="Open in a new tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+			</div>
+		</div>
+		<section class="stage" aria-label="Preview">
+			<div class="stage__view" style="--stage-height: 480px">
+				<div class="stage__frame" data-ref="view"><iframe data-ref="frame" src="../preview/ImageHolder.html" title="Preview of ImageHolder" allow="clipboard-write; fullscreen"></iframe></div>
+			</div>
+			<div class="stage__foot">
+				<p class="hint">Scroll inside the preview.</p>
+				<dl class="readout" hidden><dt>URL</dt><dd data-ref="address">/</dd></dl>
+				<dl class="readout readout--state" data-ref="readout" hidden><dt>State</dt><dd data-ref="state" tabindex="0"></dd></dl>
+			</div>
+		</section>
+		<aside class="panel" aria-label="Properties">
+			<div class="panel__inner">
+				<div class="panel__head">
+					<h2>Properties</h2>
+					<button type="button" class="text-button" data-ref="resetAll" disabled>Reset all</button>
+				</div>
+				<div class="panel__body">
+				<section class="panel__group">
+				<h3>Options<span>data-options</span></h3>
+				<div class="control" data-ref="control" data-group="options" data-key="parallaxSpeed">
+					<label class="control__name" for="options-parallaxSpeed">parallaxSpeed</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset parallaxSpeed" title="Back to the default: 0.3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="parallaxSpeed" aria-describedby="options-parallaxSpeed-text" min="-1" max="1" step="0.05" value="0.3" style="--fill: 65%">
+					<span class="number"><input type="number" id="options-parallaxSpeed" data-ref="input" step="any" value="0.3"></span></div>
+					<p class="control__text" id="options-parallaxSpeed-text">How strong the effect is. 0 turns it off, and below 0 the image moves the other way.</p>
+				</div>
+				<div class="control" data-ref="control" data-group="options" data-key="parallaxDirection">
+					<span class="control__name">parallaxDirection</span>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset parallaxDirection" title="Back to the default: vertical"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><div class="segmented" role="radiogroup" aria-label="parallaxDirection" aria-describedby="options-parallaxDirection-text"><label><input type="radio" name="options-parallaxDirection" data-ref="input" value="&quot;vertical&quot;" checked><span>vertical</span></label><label><input type="radio" name="options-parallaxDirection" data-ref="input" value="&quot;horizontal&quot;"><span>horizontal</span></label></div></div>
+					<p class="control__text" id="options-parallaxDirection-text">Where it moves while the page scrolls.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="parallaxCssVar">
+					<label class="control__name" for="options-parallaxCssVar">parallaxCssVar</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset parallaxCssVar" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-parallaxCssVar" data-ref="input" aria-describedby="options-parallaxCssVar-text"></div>
+					<p class="control__text" id="options-parallaxCssVar-text">Only sets --parallax-scroll-progress, for effects of your own in the SCSS.</p>
+				</div>
+				<div class="control control--switch" data-ref="control" data-group="options" data-key="startFromTop">
+					<label class="control__name" for="options-startFromTop">startFromTop</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset startFromTop" title="Back to the default: false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="checkbox" role="switch" id="options-startFromTop" data-ref="input" aria-describedby="options-startFromTop-text"></div>
+					<p class="control__text" id="options-startFromTop-text">For images at the top of the page: starts without an offset.</p>
+				</div>
+				</section>
+				<section class="panel__group">
+				<h3>Styles<span>in the SCSS</span></h3>
+				<div class="control" data-ref="control" data-group="styles" data-key="--image-fade">
+					<label class="control__name" for="styles-image-fade">--image-fade</label>
+					<button type="button" class="control__reset" data-ref="reset" aria-label="Reset --image-fade" title="Back to the default: 0.9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+					<div class="control__input"><input type="range" data-ref="input" aria-label="--image-fade" aria-describedby="styles-image-fade-text" min="0" max="3" step="0.1" value="0.9" style="--fill: 30%">
+					<span class="number" style="--unit: 1ch"><input type="number" id="styles-image-fade" data-ref="input" step="any" value="0.9"><span>s</span></span></div>
+					<p class="control__text" id="styles-image-fade-text">Time it takes to fade in once it has loaded.</p>
+				</div>
+				</section>
+				</div>
+			</div>
+		</aside>
+		<section class="code" aria-label="Code">
+			<div class="code__bar">
+				<div class="code__tabs" role="tablist" aria-label="Language">
+					<button type="button" role="tab" data-ref="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-php" aria-controls="panel-php" aria-selected="false" tabindex="-1">PHP</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-scss" aria-controls="panel-scss" aria-selected="false" tabindex="-1">SCSS</button>
+					<button type="button" role="tab" data-ref="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JS</button>
+				</div>
+				<div class="copy">
+					<span class="copy__status" role="status" data-ref="copyStatus"></span>
+					<button type="button" class="copy__button" data-ref="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg><span data-ref="copyLabel">Copy HTML</span></button>
+				</div>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-html" aria-labelledby="tab-html">
+				<div class="code__note"><span>The markup as it is in the preview.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="html">&lt;div data-component="ImageHolder" style="aspect-ratio: 3 / 2">
+	&lt;img data-ref="img" src="img/art-8.svg" alt="Turned squares in blue and violet" width="1200" height="800" loading="lazy">
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-php" aria-labelledby="tab-php" hidden>
+				<div class="code__note"><span>A template part for WordPress: <a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ImageHolder.php">examples/ImageHolder.php</a></span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="php">&lt;?php
+/**
+ * Image with a parallax effect, which fades in once it has loaded
+ *
+ * get_template_part('template-parts/image-holder', null, [
+ *     'image' => 13, // ID of the attachment
+ *     'ratio' => '16 / 9',
+ * ]);
+ */
+
+$image = $args['image'] ?? 0;
+$ratio = $args['ratio'] ?? '3 / 2';
+
+$options = [];
+?>
+
+&lt;div data-component="ImageHolder" data-options="&lt;?= esc_attr(wp_json_encode($options)) ?>" style="aspect-ratio: &lt;?= esc_attr($ratio) ?>">
+	&lt;?= wp_get_attachment_image($image, 'full', false, ['data-ref' => 'img', 'loading' => 'lazy']) ?>
+&lt;/div></code></pre>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-scss" aria-labelledby="tab-scss" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ImageHolder.scss">examples/ImageHolder.scss</a>. Buttons, form fields and type come from the site.</span></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="scss">// The element needs a size of its own, e.g. an aspect-ratio
+[data-component="ImageHolder"] {
+	--image-fade: 0.9s;
+
+	position: relative;
+	overflow: hidden;
+	contain: strict;
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		// Not quite 0, so the browser already prepares the image while it is still out of sight
+		opacity: 0.001;
+		transition: opacity var(--image-fade) ease;
+	}
+
+	&amp;[data-is-near="true"] img {
+		will-change: transform;
+	}
+
+	&amp;[data-is-visible="true"][data-is-loaded="true"] img {
+		opacity: 1;
+	}
+
+	// With parallaxCssVar the component doesn't move the image. It only sets --parallax-scroll-progress
+	// (0 to 1) for effects of your own, here a slow zoom.
+	&amp;[data-options*='"parallaxCssVar":true'] img {
+		transform: scale(calc(1 + var(--parallax-scroll-progress, 0) * 0.5));
+	}
 }</code></pre>
-  
-  <section id="ImageHolder">
-    <h2>Interactive Demo</h2>
-    <div class="demo-block">
-      <div data-component="Tabs">
-        <div data-ref="tabList" role="tablist" aria-orientation="horizontal" aria-label="Component Demo Tabs">
-          <button data-ref="tab" role="tab" aria-selected="true" aria-controls="panel-preview" id="tab-preview">Preview</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-html" id="tab-html" tabindex="-1">HTML</button>
-          <button data-ref="tab" role="tab" aria-selected="false" aria-controls="panel-css" id="tab-css" tabindex="-1">CSS</button>
-        </div>
-        <div class="tab-panels">
-          <div data-ref="panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview">
-            <div>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
-        <div>
-          <h4 style="margin-top: 0;">Speed: 0 (No Parallax)</h4>
-          <div data-component="ImageHolder" data-options="{&quot;parallaxSpeed&quot;: 0}" style="aspect-ratio: 4 / 3; border-radius: 8px;">
-            <img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="No parallax" loading="lazy">
-          </div>
-        </div>
-        <div>
-          <h4 style="margin-top: 0;">Speed: 0.2</h4>
-          <div data-component="ImageHolder" data-options="{&quot;parallaxSpeed&quot;: 0.2}" style="aspect-ratio: 4 / 3; border-radius: 8px;">
-            <img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="0.2 parallax" loading="lazy">
-          </div>
-        </div>
-        <div>
-          <h4 style="margin-top: 0;">Speed: 0.5 (Fast)</h4>
-          <div data-component="ImageHolder" data-options="{&quot;parallaxSpeed&quot;: 0.5}" style="aspect-ratio: 4 / 3; border-radius: 8px;">
-            <img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="0.5 parallax" loading="lazy">
-          </div>
-        </div>
-        <div>
-          <h4 style="margin-top: 0;">Speed: -0.2 (Reverse)</h4>
-          <div data-component="ImageHolder" data-options="{&quot;parallaxSpeed&quot;: -0.2}" style="aspect-ratio: 4 / 3; border-radius: 8px;">
-            <img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="-0.2 parallax" loading="lazy">
-          </div>
-        </div>
-      </div>
-            </div>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="">
-            <pre class="options-pre"><code>&lt;div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;"&gt;
-        &lt;div&gt;
-          &lt;h4 style="margin-top: 0;"&gt;Speed: 0 (No Parallax)&lt;/h4&gt;
-          &lt;div data-component="ImageHolder" data-options="{"parallaxSpeed": 0}" style="aspect-ratio: 4 / 3; border-radius: 8px;"&gt;
-            &lt;img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="No parallax" loading="lazy"&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div&gt;
-          &lt;h4 style="margin-top: 0;"&gt;Speed: 0.2&lt;/h4&gt;
-          &lt;div data-component="ImageHolder" data-options="{"parallaxSpeed": 0.2}" style="aspect-ratio: 4 / 3; border-radius: 8px;"&gt;
-            &lt;img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="0.2 parallax" loading="lazy"&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div&gt;
-          &lt;h4 style="margin-top: 0;"&gt;Speed: 0.5 (Fast)&lt;/h4&gt;
-          &lt;div data-component="ImageHolder" data-options="{"parallaxSpeed": 0.5}" style="aspect-ratio: 4 / 3; border-radius: 8px;"&gt;
-            &lt;img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="0.5 parallax" loading="lazy"&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div&gt;
-          &lt;h4 style="margin-top: 0;"&gt;Speed: -0.2 (Reverse)&lt;/h4&gt;
-          &lt;div data-component="ImageHolder" data-options="{"parallaxSpeed": -0.2}" style="aspect-ratio: 4 / 3; border-radius: 8px;"&gt;
-            &lt;img data-ref="img" src="../assets/img/sample-image.jpg" sizes="100vw" alt="-0.2 parallax" loading="lazy"&gt;
-          &lt;/div&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;</code></pre>
-          </div>
-          <div data-ref="panel" role="tabpanel" id="panel-css" aria-labelledby="tab-css" hidden="">
-            <pre class="options-pre"><code class="language-css">/* No structural CSS needed for this component */</code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+			</div>
+			<div class="code__panel" role="tabpanel" data-ref="panel" id="panel-js" aria-labelledby="tab-js" hidden>
+				<div class="code__note"><span><a href="https://github.com/alexander-neumann-webdesign/gia/blob/master/examples/ImageHolder.js">examples/ImageHolder.js</a></span><div class="segmented" role="radiogroup" aria-label="How Gia is loaded"><label><input type="radio" name="js-format" data-ref="format" value="script" checked><span>Script tag</span></label><label><input type="radio" name="js-format" data-ref="format" value="module"><span>ES module</span></label></div></div>
+				<pre tabindex="0"><code data-ref="code" data-lang="js">class ImageHolder extends gia.Component {
+	constructor(element) {
+		super(element);
 
-  <!-- Core library -->
-  <script src="../../dist/gia.full.umd.js"></script>
-  
-  <!-- Component scripts -->
-  <script src="../../examples/ImageHolder.js"></script>
-  <script src="../../examples/Tabs.js"></script>
+		this.options = {
+			parallaxSpeed: 0.3,
+			parallaxDirection: "vertical",
+			parallaxCssVar: false,
+			startFromTop: false,
+		};
 
-  <!-- Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (window.gia && window.gia.components) {
-            gia.loadComponents(window.gia.components);
-        }
-    });
-  </script>
+		this.ref = {
+			img: null,
+		};
+
+		// Scroll positions between which the element moves through the viewport, in pixels
+		this.scrollRange = { start: 0, end: 1 };
+		this.currentScrollY = 0;
+		this.hasParallax = false; // Not with a parallaxSpeed of 0 or prefers-reduced-motion
+		this.isParallaxActive = false; // Only while the element is within one screen of the viewport
+		this.isScrollBound = false;
+		this.animation = null; // Drives the parallax where the browser supports scroll timelines
+
+		// Initialize state
+		this.setState({
+			isNear: false,
+			isVisible: false,
+			isLoaded: false,
+		});
+	}
+
+	mount() {
+		if (!this.ref.img) {
+			this.ref.img = this.element.querySelector("img");
+		}
+
+		if (!this.ref.img) return;
+
+		// Force async decoding to prevent main thread hitches when images load during scroll
+		this.ref.img.setAttribute("decoding", "async");
+
+		if (this.ref.img.complete) {
+			this.triggerLoad();
+		} else {
+			// gia binds component methods, so .bind(this) is unnecessary, and this.listen()
+			// removes the listener when the component is destroyed
+			this.listen(this.ref.img, "load", this.handleLoad);
+		}
+
+		if (this.options.parallaxSpeed !== 0) {
+			// Calls handleReducedMotion() right away, and again when the setting changes
+			this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+		}
+
+		this.initObservers();
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		if (!prefersReducedMotion) {
+			this.initParallax();
+			if (this.state.isNear) this.startParallax();
+		} else if (this.hasParallax) {
+			this.removeParallax();
+		} else if (this.options.parallaxCssVar) {
+			this.mutate(this.centerParallax);
+		}
+	}
+
+	initObservers() {
+		// Pre-warm observer for GPU texture upload (will-change)
+		// This applies will-change 1 screen early to prevent GPU upload stutters on entry
+		this.observeIntersection(this.element, this.handleNear, {
+			rootMargin: "100% 0px 100% 0px",
+			threshold: 0,
+		});
+
+		// Setup Intersection Observer for 'visible' class
+		this.observeIntersection(this.element, this.handleIntersect, {
+			rootMargin: "1px 0px 1px 0px",
+			threshold: 0,
+		});
+
+		// Setup Resize Observer for 'sizes' attribute
+		this.observeResize(this.element, this.handleResize);
+	}
+
+	initParallax() {
+		this.hasParallax = true;
+		const speed = this.options.parallaxSpeed;
+
+		// The image moves from -maxOffset to +maxOffset, in percent of its own size
+		this.maxOffset = (speed / (1 + Math.abs(speed))) * 50;
+		this.isHorizontal = this.options.parallaxDirection === "horizontal";
+		this.headerElement = document.querySelector("header#main-header");
+
+		// Calculate exactly the extra space needed to cover the parallax translation.
+		// A parallaxSpeed of 0.2 means the image covers an extra 20% of the container.
+		const extraSpacePercent = Math.abs(speed) * 100;
+
+		this.mutate(() => {
+			if (!this.hasParallax) return;
+			const { style } = this.ref.img;
+			style[this.isHorizontal ? "width" : "height"] = `calc(100% + ${extraSpacePercent}%)`;
+			style[this.isHorizontal ? "left" : "top"] = `-${extraSpacePercent / 2}%`;
+		});
+
+		// Catches layout shifts anywhere on the page
+		this.observeResize(document.body, this.handleBodyResize);
+		// Also listen to global programmatic resize events (e.g., from Accordion.js)
+		this.windowWidth = window.innerWidth;
+		this.stopResizeListener = this.listen(window, "resize", this.handleWindowResize);
+	}
+
+	/** Shows the image without parallax: still, centered and exactly as large as the element. */
+	removeParallax() {
+		this.stopParallax();
+		this.hasParallax = false;
+		this.unobserveResize(document.body, this.handleBodyResize);
+		this.stopResizeListener();
+
+		this.mutate(() => {
+			if (this.hasParallax) return;
+			const { style } = this.ref.img;
+			style[this.isHorizontal ? "width" : "height"] = "";
+			style[this.isHorizontal ? "left" : "top"] = "";
+			style.transform = "";
+			this._lastOffsetPercent = null;
+			if (this.options.parallaxCssVar) this.centerParallax();
+		});
+	}
+
+	/** With parallaxCssVar: the value in the middle of the viewport, where nothing is moved. */
+	centerParallax() {
+		this._lastParallaxProgress = null;
+		this.element.style.setProperty("--parallax-scroll-progress", 0.5);
+	}
+
+	handleBodyResize() {
+		if (!this.isParallaxActive) return;
+
+		// The layout is up to date inside a ResizeObserver callback, so reading it here is free. The write
+		// waits for the microtask after it: by then every ImageHolder on the page has read its position,
+		// and the image still moves in this very frame.
+		this.cacheLayout();
+		queueMicrotask(this.renderParallax);
+	}
+
+	handleWindowResize(e) {
+		// If it's a native resize but the width didn't change, it's just the mobile URL bar
+		// hiding/showing. We explicitly ignore these to prevent the parallax math from jumping!
+		const { innerWidth } = window;
+		if (e.isTrusted &amp;&amp; this.windowWidth === innerWidth) return;
+
+		this.windowWidth = innerWidth;
+		this.refreshParallax();
+	}
+
+	unmount() {
+		clearTimeout(this._resizeTimer);
+		this.stopParallax();
+	}
+
+	/** Reads the layout and moves the image in the next frame, all reads on the page before all writes. */
+	refreshParallax() {
+		if (!this.isParallaxActive) return;
+		this.measure(this.cacheLayout);
+		this.mutate(this.renderParallax);
+	}
+
+	startParallax() {
+		if (this.isParallaxActive) return;
+		this.isParallaxActive = true;
+		this.refreshParallax();
+	}
+
+	stopParallax() {
+		if (!this.isParallaxActive) return;
+		this.isParallaxActive = false;
+
+		if (this.isScrollBound) {
+			this.isScrollBound = false;
+			this.unobserveScroll(this.handleScroll);
+		}
+		if (this.animation) {
+			// Keep the image where it is. The progress is null if the page is too short to scroll.
+			const { progress } = this.animation.effect.getComputedTiming();
+			if (progress !== null) this.setOffset(progress);
+			this.animation.cancel();
+			this.animation = null;
+		}
+	}
+
+	handleLoad(e) {
+		this.triggerLoad();
+	}
+
+	handleNear(entries) {
+		const entry = entries[entries.length - 1];
+		this.setState({
+			isNear: entry.isIntersecting,
+		});
+
+		if (this.hasParallax) {
+			// Started one screen early, so the image is in its place before it can be seen
+			if (entry.isIntersecting) this.startParallax();
+			else this.stopParallax();
+		}
+	}
+
+	triggerLoad() {
+		if ("decode" in this.ref.img) {
+			// Force the browser to decode the image off the main thread BEFORE we visually reveal it.
+			// This prevents the massive CPU hitch on first-time scrolling.
+			this.ref.img
+				.decode()
+				.then(() => {
+					this.setState({ isLoaded: true });
+				})
+				.catch(() => {
+					this.setState({ isLoaded: true });
+				});
+		} else {
+			this.setState({ isLoaded: true });
+		}
+	}
+
+	handleIntersect(entries) {
+		const entry = entries[entries.length - 1];
+
+		this.setState({
+			isVisible: entry.isIntersecting,
+		});
+	}
+
+	handleScroll(e) {
+		// Execute synchronously to eliminate 1-frame latency.
+		// Modern browsers throttle scroll events natively to the display refresh rate.
+		// Since updateParallax() only performs DOM writes and no reads, it's completely safe
+		// from Layout Thrashing and doesn't need a rAF debounce.
+		this.currentScrollY = e.scroll;
+		this.updateParallax();
+	}
+
+	handleResize(entries) {
+		// Extract data synchronously because `gia` reuses the entries array globally for performance
+		const entry = entries[entries.length - 1];
+		if (!entry || !entry.contentRect) return;
+
+		const width = entry.contentRect.width;
+		const height = entry.contentRect.height;
+
+		const isWidthChange = this._latestResizeWidth !== undefined &amp;&amp; this._latestResizeWidth !== width;
+		const isFirstRun = this._latestResizeWidth === undefined;
+
+		// 1. Immediately update layout and parallax for smooth responsive resizing
+		// without any "snapping" or lag. We explicitly ignore vertical-only resizes to prevent
+		// parallax jumps on mobile when the URL bar hides/shows.
+		if (isWidthChange) this.handleBodyResize();
+
+		// 2. We keep the debounce strictly for the `sizes` update to prevent browser
+		// string-parsing lag and layout recalculation bugs during the drag.
+		this._latestResizeWidth = width;
+		this._latestResizeHeight = height;
+
+		clearTimeout(this._resizeTimer);
+
+		const applySizes = () => {
+			const w = this._latestResizeWidth;
+			const h = this._latestResizeHeight;
+			let sizeUpdates = [];
+
+			if (this.ref.img &amp;&amp; w > 0) {
+				const currentSizes = this.ref.img.getAttribute("sizes");
+
+				let imgElWidth = w;
+				let imgElHeight = h;
+
+				if (this.hasParallax) {
+					const speed = Math.abs(this.options.parallaxSpeed);
+					if (this.options.parallaxDirection === "vertical") {
+						imgElHeight *= 1 + speed;
+					} else {
+						imgElWidth *= 1 + speed;
+					}
+				}
+
+				let renderWidth = imgElWidth;
+
+				const imgNaturalWidth = this.ref.img.naturalWidth || parseFloat(this.ref.img.getAttribute("width")) || imgElWidth;
+				const imgNaturalHeight = this.ref.img.naturalHeight || parseFloat(this.ref.img.getAttribute("height")) || imgElHeight;
+
+				if (imgNaturalWidth &amp;&amp; imgNaturalHeight) {
+					const imgRatio = imgNaturalWidth / imgNaturalHeight;
+					const elRatio = imgElWidth / imgElHeight;
+
+					if (elRatio &lt; imgRatio) {
+						renderWidth = imgElHeight * imgRatio;
+					}
+				}
+
+				// Bin sizes to 25px intervals and only update if we need a LARGER image.
+				// This heavily prevents image flashing caused by constant `sizes` changes
+				// re-triggering decoding="async" or lazy loading evaluation.
+				const binnedWidth = Math.ceil(renderWidth / 25) * 25;
+
+				// Parse the current sizes to compare. If it's something like "100vw", this will be 0.
+				const currentWidthMatch = currentSizes ? currentSizes.match(/^(\d+)px$/) : null;
+				const currentParsedWidth = currentWidthMatch ? parseInt(currentWidthMatch[1], 10) : 0;
+
+				if (binnedWidth > currentParsedWidth) {
+					sizeUpdates.push(`${binnedWidth}px`);
+				}
+			}
+
+			// Perform DOM writes LAST
+			if (sizeUpdates.length > 0) {
+				this.mutate(() => {
+					if (this.ref.img) {
+						// In this loop it's always the same image ref, but keeping the logic general
+						this.ref.img.setAttribute("sizes", sizeUpdates[0]);
+					}
+				});
+			}
+		};
+
+		if (isFirstRun) {
+			// Skip initial sizes calculation for eager images to prevent double-fetching on load
+			const isLazy = this.ref.img &amp;&amp; this.ref.img.getAttribute("loading") === "lazy";
+			if (isLazy) {
+				applySizes();
+			}
+		} else {
+			this._resizeTimer = setTimeout(applySizes, 150);
+		}
+	}
+
+	cacheLayout() {
+		const scroller = ImageHolder.getScroller();
+		const rect = this.element.getBoundingClientRect();
+		const headerOffset = this.headerElement ? this.headerElement.offsetHeight : 0;
+
+		// Read together with the rect: a position from an earlier scroll event may not match it
+		this.currentScrollY = scroller.scrollTop;
+		const elementTop = rect.top + this.currentScrollY;
+
+		// Starts when the element's top is at the bottom of the viewport and ends when it is hidden behind
+		// the header. With startFromTop: starts at the header and ends when it has left the viewport.
+		const { startFromTop } = this.options;
+		this.scrollRange.start = elementTop - (startFromTop ? headerOffset : window.innerHeight);
+		this.scrollRange.end = elementTop + rect.height - (startFromTop ? 0 : headerOffset);
+	}
+
+	renderParallax() {
+		if (!this.isParallaxActive) return;
+
+		// Also with a timeline: this is the position on a page that is too short to scroll, where timelines
+		// have no effect
+		this.updateParallax();
+
+		// A CSS variable can't be animated off the main thread, so parallaxCssVar always uses scroll events
+		const timeline = this.options.parallaxCssVar ? null : ImageHolder.getTimeline();
+		if (timeline) {
+			this.updateAnimation(timeline);
+		} else if (!this.isScrollBound) {
+			this.isScrollBound = true;
+			this.observeScroll(this.handleScroll);
+		}
+	}
+
+	/**
+	 * Ties the image to the scroll position with a scroll timeline. Browsers scroll on a separate thread, so
+	 * an image that is moved by a scroll event always trails the page, and stutters while scripts are busy.
+	 * The animation runs on the same thread as the scrolling: both move in the same frame, at any refresh rate.
+	 */
+	updateAnimation(timeline) {
+		// Strings, because Chrome misreads CSS.px() here
+		const rangeStart = this.scrollRange.start + "px";
+		const rangeEnd = this.scrollRange.end + "px";
+
+		if (!this.animation) {
+			this.animation = this.ref.img.animate(
+				{ transform: [this.getTransform(-this.maxOffset), this.getTransform(this.maxOffset)] },
+				{ timeline, fill: "both", rangeStart, rangeEnd },
+			);
+		} else if (this._rangeStart !== rangeStart || this._rangeEnd !== rangeEnd) {
+			this.animation.rangeStart = rangeStart;
+			this.animation.rangeEnd = rangeEnd;
+		}
+		this._rangeStart = rangeStart;
+		this._rangeEnd = rangeEnd;
+	}
+
+	/** Moves the image to the position for `currentScrollY`. */
+	updateParallax() {
+		const { start, end } = this.scrollRange;
+
+		// Normalize progress from 0 (just entered) to 1 (just left)
+		let progress = (this.currentScrollY - start) / (end - start);
+		if (!(progress > 0)) progress = 0;
+		else if (progress > 1) progress = 1;
+
+		if (this.options.parallaxCssVar) {
+			// Bitwise truncation is significantly faster than Math.round in hot loops
+			const roundedProgress = (progress * 10000 | 0) / 10000;
+			if (this._lastParallaxProgress !== roundedProgress) {
+				this._lastParallaxProgress = roundedProgress;
+				this.element.style.setProperty("--parallax-scroll-progress", roundedProgress);
+			}
+		} else {
+			this.setOffset(progress);
+		}
+	}
+
+	setOffset(progress) {
+		// Map progress 0 -> 1 to an offset from -maxOffset to +maxOffset, truncated to 4 decimal places
+		const offsetPercent = ((progress - 0.5) * 2 * this.maxOffset * 10000 | 0) / 10000;
+
+		// Compare numbers instead of allocating and comparing new strings every frame
+		if (this._lastOffsetPercent !== offsetPercent) {
+			this._lastOffsetPercent = offsetPercent;
+			this.ref.img.style.transform = this.getTransform(offsetPercent);
+		}
+	}
+
+	getTransform(offsetPercent) {
+		return this.isHorizontal ? "translate3d(" + offsetPercent + "%, 0, 0)" : "translate3d(0, " + offsetPercent + "%, 0)";
+	}
+
+	/** The element that scrolls the page. Lenis can be set up to scroll a wrapper instead of the window. */
+	static getScroller() {
+		return window.lenis?.rootElement || document.scrollingElement || document.documentElement;
+	}
+
+	/** One timeline shared by every ImageHolder, or null where the browser can't tie it to a pixel range. */
+	static getTimeline() {
+		if (ImageHolder.supportsTimeline === undefined) {
+			ImageHolder.supportsTimeline = false;
+			try {
+				const animation = document.createElement("div").animate(
+					{ opacity: [0, 1] },
+					{ timeline: new ScrollTimeline({ source: document.documentElement }), rangeStart: "1px", rangeEnd: "2px" },
+				);
+				ImageHolder.supportsTimeline = animation.rangeStart.offset.value === 1 &amp;&amp; animation.rangeEnd.offset.value === 2;
+				animation.cancel();
+			} catch (err) {} // Not supported
+		}
+		if (!ImageHolder.supportsTimeline) return null;
+
+		const source = ImageHolder.getScroller();
+		if (ImageHolder.timeline?.source !== source) {
+			ImageHolder.timeline = new ScrollTimeline({ source, axis: "block" });
+		}
+		return ImageHolder.timeline;
+	}
+}
+
+gia.register(ImageHolder, { priority: 100 });</code></pre>
+			</div>
+		</section>
+		<script type="application/json" data-ref="data">{"name":"ImageHolder","options":{"parallaxSpeed":{"default":0.3,"min":-1,"max":1,"step":0.05,"description":"How strong the effect is. 0 turns it off, and below 0 the image moves the other way."},"parallaxDirection":{"default":"vertical","choices":["vertical","horizontal"],"description":"Where it moves while the page scrolls."},"parallaxCssVar":{"default":false,"description":"Only sets --parallax-scroll-progress, for effects of your own in the SCSS."},"startFromTop":{"default":false,"description":"For images at the top of the page: starts without an offset."}},"attributes":{},"styles":{"--image-fade":{"default":0.9,"min":0,"max":3,"step":0.1,"unit":"s","description":"Time it takes to fade in once it has loaded."}},"presets":[{"name":"Parallax","options":{}},{"name":"Sideways","options":{"parallaxDirection":"horizontal","parallaxSpeed":0.5}},{"name":"Zoom","options":{"parallaxCssVar":true}}],"html":"\u003cdiv data-component=\"ImageHolder\" {{options}} style=\"aspect-ratio: 3 / 2\">\n\t\u003cimg data-ref=\"img\" src=\"../assets/img/art-8.svg\" alt=\"Turned squares in blue and violet\" width=\"1200\" height=\"800\" loading=\"lazy\">\n\u003c/div>","before":"\u003cdiv class=\"scroll-hint\">Scroll down\u003c/div>","after":"\u003cdiv class=\"scroll-hint\">And back up again\u003c/div>","php":"\u003c?php\n/**\n * Image with a parallax effect, which fades in once it has loaded\n *\n * get_template_part('template-parts/image-holder', null, [\n *     'image' => 13, // ID of the attachment\n *     'ratio' => '16 / 9',\n * ]);\n */\n\n$image = $args['image'] ?? 0;\n$ratio = $args['ratio'] ?? '3 / 2';\n\n$options = [];\n?>\n\n\u003cdiv data-component=\"ImageHolder\" data-options=\"\u003c?= esc_attr(wp_json_encode($options)) ?>\" style=\"aspect-ratio: \u003c?= esc_attr($ratio) ?>\">\n\t\u003c?= wp_get_attachment_image($image, 'full', false, ['data-ref' => 'img', 'loading' => 'lazy']) ?>\n\u003c/div>"}</script>
+	</div>
+	<nav class="pager" aria-label="Next and previous component">
+		<a href="ImageComparison.html" rel="prev"><span>Previous</span>ImageComparison</a>
+		<a href="LightboxGallery.html" rel="next"><span>Next</span>LightboxGallery</a>
+	</nav>
 </main>
-
-</body></html>
+<script src="../../dist/gia.full.umd.js"></script>
+<script src="../../examples/ThemeToggle.js"></script>
+<script src="../assets/js/shared.js"></script>
+<script src="../assets/js/demo.js"></script>
+</body>
+</html>
