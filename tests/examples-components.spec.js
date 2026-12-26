@@ -877,6 +877,90 @@ for (const tier of ["full", "mini"]) {
 			for (const other of others) expect(other).toEqual(native);
 		});
 
+		test("TooltipNative points to its element, also when it is on the opposite side for lack of room", async ({ browser }) => {
+			const css = `${compile(path.join(__dirname, "../examples/TooltipNative.scss")).css} ${popover} { transition-duration: 0.01s !important }`;
+			// In the middle there is room on all sides, at the edge that it prefers there is none
+			const edges = { top: "left:400px;top:0", bottom: "left:400px;top:560px", left: "left:0;top:300px", right: "left:920px;top:300px" };
+			const button = (position, name, style) => `<button data-component="TooltipNative" id="${name}-${position}" data-tooltip="Tooltip" data-position="${position}" style="position:fixed;width:80px;height:40px;${style}">x</button>`;
+			const positions = Object.keys(edges);
+			const body = positions.map((position, i) => button(position, "middle", `left:${200 + i * 150}px;top:200px`) + button(position, "edge", edges[position])).join("");
+			const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
+			for (const older of [[], [withoutAnchors], [withoutAnchors, withoutPopover]]) {
+				const page = await browser.newPage();
+				await openExample(page, tier, "TooltipNative", body, { css, before: `(${older.map((change) => `(${change})()`).join(",") || 0})` });
+				for (const position of positions) {
+					for (const name of ["middle", "edge"]) {
+						await page.hover(`#${name}-${position}`);
+						await page.waitForTimeout(60);
+						const result = await page.evaluate((id) => {
+							const popup = document.getElementById(`gia-tooltip-native-${gia.getComponentFromElement(document.getElementById(id)).group}`);
+							const { left, top, right, bottom } = popup.getBoundingClientRect();
+							const trigger = document.getElementById(id).getBoundingClientRect();
+							const x = (left + right) / 2;
+							const y = (top + bottom) / 2;
+							// 3px outside of each edge, where only an arrow can be. What is cut off isn't hit.
+							const points = { top: [x, top - 3], bottom: [x, bottom + 3], left: [left - 3, y], right: [right + 3, y] };
+							return {
+								side: bottom <= trigger.top ? "top" : top >= trigger.bottom ? "bottom" : right <= trigger.left ? "left" : "right",
+								arrows: Object.keys(points).filter((edge) => popup.contains(document.elementFromPoint(...points[edge]))),
+							};
+						}, `${name}-${position}`);
+						const side = name === "middle" ? position : opposite[position];
+						expect(result, `${name}-${position}`).toEqual({ side, arrows: [opposite[side]] });
+					}
+				}
+				await page.close();
+			}
+		});
+
+		test("TooltipNative leaves nothing of the arrow on the side that is cut off", async ({ browser }) => {
+			const css = `${compile(path.join(__dirname, "../examples/TooltipNative.scss")).css} body { background: #fff } ${popover} { background: #000; transition: none !important }`;
+			for (const deviceScaleFactor of [1, 2]) {
+				const page = await browser.newPage({ deviceScaleFactor });
+				await openExample(page, tier, "TooltipNative", `<button data-component="TooltipNative" id="a" data-tooltip="Tooltip" style="position:fixed;left:300px;height:40px;opacity:0"></button>`, { css });
+				// With room above and without, and with edges between two pixels
+				for (const [top, isAbove] of [[300, true], [300.5, true], [0, false], [0.5, false]]) {
+					await page.evaluate((top) => {
+						const el = document.querySelector("#a");
+						el.style.top = `${top}px`;
+						document.querySelector(".gia-tooltip-native-popover").style.paddingTop = `${7 + (top % 1)}px`;
+						el.dispatchEvent(new MouseEvent("mouseenter"));
+					}, top);
+					await frames(page, 2);
+					const { x, y, width, height } = await page.locator(popover).boundingBox();
+					expect(y < top).toBe(isAbove);
+					// The far edge looks the same where the second arrow is and next to it
+					const edge = Math.floor(isAbove ? y : y + height);
+					const shot = (left) => page.screenshot({ clip: { x: Math.round(left), y: edge - 4, width: 2, height: 8 }, animations: "allow" });
+					expect((await shot(x + width / 2 - 1)).equals(await shot(x + width / 2 - 14)), `${top}px at ${deviceScaleFactor}x`).toBe(true);
+					await page.evaluate(() => document.querySelector("#a").dispatchEvent(new MouseEvent("mouseleave")));
+					await expect(page.locator(popover)).toBeHidden();
+				}
+				await page.close();
+			}
+		});
+
+		test("TooltipNative turns its arrow around when the page is scrolled", async ({ page }) => {
+			const css = compile(path.join(__dirname, "../examples/TooltipNative.scss")).css;
+			await openExample(page, tier, "TooltipNative", `<button data-component="TooltipNative" id="a" data-tooltip="Tooltip" style="position:absolute;left:300px;top:300px;height:40px">x</button><div style="height:3000px"></div>`, { css });
+			await page.focus("#a");
+			// Where the tooltip is, and whether there is an arrow above and below it
+			const state = () => page.evaluate((selector) => {
+				const popup = document.querySelector(selector);
+				const { left, right, top, bottom } = popup.getBoundingClientRect();
+				const hasArrow = (y) => popup.contains(document.elementFromPoint((left + right) / 2, y));
+				return { isAbove: bottom <= document.querySelector("#a").getBoundingClientRect().top, above: hasArrow(top - 3), below: hasArrow(bottom + 3) };
+			}, popover);
+			await expect.poll(state).toEqual({ isAbove: true, above: false, below: true });
+			await page.evaluate(() => scrollTo(0, 290));
+			await expect.poll(state).toEqual({ isAbove: false, above: true, below: false });
+			// The browser leaves it on the side where it had room the last time, or puts it back
+			await page.evaluate(() => scrollTo(0, 0));
+			await page.waitForTimeout(500);
+			const { isAbove, above, below } = await state();
+			expect([above, below]).toEqual([!isAbove, isAbove]);
+		});
+
 		test("Tooltip stays open when the pointer comes back", async ({ page }) => {
 			await openExample(page, tier, "Tooltip", `<button data-component="Tooltip" data-tooltip="Tip">x</button>`, {
 				before: () => {
