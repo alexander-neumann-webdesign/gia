@@ -1128,6 +1128,8 @@ The demo is generated from the files above, so what it shows can't differ from w
 
 ### Overlays & Notifications
 
+`BottomSheet`, `LightboxGallery`, `Modal` and `OffCanvasMenu` can be opened on top of each other: Escape closes only the one on top, and the page behind them stays locked until the last one is closed.
+
 - **[BottomSheet](examples/BottomSheet.js)**: A highly interactive, touch-friendly bottom sheet (drawer) inspired by [Vaul](https://github.com/emilkowalski/vaul). It features responsive CSS variable-driven physics, a "mid-air catch" gesture engine, focus-trapping for WCAG accessibility, and full compatibility with Lenis smooth scrolling. If the visitor prefers reduced motion, it fades instead of sliding, and the page behind it isn't scaled.
 - **[Modal](examples/Modal.js)**: An accessible dialog leveraging the native `<dialog>` element. Supports complex triggering, click-outside logic, and URL hash syncing. Only fades if the visitor prefers reduced motion.
 - **[Toaster](examples/Toaster.js)**: A highly optimized, [Sonner-inspired](https://github.com/emilkowalski/sonner) toast notification system featuring physics-based swipe-to-dismiss gestures, dynamic hover expansion, smooth height recalculation, and comprehensive WCAG accessibility. If the visitor prefers reduced motion, toasts only fade in and out.
@@ -1135,7 +1137,7 @@ The demo is generated from the files above, so what it shows can't differ from w
 ### Mouse & Interaction
 
 - **[CustomCursor](examples/CustomCursor.js)**: A performant custom cursor replacement featuring frame-rate independent exponential smoothing for magnetic snapping and morphing.
-- **[Magnetic](examples/Magnetic.js)**: A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically.
+- **[Magnetic](examples/Magnetic.js)**: A physical "magnetic pull" effect for interactive elements that uses dual-layer parallax and recalculates spring physics dynamically. Stays in its place if the visitor prefers reduced motion.
 - **[Tooltip](examples/Tooltip.js)**: A robust tooltip component asynchronously importing the Floating UI library via `require()` for collision-aware positioning.
 - **[TooltipNative](examples/TooltipNative.js)**: A tooltip without a library, placed by the Popover API and CSS anchor positioning. In a group, one tooltip moves from element to element.
 
@@ -1160,7 +1162,7 @@ The demo is generated from the files above, so what it shows can't differ from w
 - **[Marquee](examples/Marquee.js)**: An infinite-scrolling marquee that automatically clones elements. At a constant speed the browser animates it without any JavaScript; `requestAnimationFrame` only takes over while a drag, hover, scroll or mouse movement changes the speed.
 - **[Reveal](examples/Reveal.js)**: A stagger-ready scroll-reveal component leveraging the globally shared Intersection Observer to handle hundreds of elements without memory leaks. If the visitor prefers reduced motion, everything is revealed from the start.
 - **[ScrollEffect](examples/ScrollEffect.js)**: A versatile scroll tracking component that maps viewport scroll progress to CSS variables, enabling complex animations like staggered grids and sticky stacked cards. Set `reducedMotionProgress` (e.g. `0.5`) to hold the progress there if the visitor prefers reduced motion.
-- **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API. Leaves the text in one piece if the visitor prefers reduced motion.
+- **[SplitText](examples/SplitText.js)**: A specialized typography component that intelligently divides text into lines, words, and characters using the native `Intl.Segmenter` API. Screen readers get the text in one piece, with its links. Leaves the text in one piece for everyone if the visitor prefers reduced motion.
 - **[TextFit](examples/TextFit.js)**: A typography utility integrating the `fitty` library to seamlessly scale text to fit its container perfectly.
 
 ### Forms & Selection

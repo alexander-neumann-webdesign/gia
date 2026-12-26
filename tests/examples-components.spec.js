@@ -145,6 +145,35 @@ for (const tier of ["full", "mini"]) {
 			}
 		});
 
+		test("Magnetic stays in its place with prefers-reduced-motion, also when the setting changes", async ({ page }) => {
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openExample(page, tier, "Magnetic", `<div data-component="Magnetic" style="width:200px;height:100px"><button data-ref="element"><span data-ref="text" style="display:inline-block">x</span></button></div>`);
+			const offsets = () => page.evaluate(() => [...document.querySelectorAll("[data-ref]")].map((el) => Math.round(new DOMMatrix(el.style.transform).m41 * 10) / 10));
+			const hover = async () => {
+				await page.mouse.move(400, 400);
+				await page.mouse.move(20, 20);
+				await page.mouse.move(180, 80, { steps: 4 });
+				await frames(page, 10);
+			};
+			await hover();
+			expect(await offsets()).toEqual([0, 0]);
+
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await hover();
+			expect((await offsets())[0]).toBeGreaterThan(5);
+			expect((await offsets())[1]).toBeGreaterThan(0);
+			// At once, not with the spring, and it doesn't follow the pointer that is still there
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await frames(page, 2);
+			expect(await offsets()).toEqual([0, 0]);
+			await page.mouse.move(100, 50, { steps: 3 });
+			await frames(page, 3);
+			expect(await offsets()).toEqual([0, 0]);
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await hover();
+			expect((await offsets())[0]).toBeGreaterThan(5);
+		});
+
 		test("ScrollEffect holds the progress at reducedMotionProgress with prefers-reduced-motion", async ({ page }) => {
 			await page.emulateMedia({ reducedMotion: "reduce" });
 			const box = (id, options) => `<div data-component="ScrollEffect" id="${id}" data-options='${JSON.stringify(options)}' style="height:300px"></div>`;

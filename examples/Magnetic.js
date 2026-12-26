@@ -49,6 +49,19 @@ class Magnetic extends gia.Component {
 
 		// Update bounds if the window resizes
 		this.observeResize(this.element, this.updateBounds);
+
+		// Calls handleReducedMotion() right away, and again when the setting changes
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+	}
+
+	handleReducedMotion(prefersReducedMotion) {
+		this.prefersReducedMotion = prefersReducedMotion;
+		if (!prefersReducedMotion || !this.isTicking) return;
+
+		// Back to its place at once, without the spring
+		gia.clear(this.tickUpdate);
+		this.handlePointerLeave();
+		this.mutate(this.rest);
 	}
 
 	unmount() {
@@ -72,7 +85,7 @@ class Magnetic extends gia.Component {
 
 	handlePointerEnter(e) {
 		// Ignore on touch devices where "hovering" physics don't translate well
-		if (e.pointerType === "touch") return;
+		if (e.pointerType === "touch" || this.prefersReducedMotion) return;
 
 		this.setState({ isHovered: true });
 		this.updateBounds(); // Always get fresh bounds on enter
@@ -147,23 +160,27 @@ class Magnetic extends gia.Component {
 
 		// Check if we can stop ticking (not hovered and energy is near zero)
 		if (!isHovered && energy < 0.05) {
-			// Snap to exact 0 to clean up floating point errors
-			this.current.x = 0;
-			this.current.y = 0;
-			this.velocity.x = 0;
-			this.velocity.y = 0;
-
-			if (this.ref.text) {
-				this.textCurrent.x = 0;
-				this.textCurrent.y = 0;
-				this.textVelocity.x = 0;
-				this.textVelocity.y = 0;
-			}
-			this.renderPosition();
-			this.isTicking = false; // Stop RAF loop
+			this.rest();
 		} else {
 			gia.mutate(this.tickUpdate);
 		}
+	}
+
+	/** Ends the movement exactly at the origin, without floating point errors. */
+	rest() {
+		this.current.x = 0;
+		this.current.y = 0;
+		this.velocity.x = 0;
+		this.velocity.y = 0;
+
+		if (this.ref.text) {
+			this.textCurrent.x = 0;
+			this.textCurrent.y = 0;
+			this.textVelocity.x = 0;
+			this.textVelocity.y = 0;
+		}
+		this.renderPosition();
+		this.isTicking = false; // Stop RAF loop
 	}
 
 	follow(current, velocity, target, amount, frames) {
