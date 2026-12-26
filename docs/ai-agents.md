@@ -23,6 +23,8 @@ claude plugin marketplace add alexander-neumann-webdesign/gia
 claude plugin install gia@gia
 ```
 
+To update it later, run `claude plugin marketplace update gia` and then `claude plugin update gia@gia`.
+
 In a running session, the same commands are `/plugin marketplace add alexander-neumann-webdesign/gia` and `/plugin install gia@gia`. For sessions in the cloud, add the plugin to your account at [claude.ai/customize/plugins](https://claude.ai/customize/plugins) and start a new session.
 
 To give the skill to everybody who works on a website, copy the folder [`skills/gia/`](../skills/gia/) into `.claude/skills/` of the project. It then reads the documentation in `node_modules/gia/` or online. Other agents that know the format `SKILL.md` can use the same folder.
