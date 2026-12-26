@@ -5,14 +5,14 @@ class UploadField extends gia.Component {
 		this.options = {
 			addMoreFilesText: '+ Add more files',
 			removeFileText: '🗑️',
+			wrongTypeText: 'This type of file is not accepted:', // Followed by the names of the files
 		};
 
 		this.originalDropzoneLabels = new Map();
 	}
 
 	mount() {
-		this.element.setAttribute('tabindex', '0');
-		this.listen('keydown', this.handleKeyDown);
+		// No keyboard handling: the input itself takes the focus and opens the dialog, and has the label as its name
 		this.listen('click', this.handleClick);
 		this.listen('dragover', this.handleDragOver);
 		this.listen('dragleave', this.handleDragLeave);
@@ -33,19 +33,6 @@ class UploadField extends gia.Component {
 		this.formElement = this.element.closest('form');
 		if (this.formElement) {
 			this.listen(this.formElement, 'reset', this.handleFormReset);
-		}
-	}
-
-	handleKeyDown(event) {
-		// The buttons in the file list handle their own keys
-		if (event.target !== this.element) return;
-
-		if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault();
-			const fileInput = this.element.querySelector('input[type="file"]');
-			if (fileInput) {
-				fileInput.click();
-			}
 		}
 	}
 
@@ -86,6 +73,7 @@ class UploadField extends gia.Component {
 			if (existingList) {
 				existingList.remove();
 			}
+			this._removeError();
 		});
 	}
 
@@ -117,8 +105,42 @@ class UploadField extends gia.Component {
 
 		const fileInput = dropzone.querySelector('input[type="file"]');
 		if (fileInput) {
-			this._addFiles(fileInput, event.dataTransfer.files);
+			const accepted = [];
+			const rejected = [];
+			for (const file of event.dataTransfer.files) {
+				(this._isAccepted(file, fileInput.accept) ? accepted : rejected).push(file);
+			}
+			this._addFiles(fileInput, accepted);
+			this._showRejected(rejected);
 		}
+	}
+
+	/** The browser only applies `accept` to its own dialog. The files that are dropped have to be checked here. */
+	_isAccepted({ name, type }, accept) {
+		const types = accept.toLowerCase().split(',').map((entry) => entry.trim()).filter(Boolean);
+		if (types.length === 0) return true;
+		return types.some((entry) => {
+			if (entry === '*' || entry === '*/*') return true;
+			if (entry.startsWith('.')) return name.toLowerCase().endsWith(entry);
+			// "image/*" or "image/png"
+			return entry.endsWith('/*') ? type.startsWith(entry.slice(0, -1)) : type === entry;
+		});
+	}
+
+	_showRejected(files) {
+		if (files.length === 0) return;
+		this.mutate(() => {
+			this._removeError();
+			const error = document.createElement('p');
+			error.className = 'form-file-error';
+			error.setAttribute('role', 'alert');
+			error.textContent = `${this.options.wrongTypeText} ${files.map(({ name }) => name).join(', ')}`;
+			this.element.appendChild(error);
+		});
+	}
+
+	_removeError() {
+		this.element.querySelector('.form-file-error')?.remove();
 	}
 
 	_addFiles(fileInput, files) {
@@ -168,6 +190,7 @@ class UploadField extends gia.Component {
 			if (existingList) {
 				existingList.remove();
 			}
+			this._removeError();
 
 			if (fileInput.files && fileInput.files.length > 0) {
 				if (label) label.hidden = true;

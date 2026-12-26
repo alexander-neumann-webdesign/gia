@@ -790,11 +790,67 @@ for (const tier of ["full", "mini"]) {
 				for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
 				const press = (target) => target.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
 				const isUnhandled = press(field.querySelector(".remove-file-btn"));
-				const openedByButton = opened;
-				press(field);
-				return { files: input.files.length, isUnhandled, openedByButton, opened };
+				return { files: input.files.length, isUnhandled, opened };
 			});
-			expect(result).toEqual({ files: 1, isUnhandled: true, openedByButton: 0, opened: 1 });
+			expect(result).toEqual({ files: 1, isUnhandled: true, opened: 0 });
+		});
+
+		test("UploadField is a single stop with a name for the keyboard", async ({ page }) => {
+			await openExample(page, tier, "UploadField", `<button id="before">before</button><div data-component="UploadField"><input type="file" id="files" multiple><label class="form-dropzone-label" for="files">Drop files</label></div><button id="after">after</button>`);
+			const field = page.locator("[data-component]");
+			await page.focus("#before");
+			await page.keyboard.press("Tab");
+			await expect(page.locator("#files")).toBeFocused();
+			await expect(field).toHaveClass(/is-focused/);
+			// Listens all the time: Playwright only catches the dialog while there is a listener, and needs a moment for it
+			let name;
+			page.on("filechooser", (chooser) => chooser.setFiles({ name, mimeType: "text/plain", buffer: Buffer.from("x") }));
+			await frames(page, 3);
+			for (const key of ["Enter", "Space"]) {
+				name = `${key}.txt`;
+				await page.keyboard.press(key);
+				await expect(field.locator(".form-file-item strong")).toHaveText([`${key}.txt`]);
+				// The label is hidden now, but still is the name
+				await expect(page.locator("#files")).toHaveAccessibleName("Drop files");
+			}
+			const focused = [];
+			for (let i = 0; i < 3; i++) {
+				await page.keyboard.press("Tab");
+				focused.push(await page.evaluate(() => document.activeElement.getAttribute("aria-label") || document.activeElement.textContent));
+			}
+			expect(focused).toEqual(["Remove Space.txt", "+ Add more files", "after"]);
+			await expect(field).not.toHaveClass(/is-focused/);
+		});
+
+		test("UploadField only takes dropped files of the accepted types, and names the others", async ({ page }) => {
+			await openExample(page, tier, "UploadField", `<form><div data-component="UploadField"><p class="form-dropzone-label">Drop</p><input type="file" multiple></div></form>`);
+			const files = [["a.PNG", "image/png"], ["b.pdf", "application/pdf"], ["c.exe", "application/x-msdownload"], ["d.csv", "application/vnd.ms-excel"], ["e", ""]];
+			const drop = (accept, names) => page.evaluate(async ([accept, files]) => {
+				const field = document.querySelector("[data-component]");
+				const input = field.querySelector("input");
+				input.accept = accept;
+				const dataTransfer = new DataTransfer();
+				for (const [name, type] of files) dataTransfer.items.add(new File(["x"], name, { type }));
+				field.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+				for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+				return [[...input.files].map(({ name }) => name).join(" "), field.querySelector("[role=alert]")?.textContent ?? ""];
+			}, [accept, files.filter(([name]) => !names || names.includes(name))]);
+			const reset = () => page.evaluate(() => document.querySelector("form").reset());
+			for (const [accept, taken, rejected] of [
+				["", "a.PNG b.pdf c.exe d.csv e", ""],
+				["*/*", "a.PNG b.pdf c.exe d.csv e", ""],
+				["image/*, .pdf", "a.PNG b.pdf", "c.exe, d.csv, e"],
+				["application/pdf,.CSV", "b.pdf d.csv", "a.PNG, c.exe, e"],
+				[".png", "a.PNG", "b.pdf, c.exe, d.csv, e"],
+			]) {
+				expect(await drop(accept), accept).toEqual([taken, rejected && `This type of file is not accepted: ${rejected}`]);
+				await reset();
+				await expect(page.locator("[role=alert]")).toHaveCount(0);
+			}
+			// The message belongs to the last files
+			expect(await drop(".pdf", ["c.exe"])).toEqual(["", "This type of file is not accepted: c.exe"]);
+			expect(await drop(".pdf", ["e"])).toEqual(["", "This type of file is not accepted: e"]);
+			expect(await drop(".pdf", ["b.pdf"])).toEqual(["b.pdf", ""]);
 		});
 
 		test("RangeSlider sends input while a handle moves and change once it is released", async ({ page }) => {

@@ -29,7 +29,7 @@
   border-color: var(--color-accent, #3355ff);
   background: color-mix(in srgb, var(--color-accent, #3355ff) 10%, transparent);
 }
-.form-dropzone[data-component=UploadField].is-focused, .form-dropzone[data-component=UploadField]:focus-visible {
+.form-dropzone[data-component=UploadField].is-focused {
   outline: 2px solid var(--color-accent, #3355ff);
   outline-offset: 2px;
 }
@@ -44,6 +44,10 @@
 .form-dropzone[data-component=UploadField] .form-dropzone-label {
   color: var(--color-muted, #62646e);
   font-weight: 600;
+}
+.form-dropzone[data-component=UploadField] .form-file-error {
+  margin: 1rem 0 0;
+  color: var(--color-danger, #d1293d);
 }
 .form-dropzone[data-component=UploadField] .form-file-list {
   position: relative;
