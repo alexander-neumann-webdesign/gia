@@ -1,6 +1,9 @@
 export default {
 	name: "VideoHolder",
 	description: "A muted video in a loop, as a replacement for GIFs. It only runs while it can be seen.",
+	notes: [
+		"If the visitor prefers reduced motion, only its button starts the video.",
+	],
 	layout: "wide",
 	height: 480,
 	options: {

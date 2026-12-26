@@ -5,6 +5,9 @@ const cards = [["Discover", "What the site has to do, and for whom"], ["Design",
 export default {
 	name: "ScrollEffect",
 	description: "Writes the scroll position of an element into a CSS variable, from 0 to 1. The effect itself is a line of SCSS.",
+	notes: [
+		"Set `reducedMotionProgress`, e.g. to `0.5`, to hold the progress there if the visitor prefers reduced motion.",
+	],
 	layout: "full",
 	height: 480,
 	hint: "Scroll inside the preview.",

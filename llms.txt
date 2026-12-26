@@ -1,0 +1,93 @@
+# Gia
+
+> Gia is a small JavaScript framework for islands of interactivity on server-rendered and static websites. The server sends the HTML, and Gia attaches components to it: with a lifecycle, options, state, references to elements, and listeners and observers that are cleaned up when a component goes away. There is no virtual DOM and no template language.
+
+Install it with `npm install github:alexander-neumann-webdesign/gia`, or load a file from `dist/` with a script tag. The npm package called `gia` is a different framework: never run `npm install gia`. Where Gia is installed with npm, these pages are also in `node_modules/gia/docs/`.
+
+- Write the HTML first. `data-component="Name"` marks the root element, `data-ref="name"` the elements that the component needs. There are no templates, no JSX and no virtual DOM.
+- In the constructor: `super(element)`, then `this.ref = { one: null, many: [] }`, `this.options = { …defaults }` and `this.setState({ …initial })`. Never use class fields for `ref`, `options` or `state`: they silently break them.
+- In `mount()`: add listeners with `this.listen(target, "click", this.method)` or `this.delegate(".selector", "click", (event, element) => …)`, not with `addEventListener()`. They are removed automatically.
+- Clean up only what Gia can't know about, such as timers and libraries: return a function from `mount()`, or write `unmount()`. An `async mount()` can't return one.
+- Change state only with `this.setState()`. `this.state` is updated at once; `stateChange(changes)` runs in the next frame with the changed keys. Set new arrays and objects instead of changing the old ones.
+- Update the DOM in `stateChange()`. Strings, numbers and booleans in the state are also written to `data-*` attributes of the root element (`isOpen` becomes `data-is-open="true"`), so prefer CSS for styling by state.
+- Configure components with `data-*` attributes or JSON in `data-options`. Every option needs a default in the constructor. Use `""` for IDs and phone numbers, because `007` becomes `7` with any default that isn't a string. Objects in `data-options` replace the default, they aren't merged.
+- Methods are bound to the component, except those that start with an underscore. Don't use the names of Gia's own methods, such as `find`, `on`, `emit`, `listen` or `channel`, for your own.
+- For visibility, sizes, scrolling and media queries use `this.observeIntersection()`, `this.observeResize()`, `this.observeScroll()`, `this.observeWindowResize()` and `this.observeMediaQuery()`. Read their arguments at once and don't keep them.
+- Read sizes in `this.measure()` and write in `this.mutate()` if both happen together.
+- Components talk over the event bus: `this.emit("cart:add", { id })` and `this.on("cart:add", this.method)`.
+- Load libraries in `async require()` with `this.loadScript(url, "GlobalName")` and `this.loadStyle(url)`. This needs `Component`, not `BaseComponent`.
+- Register with a name, `register(Slider, { name: "Slider" })`, because bundlers rename classes. Then call `loadComponents()` once.
+- Call `removeComponents(container)` before HTML is replaced, and `loadComponents(container)` after it was replaced or added. Both take an element, not a selector, and include the component of the container itself. For new refs in the markup of a mounted component, call `this.updateRefs()`.
+- `data-action`, automatic mounting, wildcard events and `() => import()` components only work in the Full build. The first two are off by default. Nano has no `Component`, no observers, no script loading and no state in attributes.
+- Before writing a common component (modal, slider, tabs, accordion, form, tooltip, …), look at the 39 examples of Gia and adapt one.
+
+## Guides
+
+- [Getting started](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/getting-started.md): Install Gia and write a first component
+- [Components](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/components.md): The lifecycle, from the constructor to `unmount()`
+- [Refs and elements](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/refs.md): Reach the elements of a component with `this.ref`, `find()` and the class helpers
+- [Options](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/options.md): Configure a component from its markup
+- [State](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md): `setState()`, `stateChange()` and styling by state
+- [Events](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md): `listen()`, `delegate()`, `data-action` and `this.signal`
+- [Event bus](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/event-bus.md): Let components talk to each other
+- [Observers](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/observers.md): Visibility, sizes, scrolling and media queries
+- [Reading and writing the DOM](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/scheduling.md): `measure()` and `mutate()` against layout thrashing
+- [Loading libraries](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/loading.md): `require()`, `loadScript()` and `loadStyle()`
+- [Mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md): `loadComponents()`, `register()`, priorities, lazy and automatic mounting
+- [Integrations](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/integrations.md): WordPress, Swup and Lenis
+- [TypeScript](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/typescript.md): Types for state, options and refs
+
+## Reference
+
+- [API](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/api.md): Every function, method and property, and the builds that have it
+- [Builds](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/builds.md): What Full, Mini and Nano contain
+- [Common mistakes](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/common-mistakes.md): What goes wrong without an error message
+- [Internals](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/internals.md): Several Gia bundles on one page, and what makes Gia fast
+- [Gia for AI agents](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/ai-agents.md): Files for agents, and a text for the `AGENTS.md` of your project
+- [Examples](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/readme.md): 39 components to copy, with their options
+
+## Examples
+
+- [Header](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Header.md): A site header that gets out of the way while scrolling down and comes back as soon as the visitor scrolls up.
+- [OffCanvasMenu](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/OffCanvasMenu.md): A menu that slides in from the side. Until it is closed, neither the mouse nor the keyboard reaches the page behind it.
+- [Accordion](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Accordion.md): Questions and answers in native details elements, animated to their real height. A link with the ID of an item opens it.
+- [Tabs](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Tabs.md): Tabs with arrow key navigation. The panels slide and fade into each other, and a link with the ID of a tab opens it.
+- [BottomSheet](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/BottomSheet.md): A sheet that comes up from the bottom edge and can be dragged, thrown and caught halfway, like in a native app.
+- [Modal](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Modal.md): A native dialog that fades in and out, with a link of its own: the ID in the URL opens it, and the back button closes it.
+- [Toaster](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Toaster.md): Short messages that stack up in a corner and disappear on their own. Hover to spread them out, swipe to dismiss one.
+- [CustomCursor](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/CustomCursor.md): Replaces the mouse cursor with one that shows text, images or icons, and that snaps to buttons.
+- [Magnetic](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Magnetic.md): Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.
+- [Tooltip](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Tooltip.md): A tooltip that stays inside the window: Floating UI moves it to the other side where there is no room.
+- [TooltipNative](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/TooltipNative.md): A tooltip without a library, placed by CSS anchor positioning. In a group, one tooltip glides from element to element.
+- [ClipboardCopy](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/ClipboardCopy.md): A button that copies a text and says so. It keeps its width while the label changes.
+- [CountUp](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/CountUp.md): Counts up to a number as soon as it can be seen. It reads the number, its unit and its format from the text.
+- [ThemeToggle](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/ThemeToggle.md): Switches between a light and a dark theme and remembers the choice. Until there is one, it follows the system.
+- [QRCode](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/QRCode.md): Draws a QR code as an SVG in the browser, so nothing has to be generated on the server.
+- [ImageComparison](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/ImageComparison.md): Two images on top of each other and a handle between them. Underneath is a range input, so it works with the keyboard too.
+- [ImageHolder](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/ImageHolder.md): An image that moves more slowly than the page. The browser drives the parallax itself where it can, so it never lags behind.
+- [LightboxGallery](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/LightboxGallery.md): Opens the images of a gallery in PhotoSwipe, growing out of their thumbnails. Pinch, swipe and keyboard work, and so does the back button. PhotoSwipe is only loaded once a visitor gets to the gallery with the mouse, a finger or the keyboard.
+- [Slider](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Slider.md): A slider that can be swiped, dragged and moved with a trackpad, with dots, buttons and two effects.
+- [VideoHolder](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/VideoHolder.md): A muted video in a loop, as a replacement for GIFs. It only runs while it can be seen.
+- [VideoPlayer](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/VideoPlayer.md): A video with controls of its own: timeline, volume and subtitles. It pauses as soon as it can't be seen any more.
+- [Marquee](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Marquee.md): Items that pass by without end. It can be dragged and thrown, and at a constant speed the browser animates it without any JavaScript.
+- [Reveal](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Reveal.md): Tells the styles when an element scrolls into view. Hundreds of them share one observer.
+- [ScrollEffect](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/ScrollEffect.md): Writes the scroll position of an element into a CSS variable, from 0 to 1. The effect itself is a line of SCSS.
+- [SplitText](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/SplitText.md): Splits a text into lines, words or characters that can be animated one by one. Bold words, links and emoji survive it.
+- [TextFit](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/TextFit.md): Makes a text exactly as wide as the element around it, at every size of the window.
+- [Form](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/Form.md): Sends a form without leaving the page: with validation, fields that depend on others, a spinner, and a message at the end.
+- [MultiStepForm](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/MultiStepForm.md): Splits a form into steps. The next one opens once the fields before it are valid, and the Form component sends it.
+- [MultipleSelect](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/MultipleSelect.md): Turns a select with several choices into a list of checkboxes, with a search field if there are many.
+- [RangeSlider](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/RangeSlider.md): A slider with one or two handles that stays in step with number inputs, so forms and filters can use it like any other field.
+- [UploadField](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/UploadField.md): A field that files can be dropped onto. They are listed below each other, and each can be removed again before the form is sent.
+- [FilterableList](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/FilterableList.md): Filters, searches and sorts a list. The items glide to their new place in a view transition, and the filters are part of the URL.
+- [FilterableListClassic](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/FilterableListClassic.md): The same list for browsers without view transitions: the component measures and moves every item itself.
+- [FilterableListGSAP](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/FilterableListGSAP.md): The same list for sites that use GSAP anyway: its Flip plugin moves the items.
+- [MapLibreMap](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/MapLibreMap.md): A map that is drawn by the graphics card, flat or as a globe, with markers and popups.
+- [OpenStreetMap](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/OpenStreetMap.md): A light map made of images, with markers and popups. Works without WebGL.
+- [MatterPhysicsBackground](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/MatterPhysicsBackground.md): Shapes that fall, bounce and can be thrown around behind the content of a section. It rests while it can't be seen.
+- [PongGame](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/PongGame.md): Pong against the computer, drawn on a canvas. It runs at the same speed on every display.
+- [TodoApp](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/TodoApp.md): A list of tasks that is still there after a reload, and that tells screen readers what has changed.
+
+## Optional
+
+- [llms-full.txt](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/llms-full.txt): All guides and the API reference in one file

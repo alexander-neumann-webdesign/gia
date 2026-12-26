@@ -1,0 +1,1633 @@
+# Gia
+
+> Gia is a small JavaScript framework for islands of interactivity on server-rendered and static websites. The server sends the HTML, and Gia attaches components to it: with a lifecycle, options, state, references to elements, and listeners and observers that are cleaned up when a component goes away. There is no virtual DOM and no template language.
+
+Install it with `npm install github:alexander-neumann-webdesign/gia`, or load a file from `dist/` with a script tag. The npm package called `gia` is a different framework: never run `npm install gia`. Where Gia is installed with npm, these pages are also in `node_modules/gia/docs/`.
+
+- Write the HTML first. `data-component="Name"` marks the root element, `data-ref="name"` the elements that the component needs. There are no templates, no JSX and no virtual DOM.
+- In the constructor: `super(element)`, then `this.ref = { one: null, many: [] }`, `this.options = { …defaults }` and `this.setState({ …initial })`. Never use class fields for `ref`, `options` or `state`: they silently break them.
+- In `mount()`: add listeners with `this.listen(target, "click", this.method)` or `this.delegate(".selector", "click", (event, element) => …)`, not with `addEventListener()`. They are removed automatically.
+- Clean up only what Gia can't know about, such as timers and libraries: return a function from `mount()`, or write `unmount()`. An `async mount()` can't return one.
+- Change state only with `this.setState()`. `this.state` is updated at once; `stateChange(changes)` runs in the next frame with the changed keys. Set new arrays and objects instead of changing the old ones.
+- Update the DOM in `stateChange()`. Strings, numbers and booleans in the state are also written to `data-*` attributes of the root element (`isOpen` becomes `data-is-open="true"`), so prefer CSS for styling by state.
+- Configure components with `data-*` attributes or JSON in `data-options`. Every option needs a default in the constructor. Use `""` for IDs and phone numbers, because `007` becomes `7` with any default that isn't a string. Objects in `data-options` replace the default, they aren't merged.
+- Methods are bound to the component, except those that start with an underscore. Don't use the names of Gia's own methods, such as `find`, `on`, `emit`, `listen` or `channel`, for your own.
+- For visibility, sizes, scrolling and media queries use `this.observeIntersection()`, `this.observeResize()`, `this.observeScroll()`, `this.observeWindowResize()` and `this.observeMediaQuery()`. Read their arguments at once and don't keep them.
+- Read sizes in `this.measure()` and write in `this.mutate()` if both happen together.
+- Components talk over the event bus: `this.emit("cart:add", { id })` and `this.on("cart:add", this.method)`.
+- Load libraries in `async require()` with `this.loadScript(url, "GlobalName")` and `this.loadStyle(url)`. This needs `Component`, not `BaseComponent`.
+- Register with a name, `register(Slider, { name: "Slider" })`, because bundlers rename classes. Then call `loadComponents()` once.
+- Call `removeComponents(container)` before HTML is replaced, and `loadComponents(container)` after it was replaced or added. Both take an element, not a selector, and include the component of the container itself. For new refs in the markup of a mounted component, call `this.updateRefs()`.
+- `data-action`, automatic mounting, wildcard events and `() => import()` components only work in the Full build. The first two are off by default. Nano has no `Component`, no observers, no script loading and no state in attributes.
+- Before writing a common component (modal, slider, tabs, accordion, form, tooltip, …), look at the 39 examples of Gia and adapt one.
+
+The examples have a page each, listed in https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/readme.md
+
+---
+
+# Getting started
+
+Install Gia and write a first component.
+
+## Install
+
+Gia is installed from GitHub. It isn't published on npm.
+
+> [!WARNING]
+> `npm install gia` installs a different package: the original framework by giantcz that this one is a fork of. It has neither `register()` nor `listen()`, nor the observers, nor most of the rest that is described here.
+
+### With a bundler
+
+```bash
+npm install github:alexander-neumann-webdesign/gia
+```
+
+The package is called `gia` in your code. Types are included.
+
+```javascript
+import { Component, loadComponents, register } from "gia";
+```
+
+There are no version tags. `package-lock.json` keeps the exact commit, and running the command again installs the latest one.
+
+### With a script tag
+
+Copy one of the UMD files from [`dist/`](https://github.com/alexander-neumann-webdesign/gia/tree/master/dist) to your site. Everything is in the global `gia`.
+
+```html
+<script src="/js/gia.full.umd.js"></script>
+```
+
+There are three builds of different size. Full has everything and is what these pages assume, unless they say otherwise. [Builds](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/builds.md) compares them.
+
+The bundles are compiled to ES2020 and contain no polyfills.
+
+## Write a component
+
+Start with the HTML. `data-component` names the component, and `data-ref` marks the elements it needs.
+
+```html
+<div data-component="Counter" data-step="5">
+	<button type="button" data-ref="decrease" aria-label="Decrease">−</button>
+	<output data-ref="display">0</output>
+	<button type="button" data-ref="increase" aria-label="Increase">+</button>
+</div>
+```
+
+Then the class:
+
+```javascript
+import { Component, loadComponents, register } from "gia";
+
+class Counter extends Component {
+	constructor(element) {
+		super(element);
+
+		// The elements to find: null for one, [] for several
+		this.ref = { display: null, increase: null, decrease: null };
+		// The defaults. data-step="5" in the markup replaces this one
+		this.options = { step: 1 };
+		this.setState({ count: 0 });
+	}
+
+	mount() {
+		// Removed again when the component is destroyed
+		this.listen(this.ref.increase, "click", () => this.add(this.options.step));
+		this.listen(this.ref.decrease, "click", () => this.add(-this.options.step));
+	}
+
+	add(amount) {
+		this.setState({ count: this.state.count + amount });
+	}
+
+	// Called in the next frame after setState(), with what has changed
+	stateChange(changes) {
+		if ("count" in changes) this.ref.display.textContent = changes.count;
+	}
+}
+
+register(Counter, { name: "Counter" });
+loadComponents();
+```
+
+`loadComponents()` finds every element with a `data-component` attribute and mounts the component of that name.
+
+With a script tag, the same code uses the global: `class Counter extends gia.Component`, `gia.register(Counter)` and `gia.loadComponents()`.
+
+## Style by state
+
+Gia writes state into `data-*` attributes of the root element, here `data-count="5"`. Many components need no other DOM code than that:
+
+```css
+[data-component="Menu"][data-is-open="true"] {
+	transform: none;
+}
+```
+
+[State](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md#state-in-the-markup) has the details.
+
+## Next
+
+- [Components](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/components.md) explains the lifecycle.
+- [Common mistakes](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/common-mistakes.md) takes five minutes and saves a few hours.
+- [Examples](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/readme.md) has 39 finished components to copy.
+
+---
+
+# Components
+
+A component is a class that belongs to one element. Gia creates an instance for the element, mounts it, and destroys it again.
+
+```javascript
+class Clock extends Component {
+	constructor(element) {
+		super(element);
+		this.ref = { time: null };
+		this.options = { locale: "en" };
+	}
+
+	mount() {
+		this.tick();
+		const timer = setInterval(this.tick, 1000);
+		return () => clearInterval(timer);
+	}
+
+	tick() {
+		this.ref.time.textContent = new Date().toLocaleTimeString(this.options.locale);
+	}
+}
+```
+
+## Lifecycle
+
+```mermaid
+graph TD
+    A["loadComponents()"] --> B["constructor(element)"]
+    B --> C["require(), only with Component"]
+    C --> D["mount()"]
+    D --> E["stateChange(changes), after every setState()"]
+    E --> E
+    D --> F["unmount()"]
+    E --> F
+```
+
+| Step | What belongs there |
+| --- | --- |
+| `constructor(element)` | Call `super(element)`, then set `this.ref`, `this.options` and the first state. |
+| `require()` | Load libraries. `mount()` waits for the returned promise. See [Loading libraries](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/loading.md). |
+| `mount()` | Add listeners and observers, start libraries. May return a function that cleans up. |
+| `stateChange(changes)` | Update the DOM after `setState()`. Never called before `mount()`. See [State](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md). |
+| `unmount()` | Undo what Gia can't know about, e.g. `slider.destroy()`. |
+
+### Component or BaseComponent
+
+| | `Component` | `BaseComponent` |
+| --- | --- | --- |
+| Has `require()` | Yes | No |
+| `mount()` runs | A moment later, even if you don't write a `require()`. Without one, that is still before the next frame | At once, before `loadComponents()` or `createInstance()` returns |
+| Builds | Full and Mini | All |
+
+Use `Component` unless you need one of the two differences.
+
+### Cleaning up
+
+These end with the component by themselves:
+
+- listeners of `this.listen()`, `this.delegate()` and `data-action`
+- subscriptions of `this.on()` and `this.channel()`
+- everything started with `this.observe…()`
+- tasks of `this.measure()` and `this.mutate()` that haven't run yet
+- `this.signal`, and with it a `fetch()` that uses it
+
+For everything else, return a function from `mount()` or write `unmount()`. Both exist so that you can choose: the function can use the variables of `mount()`, and it runs first.
+
+At that time the listeners are already gone and `this.isMounted` is `false`, but `this.element` and `this.ref` still work. Afterwards both are `null`, so check `this.isMounted` in callbacks that may come later:
+
+```javascript
+class TileMap extends Component {
+	mount() {
+		loadTiles().then((tiles) => {
+			if (this.isMounted) this.ref.canvas.append(tiles);
+		});
+	}
+}
+```
+
+### When a component is destroyed
+
+- `removeComponents(container)` destroys all components in a container, `destroyInstance(element)` a single one.
+- With [automatic mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-automatically), a component is destroyed when its element leaves the page.
+
+> [!IMPORTANT]
+> Without automatic mounting, Gia doesn't notice when you remove an element. Call `removeComponents()` before you replace HTML, otherwise `unmount()` never runs and listeners on `window` stay.
+
+## Methods are bound
+
+`this` is always the component in your methods, so you can pass them on directly:
+
+```javascript
+this.listen(window, "keydown", this.handleKey);
+```
+
+Methods whose name starts with an underscore are the exception. They aren't bound: use `(event) => this._handleKey(event)`.
+
+## Names
+
+Names of Gia's own methods can't be used twice. A method called `find()` or `on()` in your class replaces the one of Gia, and Gia doesn't warn you. The [API reference](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/api.md#component) lists them all. `measure()` and `mutate()` may be replaced safely, because Gia never calls them itself.
+
+Private names of Gia start with an underscore. In the built files they are `_name`, `_load`, `_destroy`, everything with `_gia`, and names of one or two characters like `_0`. Other names with an underscore are free, and the examples use them for private methods.
+
+## Reach another component
+
+```javascript
+import { getComponentFromElement } from "gia";
+
+const modal = getComponentFromElement("my-modal"); // an ID, a selector or an element
+modal?.setState({ isOpen: true });
+```
+
+For a child component, put a ref on its root element: `getComponentFromElement(this.ref.child)`. All constructors run before the first `mount()`, so `mount()` finds the other components of the same `loadComponents()` call. They aren't necessarily mounted yet.
+
+To send something to components you don't know, use the [event bus](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/event-bus.md).
+
+## Inherit from a component
+
+```javascript
+class Dropdown extends Component {
+	constructor(element) {
+		super(element);
+		this.options = { closeOnEscape: true, align: "left" };
+	}
+}
+
+class UserMenu extends Dropdown {
+	constructor(element) {
+		super(element);
+		this.options = { align: "right" }; // closeOnEscape stays
+	}
+}
+```
+
+Setting `this.options` a second time adds to the first. `this.ref` is replaced: name all refs again.
+
+## Errors
+
+An error in a constructor, `require()`, `mount()`, `stateChange()`, `unmount()` or an observer callback is logged, and all other components go on.
+
+- If the constructor fails, there is no instance, and the next `loadComponents()` tries again.
+- If `require()` fails, `mount()` doesn't run.
+- If `mount()` fails, the component still counts as mounted, so `unmount()` runs later and has to cope with half of the work.
+- In an `async mount()`, errors are yours. Gia doesn't wait for the promise.
+
+---
+
+# Refs and elements
+
+`this.ref` holds the elements of a component that have a `data-ref` attribute.
+
+```html
+<div data-component="Gallery">
+	<button type="button" data-ref="next">Next</button>
+	<img data-ref="slides" src="1.jpg" alt="">
+	<img data-ref="slides" src="2.jpg" alt="">
+</div>
+```
+
+```javascript
+class Gallery extends Component {
+	constructor(element) {
+		super(element);
+		this.ref = {
+			next: null, // One element, or null if there is none
+			slides: [], // An array, empty if there is none
+		};
+	}
+}
+```
+
+- Set `this.ref` in the constructor, after `super(element)`. A [class field](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/common-mistakes.md#class-fields-for-ref-or-options) doesn't work.
+- `this.ref = {}` collects every ref of the markup, each as an array.
+- If several elements have the name of a single ref, the first one is used.
+- `listen()`, `observeIntersection()` and `observeResize()` ignore a missing element, so an optional button needs no `if`.
+
+## Refs and nested components
+
+A ref belongs to the closest component around it. A parent never gets the refs of a component inside it, and the root element of that component belongs to the parent:
+
+```html
+<div data-component="Shop">
+	<div data-component="Cart" data-ref="cart"><!-- a ref of Shop -->
+		<button type="button" data-ref="checkout">Buy</button><!-- a ref of Cart -->
+	</div>
+</div>
+```
+
+To reach an element inside a nested component anyway, put the name of your component in front, as it is written in `data-component`:
+
+```html
+<div data-component="Shop">
+	<form data-component="Form">
+		<output data-ref="Shop:total"></output><!-- this.ref.total of Shop -->
+	</form>
+</div>
+```
+
+If one element of a ref has the prefix, all of them need it. The ones without are ignored, and Gia logs a warning.
+
+## After the markup has changed
+
+Refs are looked up once. After you have changed the HTML of the component, look them up again:
+
+```javascript
+this.ref.list.innerHTML = html;
+this.updateRefs();
+```
+
+This also binds new [`data-action`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md#listeners-in-the-markup) elements.
+
+## Elements without a ref
+
+```javascript
+this.find(".thumbnail"); // the first match inside the component, or null
+this.findAll(".thumbnail"); // an array
+```
+
+Both also find elements in nested components. The same is true for the selector that `this.getRef("slides")` returns, `[data-ref="slides"]`. It is meant for `delegate()`, and it isn't an element.
+
+## Classes
+
+```javascript
+this.addClass("is-ready"); // on the root element
+this.addClass(".panel", "is-ready"); // on the first match inside the component
+this.addClass(this.ref.panel, "is-ready"); // on an element
+this.removeClass("is-ready is-loading"); // several at once
+this.toggleClass("is-open", isOpen); // added if true, removed if false
+```
+
+If a class only repeats the state, you don't need it: style the [attribute](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md#state-in-the-markup) instead.
+
+---
+
+# Options
+
+Options configure a component from its markup. The component sets the defaults, and the markup replaces some of them.
+
+```javascript
+class Slider extends Component {
+	constructor(element) {
+		super(element);
+		this.options = {
+			speed: 300,
+			autoplay: false,
+			theme: "light",
+			pagination: { clickable: false, type: "dots" },
+		};
+	}
+}
+```
+
+```html
+<div data-component="Slider" data-speed="500" data-autoplay data-theme="dark"></div>
+```
+
+`this.options` is now `{ speed: 500, autoplay: true, theme: "dark", pagination: { … } }`.
+
+Set the defaults in the constructor, after `super(element)`. A [class field](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/common-mistakes.md#class-fields-for-ref-or-options) doesn't work.
+
+## Single attributes
+
+The name is the one of the option in kebab-case: `maxItems` is `data-max-items`. Only options that have a default are read. Write `null` if there is no useful one.
+
+The type of the default decides what the text becomes:
+
+| Default | Attribute | Result |
+| --- | --- | --- |
+| A string | `data-zip="007"` | `"007"`, always the text as it is |
+| A boolean | `data-autoplay` | `true` |
+| Anything but a string | `"true"`, `"false"` | `true`, `false` |
+| Anything but a string | `"500"`, `"007"` | `500`, `7` |
+| Anything but a string | `"fast"`, `"[1, 2]"` | `"fast"`, `"[1, 2]"`: the text, also for a list |
+
+For IDs, phone numbers and postcodes, use `""` as the default, not `null`. Otherwise `007` becomes `7`.
+
+## JSON
+
+For lists and objects, or many options at once:
+
+```html
+<div data-component="Slider" data-options='{"speed": 500, "pagination": {"clickable": true}}'></div>
+```
+
+> [!IMPORTANT]
+> Objects are replaced, not merged. Here `pagination` is `{ clickable: true }`, and `type` is gone. Write down the whole object, or merge it in the constructor:
+
+```javascript
+const pagination = { clickable: false, type: "dots" };
+
+this.options = { speed: 300, pagination };
+this.options.pagination = { ...pagination, ...this.options.pagination };
+```
+
+JSON may also contain options without a default. If it can't be parsed, Gia logs an error and uses the rest.
+
+## Which one wins
+
+From weak to strong:
+
+1. the defaults in the constructor
+2. options passed to `createInstance()`
+3. single attributes
+4. `data-options`
+
+## Options from JavaScript
+
+```javascript
+import { createInstance } from "gia";
+
+createInstance(element, "Slider", Slider, { speed: 500 });
+```
+
+The constructor has to pass them on, otherwise they are lost:
+
+```javascript
+class Slider extends Component {
+	constructor(element, options) {
+		super(element, options);
+		this.options = { speed: 300 };
+	}
+}
+```
+
+## Good to know
+
+- Options are read when `this.options` is set. Later changes of the attributes have no effect.
+- `this.options` is an ordinary object. You may change it, as with `pagination` above.
+- The names `component`, `ref`, `options`, `action` and `mount` belong to Gia.
+- An option and a [state](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md#state-in-the-markup) of the same name share an attribute. The option is read first, and the attribute gets its value back when the component is destroyed.
+
+---
+
+# State
+
+State is what changes while a component lives. Change it with `setState()`, and update the DOM in `stateChange()`.
+
+```javascript
+class Tabs extends Component {
+	constructor(element) {
+		super(element);
+		this.ref = { tab: [], panel: [] };
+		this.setState({ active: 0 });
+	}
+
+	mount() {
+		this.ref.tab.forEach((tab, i) => this.listen(tab, "click", () => this.setState({ active: i })));
+	}
+
+	stateChange(changes) {
+		if ("active" in changes) {
+			this.ref.panel.forEach((panel, i) => (panel.hidden = i !== changes.active));
+		}
+	}
+}
+```
+
+## setState()
+
+- `this.state` has the new values at once. You can read them in the next line.
+- `stateChange()` is called once in the next frame, with everything that has changed until then.
+- Only changes count. The same value again, or a change and back within one frame, does nothing.
+- A function also works: `this.setState((state) => ({ count: state.count + 1 }))`. It is the same as reading `this.state`, because there are no outdated copies of the state.
+
+> [!IMPORTANT]
+> Values are compared with `Object.is()`. Pushing to an array and setting it again changes nothing, because it is still the same array. Set a new one: `this.setState({ items: [...this.state.items, item] })`.
+
+Don't change `this.state` directly. Nobody is told about it.
+
+## stateChange()
+
+- `changes` only has the keys that have changed. Check with `"key" in changes`, because a new value may be `false`, `0` or `null`.
+- It is never called before `mount()`. State from the constructor arrives in the first frame after it, so the first rendering needs no code of its own.
+- It runs together with the [`mutate()`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/scheduling.md) tasks of all components. Write to the DOM here, and read sizes in `measure()`.
+- `setState()` in `stateChange()` leads to another call in the next frame.
+- Browsers pause frames in background tabs, and `stateChange()` waits with them.
+
+Gia renders nothing by itself. If an element has to follow the state, `stateChange()` or CSS has to do it.
+
+## State in the markup
+
+Strings, numbers and booleans are also written to the root element, right before `stateChange()`:
+
+| State | Attribute |
+| --- | --- |
+| `isOpen: true` | `data-is-open="true"` |
+| `status: "loading"` | `data-status="loading"` |
+| `status: null`, after a string | removed |
+| `items: […]` | none: arrays and objects aren't written |
+
+So CSS can do the rest:
+
+```css
+[data-component="Sidebar"] {
+	transform: translateX(-100%);
+	transition: transform 0.3s ease;
+}
+
+[data-component="Sidebar"][data-is-open="true"] {
+	transform: none;
+}
+```
+
+- To avoid a jump while the page loads, let the server send the attribute with its first value.
+- When the component is destroyed, the attributes get back the value they had in the markup.
+- `component`, `ref`, `options`, `action` and `mount` are never written, because Gia reads these attributes itself.
+- Nano doesn't write attributes. Set the ones you need in `stateChange()`.
+
+---
+
+# Events
+
+Listeners that end with their component.
+
+## listen()
+
+```javascript
+mount() {
+	this.listen(this.ref.button, "click", this.handleClick);
+	this.listen(window, "keydown", this.handleKey);
+	this.listen("pointerenter", this.handleEnter); // on the root element
+}
+```
+
+- Takes the options of `addEventListener()`: `this.listen(window, "scroll", this.handleScroll, { passive: true })`.
+- Returns a function that removes the listener earlier.
+- Does nothing if the element is `null`.
+
+For scrolling and the size of the window, use the shared [observers](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/observers.md) instead.
+
+## delegate()
+
+One listener on the root element for many elements, also for those that are added later:
+
+```javascript
+class TodoList extends Component {
+	mount() {
+		this.delegate(".delete", "click", (event, button) => {
+			button.closest("li").remove();
+		});
+	}
+}
+```
+
+The handler gets the event and the element that matches the selector, which is also in `event.delegateTarget`. The rest is like `listen()`. Instead of a function you can pass the name of a method.
+
+Events that don't bubble, such as `focus` and `mouseenter`, don't arrive. Use `focusin`, or pass `{ capture: true }`.
+
+## Close on a click outside
+
+A menu that also closes with Escape:
+
+```javascript
+class Dropdown extends Component {
+	constructor(element) {
+		super(element);
+		this.ref = { button: null };
+		this.setState({ isOpen: false });
+	}
+
+	mount() {
+		this.listen(this.ref.button, "click", () => this.setState({ isOpen: !this.state.isOpen }));
+		this.listen(document, "click", (event) => {
+			if (!this.element.contains(event.target)) this.setState({ isOpen: false });
+		});
+		this.listen(document, "keydown", (event) => {
+			if (event.key === "Escape") this.setState({ isOpen: false });
+		});
+	}
+
+	stateChange() {
+		this.ref.button.setAttribute("aria-expanded", this.state.isOpen);
+	}
+}
+```
+
+## Listeners in the markup
+
+With Full, listeners can be written into the HTML. Switch it on once, before you mount:
+
+```javascript
+import { config } from "gia";
+
+config.set("autoBindActions", true);
+```
+
+```html
+<form data-component="Search" data-action="submit.prevent->search">
+	<input name="q" data-action="input.debounce.300->suggest keydown.esc->clear">
+</form>
+```
+
+An action is the event, its modifiers, `->` and the name of a method. Separate several with spaces. `event:method` works as well.
+
+| Modifier | Effect |
+| --- | --- |
+| `.prevent` | Calls `event.preventDefault()` |
+| `.stop` | Calls `event.stopPropagation()` |
+| `.once` | Only the first time |
+| `.self` | Only if the event comes from the element itself, not from one inside it |
+| `.outside` | Only if the event happens outside of the element, e.g. to close a menu |
+| `.enter`, `.esc`, `.space`, `.tab`, `.up`, `.down`, `.left`, `.right` | Only for this key. `.escape` and `.arrow-up` etc. work too |
+| `.debounce`, `.debounce.300` | Waits until there was no event for 200 ms, or the given time |
+| `.throttle`, `.throttle.150` | At most once every 100 ms, or the given time |
+| `.passive`, `.capture` | The options of `addEventListener()` |
+
+- The order doesn't matter: `.debounce` and `.throttle` come last. `submit.prevent.debounce` prevents every submit at once.
+- Methods that start with an underscore, and those of Gia itself, can't be called from the markup.
+- An action belongs to the closest component, like a [ref](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/refs.md#refs-and-nested-components). An action on the root element of a nested component belongs to that component.
+- After you have changed the markup, call `this.updateRefs()`. With [automatic mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-automatically) this isn't necessary.
+- Changing the attribute of an element that is already bound has no effect.
+
+Mini and Nano ignore `data-action`. The examples don't use it, so they work with Mini too.
+
+## this.signal
+
+An `AbortSignal` that aborts when the component is destroyed. It is meant for `fetch()` and everything else that takes a signal:
+
+```javascript
+class Product extends Component {
+	async mount() {
+		try {
+			const response = await fetch(`/api/products/${this.element.dataset.id}`, { signal: this.signal });
+			this.setState({ product: await response.json() });
+		} catch (error) {
+			if (error.name !== "AbortError") console.error(error);
+		}
+	}
+}
+```
+
+For listeners, `this.listen()` is better: browsers take several times as long to add and remove a listener with a signal.
+
+---
+
+# Event bus
+
+Components talk to each other by events that everyone on the page can hear.
+
+```javascript
+class Product extends Component {
+	addToCart() {
+		this.emit("cart:add", { id: 101 });
+	}
+}
+
+class Cart extends Component {
+	mount() {
+		this.on("cart:add", this.handleAdd);
+	}
+
+	handleAdd({ id }) {
+		console.log(`Product ${id} was added`);
+	}
+}
+```
+
+- `this.on()` ends with the component. It returns a function that ends it earlier, and `{ once: true }` as the third argument ends it after the first event.
+- Handlers run at once, in the order in which they were added. An error in one of them is logged and doesn't stop the others.
+- A component only hears events after it has been mounted. There is no history.
+
+## Outside of components
+
+```javascript
+import { eventbus } from "gia";
+
+const stop = eventbus.on("cart:add", ({ id }) => console.log(id));
+eventbus.emit("cart:add", { id: 101 });
+stop();
+```
+
+This one goes on until you stop it, or until the `signal` in its options aborts. Nano has no `eventbus` export, but its components have `emit()`, `on()` and `channel()`.
+
+## The payload
+
+Pass an object. Gia adds the name of the event to it as `_name`, and every handler gets the same object. Anything that isn't an object is lost: with `emit("saved", 5)` handlers get `{ _name: "saved" }`. Write `emit("saved", { count: 5 })`. A frozen object arrives without `_name`.
+
+## Wildcards
+
+Only in Full:
+
+```javascript
+this.on("cart:*", (event) => console.log(event._name)); // cart:add, cart:remove, …
+eventbus.on("*", (event) => analytics.track(event._name)); // everything
+```
+
+The prefix can end with `:` or `.`.
+
+## Channels
+
+A channel writes the prefix for you:
+
+```javascript
+mount() {
+	const cart = this.channel("cart");
+	cart.on("add", this.handleAdd); // cart:add
+	cart.emit("open"); // cart:open
+}
+```
+
+Listeners of `this.channel()` end with the component, those of `eventbus.channel()` don't.
+
+---
+
+# Observers
+
+Components can watch visibility, sizes, scrolling and media queries. All components share one observer per kind, so hundreds of them cost little, and each one stops with its component. Nano doesn't have them.
+
+| Method | The callback gets | Called right after subscribing |
+| --- | --- | --- |
+| `this.observeIntersection(element, callback, options)` | `([entry])`, an `IntersectionObserverEntry` | Yes, in one of the next frames |
+| `this.observeResize(element, callback)` | `([entry])`, a `ResizeObserverEntry` | Yes, in one of the next frames |
+| `this.observeMediaQuery(query, callback)` | `(matches, mediaQueryList)` | Yes, before the method returns |
+| `this.observeScroll(callback)` | `({ scroll, velocity })` | No |
+| `this.observeWindowResize(callback)` | `({ width, height })` | No |
+
+```javascript
+class Hero extends Component {
+	mount() {
+		this.observeIntersection(this.element, this.handleVisibility, { threshold: 0.5 });
+		this.observeResize(this.element, this.handleSize);
+		this.observeMediaQuery("(prefers-reduced-motion: reduce)", this.handleReducedMotion);
+		this.observeScroll(this.handleScroll);
+	}
+
+	handleVisibility([entry]) {
+		this.setState({ isVisible: entry.isIntersecting });
+	}
+
+	handleSize([entry]) {
+		this.setState({ isNarrow: entry.contentRect.width < 600 });
+	}
+
+	handleReducedMotion(matches) {
+		this.isStill = matches;
+	}
+
+	handleScroll({ scroll }) {
+		if (!this.isStill) this.element.style.setProperty("--offset", `${scroll * 0.5}px`);
+	}
+}
+```
+
+> [!IMPORTANT]
+> The array and the objects with the scroll position and the window size are used again for the next call. Read what you need right away, as above, and don't keep them.
+
+`observeIntersection()` and `observeResize()` ignore a missing element, like `listen()`. An optional ref needs no `if`.
+
+## Visibility
+
+`options` are those of `IntersectionObserver`: `threshold`, `rootMargin`, `scrollMargin` and `root`. With `once: true`, observing ends as soon as the element is visible:
+
+```javascript
+this.observeIntersection(this.element, ([entry]) => {
+	if (entry.isIntersecting) this.addClass("is-revealed");
+}, { once: true, threshold: 0.2 });
+```
+
+The check is still necessary: the first call may say that the element isn't visible.
+
+## Scrolling
+
+`scroll` is the position of the window in pixels. `velocity` is `0` unless the page uses [Lenis](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/integrations.md#lenis).
+
+The callback runs for every scroll event. Don't read sizes in it: that makes the browser calculate the layout again. Measure in `observeResize()` and `observeWindowResize()`, and keep the numbers.
+
+`observeScroll()` isn't called until the visitor scrolls. If the page can load in the middle, start with `window.scrollY`.
+
+## Stop earlier
+
+There is an `unobserve…()` for each, with the same element and callback: `this.unobserveResize(element, this.handleSize)`. For intersections, sizes and media queries, the callback can be left out to remove all of this component. `observeMediaQuery()` also returns a function that stops it.
+
+---
+
+# Reading and writing the DOM
+
+If a script writes to the DOM and then reads a size, the browser has to calculate the layout in between. When many components take turns, it does so many times per frame. This is called layout thrashing.
+
+`measure()` and `mutate()` sort the work of all components: in the next frame, everything that reads runs first, and everything that writes runs after it.
+
+```javascript
+class Tooltip extends Component {
+	place() {
+		this.measure(() => {
+			const { left, width } = this.ref.button.getBoundingClientRect();
+
+			this.mutate(() => {
+				this.element.style.left = `${left + width / 2}px`;
+			});
+		});
+	}
+}
+```
+
+- `mutate()` inside of `measure()` still runs in the same frame. `measure()` inside of `mutate()` runs in the next one.
+- If the component is destroyed before that, its tasks are skipped.
+- `stateChange()` runs among the `mutate()` tasks. Read sizes in it with `this.measure()`.
+- Both return a task that `clear(task)` cancels.
+
+## Outside of components
+
+`measure()` and `mutate()` are also exports of Gia. Use them
+
+- outside of components,
+- for work that has to happen even if the component is gone by then, e.g. in `unmount()`:
+
+```javascript
+import { mutate } from "gia";
+
+class Overlay extends Component {
+	unmount() {
+		mutate(() => document.documentElement.classList.remove("is-locked"));
+	}
+}
+```
+
+- for animations. Pass the same method every time, so nothing new is created per frame, and stop it in `unmount()`:
+
+```javascript
+import { clear, mutate } from "gia";
+
+class Wheel extends Component {
+	mount() {
+		this.angle = 0;
+		mutate(this.tick);
+	}
+
+	tick() {
+		this.angle += 1;
+		this.element.style.rotate = `${this.angle}deg`;
+		mutate(this.tick);
+	}
+
+	unmount() {
+		clear(this.tick);
+	}
+}
+```
+
+---
+
+# Loading libraries
+
+A `Component` can load scripts and stylesheets before it is mounted. A page without the component doesn't load them.
+
+```javascript
+class Gallery extends Component {
+	async require() {
+		await Promise.all([
+			this.loadScript("https://cdn.example.com/swiper.min.js", "Swiper"),
+			this.loadStyle("https://cdn.example.com/swiper.min.css"),
+		]);
+	}
+
+	mount() {
+		this.swiper = new window.Swiper(this.element);
+	}
+
+	unmount() {
+		this.swiper.destroy();
+	}
+}
+```
+
+- `loadScript()` takes the name of the global variable that the script creates as its second argument. If it exists already, nothing is loaded. The promise resolves to it, or to `true` without a name.
+- Every file is loaded once, no matter how many components ask for it.
+- If a file can't be loaded, the promise is rejected. In `require()`, this means that the error is logged and the component isn't mounted. The next attempt loads the file again.
+- Both also work outside of `require()`, for example after a click.
+
+With a bundler, `await import("swiper")` in `require()` does the same for packages.
+
+Nano has neither `Component` nor these methods. In Mini, both are there.
+
+## Tags in the HTML
+
+Instead of a URL, both methods take the ID of a tag. With `data-src` and `data-href`, the browser doesn't load the file until a component asks for it:
+
+```html
+<script id="swiper-js" data-src="https://cdn.example.com/swiper.min.js"></script>
+<link id="swiper-css" rel="stylesheet" data-href="https://cdn.example.com/swiper.min.css">
+```
+
+```javascript
+await Promise.all([this.loadScript("swiper", "Swiper"), this.loadStyle("swiper")]);
+```
+
+If there is no tag with that ID, Gia tries it with `-js` for scripts and `-css` for stylesheets. These are the IDs that [WordPress](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/integrations.md#load-libraries-on-demand) gives its files.
+
+Tags with a normal `src` or `href` work too. If the file has been loaded already, the promise resolves at once.
+
+---
+
+# Mounting
+
+`loadComponents()` connects the classes with the markup.
+
+```javascript
+loadComponents(); // every registered component on the page
+loadComponents(container); // only inside this element, and the element itself
+loadComponents({ Header, Slider }); // only these classes, without registering them
+loadComponents({ Header, Slider }, container);
+```
+
+- It can be called again at any time. Elements that have their component already are left alone.
+- While the page is still loading, `loadComponents()` waits for `DOMContentLoaded`, so it also works in the `<head>`.
+- `container` is an element, not a selector. If it is `null`, nothing is mounted, and a warning is logged.
+- For a name without a class, Gia logs `Constructor "…" not found.`
+
+## Register components
+
+```javascript
+import { register } from "gia";
+
+register(Slider, { name: "Slider" });
+```
+
+> [!IMPORTANT]
+> Without `name`, Gia uses the name of the class. Bundlers shorten it for production, and `data-component="Slider"` finds nothing any more. Pass `name`, or an object like `{ Slider }`, whose keys stay as they are.
+
+Without a bundler, `gia.register(Slider)` is enough. A class on `window` is found without being registered, but `class Slider {}` in a script doesn't create one: write `window.Slider = class extends gia.Component {}`. Only classes of Gia are accepted, so markup can't call other functions.
+
+## Order
+
+All constructors run first, in the order of the page. Then the components are mounted in the same order, unless you set a priority. A higher number goes first, and the default is `0`:
+
+```javascript
+register(Header, { name: "Header", priority: 100 });
+```
+
+or in the class:
+
+```javascript
+class Header extends Component {
+	static priority = 100;
+}
+```
+
+A `BaseComponent` is always mounted before every `Component`, because `Component` waits for its `require()`. For the same reason, a component that loads a library is mounted later than its priority says. Priorities are only reliable among components of the same kind.
+
+## Mount later
+
+Some components aren't needed at the start:
+
+```html
+<div data-component="Reviews" data-mount="visible"></div>
+<div data-component="Tracking" data-mount="idle"></div>
+```
+
+- `visible` waits until the element is at most 200 px away from the visible part of the page.
+- `idle` waits until the browser has nothing else to do.
+
+Both work in every build. Until then there is no instance, and `getComponentFromElement()` returns `null`.
+
+## Load the code later
+
+With Full, a function can take the place of a class. It is called when the first element needs it:
+
+```javascript
+loadComponents({
+	Header,
+	Reviews: () => import("./Reviews.js"),
+});
+
+// or
+register(() => import("./Reviews.js"), { name: "Reviews" });
+```
+
+The class is the default export, or the export with the name of the component. Together with `data-mount="visible"`, the file isn't loaded before the visitor gets there.
+
+In Mini and Nano this doesn't work: the file is loaded, but the component isn't mounted, and a warning is logged.
+
+## Unmount
+
+```javascript
+removeComponents(container); // all components inside, and the one of the element itself
+removeComponents(); // the whole page
+destroyInstance(element); // a single one
+```
+
+Components inside are destroyed before those around them. Mounts that are still waiting are cancelled.
+
+Do this before you replace HTML. Gia only notices by itself that an element is gone with automatic mounting.
+
+## Add HTML later
+
+A list that gets more items from the server. The HTML may contain components:
+
+```javascript
+class ProductList extends Component {
+	constructor(element) {
+		super(element);
+		this.ref = { list: null, more: null };
+		this.options = { url: "" };
+		this.setState({ isLoading: false });
+	}
+
+	mount() {
+		this.listen(this.ref.more, "click", this.load);
+	}
+
+	async load() {
+		if (this.state.isLoading) return;
+		this.setState({ isLoading: true });
+		try {
+			const response = await fetch(this.options.url, { signal: this.signal });
+			const html = await response.text();
+			if (!this.isMounted) return;
+			this.ref.list.insertAdjacentHTML("beforeend", html);
+			loadComponents(this.ref.list);
+		} catch (error) {
+			if (error.name !== "AbortError") console.error(error);
+		}
+		this.setState({ isLoading: false });
+	}
+}
+```
+
+- `loadComponents()` mounts the new components and leaves the others alone.
+- If the new HTML has refs of the list itself, also call `this.updateRefs()`.
+- To replace the content instead, call `removeComponents(this.ref.list)` before. Don't pass `this.element`: that destroys the component that is doing the work.
+
+## Mount automatically
+
+With Full, Gia can watch the page:
+
+```javascript
+import { config, loadComponents } from "gia";
+
+config.set("autoMountComponents", true);
+loadComponents();
+```
+
+| Change in the page | What happens |
+| --- | --- |
+| An element with `data-component` is added | It is mounted |
+| An element is removed | Its components are destroyed |
+| An element is moved | It keeps its component and the state |
+| `data-component` is set, changed or removed | The component is mounted, replaced or destroyed |
+
+Components have to be registered for this. Those that you only pass to `loadComponents({ … })` aren't found later.
+
+## Without a line of JavaScript
+
+```html
+<script src="/js/gia.full.umd.js" data-auto-mount></script>
+<script src="/js/Slider.js"></script>
+```
+
+With `data-auto-mount` on its own script tag, Gia calls `loadComponents()` after the page has loaded, and with Full it also switches on automatic mounting. The scripts after it still have time to register their components. This works with `defer` and with `<script type="module" src="/js/gia.full.mjs">` too. With `async`, Gia may mount right away.
+
+The attribute has no effect on the script tag of your own bundle.
+
+---
+
+# Integrations
+
+## WordPress
+
+Copy a build and your components into the theme, and enqueue them:
+
+```php
+add_action('wp_enqueue_scripts', function () {
+	$js = get_template_directory_uri() . '/js';
+
+	wp_enqueue_script('gia', "$js/gia.mini.umd.js", [], null, true);
+	wp_enqueue_script('counter', "$js/Counter.js", ['gia'], null, true);
+	wp_add_inline_script('counter', 'gia.loadComponents();');
+});
+```
+
+The markup comes from a template. Escape options with `esc_attr()`:
+
+```php
+<div data-component="Slider" data-options="<?= esc_attr(wp_json_encode(['speed' => 500])) ?>">
+```
+
+Every [example](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/examples/readme.md) has a template part like that.
+
+### Load libraries on demand
+
+WordPress adds `-js` and `-css` to the handle of a file to get the ID of its tag. [`loadScript()` and `loadStyle()`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/loading.md#tags-in-the-html) know that, so the handle is enough:
+
+```php
+wp_enqueue_script('swiper', 'https://cdn.example.com/swiper.min.js');
+```
+
+```javascript
+await this.loadScript("swiper", "Swiper");
+```
+
+The browser still loads the file on every page. To leave that to the component, turn `src` into `data-src`:
+
+```php
+add_filter('script_loader_tag', function ($tag, $handle) {
+	return $handle === 'swiper' ? str_replace(' src=', ' data-src=', $tag) : $tag;
+}, 10, 2);
+```
+
+## Swup
+
+[Swup](https://swup.js.org) replaces a part of the page instead of loading a new one. Destroy the components before that, and mount the new ones after it:
+
+```javascript
+import { loadComponents, removeComponents } from "gia";
+import Swup from "swup";
+
+const swup = new Swup({ containers: ["#swup"] });
+const container = () => document.querySelector("#swup");
+
+loadComponents();
+swup.hooks.before("content:replace", () => removeComponents(container()));
+swup.hooks.on("content:replace", () => loadComponents(container()));
+```
+
+Other libraries of this kind, such as Barba.js and Turbo, work the same way with their own events. With [automatic mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-automatically) none of this is necessary.
+
+## Lenis
+
+[Lenis](https://github.com/darkroomengineering/lenis) scrolls smoothly. If there is an instance in `window.lenis`, `observeScroll()` uses its position and also gets its velocity:
+
+```javascript
+import Lenis from "lenis";
+
+window.lenis = new Lenis({ autoRaf: true });
+loadComponents();
+```
+
+```javascript
+class Parallax extends Component {
+	mount() {
+		this.observeScroll(({ scroll, velocity }) => {
+			this.element.style.transform = `translateY(${scroll * 0.5}px) skewY(${velocity * 0.05}deg)`;
+		});
+	}
+}
+```
+
+Set `window.lenis` before you mount components. Gia only looks for it when the first of them calls `observeScroll()`.
+
+---
+
+# TypeScript
+
+Types are part of the package, for all three builds. `Component` and `BaseComponent` take the types of state, options and refs:
+
+```typescript
+import { Component, loadComponents, register } from "gia";
+
+interface State {
+	count: number;
+}
+
+interface Options {
+	step: number;
+}
+
+interface Refs {
+	display: HTMLOutputElement | null;
+	increase: HTMLButtonElement | null;
+}
+
+export default class Counter extends Component<State, Options, Refs> {
+	constructor(element: Element, options?: Partial<Options>) {
+		super(element, options);
+		this.ref = { display: null, increase: null };
+		this.options = { step: 1 };
+		this.setState({ count: 0 });
+	}
+
+	mount() {
+		this.listen(this.ref.increase, "click", () => {
+			this.setState({ count: this.state.count + this.options.step });
+		});
+
+		// The type of the event follows from its name
+		this.listen("keydown", (event) => {
+			if (event.key === "Escape") this.setState({ count: 0 });
+		});
+	}
+
+	stateChange(changes: Partial<State>) {
+		if (changes.count !== undefined && this.ref.display) {
+			this.ref.display.textContent = String(changes.count);
+		}
+	}
+}
+
+register(Counter, { name: "Counter" });
+loadComponents();
+```
+
+- Set `ref` and `options` in the constructor. Class fields such as `ref = { … }` [don't work](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/common-mistakes.md#class-fields-for-ref-or-options), and TypeScript doesn't notice.
+- `this.ref` is typed as you declare it. Gia can't check that an element is really there or has that type, so declare single refs with `| null`.
+- Custom events are a plain `Event` in `listen()` and `delegate()`. Say what they are: `(event: CustomEvent<Item>) => …`.
+- `delegate()` gets the type of the element from its handler: `this.delegate(".btn", "click", (event, button: HTMLButtonElement) => …)`.
+- `getComponentFromElement<Modal>("my-modal")` returns `Modal | null`.
+- With a script tag, `window.gia` and the global `gia` are typed too. In files with `import` or `export`, the global needs the compiler option `allowUmdGlobalAccess`.
+
+---
+
+# API
+
+Every export, method and property. "All" stands for Full, Mini and Nano, see [Builds](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/builds.md).
+
+## Exports
+
+With `import { … } from "gia"`, or as `gia.…` with a script tag.
+
+### Mounting
+
+| Export | Builds | Description |
+| --- | --- | --- |
+| `loadComponents([components], [context])` | All | Mounts the components in `context`, or on the whole page. `context` is an element or the document, not a selector. Without `components`, the registered ones are used. `loadComponents(context)` works too. See [Mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md). |
+| `register(ComponentClass, [options])` | All | Makes a class known by its name. `options` are `name` (default: the name of the class) and `priority` (default: `0`). In Full, the class can be a [function that loads it](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#load-the-code-later); then `name` is required. |
+| `removeComponents([context])` | All | Destroys all components in `context` and the one of `context` itself, by default on the whole page. `context` is an element or the document. With `null` nothing happens, with a selector Gia only logs a warning. Also takes the arguments of `loadComponents()`, but the first one is ignored. |
+| `createInstance(element, name, ComponentClass, [options])` | All | Creates a component for one element and mounts it. Returns the instance, the existing one if there is one, or `null` if the constructor failed. |
+| `destroyInstance(element)` | All | Destroys the component of an element. Takes the element, an ID or a selector. |
+| `getComponentFromElement(element)` | All | Returns the component of an element, or `null`. Takes the element, an ID or a selector. |
+
+### Classes
+
+| Export | Builds | Description |
+| --- | --- | --- |
+| `Component` | Full, Mini | The class to extend. Has `require()`, and its `mount()` runs a moment later. |
+| `BaseComponent` | All | The same without `require()`. Its `mount()` runs at once. See [Component or BaseComponent](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/components.md#component-or-basecomponent). |
+
+### Scheduler
+
+| Export | Builds | Description |
+| --- | --- | --- |
+| `measure(callback, [context])` | All | Runs `callback` in the next frame, before everything that writes. `context` is its `this`. Returns a task. See [Reading and writing the DOM](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/scheduling.md). |
+| `mutate(callback, [context])` | All | The same, after everything that reads. |
+| `clear(task)` | All | Cancels a task. Also takes the callback itself. Returns whether there was one. |
+
+### eventbus
+
+| Export | Builds | Description |
+| --- | --- | --- |
+| `eventbus` | Full, Mini | The [event bus](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/event-bus.md) of the page. |
+
+| Method | Description |
+| --- | --- |
+| `eventbus.emit(event, [data])` | Calls all handlers of an event. |
+| `eventbus.on(event, handler, [options])` | Adds a handler. `options` are `once` and `signal`. Returns a function that removes it. |
+| `eventbus.once(event, handler, [options])` | The same for a single event. |
+| `eventbus.off(event, [handler])` | Removes a handler, or all of the event, also those of components. Returns how many. |
+| `eventbus.channel(namespace)` | Returns `{ emit, on, once, off }`, which put `namespace:` in front of every event. |
+
+### config
+
+| Export | Builds | Description |
+| --- | --- | --- |
+| `config` | All | The settings of the page. Change them before you mount components. |
+
+`config.set(key, value)` and `config.get(key)` know these keys:
+
+| Key | Default | Builds | Description |
+| --- | --- | --- | --- |
+| `autoBindActions` | `false` | Full | Reads [`data-action`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md#listeners-in-the-markup). |
+| `autoMountComponents` | `false` | Full | [Mounts and destroys](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-automatically) components when the page changes. |
+| `attrPrefix` | `"data"` | All | The beginning of Gia's attributes. With `"g"` they are `g-component`, `g-ref`, `g-options`, `g-mount`, `g-action`, and `g-speed` for an option. The `data-` form still works for `mount`, `action` and single options, and state is always written to `data-*`. |
+
+### utils
+
+| Export | Builds | Description |
+| --- | --- | --- |
+| `utils` | All | Small helpers. |
+
+| Function | Description |
+| --- | --- |
+| `utils.query(selector, [context])` | `querySelector()` in `context` or the document. An element is returned as it is. |
+| `utils.queryAll(selector, [context])` | `querySelectorAll()`, likewise. |
+| `utils.addClass(elements, className)` | Adds one or several classes to an element, a list or an array. |
+| `utils.removeClass(elements, className)` | Removes them. |
+| `utils.toggleClass(element, className, [condition])` | Switches classes of an element, or adds or removes them by `condition`. |
+| `utils.triggerEvent(element, name, [detail], [options])` | Dispatches a `CustomEvent`. It bubbles and can be cancelled, unless `options` say otherwise. |
+| `utils.debounce(callback, wait)` | Returns a function that calls `callback` once it hasn't been called for `wait` ms. Has `cancel()`. |
+| `utils.throttle(callback, wait)` | Returns a function that calls `callback` at most every `wait` ms, and at last with the latest arguments. Has `cancel()`. |
+
+## Component
+
+What is available as `this.…` in a component. The names are taken: a method of your own with the same name [replaces the one of Gia](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/components.md#names).
+
+### To write yourself
+
+| Method | Builds | Description |
+| --- | --- | --- |
+| `require()` | Full, Mini | Only with `Component`. `mount()` waits for the promise it returns. |
+| `mount()` | All | Starts the component. May return a function that cleans up. |
+| `stateChange(changes)` | All | Called in the next frame after `setState()`, with the values that have changed. The object is a new one every time. |
+| `unmount()` | All | Called when the component is destroyed, if `mount()` has run. |
+
+See [Components](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/components.md#lifecycle).
+
+### Properties
+
+| Property | Builds | Description |
+| --- | --- | --- |
+| `element` | All | The root element. `null` after the component was destroyed. |
+| `ref` | All | The elements with `data-ref`. Set it in the constructor to say which ones: `null` for one, `[]` for several, `{}` for all. See [Refs](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/refs.md). |
+| `options` | All | The options. Set the defaults in the constructor. See [Options](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/options.md). |
+| `state` | All | The current state. Read-only, change it with `setState()`. |
+| `isMounted` | All | Whether the component is mounted. Read-only. |
+| `signal` | All | An `AbortSignal` that aborts when the component is destroyed. See [this.signal](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md#thissignal). |
+
+### State and elements
+
+| Method | Builds | Description |
+| --- | --- | --- |
+| `setState(changes)` | All | Changes the state. Takes an object, or a function that gets the state and returns one. See [State](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md). |
+| `updateRefs()` | All | Looks up the refs again after the markup has changed, and binds new `data-action` elements. |
+| `getRef(name, [prefixed])` | All | Returns the selector of a ref, e.g. `[data-ref="item"]`. With `true`: `[data-ref="Gallery:item"]`. |
+| `find(selector)` | All | The first match in the component, or `null`. |
+| `findAll(selector)` | All | All matches in the component, as an array. |
+| `addClass([target], className)` | All | Adds classes to the root element, or to `target`: an element or a selector. Returns the element. |
+| `removeClass([target], className)` | All | Removes them. |
+| `toggleClass([target], className, [condition])` | All | Switches them, or adds or removes them by `condition`. |
+
+### Events of a component
+
+| Method | Builds | Description |
+| --- | --- | --- |
+| `listen([target], event, handler, [options])` | All | Adds a listener until the component is destroyed. `target` is the root element by default. Returns a function that removes it. See [Events](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md). |
+| `delegate(selector, event, handler, [options])` | All | Listens for events of all elements in the component that match `selector`. `handler` gets the event and the element. Returns a function that removes it. |
+| `emit(event, [data])` | All | Sends an event over the [event bus](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/event-bus.md). |
+| `on(event, handler, [options])` | All | Listens on the event bus until the component is destroyed. Returns a function that ends it. |
+| `channel(namespace)` | All | Like `eventbus.channel()`, but the listeners end with the component. |
+
+### Frames
+
+| Method | Builds | Description |
+| --- | --- | --- |
+| `measure(callback)` | All | Like the [export](#scheduler), but skipped if the component is destroyed before. `this` is the component. |
+| `mutate(callback)` | All | Likewise. |
+
+### Observing
+
+The callbacks are described in [Observers](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/observers.md).
+
+| Method | Builds | Description |
+| --- | --- | --- |
+| `observeIntersection(element, callback, [options])` | Full, Mini | Watches whether an element is visible. Does nothing if the element is `null`. `options` are those of `IntersectionObserver` and `once`. |
+| `observeResize(element, callback)` | Full, Mini | Watches the size of an element. Does nothing if it is `null`. |
+| `observeScroll(callback)` | Full, Mini | Watches the scroll position of the window. |
+| `observeWindowResize(callback)` | Full, Mini | Watches the size of the window. |
+| `observeMediaQuery(query, callback)` | Full, Mini | Watches a media query. Returns a function that stops it. |
+| `unobserveIntersection(element, [callback])` | Full, Mini | Stops one callback, or all of the component for this element. |
+| `unobserveResize(element, [callback])` | Full, Mini | Likewise. |
+| `unobserveScroll(callback)` | Full, Mini | Stops a callback. |
+| `unobserveWindowResize(callback)` | Full, Mini | Stops a callback. |
+| `unobserveMediaQuery(query, [callback])` | Full, Mini | Stops one callback, or all of the component for this query. |
+
+### Loading
+
+| Method | Builds | Description |
+| --- | --- | --- |
+| `loadScript(idOrUrl, [globalName])` | Full, Mini | Loads a script once. The promise resolves to `window[globalName]`, or to `true` without a name. See [Loading libraries](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/loading.md). |
+| `loadStyle(idOrUrl)` | Full, Mini | Loads a stylesheet once. |
+
+## Attributes
+
+| Attribute | On | Description |
+| --- | --- | --- |
+| `data-component` | The root element | The name of the component. |
+| `data-ref` | An element inside | The name of the [ref](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/refs.md). `Parent:name` reaches out of a nested component. |
+| `data-options` | The root element | [Options](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/options.md#json) as JSON. |
+| `data-…` | The root element | A single [option](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/options.md#single-attributes). Gia also writes [state](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md#state-in-the-markup) here. |
+| `data-mount` | The root element | `visible` or `idle`: [mounts later](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-later). |
+| `data-action` | Any element | [Listeners](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md#listeners-in-the-markup). Only in Full, with `autoBindActions`. |
+| `data-auto-mount` | The script tag of Gia | [Mounts](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#without-a-line-of-javascript) without a call of `loadComponents()`. |
+
+---
+
+# Builds
+
+There are three builds. A component that works with Nano also works with Mini and Full.
+
+| | Full | Mini | Nano |
+| --- | --- | --- | --- |
+| Import | `gia` | `gia/mini` | `gia/nano` |
+| Script tag | `gia.full.umd.js` | `gia.mini.umd.js` | `gia.nano.umd.js` |
+| `BaseComponent` with refs, options, state, `listen()`, `delegate()`, `signal` | Yes | Yes | Yes |
+| `emit()`, `on()`, `channel()` | Yes | Yes | Yes |
+| `measure()`, `mutate()` | Yes | Yes | Yes |
+| `loadComponents()`, `register()`, priorities, `data-mount`, `data-auto-mount` | Yes | Yes | Yes |
+| [State in the markup](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md#state-in-the-markup) | Yes | Yes | No |
+| `Component` with `require()` | Yes | Yes | No |
+| `loadScript()`, `loadStyle()` | Yes | Yes | No |
+| [Observers](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/observers.md) | Yes | Yes | No |
+| The `eventbus` export | Yes | Yes | No |
+| [Wildcards](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/event-bus.md#wildcards) of the event bus | Yes | No | No |
+| [`data-action`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/events.md#listeners-in-the-markup) | Yes | No | No |
+| [Automatic mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-automatically) | Yes | No | No |
+| [Loading the code of a component later](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#load-the-code-later) | Yes | No | No |
+
+The sizes are in the [readme](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/readme.md#builds).
+
+## Which one to use
+
+- **Mini** is enough for most websites. All examples work with it.
+- **Full** if you want to use one of the last four rows.
+- **Nano** for a few small components, or for a widget that is embedded into other sites.
+
+What a build doesn't have, it mostly doesn't mention: Mini ignores `data-action`, `autoMountComponents` and wildcards without a warning.
+
+## Several on one page
+
+A site and an embedded widget may each bring their own Gia. They share their components, the event bus and the configuration, and no element is mounted twice. With script tags, the most capable build provides `window.gia`, whatever the order. [Internals](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/internals.md) has the details.
+
+---
+
+# Common mistakes
+
+Most of these don't cause an error message. The component just doesn't do what you expect.
+
+## Installing the wrong package
+
+`npm install gia` installs the original framework, not this one. The right command is in [Getting started](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/getting-started.md#install).
+
+## Class fields for ref or options
+
+```javascript
+// Wrong: this.ref.button is null, and data-speed is ignored
+class Slider extends Component {
+	ref = { button: null };
+	options = { speed: 300 };
+}
+
+// Right
+class Slider extends Component {
+	constructor(element) {
+		super(element);
+		this.ref = { button: null };
+		this.options = { speed: 300 };
+	}
+}
+```
+
+Gia looks up the elements and attributes when `this.ref` and `this.options` are set. A class field creates a new property instead, and Gia isn't asked. The same is true for `state = { … }`: use `setState()` in the constructor.
+
+## Passing on methods with an underscore
+
+```javascript
+this.listen("click", this._open); // Wrong: `this` is the element
+this.listen("click", () => this._open()); // Right
+this.listen("click", this.open); // Right: other methods are bound
+```
+
+## Using a name of Gia
+
+A method called `find()`, `on()`, `emit()`, `listen()`, `delegate()`, `channel()` or `require()` replaces the one of Gia. Check the [list](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/api.md#component) if your method has a short name.
+
+## Changing an array instead of replacing it
+
+```javascript
+// Wrong: it is still the same array, so stateChange() isn't called
+this.state.items.push(item);
+this.setState({ items: this.state.items });
+
+// Right
+this.setState({ items: [...this.state.items, item] });
+```
+
+## Expecting the DOM to follow the state
+
+Gia has no templates. `setState()` changes the state, writes simple values into `data-*` attributes, and calls `stateChange()`. Everything else is up to [`stateChange()`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/state.md#statechange) and CSS.
+
+## Reading the DOM right after setState()
+
+`this.state` changes at once, but the attributes and `stateChange()` follow in the next frame.
+
+```javascript
+this.setState({ isOpen: true });
+this.element.dataset.isOpen; // still the old value
+```
+
+## Using a component right after creating it
+
+```javascript
+const modal = createInstance(element, "Modal", Modal);
+modal.isMounted; // false
+```
+
+A `Component` waits for its `require()`, even if it has none. Only a `BaseComponent` is mounted at once.
+
+## A cleanup function from an async mount()
+
+```javascript
+// Wrong: Gia gets a promise instead of the function
+async mount() {
+	this.data = await load();
+	const timer = setInterval(this.update, 1000);
+	return () => clearInterval(timer);
+}
+
+// Right
+async mount() {
+	this.data = await load();
+	if (this.isMounted) this.timer = setInterval(this.update, 1000);
+}
+
+unmount() {
+	clearInterval(this.timer);
+}
+```
+
+After an `await`, the component may be gone, so check `this.isMounted`. `listen()`, `on()`, `setState()` and the observers do nothing by themselves then.
+
+## Nested options
+
+`data-options='{"pagination": {"clickable": true}}'` replaces the whole object `pagination` of the defaults. See [Options](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/options.md#json).
+
+## Options without a default
+
+`data-speed="500"` is only read if the component has a default for `speed`. If there is none that makes sense, write `speed: null`.
+
+## Class names in production
+
+It works in development, but after `npm run build` nothing happens: the bundler has renamed the class. Use `register(Slider, { name: "Slider" })`. Gia logs an error if a name looks shortened, and `Constructor "Slider" not found.` for the element.
+
+## data-action does nothing
+
+It needs Full and `config.set("autoBindActions", true)` before the components are mounted.
+
+## Removing elements without telling Gia
+
+`element.remove()` or `innerHTML = …` don't destroy the components inside, unless [automatic mounting](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/mounting.md#mount-automatically) is on. Call `removeComponents(container)` first.
+
+## Passing a selector instead of an element
+
+```javascript
+removeComponents("#main"); // Wrong: nothing is destroyed, and Gia logs a warning
+removeComponents(document.querySelector("#main")); // Right
+```
+
+`loadComponents()` doesn't take one either, and only complains that it doesn't find the classes. Only `getComponentFromElement()` and `destroyInstance()` take a selector.
+
+## Refs that stay empty
+
+- The element is in a nested component. It needs the [prefix](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/refs.md#refs-and-nested-components).
+- The element was added later. Call `this.updateRefs()`.
+- The name in `data-ref` isn't in `this.ref`.
+
+## Keeping what an observer passes
+
+```javascript
+this.observeScroll((payload) => (this.last = payload)); // Wrong: the object changes with every call
+this.observeScroll(({ scroll }) => (this.last = scroll)); // Right
+```
+
+---
+
+# Internals
+
+You don't need this page to use Gia. It explains what happens when several copies of Gia meet, and why the code looks the way it does.
+
+## Several bundles on one page
+
+A theme, a plugin and an embedded widget may each bring their own Gia. All copies share these objects on `globalThis`:
+
+| Object | What is shared |
+| --- | --- |
+| `__gia_store__` | Which element has which component. No element is mounted twice, and `getComponentFromElement()` finds the components of every copy. |
+| `__gia_config__` | The settings of `config`. |
+| `__gia_eventbus__` | The event bus. If Mini has created it, Full adds wildcards to the same object and keeps the listeners. |
+| `__gia_scheduler__` | The tasks of `measure()` and `mutate()`. |
+| `__gia_deferred__` | Mounts that are still waiting. |
+| `__gia_automount__` | The `MutationObserver` of automatic mounting. There is only one. |
+
+A component of one copy can be mounted and destroyed by another. Gia recognises its classes by `Symbol.for("gia.component")`, which is the same everywhere.
+
+With script tags, all copies end up in the same `window.gia`. Registered components are always kept. For everything else, the most capable build wins:
+
+- Full replaces the functions of Mini, and Mini those of Nano.
+- An equal or smaller build only adds what is missing.
+
+So a small widget can't take features away from the page around it, whatever the order of the scripts.
+
+## What makes it fast
+
+- **Shared observers.** There is one listener for scrolling, one for the window size, one `ResizeObserver`, and one `IntersectionObserver` per set of options.
+- **Batches.** State changes, `measure()` and `mutate()` of all components run in one `requestAnimationFrame()`.
+- **Little garbage.** What runs per frame or scroll event reuses its objects and avoids creating functions. This is why observers pass the same object every time.
+- **Listeners without a signal.** `listen()`, `delegate()`, `on()` and `data-action` keep their own list of what to undo. Browsers take several times as long to add and remove a listener with an `AbortSignal`.
+- **Compiled while loading.** The files start with `//# allFunctionsCalledOnLoad`. Chromium 136 and later then compiles them on a background thread, which takes about a third off the script time of loading Gia and mounting the components of a page. Other browsers ignore the comment, and so do bundlers that take Gia into your own file.
+
+`npm run bench` measures mounting and unmounting.
+
+## Security
+
+The names in `data-component` and `data-action` come from the markup, so they can't reach everything:
+
+- A component is only looked up among your classes and those classes on `window` that come from Gia. Other global functions are never called.
+- An action can't call methods of Gia, or methods that start with an underscore.
+- `loadScript()` and `loadStyle()` only accept tags of the right type, so another element with the same ID can't take their place.
+
+Gia doesn't escape anything for you. Use `textContent` instead of `innerHTML` for text from visitors.

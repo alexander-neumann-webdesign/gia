@@ -79,6 +79,12 @@ class Counter extends BaseComponent<CounterState, CounterOptions, CounterRef> {
 		this.observeIntersection(this.element!, ([entry]) => {
 			const visible: boolean = entry.isIntersecting;
 		});
+		// Optional refs need no check, as in listen()
+		this.observeResize(this.find('.optional'), () => {});
+		this.unobserveResize(this.find('.optional'));
+		this.observeIntersection(this.find('.optional'), () => {});
+		this.unobserveIntersection(this.find('.optional'));
+
 		this.observeResize(this.element!, ([entry]) => {
 			const width: number = entry.contentRect.width;
 		});

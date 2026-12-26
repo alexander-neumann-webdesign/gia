@@ -1,6 +1,9 @@
 export default {
 	name: "Magnetic",
 	description: "Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.",
+	notes: [
+		"Stays in its place if the visitor prefers reduced motion.",
+	],
 	layout: "center",
 	height: 400,
 	hint: "Move the mouse over the button and away again. The options change while it moves.",

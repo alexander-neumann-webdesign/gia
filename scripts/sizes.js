@@ -52,7 +52,6 @@ function applySizes(readme, sizes) {
 	let out = readme;
 	out = replaceOnce(out, /\(~[\d.]+KB to ~[\d.]+KB gzipped\)/g, `(~${min}KB to ~${max}KB gzipped)`);
 	out = replaceOnce(out, /bundle%20size-\([\d.]+kb_to_[\d.]+kb_gzipped\)/g, `bundle%20size-(${min}kb_to_${max}kb_gzipped)`);
-	out = replaceOnce(out, /Nano build \(~[\d.]+ KB gzipped\)/g, `Nano build (~${min} KB gzipped)`);
 	for (const tier of TIERS) {
 		// | **Full Build** | import | description | UMD cell | ESM cell |
 		const row = new RegExp(`^(\\| \\*\\*${TITLES[tier]}\\*\\* \\|[^|]*\\|[^|]*\\|) [^|]* \\| [^|]* \\|$`, "gm");

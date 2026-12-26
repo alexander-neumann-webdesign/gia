@@ -1,6 +1,9 @@
 export default {
 	name: "Tabs",
-	description: "Tabs with arrow key navigation. The panels change in a view transition, and a link with the ID of a tab opens it.",
+	description: "Tabs with arrow key navigation. The panels slide and fade into each other, and a link with the ID of a tab opens it.",
+	notes: [
+		"Changes the panels without an animation if the visitor prefers reduced motion.",
+	],
 	layout: "wide",
 	height: 400,
 	url: true,

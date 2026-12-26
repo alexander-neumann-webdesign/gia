@@ -4,6 +4,11 @@ const row = (name, i) => `				<li><strong>${name}</strong> <span>${i % 3 ? "Edit
 export default {
 	name: "BottomSheet",
 	description: "A sheet that comes up from the bottom edge and can be dragged, thrown and caught halfway, like in a native app.",
+	notes: [
+		'Open or close it from JavaScript with its state: `gia.getComponentFromElement("my-sheet").setState({ isOpen: true })`.',
+		"Fades instead of sliding if the visitor prefers reduced motion, and the page behind it isn't scaled.",
+		"`BottomSheet`, `LightboxGallery`, `Modal` and `OffCanvasMenu` can be open on top of each other: Escape closes only the one on top, and the page behind them stays locked until the last one is closed.",
+	],
 	layout: "bare",
 	height: 520,
 	hint: "Open the sheet, then drag it by its handle. The options also change while it is open.",
