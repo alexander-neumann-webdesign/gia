@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
 const { compile } = require("sass");
-const { openExample, fakeClock, frames } = require("./helpers/examples");
+const { openExample, fakeClock, frames, accessibilityTree } = require("./helpers/examples");
 
 // What the examples do: reduced motion, input by pointer and keyboard, and cleaning up after themselves.
 // With both builds, like examples.spec.js.
@@ -346,6 +346,35 @@ for (const tier of ["full", "mini"]) {
 			<div class="bottom-sheet" data-component="BottomSheet" id="sheet" data-options='{"trapBackButton":false}' ${attributes}>
 				<div data-ref="overlay"></div><div data-ref="drawer" tabindex="-1" style="height:400px">${content}</div></div>`;
 		const sheetCss = compile(path.join(__dirname, "../examples/BottomSheet.scss")).css;
+
+		test("BottomSheet can only be reached by the keyboard and by screen readers while it is open", async ({ page }) => {
+			const attributes = `role="dialog" aria-label="Team"`;
+			const body = `${sheet(attributes, `<a href="#a" id="link">link</a>`)}<button id="after">after</button>`;
+			const expectOutOfReach = async () => {
+				await page.focus("#open");
+				await page.keyboard.press("Tab");
+				await expect(page.locator("#after")).toBeFocused();
+				expect((await accessibilityTree(page)).filter((node) => /^(dialog|link)/.test(node))).toEqual([]);
+			};
+			// Before any script has loaded, with other styles that only move it, and with both
+			await page.setContent(`<style>${sheetCss}</style>${body}`);
+			await expectOutOfReach();
+			for (const css of ["[data-component] { position: fixed; top: 100% }", sheetCss]) {
+				await openExample(page, tier, "BottomSheet", body, { css });
+				await expectOutOfReach();
+			}
+			await page.click("#open");
+			await expect(page.locator("[data-ref=drawer]")).toBeFocused();
+			expect(await accessibilityTree(page)).toEqual(expect.arrayContaining(["dialog: Team", "link: link"]));
+			await page.keyboard.press("Tab");
+			await expect(page.locator("#link")).toBeFocused();
+			// It is out of reach at once, not only after its animation
+			await page.keyboard.press("Escape");
+			await expect(page.locator("#open")).toBeFocused();
+			await page.keyboard.press("Tab");
+			await expect(page.locator("#after")).toBeFocused();
+			await expect(page.locator("[data-ref=drawer]")).toBeHidden();
+		});
 
 		test("BottomSheet isn't dragged by a tap that is shorter than a frame, or by the right button", async ({ page }) => {
 			await openExample(page, tier, "BottomSheet", sheet(), { css: sheetCss });

@@ -345,6 +345,10 @@ $line: var(--color-line, #e4e5ea);
 	flex-direction: column;
 	justify-content: flex-end;
 	pointer-events: none;
+	// Closed, neither the keyboard nor a screen reader gets to it.
+	// Switches once: right away when opening, after the animations when closing.
+	visibility: hidden;
+	transition: visibility 0s 0.5s;
 
 	[data-ref="overlay"] {
 		--bs-opacity: 0.4;
@@ -411,6 +415,8 @@ $line: var(--color-line, #e4e5ea);
 
 	&amp;[data-is-open="true"] {
 		pointer-events: auto;
+		visibility: visible;
+		transition-delay: 0s;
 
 		[data-ref="overlay"] {
 			opacity: var(--bs-opacity);
@@ -536,6 +542,9 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 
 		this.wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
 
+		// Below the edge of the screen, but the keyboard and screen readers would still get there
+		this.element.inert = true;
+
 		this.listen(document, "keydown", this.handleKeyDown);
 		if (this.options.trapBackButton) {
 			this.listen(window, "popstate", this.handlePopState);
@@ -568,6 +577,7 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 		if (!this.isPageLocked) return;
 		this.isPageLocked = false;
 
+		this.element.inert = true;
 		if (this.wrapper) {
 			this.wrapper.removeAttribute("inert");
 		}
@@ -851,6 +861,7 @@ body:has(.bottom-sheet[data-is-dragging="true"]) [data-bottom-sheet-wrapper] {
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
+				this.element.inert = false;
 				this.isBackgroundScaled =
 					this.options.scaleBackground &amp;&amp; !!this.wrapper &amp;&amp; !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

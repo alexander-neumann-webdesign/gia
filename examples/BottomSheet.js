@@ -76,6 +76,9 @@ class BottomSheet extends gia.Component {
 
 		this.wrapper = document.querySelector("[data-bottom-sheet-wrapper]");
 
+		// Below the edge of the screen, but the keyboard and screen readers would still get there
+		this.element.inert = true;
+
 		this.listen(document, "keydown", this.handleKeyDown);
 		if (this.options.trapBackButton) {
 			this.listen(window, "popstate", this.handlePopState);
@@ -108,6 +111,7 @@ class BottomSheet extends gia.Component {
 		if (!this.isPageLocked) return;
 		this.isPageLocked = false;
 
+		this.element.inert = true;
 		if (this.wrapper) {
 			this.wrapper.removeAttribute("inert");
 		}
@@ -391,6 +395,7 @@ class BottomSheet extends gia.Component {
 			if (isOpen) {
 				this.activeElementBeforeOpen = document.activeElement;
 				this.isPageLocked = true;
+				this.element.inert = false;
 				this.isBackgroundScaled =
 					this.options.scaleBackground && !!this.wrapper && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

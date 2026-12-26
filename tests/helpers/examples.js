@@ -36,4 +36,12 @@ const frames = (page, count) =>
 		for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
 	}, count);
 
-module.exports = { openExample, fakeClock, frames };
+// What screen readers get from the browser, as "role: name". Playwright's own locators don't know `inert`.
+const accessibilityTree = async (page) => {
+	const session = await page.context().newCDPSession(page);
+	const { nodes } = await session.send("Accessibility.getFullAXTree");
+	await session.detach();
+	return nodes.filter((node) => !node.ignored).map((node) => `${node.role?.value}: ${node.name?.value ?? ""}`);
+};
+
+module.exports = { openExample, fakeClock, frames, accessibilityTree };

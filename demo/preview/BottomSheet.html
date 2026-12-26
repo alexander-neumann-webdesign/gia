@@ -23,6 +23,8 @@
   flex-direction: column;
   justify-content: flex-end;
   pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
 }
 .bottom-sheet[data-component=BottomSheet] [data-ref=overlay] {
   --bs-opacity: 0.4;
@@ -81,6 +83,8 @@
 }
 .bottom-sheet[data-component=BottomSheet][data-is-open=true] {
   pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
 }
 .bottom-sheet[data-component=BottomSheet][data-is-open=true] [data-ref=overlay] {
   opacity: var(--bs-opacity);
