@@ -67,7 +67,7 @@ The demo looks plain and digital: no themed decoration, and drawn graphics inste
 - Name the builds if something isn't in all of them.
 - Every fact has one place. Link to it from elsewhere.
 - A new page also belongs into the list in `docs/readme.md`, from which `llms.txt` is built.
-- Never write `npm install gia`, except as a warning. That is another package, and Gia isn't published on npm.
+- Never write `npm install gia`, except as a warning. That is another package, and Gia isn't published on npm: `"private": true` in `package.json` prevents it.
 
 ## Style
 

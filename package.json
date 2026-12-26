@@ -1,6 +1,7 @@
 {
 	"name": "gia",
 	"version": "1.0.0",
+	"private": true,
 	"description": "Performance-first, ultra-lightweight framework for islands of interactivity on server-rendered and static websites",
 	"files": [
 		"dist",
