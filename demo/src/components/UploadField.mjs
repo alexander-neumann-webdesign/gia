@@ -1,6 +1,7 @@
 export default {
 	name: "UploadField",
 	description: "A field that files can be dropped onto. They are listed below each other, and each can be removed again before the form is sent.",
+	keywords: "dropzone drag and drop files attachment",
 	notes: [
 		"Dropped files have to match the `accept` attribute too. The others are named in a message.",
 	],

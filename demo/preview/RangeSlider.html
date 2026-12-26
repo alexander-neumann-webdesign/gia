@@ -15,6 +15,13 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-bg: #fff;
+  --color-line: #e4e5ea;
+  --color-accent: #3355ff;
+}
+
 [data-component=RangeSlider] {
   --range-track: 6px;
   --range-handle: 24px;
@@ -24,31 +31,31 @@
   margin: calc((var(--range-handle) - var(--range-track)) / 2) calc(var(--range-handle) / 2);
   border: 0;
   border-radius: 100px;
-  background: var(--color-line, #e4e5ea);
+  background: var(--color-line);
   box-shadow: none;
 }
 [data-component=RangeSlider] .noUi-connects {
   border-radius: 100px;
 }
 [data-component=RangeSlider] .noUi-connect {
-  background: var(--color-accent, #3355ff);
+  background: var(--color-accent);
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle {
   top: calc((var(--range-track) - var(--range-handle)) / 2);
   right: calc(var(--range-handle) / -2);
   width: var(--range-handle);
   height: var(--range-handle);
-  border: 3px solid var(--color-bg, #fff);
+  border: 3px solid var(--color-bg);
   border-radius: 50%;
-  background: var(--color-accent, #3355ff);
-  box-shadow: 0 0 0 1px var(--color-accent, #3355ff);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
   cursor: grab;
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle:active {
   cursor: grabbing;
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle:focus-visible {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 [data-component=RangeSlider] .noUi-horizontal .noUi-handle::before, [data-component=RangeSlider] .noUi-horizontal .noUi-handle::after {
@@ -59,8 +66,8 @@
   padding: 0.1rem 0.5rem;
   border: 0;
   border-radius: 5px;
-  color: var(--color-bg, #fff);
-  background: var(--color-text, #111218);
+  color: var(--color-bg);
+  background: var(--color-text);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }

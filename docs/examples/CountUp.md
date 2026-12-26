@@ -6,7 +6,11 @@ Counts up to a number as soon as it can be seen. It reads the number, its unit a
 
 [Try it in the demo](https://alexander-neumann-webdesign.github.io/gia/demo/pages/CountUp.html) · Files: [CountUp.js](../../examples/CountUp.js), [CountUp.scss](../../examples/CountUp.scss), [CountUp.php](../../examples/CountUp.php) · [How to use an example](readme.md#use-an-example)
 
+**Needs** NumberFlow for the option `rolling`, which is loaded on demand. Put the [tags of the library](#library) on the page.
+
 - Reads and writes other number formats such as `1.234,56` with the options `separator` and `decimal`.
+- With `rolling`, [NumberFlow](https://number-flow.barvian.me/vanilla) rolls every digit to its place. It writes numbers like English, German, French or Swiss German. With any other `separator` and `decimal`, or if the library can't be loaded, the number counts.
+- Shows the final number from the start if the visitor prefers reduced motion.
 
 ## Markup
 
@@ -15,6 +19,14 @@ Counts up to a number as soon as it can be seen. It reads the number, its unit a
 	<strong data-component="CountUp">11,500+</strong>
 	requests per second
 </p>
+```
+
+## Library
+
+Once per page. The component turns `data-src` and `data-href` into `src` and `href` when it needs the files.
+
+```html
+<script id="number-flow-js" type="module" data-src="https://cdn.jsdelivr.net/npm/number-flow@0.6.2/+esm"></script>
 ```
 
 ## Options
@@ -32,6 +44,7 @@ Counts up to a number as soon as it can be seen. It reads the number, its unit a
 | `prefix` | string | `""` | In front of the number, if the text doesn't have it. |
 | `suffix` | string | `""` | Behind the number, if the text doesn't have it. |
 | `threshold` | number | `0.1` | How much of it has to be visible: 1 is all of it. |
+| `rolling` | boolean | `false` | Rolls the digits like an odometer instead of counting. Needs NumberFlow. |
 | `startOnMount` | boolean | `false` | Doesn't wait until it is visible. |
 
 Set them [in the markup](../options.md): together as JSON in `data-options`, or one by one, e.g. `data-duration`.
@@ -47,6 +60,8 @@ Set them [in the markup](../options.md): together as JSON in `data-options`, or 
 **1.250,75 €**: `data-options='{"separator":".","decimal":","}'`, the text is `1.250,75 €`
 
 **From the options**: `data-options='{"start":100,"end":250.5,"decimals":2,"prefix":"$"}'`, the text is `$250.50`
+
+**Rolling digits**: `data-options='{"rolling":true}'`
 
 ## WordPress
 

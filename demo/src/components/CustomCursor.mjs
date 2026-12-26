@@ -1,6 +1,7 @@
 export default {
 	name: "CustomCursor",
 	description: "Replaces the mouse cursor with one that shows text, images or icons, and that snaps to buttons.",
+	keywords: "mouse follower pointer image preview on hover magnetic",
 	layout: "full",
 	height: 460,
 	hint: "Move the mouse over the cards. Touch screens keep their normal behaviour.",

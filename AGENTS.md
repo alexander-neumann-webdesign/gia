@@ -54,12 +54,15 @@ Tests fail if the demo, the docs or the sizes are older than their sources.
 - They use the global `gia`, extend `gia.Component`, and end with `gia.register(Name)`.
 - Clean up everything in `unmount()`. A component can be mounted, destroyed and mounted again on the same element.
 - Respect `prefers-reduced-motion`, the keyboard and screen readers.
-- Colours are custom properties with a fallback at the top of the SCSS file.
+- Colours and easing are custom properties that all examples share, such as `--color-text` and `--ease-out`. Each SCSS file lists those it uses at the top, in `:where(:root)`: a website that sets them on `:root` wins, whatever the order of the files. Their defaults are the same in every example, and SCSS variables are only for what doesn't exist in CSS, such as the parameters of a mixin.
+- `element.animate()` doesn't take custom properties. Read them with `getComputedStyle()`, with a fallback.
 - Escape everything in the PHP templates. A test tries to break out of them.
 - A new example needs its three files, `demo/src/components/<Name>.mjs`, and its name in `demo/src/categories.mjs`. The options described there have to match the defaults in the code.
 - What a visitor should know but can't see in the options, such as events or reduced motion, belongs into `notes` in `demo/src/components/<Name>.mjs`.
 
 The demo looks plain and digital: no themed decoration, and drawn graphics instead of photos.
+
+`keywords` in `demo/src/components/<Name>.mjs` are for the search of the demo: what somebody would type who doesn't know the name, such as "faq" or "carousel".
 
 ## Changing the documentation
 

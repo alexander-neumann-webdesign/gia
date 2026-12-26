@@ -15,22 +15,31 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-muted: #62646e;
+  --color-line: #e4e5ea;
+  --color-soft: #f3f4f6;
+  --color-accent: #3355ff;
+  --color-danger: #d1293d;
+}
+
 .form-dropzone[data-component=UploadField] {
   --dropzone-padding: 2rem;
   position: relative;
   padding: var(--dropzone-padding);
-  border: 2px dashed color-mix(in srgb, var(--color-line, #e4e5ea), var(--color-muted, #62646e) 45%);
+  border: 2px dashed color-mix(in srgb, var(--color-line), var(--color-muted) 45%);
   border-radius: 12px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 .form-dropzone[data-component=UploadField].is-dragover {
-  border-color: var(--color-accent, #3355ff);
-  background: color-mix(in srgb, var(--color-accent, #3355ff) 10%, transparent);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 .form-dropzone[data-component=UploadField].is-focused {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 .form-dropzone[data-component=UploadField] input[type=file] {
@@ -42,12 +51,12 @@
   cursor: pointer;
 }
 .form-dropzone[data-component=UploadField] .form-dropzone-label {
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
   font-weight: 600;
 }
 .form-dropzone[data-component=UploadField] .form-file-error {
   margin: 1rem 0 0;
-  color: var(--color-danger, #d1293d);
+  color: var(--color-danger);
 }
 .form-dropzone[data-component=UploadField] .form-file-list {
   position: relative;
@@ -61,7 +70,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--color-line, #e4e5ea);
+  border-bottom: 1px solid var(--color-line);
 }
 .form-dropzone[data-component=UploadField] .form-file-info {
   min-width: 0;
@@ -73,20 +82,20 @@
   white-space: nowrap;
 }
 .form-dropzone[data-component=UploadField] .form-file-info small {
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
 }
 .form-dropzone[data-component=UploadField] .remove-file-btn,
 .form-dropzone[data-component=UploadField] .add-more-files-btn {
   border: 0;
   border-radius: 6px;
-  color: var(--color-text, #111218);
-  background: var(--color-soft, #f3f4f6);
+  color: var(--color-text);
+  background: var(--color-soft);
   font: inherit;
   cursor: pointer;
 }
 .form-dropzone[data-component=UploadField] .remove-file-btn:focus-visible,
 .form-dropzone[data-component=UploadField] .add-more-files-btn:focus-visible {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 .form-dropzone[data-component=UploadField] .remove-file-btn {
@@ -98,6 +107,12 @@
   padding: 0.5rem 1rem;
   font-weight: 600;
 }
+:where(:root) {
+  --color-muted: #62646e;
+  --color-success: #0f7a52;
+  --color-danger: #d1293d;
+}
+
 [data-component=Form] {
   --form-gap: 1.25rem;
 }
@@ -125,7 +140,7 @@
   cursor: pointer;
 }
 [data-component=Form] [aria-invalid=true] {
-  border-color: var(--color-danger, #d1293d);
+  border-color: var(--color-danger);
 }
 [data-component=Form] [data-ref=submitBtn] {
   justify-self: start;
@@ -138,17 +153,24 @@
   font-weight: 600;
 }
 [data-component=Form] .form-success {
-  color: var(--color-success, #0f7a52);
-  background: color-mix(in srgb, var(--color-success, #0f7a52) 12%, transparent);
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
 }
 [data-component=Form] .form-error {
-  color: var(--color-danger, #d1293d);
-  background: color-mix(in srgb, var(--color-danger, #d1293d) 12%, transparent);
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
 }
-[data-component=Form] .form-hint {
+[data-component=Form] .form-hint,
+[data-component=Form] .form-message {
   margin: 0.35rem 0 0;
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
   font-size: 0.875rem;
+}
+[data-component=Form] .form-message {
+  color: var(--color-danger);
+}
+[data-component=Form] .form-message:empty {
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -171,10 +193,12 @@
 		<div class="form-group">
 			<label for="name">Name</label>
 			<input type="text" id="name" name="name" autocomplete="name" required>
+			<p class="form-message" data-ref="fieldMessage" data-for="name"></p>
 		</div>
 		<div class="form-group">
 			<label for="email">Email</label>
-			<input type="email" id="email" name="email" autocomplete="email" required>
+			<input type="email" id="email" name="email" autocomplete="email" required data-error="Enter an address like ada@example.com">
+			<p class="form-message" data-ref="fieldMessage" data-for="email"></p>
 		</div>
 		<label class="form-check">
 			<input type="checkbox" name="callback" value="yes"> Call me back
@@ -183,10 +207,12 @@
 		<div class="form-group" data-condition="callback:yes">
 			<label for="phone">Phone</label>
 			<input type="tel" id="phone" name="phone" autocomplete="tel" required>
+			<p class="form-message" data-ref="fieldMessage" data-for="phone"></p>
 		</div>
 		<div class="form-group">
 			<label for="message">Message</label>
 			<textarea id="message" name="message" rows="3" required></textarea>
+			<p class="form-message" data-ref="fieldMessage" data-for="message"></p>
 		</div>
 		<!-- Optional: a component of its own -->
 		<div class="form-dropzone" data-component="UploadField">

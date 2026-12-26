@@ -1,6 +1,7 @@
 export default {
 	name: "Modal",
 	description: "A native dialog that fades in and out, with a link of its own: the ID in the URL opens it, and the back button closes it.",
+	keywords: "popup overlay window",
 	notes: [
 		'Open or close it from JavaScript with its state: `gia.getComponentFromElement("my-modal").setState({ isOpen: true })`.',
 		"Only fades if the visitor prefers reduced motion.",

@@ -15,6 +15,10 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-component=Reveal] {
   --reveal-distance: 30px;
   --reveal-duration: 0.8s;
@@ -24,7 +28,7 @@
   [data-component=Reveal] .reveal-item {
     opacity: 0;
     transform: translateY(var(--reveal-distance));
-    transition: opacity var(--reveal-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--reveal-duration) cubic-bezier(0.25, 1, 0.5, 1);
+    transition: opacity var(--reveal-duration) var(--ease-out), transform var(--reveal-duration) var(--ease-out);
     transition-delay: calc(var(--i, 0) * var(--reveal-stagger));
   }
   [data-component=Reveal][data-is-inview=true] .reveal-item {

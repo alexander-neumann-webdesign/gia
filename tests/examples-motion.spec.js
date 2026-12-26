@@ -225,6 +225,56 @@ for (const tier of ["full", "mini"]) {
 			expect(speeds.at(-1)).toBeCloseTo(-1, 1);
 		});
 
+		for (const direction of ["left", "right"]) {
+			test(`Marquee to the ${direction} speeds up while the page scrolls, and turns around when it scrolls up`, async ({ page }) => {
+				await openExample(page, tier, "Marquee", `<div style="height:3000px">${marquee({ speed: 2, direction, reactToScroll: true })}</div>`);
+				const component = () => page.evaluate(() => {
+					const { scrollVelocity, speedMultiplier, baseSpeed, turn, animation } = gia.getComponentFromElement(document.querySelector("[data-component]"));
+					// Positive along the direction in the options
+					const sign = Math.sign(baseSpeed);
+					return { boost: scrollVelocity * sign, speed: baseSpeed * speedMultiplier * sign, turn, isResting: !!animation };
+				});
+				const rests = () => expect.poll(async () => (await component()).isResting).toBe(true);
+				const scrollBy = (y) => page.evaluate(async (y) => {
+					scrollBy(0, y);
+					for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+				}, y);
+				await rests();
+				expect((await component()).speed).toBe(2);
+
+				await scrollBy(80);
+				expect((await component()).boost).toBeGreaterThan(5);
+				await rests();
+				expect((await component()).speed).toBe(2);
+
+				await scrollBy(-40);
+				expect((await component()).boost).toBeLessThan(-2);
+				await rests();
+				expect((await component()).speed).toBe(-2);
+				const position = () => page.evaluate((position) => eval(position)(), `(${trackPosition})`);
+				const before = await position();
+				await page.waitForTimeout(100);
+				expect(Math.sign((await position()) - before)).toBe(direction === "left" ? 1 : -1);
+
+				// A jump to the end of the page doesn't make it race
+				await scrollBy(3000);
+				const { boost, turn } = await component();
+				expect(turn).toBe(1);
+				expect(boost).toBeGreaterThan(20);
+				expect(boost).toBeLessThanOrEqual(100);
+			});
+		}
+
+		test("Marquee ignores the bounce at both ends of the page in iOS", async ({ page }) => {
+			await openExample(page, tier, "Marquee", `<div style="height:3000px">${marquee({ speed: 2, reactToScroll: true })}</div>`);
+			const turns = await page.evaluate(() => {
+				const component = gia.getComponentFromElement(document.querySelector("[data-component]"));
+				// 2400 is the end of the page
+				return [2300, 2400, 2460, 2410, 2400, 2300, 0, -50, -10, 0].map((scroll) => (component.handleScroll({ scroll }), component.turn));
+			});
+			expect(turns).toEqual([1, 1, 1, 1, 1, -1, -1, -1, -1, -1]);
+		});
+
 		test("Marquee stays under the pointer during a drag, and stops if it is held still", async ({ page }) => {
 			await openExample(page, tier, "Marquee", marquee({ speed: 2 }), { before: fakeClock });
 			// Observers follow the real frames of the browser, everything else the fake ones

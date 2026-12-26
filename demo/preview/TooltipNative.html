@@ -15,6 +15,12 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-bg: #fff;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .gia-tooltip-native-popover {
   --tooltip-duration: 0.4s;
   inset: auto;
@@ -22,14 +28,14 @@
   padding: 0.45rem 0.85rem;
   border: 0;
   border-radius: 8px;
-  color: var(--color-bg, #fff);
-  background: var(--color-text, #111218);
+  color: var(--color-bg);
+  background: var(--color-text);
   font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
   overflow: visible;
   opacity: 0;
-  transition: opacity 0.3s ease, inset var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1), width var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1), height var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+  transition: opacity 0.3s ease, inset var(--tooltip-duration) var(--ease-out), width var(--tooltip-duration) var(--ease-out), height var(--tooltip-duration) var(--ease-out), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) {
   .gia-tooltip-native-popover {

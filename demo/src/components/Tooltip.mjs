@@ -1,6 +1,7 @@
 export default {
 	name: "Tooltip",
 	description: "A tooltip that stays inside the window: Floating UI moves it to the other side where there is no room.",
+	keywords: "hint info label on hover floating",
 	layout: "center",
 	height: 340,
 	hint: "Hover the button or reach it with the Tab key.",

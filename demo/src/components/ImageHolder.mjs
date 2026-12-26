@@ -3,6 +3,7 @@ import { scrollHint } from "../parts.mjs";
 export default {
 	name: "ImageHolder",
 	description: "An image that moves more slowly than the page. The browser drives the parallax itself where it can, so it never lags behind.",
+	keywords: "parallax scroll lazy loading fade in zoom",
 	notes: [
 		"The parallax runs on a scroll timeline, so the image moves in the same frame as the page even while scripts are busy. Browsers without it use scroll events.",
 		"Without parallax if the visitor prefers reduced motion.",

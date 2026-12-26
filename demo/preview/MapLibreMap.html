@@ -15,11 +15,15 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-soft: #f3f4f6;
+}
+
 [data-component=MapLibreMap] {
   --map-height: 420px;
   height: var(--map-height);
   border-radius: 12px;
-  background: var(--color-soft, #f3f4f6);
+  background: var(--color-soft);
   overflow: hidden;
 }
 [data-component=MapLibreMap] .maplibregl-popup-content {

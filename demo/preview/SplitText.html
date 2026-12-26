@@ -15,6 +15,10 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-component=SplitText] {
   --split-distance: 0.6em;
   --split-duration: 0.6s;
@@ -30,7 +34,7 @@
 [data-component=SplitText] .split-word:not(:has(.split-char)) {
   opacity: 0;
   transform: translateY(var(--split-distance));
-  transition: opacity var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1);
+  transition: opacity var(--split-duration) var(--ease-out), transform var(--split-duration) var(--ease-out);
   transition-delay: calc(var(--word-index) * var(--split-stagger));
 }
 [data-component=SplitText] .split-char {

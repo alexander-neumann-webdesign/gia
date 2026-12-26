@@ -4,6 +4,7 @@ const row = (name, i) => `				<li><strong>${name}</strong> <span>${i % 3 ? "Edit
 export default {
 	name: "BottomSheet",
 	description: "A sheet that comes up from the bottom edge and can be dragged, thrown and caught halfway, like in a native app.",
+	keywords: "drawer mobile panel swipe up",
 	notes: [
 		'Open or close it from JavaScript with its state: `gia.getComponentFromElement("my-sheet").setState({ isOpen: true })`.',
 		"Fades instead of sliding if the visitor prefers reduced motion, and the page behind it isn't scaled.",

@@ -15,6 +15,14 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-muted: #62646e;
+  --color-soft: #f3f4f6;
+  --color-surface: #fff;
+  --color-accent: #3355ff;
+}
+
 div[data-component=Tabs] {
   --tabs-duration: 0.3s;
 }
@@ -24,7 +32,7 @@ div[data-component=Tabs] [role=tablist] {
   max-width: 100%;
   padding: 4px;
   border-radius: 10px;
-  background: var(--color-soft, #f3f4f6);
+  background: var(--color-soft);
 }
 div[data-component=Tabs] [role=tablist]::before {
   content: "";
@@ -34,7 +42,7 @@ div[data-component=Tabs] [role=tablist]::before {
   left: var(--indicator-left, 4px);
   width: var(--indicator-width, 0);
   border-radius: 7px;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface);
   box-shadow: 0 1px 3px rgba(14, 15, 20, 0.18);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -47,7 +55,7 @@ div[data-component=Tabs] [role=tab] {
   padding: 0.5rem 1.1rem;
   border: 0;
   border-radius: 7px;
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
   background: none;
   font: inherit;
   font-weight: 600;
@@ -55,10 +63,10 @@ div[data-component=Tabs] [role=tab] {
   transition: color 0.2s ease;
 }
 div[data-component=Tabs] [role=tab]:hover, div[data-component=Tabs] [role=tab][aria-selected=true] {
-  color: var(--color-text, #111218);
+  color: var(--color-text);
 }
 div[data-component=Tabs] [role=tab]:focus-visible {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 div[data-component=Tabs] .tab-panels {
@@ -88,7 +96,7 @@ div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tab] {
   text-align: start;
 }
 div[data-component=Tabs]:has([aria-orientation=vertical]) [role=tab][aria-selected=true] {
-  background: var(--color-surface, #fff);
+  background: var(--color-surface);
   box-shadow: 0 1px 3px rgba(14, 15, 20, 0.18);
 }
 div[data-component=Tabs]:has([aria-orientation=vertical]) .tab-panels {

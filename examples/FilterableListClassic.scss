@@ -1,10 +1,13 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$muted: var(--color-muted, #62646e);
-$line: var(--color-line, #e4e5ea);
-$soft: var(--color-soft, #f3f4f6);
-$accent: var(--color-accent, #3355ff);
-$on-accent: var(--color-on-accent, #fff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-muted: #62646e;
+	--color-line: #e4e5ea;
+	--color-soft: #f3f4f6;
+	--color-accent: #3355ff;
+	--color-on-accent: #fff;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 [data-component="FilterableListClassic"] {
 	--item-width: 150px;
@@ -25,17 +28,17 @@ $on-accent: var(--color-on-accent, #fff);
 
 		button {
 			padding: 0.45rem 0.9rem;
-			border: 1px solid $line;
+			border: 1px solid var(--color-line);
 			border-radius: 100px;
-			color: $text;
+			color: var(--color-text);
 			background: none;
 			font: inherit;
 			cursor: pointer;
 
 			&.is-active {
-				border-color: $accent;
-				color: $on-accent;
-				background: $accent;
+				border-color: var(--color-accent);
+				color: var(--color-on-accent);
+				background: var(--color-accent);
 			}
 		}
 	}
@@ -48,7 +51,7 @@ $on-accent: var(--color-on-accent, #fff);
 	.price-filter {
 		flex: 1 1 10rem;
 		max-width: 16rem;
-		color: $muted;
+		color: var(--color-muted);
 		font-size: 0.875rem;
 
 		div:first-child {
@@ -60,7 +63,7 @@ $on-accent: var(--color-on-accent, #fff);
 
 	.results-announcer {
 		margin-bottom: 1rem;
-		color: $muted;
+		color: var(--color-muted);
 	}
 
 	.grid {
@@ -75,7 +78,7 @@ $on-accent: var(--color-on-accent, #fff);
 		gap: 0.2rem;
 		padding: 1.5rem 1rem 1.1rem;
 		border-radius: 12px;
-		background: $soft;
+		background: var(--color-soft);
 
 		&[hidden] {
 			display: none;
@@ -87,7 +90,7 @@ $on-accent: var(--color-on-accent, #fff);
 	}
 
 	.price-tag {
-		color: $muted;
+		color: var(--color-muted);
 		font-size: 0.875rem;
 	}
 
@@ -137,7 +140,7 @@ $on-accent: var(--color-on-accent, #fff);
 	}
 
 	:is(button, select, input):focus-visible {
-		outline: 2px solid $accent;
+		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
 	}
 }

@@ -12,6 +12,7 @@ class Form extends gia.Component {
 			submitBtn: null,
 			successMessage: null,
 			errorMessage: null,
+			fieldMessage: [], // Optional: an empty element per field, which names the field in data-for
 			requiredInputs: [],
 			conditions: [],
 		};
@@ -24,7 +25,11 @@ class Form extends gia.Component {
 		});
 
 		this.spinnerAnimation = null;
-		this.touchedInputs = new WeakSet(); // Inputs the user has already changed or tried to submit
+		this.editedInputs = new WeakSet(); // Fields the user has typed something into
+		this.touchedInputs = new WeakSet(); // Fields they have left after that, or tried to submit
+		this.markedInputs = new WeakSet(); // Fields that are marked as invalid at the moment
+		this.isPressed = false; // Between pressing and releasing the mouse button
+		this.isUpdateDue = false;
 	}
 
 	mount() {
@@ -45,28 +50,31 @@ class Form extends gia.Component {
 			if (this.ref.errorMessage && !this.ref.errorMessage.hasAttribute('role')) {
 				this.ref.errorMessage.setAttribute('role', 'alert');
 			}
+			// Tells screen readers about a mistake once the user has left the field
+			for (let i = 0; i < this.ref.fieldMessage.length; i++) {
+				this.ref.fieldMessage[i].setAttribute('aria-live', 'polite');
+			}
 		});
 
 		if (this.formElement) {
 			this.listen(this.formElement, 'submit', this.handleSubmit);
+			this.listen(this.formElement, 'change', this.handleInputChange);
+			this.listen(this.formElement, 'input', this.handleInputChange);
+			this.listen(this.formElement, 'focusout', this.handleInputChange);
+			this.listen(document, 'pointerdown', this.handlePress, { capture: true, passive: true });
+			this.listen(document, 'pointerup', this.handleRelease, { capture: true, passive: true });
+			this.listen(document, 'pointercancel', this.handleRelease, { capture: true, passive: true });
+			// The browser sends it to every invalid field instead of a submit event. It doesn't bubble.
+			this.listen(this.formElement, 'invalid', this.handleInvalid, { capture: true });
 
 			this.ref.requiredInputs = this.formElement.querySelectorAll('[required]');
-			for (let i = 0; i < this.ref.requiredInputs.length; i++) {
-				this.listen(this.ref.requiredInputs[i], 'change', this.handleInputChange);
-				this.listen(this.ref.requiredInputs[i], 'input', this.handleInputChange);
-			}
 
 			// The fields are emptied after the event
 			this.listen(this.formElement, 'reset', () => this.mutate(this.handleReset));
 
 			this.ref.conditions = this.formElement.querySelectorAll('[data-condition]');
-			if (this.ref.conditions.length > 0) {
-				this.listen(this.formElement, 'change', this.evaluateConditions);
-				this.listen(this.formElement, 'input', this.evaluateConditions);
-				this.evaluateConditions();
-			}
-
-			this._updateRequiredInputs();
+			this.evaluateConditions();
+			this._updateFields();
 		} else {
 			console.warn("Form component: No form element found.");
 		}
@@ -77,9 +85,10 @@ class Form extends gia.Component {
 	}
 
 	handleReset() {
+		this.editedInputs = new WeakSet();
 		this.touchedInputs = new WeakSet();
 		this.evaluateConditions();
-		this._updateRequiredInputs();
+		this._updateFields();
 	}
 
 	evaluateConditions() {
@@ -111,7 +120,6 @@ class Form extends gia.Component {
 		for (let i = 0; i < toHide.length; i++) {
 			this._hideConditionElement(toHide[i]);
 		}
-		this._updateRequiredInputs();
 	}
 
 	_checkCondition(conditionString, formData) {
@@ -154,9 +162,99 @@ class Form extends gia.Component {
 		}
 	}
 
-	handleInputChange(event) {
-		this.touchedInputs.add(event.target);
+	handleInputChange({ type, target }) {
+		if (type === 'input') this.editedInputs.add(target);
+		// Without "change", the field is the same as before, but may have been filled in and emptied again
+		else if (type === 'change' || this.editedInputs.has(target)) this.touchedInputs.add(target);
+		else return;
+
+		this.evaluateConditions();
+		if (this.isPressed) this.isUpdateDue = true;
+		else this._updateFields(type === 'input');
+	}
+
+	/**
+	 * The mouse button leaves a field when it is pressed, but the click comes when it is released. A message that
+	 * appears in between would move the submit button away from the mouse, and the click would be lost.
+	 */
+	handlePress() {
+		this.isPressed = true;
+	}
+
+	handleRelease() {
+		this.isPressed = false;
+		if (!this.isUpdateDue) return;
+		this.isUpdateDue = false;
+		// After the click, which follows right away
+		setTimeout(() => {
+			if (this.isMounted) this._updateFields();
+		});
+	}
+
+	handleInvalid(event) {
+		const { target } = event;
+		this.touchedInputs.add(target);
+		this._updateFields();
+
+		// Without a message in the page, the browser shows its own and moves the focus
+		const first = [...this.formElement.elements].find(this._isInvalid);
+		if (!first || !this._getMessage(first)) return;
+		event.preventDefault();
+		if (target === first) target.focus();
+	}
+
+	_isInvalid(field) {
+		return field.willValidate && !field.validity.valid;
+	}
+
+	/** The element for the message of a field. `data-for` is the ID or the name of the field. */
+	_getMessage({ id, name }) {
+		return this.ref.fieldMessage.find(({ dataset }) => dataset.for && (dataset.for === id || dataset.for === name));
+	}
+
+	/** Marks the fields with a mistake, but only those the user has been to. */
+	_updateFields(isTyping = false) {
 		this._updateRequiredInputs();
+
+		const groups = new Set();
+		const { elements } = this.formElement;
+		for (let i = 0; i < elements.length; i++) {
+			const field = elements[i];
+
+			// All radio buttons of a group share a message, which belongs to the first one
+			const isInGroup = field.type === 'radio' && groups.has(field.name);
+			if (field.type === 'radio') groups.add(field.name);
+
+			// What the server has marked stays until the user changes it. And while they are still typing,
+			// everything looks like a mistake: until they leave the field, marks only disappear.
+			const isMarked = this.markedInputs.has(field);
+			if (!isMarked && (isTyping || !this.touchedInputs.has(field))) continue;
+
+			const isInvalid = this.touchedInputs.has(field) && this._isInvalid(field);
+			if (isInvalid) {
+				this.markedInputs.add(field);
+				field.setAttribute('aria-invalid', 'true');
+			} else {
+				this.markedInputs.delete(field);
+				field.removeAttribute('aria-invalid');
+			}
+
+			// The reason may change with every key, and screen readers would read all of them
+			const message = !isInGroup && !(isTyping && isInvalid) && this._getMessage(field);
+			if (message) this._showFieldMessage(message, field, isInvalid);
+		}
+	}
+
+	_showFieldMessage(message, field, isInvalid) {
+		const text = isInvalid ? field.dataset.error || field.validationMessage : '';
+		if (message.textContent !== text) message.textContent = text;
+
+		// Next to the descriptions that the field already has
+		message.id ||= `${field.id || field.name}-message`;
+		const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== message.id);
+		if (isInvalid) ids.push(message.id);
+		if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+		else field.removeAttribute('aria-describedby');
 	}
 
 	_updateRequiredInputs() {
@@ -169,9 +267,6 @@ class Form extends gia.Component {
 			if (missing) requiredInputMissing = true;
 
 			input.classList.toggle("input-missing", missing);
-			// Screen readers would announce every empty field as an error before it has been filled in
-			if (missing && this.touchedInputs.has(input)) input.setAttribute("aria-invalid", "true");
-			else input.removeAttribute("aria-invalid");
 		}
 
 		this.setState({
@@ -184,7 +279,8 @@ class Form extends gia.Component {
 
 		if (this.state.isSubmitting) return;
 
-		if (!this._validateForm()) return;
+		// Only with novalidate: otherwise the browser has already done it. Sends "invalid" events, like the browser.
+		if (!this.formElement.reportValidity()) return;
 
 		this.setState({
 			isSubmitting: true,
@@ -213,16 +309,6 @@ class Form extends gia.Component {
 			console.error("Form component error:", error);
 			this.setState({ isSubmitting: false, isError: true });
 		}
-	}
-
-	_validateForm() {
-		if (!this.formElement.checkValidity()) {
-			for (let i = 0; i < this.ref.requiredInputs.length; i++) this.touchedInputs.add(this.ref.requiredInputs[i]);
-			this._updateRequiredInputs();
-			this.formElement.reportValidity();
-			return false;
-		}
-		return true;
 	}
 
 	_prepareFormData() {

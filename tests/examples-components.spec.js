@@ -232,6 +232,83 @@ for (const tier of ["full", "mini"]) {
 			await expect(text("plain")).toHaveText("2024");
 		});
 
+		// What CountUp needs of NumberFlow
+		const numberFlow = () => {
+			customElements.define("number-flow", class extends HTMLElement {
+				updates = [];
+				update(value) {
+					this.updates.push(value);
+					this.computedAnimated = this.updates.length > 1;
+					const text = new Intl.NumberFormat(this.locales, this.format).format(value);
+					// Like the original, it keeps the text to itself
+					this.shown = this.numberPrefix + text + this.numberSuffix;
+				}
+			});
+		};
+		const rolling = (id, options, text) => `<div id="${id}" data-component="CountUp" data-options='${JSON.stringify({ rolling: true, startOnMount: true, duration: 100, ...options }).replace(/'/g, "&#39;")}'>${text}</div>`;
+
+		test("CountUp hands the number over to NumberFlow and gives the text back", async ({ page }) => {
+			await openExample(page, tier, "CountUp", [
+				rolling("english", { start: 5 }, "$1,234.50+"),
+				rolling("german", { separator: ".", decimal: "," }, "1.234,50 €"),
+				rolling("french", { separator: " ", decimal: "," }, "1 234,5"),
+				rolling("swiss", { separator: "'", easing: false }, "1'234.5"),
+				rolling("plain", { useGrouping: false }, "2024"),
+				rolling("unknown", { separator: "_" }, "1,234"),
+			].join(""), { before: numberFlow, css: ":root { --ease-out: cubic-bezier(0.1, 0.2, 0.3, 1) }" });
+			// Which space and which apostrophe depends on the version of the browser
+			const flows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("number-flow")].map((flow) => [flow.parentElement.id, flow])
+				.map(([id, { updates, shown, transformTiming }]) => [id, { updates, shown: shown.replace(/\s/g, " ").replace("’", "'"), easing: transformTiming.easing }])));
+			const easing = "cubic-bezier(0.1, 0.2, 0.3, 1)";
+			expect(flows).toEqual({
+				english: { updates: [5, 1234.5], shown: "$1,234.50+", easing },
+				german: { updates: [0, 1234.5], shown: "1.234,50 €", easing },
+				french: { updates: [0, 1234.5], shown: "1 234,5", easing },
+				swiss: { updates: [0, 1234.5], shown: "1'234.5", easing: "linear" },
+				plain: { updates: [0, 2024], shown: "2024", easing },
+			});
+			// No language writes numbers like that, so it counts
+			await expect(page.locator("#unknown")).toHaveText("1_234");
+
+			// It ends with the animation of NumberFlow
+			await expect(page.locator("#english")).toHaveAttribute("data-is-finished", "false");
+			await page.evaluate(() => document.querySelector("#english number-flow").dispatchEvent(new Event("animationsfinish")));
+			await expect(page.locator("#english")).toHaveAttribute("data-is-finished", "true");
+
+			await page.evaluate(() => gia.removeComponents(document.body));
+			await expect(page.locator("#english")).toHaveText("$1,234.50+");
+			await expect(page.locator("#german")).toHaveText("1.234,50 €");
+			await expect(page.locator("number-flow")).toHaveCount(0);
+		});
+
+		test("CountUp loads NumberFlow only for rolling digits, and counts without it", async ({ page }) => {
+			const requests = [];
+			await page.route("https://assets.test/**", (route) => (requests.push(route.request().url()), route.abort()));
+			const body = (options) => `${rolling("number", options, "1,234")}<script type="module" id="number-flow-js" data-src="https://assets.test/number-flow.js"></script>`;
+			await openExample(page, tier, "CountUp", body({ rolling: false }));
+			await expect(page.locator("#number")).toHaveText("1,234");
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openExample(page, tier, "CountUp", body({}));
+			await expect(page.locator("#number")).toHaveText("1,234");
+			expect(requests).toEqual([]);
+
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await openExample(page, tier, "CountUp", body({}));
+			await expect(page.locator("#number")).toHaveText("1,234");
+			expect(requests).toEqual(["https://assets.test/number-flow.js"]);
+		});
+
+		test("CountUp counts to the same number when it is mounted again in the middle", async ({ page }) => {
+			await openExample(page, tier, "CountUp", `<div id="number" data-component="CountUp" data-options='{"startOnMount":true,"duration":2000}'>1,234+</div>`);
+			await expect(page.locator("#number")).not.toHaveText("0+");
+			await page.evaluate(() => gia.removeComponents(document.body));
+			await expect(page.locator("#number")).toHaveText("1,234+");
+			expect(await page.evaluate(() => {
+				gia.loadComponents();
+				return gia.getComponentFromElement(document.querySelector("#number")).options.end;
+			})).toBe(1234);
+		});
+
 		test("Marquee doesn't follow a link after a drag, but after a click", async ({ page }) => {
 			await openExample(page, tier, "Marquee", `
 				<div data-component="Marquee" data-options='{"speed":1}' style="overflow:hidden">
@@ -717,6 +794,22 @@ for (const tier of ["full", "mini"]) {
 			await expect(next).toBeEnabled();
 		});
 
+		test("Slider moves without an animation with prefers-reduced-motion", async ({ page }) => {
+			const css = compile(path.join(__dirname, "../examples/Slider.scss")).css;
+			await openExample(page, tier, "Slider", `<div class="slider-wrapper" data-component="Slider" data-options='{"wheelGestures":false}'><div data-ref="viewport"><div data-ref="container"><div class="embla__slide" data-ref="slide" style="--slide-parallax-x:10%;--card-slide-visibility:0"><figure><img src="${svg}"></figure></div></div></div></div>`, {
+				css,
+				before: () => {
+					window.EmblaCarousel = (viewport, options) => ((window.emblaOptions = options), { on() {}, canScrollPrev: () => true, canScrollNext: () => true, destroy() {} });
+				},
+			});
+			// Embla itself watches the media query
+			expect(await page.evaluate(() => emblaOptions.breakpoints)).toEqual({ "(prefers-reduced-motion: reduce)": { duration: 0 } });
+			const styles = () => page.evaluate(() => [getComputedStyle(document.querySelector("figure")).scale, getComputedStyle(document.querySelector("img")).transform]);
+			expect(await styles()).toEqual(["0.9", expect.stringMatching(/^matrix/)]);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			expect(await styles()).toEqual(["none", "none"]);
+		});
+
 		test("Toaster removes toasts that were added while it is expanded", async ({ page }) => {
 			await openExample(page, tier, "Toaster", `<div data-component="Toaster" data-options='{"duration":150}' style="position:fixed;bottom:0;right:0;width:300px;min-height:60px"></div>`);
 			const toaster = page.locator("[data-component]");
@@ -1028,6 +1121,97 @@ for (const tier of ["full", "mini"]) {
 			await expect(page.locator("[aria-invalid]")).toHaveCount(0);
 			await expect.poll(filled).toBe(false);
 		});
+
+		test("Form marks a mistake once the field is left, and unmarks it as soon as it is right", async ({ page }) => {
+			await openExample(page, tier, "Form", `<div data-component="Form"><form data-ref="form">
+				<input type="email" id="mail" aria-describedby="hint" data-error="Like ada@example.com"><p id="hint">Hint</p><p data-ref="fieldMessage" data-for="mail" id="mail-text"></p>
+				<input name="zip" pattern="\\d{4}"><p data-ref="fieldMessage" data-for="zip"></p>
+				<input id="server" aria-invalid="true" value="taken"><button data-ref="submitBtn">Send</button></form></div>`);
+			const mail = page.locator("#mail");
+			const message = page.locator("#mail-text");
+			await expect(message).toHaveAttribute("aria-live", "polite");
+			await mail.pressSequentially("ada@");
+			await expect(mail).not.toHaveAttribute("aria-invalid");
+			await expect(message).toBeEmpty();
+			await page.keyboard.press("Tab");
+			await expect(mail).toHaveAttribute("aria-invalid", "true");
+			await expect(mail).toHaveAttribute("aria-describedby", "hint mail-text");
+			await expect(message).toHaveText("Like ada@example.com");
+			await mail.press("End");
+			await mail.pressSequentially("example.com");
+			await expect(mail).not.toHaveAttribute("aria-invalid");
+			await expect(mail).toHaveAttribute("aria-describedby", "hint");
+			await expect(message).toBeEmpty();
+
+			// Without a text of its own, the one of the browser. The name of the field works as well as its ID.
+			await page.fill("[name=zip]", "12");
+			await page.locator("[name=zip]").blur();
+			const zip = page.locator("[data-for=zip]");
+			await expect(zip).toHaveText(await page.evaluate(() => document.querySelector("[name=zip]").validationMessage));
+			await expect(page.locator("[name=zip]")).toHaveAttribute("aria-describedby", "zip-message");
+			// What the server has marked stays until it is changed
+			await expect(page.locator("#server")).toHaveAttribute("aria-invalid", "true");
+			await page.fill("#server", "free");
+			await page.locator("#server").blur();
+			await expect(page.locator("#server")).not.toHaveAttribute("aria-invalid");
+
+			await page.evaluate(() => document.querySelector("form").reset());
+			await expect(page.locator("[aria-invalid]")).toHaveCount(0);
+			await expect(zip).toBeEmpty();
+		});
+
+		test("Form doesn't lose the click on the button when a message appears above it", async ({ page }) => {
+			await openExample(page, tier, "Form", `<div data-component="Form"><form data-ref="form">
+				<input type="email" id="mail"><p data-ref="fieldMessage" data-for="mail" style="margin:0"></p>
+				<input id="name" style="display:block" required><button data-ref="submitBtn" style="height:15px;font-size:9px">Send</button></form></div>`);
+			await page.fill("#mail", "ada@");
+			const { x, y } = await page.locator("button").boundingBox();
+			await page.mouse.move(x + 5, y + 5);
+			await page.mouse.down();
+			await frames(page, 3);
+			await expect(page.locator("#mail")).not.toHaveAttribute("aria-invalid");
+			await page.mouse.up();
+			await expect(page.locator("#mail")).toHaveAttribute("aria-invalid", "true");
+			expect((await page.locator("button").boundingBox()).y).toBeGreaterThan(y + 5);
+			// Only marked because the form was sent
+			await expect(page.locator("#name")).toHaveAttribute("aria-invalid", "true");
+			await expect(page.locator("#mail")).toBeFocused();
+
+			// A click somewhere else is enough for the message
+			await page.fill("#mail", "ada@example.com");
+			await page.fill("#mail", "ada");
+			await page.mouse.click(600, 500);
+			await expect(page.locator("[data-for=mail]")).not.toBeEmpty();
+		});
+
+		for (const novalidate of ["", "novalidate"]) {
+			test(`Form shows every mistake when it is sent, and goes to the first one${novalidate && " (novalidate)"}`, async ({ page }) => {
+				let requests = 0;
+				await page.route("https://assets.test/**", (route) => (requests++, route.fulfill({ json: { success: true }, headers: { "access-control-allow-origin": "*" } })));
+				await openExample(page, tier, "Form", `<div data-component="Form" data-options='{"ajaxUrl":"https://assets.test/send"}'><form data-ref="form" ${novalidate}>
+					<input id="name" name="name" required><p data-ref="fieldMessage" data-for="name"></p>
+					<label><input type="radio" name="size" value="s" required>S</label><label><input type="radio" name="size" value="m">M</label><p data-ref="fieldMessage" data-for="size"></p>
+					<input type="email" id="mail" name="mail" required><button data-ref="submitBtn">Send</button></form></div>`);
+				await page.click("button");
+				await expect(page.locator("#name")).toBeFocused();
+				await expect(page.locator("[data-for=name]")).not.toBeEmpty();
+				await expect(page.locator("[data-for=size]")).not.toBeEmpty();
+				await expect(page.locator("#mail")).toHaveAttribute("aria-invalid", "true");
+				// The first of the group stands for all of them
+				await page.getByLabel("M", { exact: true }).check();
+				await expect(page.locator("[data-for=size]")).toBeEmpty();
+				await page.fill("#name", "Ada");
+				await expect(page.locator("[data-for=name]")).toBeEmpty();
+				// Without a message in the page, the browser takes over: it moves the focus itself
+				await page.click("button");
+				await expect(page.locator("#mail")).toBeFocused();
+				expect(requests).toBe(0);
+				await page.fill("#mail", "ada@example.com");
+				await expect(page.locator("[aria-invalid]")).toHaveCount(0);
+				await page.click("button");
+				await expect.poll(() => requests).toBe(1);
+			});
+		}
 
 		test("UploadField leaves the keyboard to its buttons and takes one file without multiple", async ({ page }) => {
 			await openExample(page, tier, "UploadField", `<div data-component="UploadField"><p class="form-dropzone-label">Drop</p><input type="file"></div>`);

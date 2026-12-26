@@ -7,6 +7,7 @@ Items that pass by without end. It can be dragged and thrown, and at a constant 
 [Try it in the demo](https://alexander-neumann-webdesign.github.io/gia/demo/pages/Marquee.html) · Files: [Marquee.js](../../examples/Marquee.js), [Marquee.scss](../../examples/Marquee.scss), [Marquee.php](../../examples/Marquee.php) · [How to use an example](readme.md#use-an-example)
 
 - JavaScript only takes over while a drag, hover, scroll or mouse movement changes the speed.
+- If the visitor prefers reduced motion, it stands still. It can be dragged, and with `reactToScroll` it moves along while the page scrolls.
 
 ## Markup
 
@@ -30,7 +31,7 @@ Items that pass by without end. It can be dragged and thrown, and at a constant 
 | `direction` | `"left"`, `"right"` | `"left"` | Where it moves. |
 | `pauseOnHover` | boolean | `false` | Slows down to half the speed while the mouse is on it. |
 | `reactToMouse` | boolean | `false` | The mouse decides about the speed and the direction: the further from the middle, the faster. |
-| `reactToScroll` | boolean | `false` | Speeds up while the page scrolls. Needs Lenis, which this preview uses. |
+| `reactToScroll` | boolean | `false` | Speeds up while the page scrolls, and turns around when it scrolls up. |
 
 Set them [in the markup](../options.md): together as JSON in `data-options`, or one by one, e.g. `data-speed`.
 

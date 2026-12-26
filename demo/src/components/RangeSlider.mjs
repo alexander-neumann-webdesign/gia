@@ -1,6 +1,7 @@
 export default {
 	name: "RangeSlider",
 	description: "A slider with one or two handles that stays in step with number inputs, so forms and filters can use it like any other field.",
+	keywords: "price filter min max dual",
 	notes: [
 		"Like a native range input, the inputs send `input` while a handle moves and `change` once it is released.",
 	],

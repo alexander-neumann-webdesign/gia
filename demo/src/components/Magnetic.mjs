@@ -1,6 +1,7 @@
 export default {
 	name: "Magnetic",
 	description: "Pulls a button towards the mouse and lets it spring back. The text inside moves a little further than the button.",
+	keywords: "button hover attract spring",
 	notes: [
 		"Stays in its place if the visitor prefers reduced motion.",
 	],

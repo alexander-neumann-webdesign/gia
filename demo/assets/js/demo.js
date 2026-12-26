@@ -123,8 +123,8 @@ class DemoNavigation extends gia.Component {
 	}
 
 	filter() {
-		const query = this.ref.search.value.trim().toLowerCase();
-		for (const item of this.ref.item) item.hidden = !item.dataset.search.includes(query);
+		const query = this.ref.search.value.trim();
+		for (const item of this.ref.item) item.hidden = !giaDemo.matches(item.dataset.search, query);
 		for (const group of this.ref.group) group.hidden = !group.querySelector("li:not([hidden])");
 		this.ref.empty.hidden = this.ref.group.some((group) => !group.hidden);
 	}
@@ -154,7 +154,7 @@ class DemoOverview extends gia.Component {
 	}
 
 	mount() {
-		this.listen(this.ref.search, "input", () => this.setState({ query: this.ref.search.value.trim().toLowerCase() }));
+		this.listen(this.ref.search, "input", () => this.setState({ query: this.ref.search.value.trim() }));
 		this.listen(this.ref.search, "keydown", this.handleSearchKey);
 		this.listen(document, "keydown", this.handleKey);
 		for (const chip of this.ref.chip) this.listen(chip, "click", () => this.setState({ category: chip.dataset.category }));
@@ -164,7 +164,7 @@ class DemoOverview extends gia.Component {
 		const { query, category } = this.state;
 		for (const chip of this.ref.chip) chip.setAttribute("aria-pressed", chip.dataset.category === category);
 		for (const item of this.ref.item) {
-			item.hidden = !item.dataset.search.includes(query) || (category !== "" && item.dataset.category !== category);
+			item.hidden = !giaDemo.matches(item.dataset.search, query) || (category !== "" && item.dataset.category !== category);
 		}
 		this.ref.empty.hidden = this.ref.item.some((item) => !item.hidden);
 	}
@@ -217,7 +217,7 @@ class Playground extends gia.Component {
 			data: null, frame: null, view: null, size: null, address: null, state: null, readout: null,
 			preset: [], width: [], replay: null,
 			control: [], resetAll: null,
-			tab: [], panel: [], code: [], format: [], copy: null, copyLabel: null, copyStatus: null,
+			tab: [], panel: [], code: [], format: [], copy: null, copyLabel: null, copyForAI: null, copyStatus: null,
 		};
 		// Whether the preview has loaded and listens
 		this.setState({ isReady: false });
@@ -247,7 +247,8 @@ class Playground extends gia.Component {
 			this.listen(tab, "keydown", this.handleTabKey);
 		}
 		for (const input of this.ref.format) this.listen(input, "change", this.handleFormat);
-		this.listen(this.ref.copy, "click", this.copy);
+		this.listen(this.ref.copy, "click", () => this.copy(this.ref.copy, this.getCode(this.tab).textContent));
+		this.listen(this.ref.copyForAI, "click", () => this.copy(this.ref.copyForAI, this.getContext()));
 
 		this.observeResize(this.ref.view, this.showSize);
 		this.selectTab(this.ref.tab[0]);
@@ -550,21 +551,34 @@ class Playground extends gia.Component {
 		this.colourCode();
 	}
 
-	async copy() {
+	/** Every file as it is shown, between what an AI has to know about the component. */
+	getContext() {
+		const [start, end] = this.data.ai;
+		const files = this.ref.tab.map((tab) => {
+			const code = this.getCode(tab.id.slice(4));
+			return `## ${tab.textContent}\n\n\`\`\`${code.dataset.lang}\n${code.textContent}\n\`\`\``;
+		});
+		return [start, ...files, end].filter(Boolean).join("\n\n");
+	}
+
+	async copy(button, text) {
+		this.showCopied(null);
 		try {
-			await navigator.clipboard.writeText(`${this.getCode(this.tab).textContent}\n`);
-			this.showCopied(true);
+			await navigator.clipboard.writeText(`${text}\n`);
+			this.showCopied(true, button);
 		} catch (err) {
-			this.showCopied(false);
+			this.showCopied(false, button);
 		}
 	}
 
-	/** @param {boolean|null} isCopied null puts the button back */
-	showCopied(isCopied) {
+	/** @param {boolean|null} isCopied null puts the buttons back */
+	showCopied(isCopied, clicked) {
 		clearTimeout(this.copyTimeout);
-		const { copy, copyStatus } = this.ref;
-		copy.toggleAttribute("data-copied", isCopied === true);
-		copy.toggleAttribute("data-failed", isCopied === false);
+		const { copy, copyForAI, copyStatus } = this.ref;
+		for (const button of [copy, copyForAI]) {
+			button.toggleAttribute("data-copied", isCopied === true && button === clicked);
+			button.toggleAttribute("data-failed", isCopied === false && button === clicked);
+		}
 		if (isCopied === null) {
 			copyStatus.textContent = "";
 			return;

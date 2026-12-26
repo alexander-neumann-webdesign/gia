@@ -7,6 +7,7 @@ const cities = [
 export default {
 	name: "MapLibreMap",
 	description: "A map that is drawn by the graphics card, flat or as a globe, with markers and popups.",
+	keywords: "store locator locations pins 3d",
 	layout: "full",
 	height: 480,
 	hint: "A click on a marker shows its name. The tiles come from openstreetmap.org.",

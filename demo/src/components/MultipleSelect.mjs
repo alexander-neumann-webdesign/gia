@@ -1,6 +1,7 @@
 export default {
 	name: "MultipleSelect",
 	description: "Turns a select with several choices into a list of checkboxes, with a search field if there are many.",
+	keywords: "dropdown custom select tags",
 	layout: "top",
 	height: 420,
 	library: "multiple-select-vanilla",

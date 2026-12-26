@@ -1,7 +1,9 @@
-// Colours: set the custom properties on :root, or replace the values here
-$muted: var(--color-muted, #62646e);
-$success: var(--color-success, #0f7a52);
-$danger: var(--color-danger, #d1293d);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-muted: #62646e;
+	--color-success: #0f7a52;
+	--color-danger: #d1293d;
+}
 
 [data-component="Form"] {
 	--form-gap: 1.25rem;
@@ -36,9 +38,10 @@ $danger: var(--color-danger, #d1293d);
 		cursor: pointer;
 	}
 
-	// Required, but still empty after it was visited. Before that it only has the class .input-missing.
+	// Something is wrong or missing, and the user has been there. Before that, an empty required field only has
+	// the class .input-missing.
 	[aria-invalid="true"] {
-		border-color: $danger;
+		border-color: var(--color-danger);
 	}
 
 	[data-ref="submitBtn"] {
@@ -54,19 +57,29 @@ $danger: var(--color-danger, #d1293d);
 	}
 
 	.form-success {
-		color: $success;
-		background: color-mix(in srgb, #{$success} 12%, transparent);
+		color: var(--color-success);
+		background: color-mix(in srgb, var(--color-success) 12%, transparent);
 	}
 
 	.form-error {
-		color: $danger;
-		background: color-mix(in srgb, #{$danger} 12%, transparent);
+		color: var(--color-danger);
+		background: color-mix(in srgb, var(--color-danger) 12%, transparent);
 	}
 
-	.form-hint {
+	.form-hint,
+	.form-message {
 		margin: 0.35rem 0 0;
-		color: $muted;
+		color: var(--color-muted);
 		font-size: 0.875rem;
+	}
+
+	// Not `display: none` while it is empty: screen readers wouldn't notice the text that is added
+	.form-message {
+		color: var(--color-danger);
+
+		&:empty {
+			margin: 0;
+		}
 	}
 }
 

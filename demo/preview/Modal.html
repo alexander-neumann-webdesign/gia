@@ -15,6 +15,12 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-surface: #fff;
+  --color-soft: #f3f4f6;
+}
+
 dialog[data-component=Modal] {
   --modal-width: 28rem;
   --modal-duration: 0.4s;
@@ -32,8 +38,8 @@ dialog[data-component=Modal] {
   padding: 2rem;
   border: 0;
   border-radius: 14px;
-  color: var(--color-text, #111218);
-  background: var(--color-surface, #fff);
+  color: var(--color-text);
+  background: var(--color-surface);
   box-shadow: 0 24px 60px rgba(14, 15, 20, 0.3);
   opacity: 0;
   transform: translateY(var(--modal-shift));
@@ -79,7 +85,7 @@ dialog[data-component=Modal] .modal-close {
   border: 0;
   border-radius: 50%;
   color: inherit;
-  background: var(--color-soft, #f3f4f6);
+  background: var(--color-soft);
   cursor: pointer;
 }
 dialog[data-component=Modal] .modal-close:focus-visible {

@@ -1,7 +1,10 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$surface: var(--color-surface, #fff);
-$line: var(--color-line, #e4e5ea);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-surface: #fff;
+	--color-line: #e4e5ea;
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
 
 .bottom-sheet[data-component="BottomSheet"] {
 	position: fixed;
@@ -24,7 +27,7 @@ $line: var(--color-line, #e4e5ea);
 		background: #000;
 		opacity: 0;
 		pointer-events: none;
-		transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+		transition: opacity 0.5s var(--ease-drawer);
 	}
 
 	[data-ref="drawer"] {
@@ -34,12 +37,12 @@ $line: var(--color-line, #e4e5ea);
 		width: 100%;
 		max-height: 90vh;
 		border-radius: 16px 16px 0 0;
-		color: $text;
-		background: $surface;
+		color: var(--color-text);
+		background: var(--color-surface);
 		touch-action: none;
 		pointer-events: auto;
 		transform: translateY(100%);
-		transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+		transition: transform 0.5s var(--ease-drawer);
 		will-change: transform;
 
 		// It fades in and out at its place instead of sliding. scaleBackground does nothing then.
@@ -68,7 +71,7 @@ $line: var(--color-line, #e4e5ea);
 		height: 5px;
 		margin: 12px auto;
 		border-radius: 3px;
-		background: $line;
+		background: var(--color-line);
 	}
 
 	[data-ref="scrollable"] {
@@ -109,8 +112,8 @@ $line: var(--color-line, #e4e5ea);
 	--bs-offset: 14px;
 
 	min-height: 100vh;
-	background: $surface;
-	transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+	background: var(--color-surface);
+	transition: transform 0.5s var(--ease-drawer), border-radius 0.5s var(--ease-drawer);
 
 	&[data-bottom-sheet-scaled="true"] {
 		overflow: hidden;

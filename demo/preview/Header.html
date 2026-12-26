@@ -15,6 +15,12 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-surface: #fff;
+  --color-line: #e4e5ea;
+}
+
 header[data-component=Header] {
   --header-padding: 1.75rem;
   --header-padding-scrolled: 0.75rem;
@@ -22,7 +28,7 @@ header[data-component=Header] {
   inset: 0 0 auto;
   z-index: 100;
   padding-block: var(--header-padding);
-  color: var(--color-text, #111218);
+  color: var(--color-text);
   view-transition-name: main-header;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -56,16 +62,16 @@ header[data-component=Header] .logo {
 }
 header[data-component=Header][data-is-scrolled=true] {
   padding-block: var(--header-padding-scrolled);
-  background-color: var(--color-surface, #fff);
-  box-shadow: 0 1px 0 var(--color-line, #e4e5ea);
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 0 var(--color-line);
 }
 header[data-component=Header][data-is-hidden=true] {
   transform: translateY(-100%);
 }
 header[data-component=Header][style*="--header-progress"] {
   padding-block: calc(var(--header-padding) + (var(--header-padding-scrolled) - var(--header-padding)) * var(--header-progress));
-  background-color: color-mix(in srgb, var(--color-surface, #fff) calc(var(--header-progress) * 100%), transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-line, #e4e5ea) calc(var(--header-progress) * 100%), transparent);
+  background-color: color-mix(in srgb, var(--color-surface) calc(var(--header-progress) * 100%), transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-line) calc(var(--header-progress) * 100%), transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   header[data-component=Header][style*="--header-progress"] {

@@ -29,10 +29,12 @@ $options = [
 		<div class="form-group">
 			<label for="name"><?= esc_html__('Name', 'anweb') ?></label>
 			<input type="text" id="name" name="name" autocomplete="name" required>
+			<p class="form-message" data-ref="fieldMessage" data-for="name"></p>
 		</div>
 		<div class="form-group">
 			<label for="email"><?= esc_html__('Email', 'anweb') ?></label>
-			<input type="email" id="email" name="email" autocomplete="email" required>
+			<input type="email" id="email" name="email" autocomplete="email" required data-error="<?= esc_attr__('Enter an address like ada@example.com', 'anweb') ?>">
+			<p class="form-message" data-ref="fieldMessage" data-for="email"></p>
 		</div>
 		<label class="form-check">
 			<input type="checkbox" name="callback" value="yes"> <?= esc_html__('Call me back', 'anweb') ?>
@@ -41,10 +43,12 @@ $options = [
 		<div class="form-group" data-condition="callback:yes">
 			<label for="phone"><?= esc_html__('Phone', 'anweb') ?></label>
 			<input type="tel" id="phone" name="phone" autocomplete="tel" required>
+			<p class="form-message" data-ref="fieldMessage" data-for="phone"></p>
 		</div>
 		<div class="form-group">
 			<label for="message"><?= esc_html__('Message', 'anweb') ?></label>
 			<textarea id="message" name="message" rows="4" required></textarea>
+			<p class="form-message" data-ref="fieldMessage" data-for="message"></p>
 		</div>
 		<button type="submit" class="btn" data-ref="submitBtn"><?= esc_html__('Send', 'anweb') ?></button>
 	</form>

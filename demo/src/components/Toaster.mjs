@@ -1,6 +1,7 @@
 export default {
 	name: "Toaster",
 	description: "Short messages that stack up in a corner and disappear on their own. Hover to spread them out, swipe to dismiss one.",
+	keywords: "notification snackbar alert",
 	notes: [
 		'Listens for the event `toast` on the event bus: `gia.eventbus.emit("toast", { title, description, type, duration, closeButton })`. All of them are optional, and `type` is `"default"`, `"success"`, `"error"` or `"info"`.',
 		"Toasts only fade in and out if the visitor prefers reduced motion.",

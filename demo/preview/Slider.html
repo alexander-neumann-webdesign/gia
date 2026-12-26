@@ -15,6 +15,13 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-soft: #f3f4f6;
+  --color-line: #e4e5ea;
+  --color-accent: #3355ff;
+}
+
 .slider-wrapper[data-component=Slider] {
   --slide-size: 62%;
   --slide-gap: 1rem;
@@ -36,6 +43,11 @@
   opacity: calc(0.25 + 0.75 * var(--card-slide-visibility, 1));
   scale: calc(0.9 + 0.1 * var(--card-slide-visibility, 1));
 }
+@media (prefers-reduced-motion: reduce) {
+  .slider-wrapper[data-component=Slider] .embla__slide > * {
+    scale: none;
+  }
+}
 .slider-wrapper[data-component=Slider] figure {
   position: relative;
   margin: 0;
@@ -52,6 +64,11 @@
   object-fit: cover;
   transform: translateX(var(--slide-parallax-x, 0%));
 }
+@media (prefers-reduced-motion: reduce) {
+  .slider-wrapper[data-component=Slider] img {
+    transform: none;
+  }
+}
 .slider-wrapper[data-component=Slider] .slider-controls {
   display: flex;
   align-items: center;
@@ -67,8 +84,8 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  color: var(--color-text, #111218);
-  background: var(--color-soft, #f3f4f6);
+  color: var(--color-text);
+  background: var(--color-soft);
   cursor: pointer;
 }
 .slider-wrapper[data-component=Slider] .slider-btn:disabled {
@@ -84,15 +101,15 @@
   padding: 8px;
   border: 0;
   border-radius: 50%;
-  background: var(--color-line, #e4e5ea) content-box;
+  background: var(--color-line) content-box;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 .slider-wrapper[data-component=Slider] .embla__dot.is-selected {
-  background-color: var(--color-accent, #3355ff);
+  background-color: var(--color-accent);
 }
 .slider-wrapper[data-component=Slider] :is(.slider-btn, .embla__dot):focus-visible {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 </style>

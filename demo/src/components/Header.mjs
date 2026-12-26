@@ -3,6 +3,7 @@ import { article } from "../parts.mjs";
 export default {
 	name: "Header",
 	description: "A site header that gets out of the way while scrolling down and comes back as soon as the visitor scrolls up.",
+	keywords: "navigation bar navbar sticky hide on scroll shrink",
 	layout: "page",
 	height: 460,
 	hint: "Scroll inside the preview, down and up again.",

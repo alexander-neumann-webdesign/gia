@@ -1,3 +1,8 @@
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 // The component wraps the words and the characters in elements, and numbers them. Whichever is the
 // smallest piece appears one after the other.
 [data-component="SplitText"] {
@@ -19,7 +24,7 @@
 	.split-word:not(:has(.split-char)) {
 		opacity: 0;
 		transform: translateY(var(--split-distance));
-		transition: opacity var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1), transform var(--split-duration) cubic-bezier(0.25, 1, 0.5, 1);
+		transition: opacity var(--split-duration) var(--ease-out), transform var(--split-duration) var(--ease-out);
 		transition-delay: calc(var(--word-index) * var(--split-stagger));
 	}
 

@@ -1,6 +1,7 @@
 export default {
 	name: "ImageComparison",
 	description: "Two images on top of each other and a handle between them. Underneath is a range input, so it works with the keyboard too.",
+	keywords: "before after split slider",
 	layout: "wide",
 	height: 500,
 	options: {},

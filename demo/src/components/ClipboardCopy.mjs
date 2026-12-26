@@ -1,6 +1,7 @@
 export default {
 	name: "ClipboardCopy",
 	description: "A button that copies a text and says so. It keeps its width while the label changes.",
+	keywords: "code coupon share button",
 	layout: "center",
 	height: 280,
 	options: {

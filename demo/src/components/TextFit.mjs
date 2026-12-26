@@ -1,6 +1,7 @@
 export default {
 	name: "TextFit",
 	description: "Makes a text exactly as wide as the element around it, at every size of the window.",
+	keywords: "fit text to width headline responsive font size",
 	layout: "center",
 	height: 340,
 	hint: "Drag the lower right corner of the dashed box.",

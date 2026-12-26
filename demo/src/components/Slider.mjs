@@ -5,6 +5,10 @@ const slide = (number) => `			<div class="embla__slide" data-ref="slide">
 export default {
 	name: "Slider",
 	description: "A slider that can be swiped, dragged and moved with a trackpad, with dots, buttons and two effects.",
+	keywords: "carousel gallery swiper testimonials images",
+	notes: [
+		"The buttons and dots change the slide without an animation if the visitor prefers reduced motion, and `tween` and `parallax` don't move anything. Swiping and dragging still work.",
+	],
 	layout: "full",
 	height: 430,
 	library: "Embla Carousel",

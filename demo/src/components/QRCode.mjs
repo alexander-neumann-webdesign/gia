@@ -1,6 +1,7 @@
 export default {
 	name: "QRCode",
 	description: "Draws a QR code as an SVG in the browser, so nothing has to be generated on the server.",
+	keywords: "link share scan",
 	layout: "center",
 	height: 340,
 	library: "qrcode-generator",

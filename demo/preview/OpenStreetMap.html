@@ -15,11 +15,17 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-soft: #f3f4f6;
+  --color-accent: #3355ff;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-component=OpenStreetMap] {
   --map-height: 400px;
   height: var(--map-height);
   border-radius: 12px;
-  background: var(--color-soft, #f3f4f6);
+  background: var(--color-soft);
   isolation: isolate;
 }
 [data-component=OpenStreetMap] .leaflet-control-attribution {
@@ -60,7 +66,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: var(--color-accent, #3355ff);
+  background: var(--color-accent);
 }
 .animated-dot .middle-dot {
   border: 2px solid #fff;
@@ -74,7 +80,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .animated-dot .signal,
   .animated-dot .signal2 {
-    animation: dot-signal 2s cubic-bezier(0, 0.55, 0.55, 1) infinite;
+    animation: dot-signal 2s var(--ease-out) infinite;
   }
 }
 .animated-dot .signal2 {

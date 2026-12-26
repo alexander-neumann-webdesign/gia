@@ -15,6 +15,10 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-component=VideoHolder] {
   --video-button: 48px;
   position: relative;
@@ -53,7 +57,7 @@
   outline-offset: 2px;
 }
 [data-component=VideoHolder] [data-ref=playPauseButton] .icon-shape {
-  transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: d 0.4s var(--ease-out);
 }
 [data-component=VideoHolder]:is(:hover, :focus-within) [data-ref=playPauseButton] {
   opacity: 1;
