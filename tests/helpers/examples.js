@@ -41,7 +41,10 @@ const accessibilityTree = async (page) => {
 	const session = await page.context().newCDPSession(page);
 	const { nodes } = await session.send("Accessibility.getFullAXTree");
 	await session.detach();
-	return nodes.filter((node) => !node.ignored).map((node) => `${node.role?.value}: ${node.name?.value ?? ""}`);
+	const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+	// In reading order: the browser lists them level by level
+	const read = (node) => [node, ...(node.childIds || []).flatMap((id) => (byId.has(id) ? read(byId.get(id)) : []))];
+	return read(nodes[0]).filter((node) => !node.ignored).map((node) => `${node.role?.value}: ${node.name?.value ?? ""}`);
 };
 
 module.exports = { openExample, fakeClock, frames, accessibilityTree };

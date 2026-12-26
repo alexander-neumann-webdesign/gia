@@ -109,13 +109,40 @@ for (const tier of ["full", "mini"]) {
 			await open();
 			await expect.poll(() => el.locator(".split-line").count()).toBeGreaterThan(1);
 			await expect(el).toHaveAttribute("data-is-inview", "false");
-			await expect(el).toHaveAttribute("aria-label", /^Some bold words/);
 			await page.emulateMedia({ reducedMotion: "reduce" });
 			await expectWhole();
 			// Text that was already read doesn't disappear to be animated
 			await page.emulateMedia({ reducedMotion: "no-preference" });
 			await frames(page, 5);
 			await expectWhole();
+		});
+
+		test("SplitText gives screen readers the text in one piece, with its links", async ({ page }) => {
+			const texts = {
+				p: [`Read our <a href="#t">terms of use</a> first`, ["StaticText: Read our", "link: terms of use", "StaticText: terms of use", "StaticText: first"]],
+				h2: ["A <em>quiet</em> heading", ["heading: A quiet heading"]],
+				h3: [`Our <a href="#t">new work</a>`, ["StaticText: Our", "link: new work", "StaticText: new work"]],
+				h4: ["Own label", ["heading: Label"], `aria-label="Label"`],
+			};
+			for (const [tag, [html, expected, attributes = ""]] of Object.entries(texts)) {
+				for (const split of [["words"], ["words", "chars"], ["lines"]]) {
+					await openExample(page, tier, "SplitText", `<${tag} ${attributes} data-component="SplitText" data-options='${JSON.stringify({ split, wrapLines: true })}'>${html}</${tag}>`);
+					const el = page.locator("[data-component]");
+					const isWhole = () => page.evaluate(() => !document.querySelector(".split-word"));
+					await expect.poll(isWhole).toBe(false);
+					await frames(page, 3);
+					// The name of a heading with a link is made of its content, the way the browser puts it together
+					const nodes = (await accessibilityTree(page)).filter((node) => /^(link|StaticText)/.test(node) || (tag !== "h3" && /^heading/.test(node)));
+					expect(nodes.map((node) => node.trim())).toEqual(expected);
+					// The copies are neither seen nor selected
+					expect(await page.evaluate(() => (getSelection().selectAllChildren(document.body), getSelection().toString().replace(/\s+/g, " ").trim()))).toBe(html.replace(/<[^>]+>/g, ""));
+					const { height } = await el.boundingBox();
+					await page.evaluate(() => gia.destroyInstance(document.querySelector("[data-component]")));
+					expect(await el.innerHTML()).toBe(html);
+					expect((await el.boundingBox()).height).toBe(height);
+					expect(await el.getAttribute("aria-label")).toBe(attributes ? "Label" : null);
+				}
+			}
 		});
 
 		test("ScrollEffect holds the progress at reducedMotionProgress with prefers-reduced-motion", async ({ page }) => {
