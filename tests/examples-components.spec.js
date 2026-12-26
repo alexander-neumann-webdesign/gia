@@ -643,6 +643,33 @@ for (const tier of ["full", "mini"]) {
 			await expect(button.locator("svg")).toHaveCount(1);
 		});
 
+		test("ClipboardCopy without a buttonText keeps icons and other elements", async ({ page }) => {
+			const content = `<svg class="icon"></svg> <b>Copy</b> link`;
+			for (const [name, html] of [["the element", content], ["the buttonText", `<i>x</i><span data-ref="buttonText">${content}</span>`]]) {
+				await openExample(page, tier, "ClipboardCopy", `<button data-component="ClipboardCopy" data-copy-text="x" data-options='{"successDuration":100}'>${html}</button>`);
+				await page.evaluate(() => {
+					Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+					window.icon = document.querySelector(".icon");
+				});
+				const button = page.locator("button");
+				for (let i = 0; i < 2; i++) {
+					await button.click();
+					await expect(button).toHaveText(/Copied!$/);
+					await expect.poll(() => button.innerHTML(), name).toBe(html);
+				}
+				expect(await page.evaluate(() => window.icon.isConnected)).toBe(true);
+				// Fails while the last success is still shown, and is destroyed after the next one
+				await page.evaluate(() => (gia.getComponentFromElement(document.querySelector("button")).options.successDuration = 60000));
+				for (const [status, text] of [["copied", /Copied!$/], ["error", /Copy link$/], ["copied", /Copied!$/]]) {
+					await page.evaluate((status) => gia.getComponentFromElement(document.querySelector("button")).setState({ status }), status);
+					await expect(button).toHaveText(text);
+				}
+				await page.evaluate(() => gia.destroyInstance(document.querySelector("button")));
+				expect(await button.innerHTML()).toBe(html);
+				await expect(button).not.toHaveAttribute("aria-label", /./);
+			}
+		});
+
 		const tooltips = `<div style="padding:100px">
 			<button data-component="TooltipNative" data-tooltip-group="g" data-tooltip="Short" id="a">a</button>
 			<button data-component="TooltipNative" data-tooltip-group="g" data-tooltip="A much longer text for this one" id="b">b</button></div>`;
