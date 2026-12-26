@@ -1,0 +1,15 @@
+{
+	"name": "gia",
+	"description": "The plugin for Gia, the JavaScript framework for server-rendered and static websites",
+	"owner": {
+		"name": "Alexander Neumann",
+		"url": "https://www.alexanderneumann.at"
+	},
+	"plugins": [
+		{
+			"name": "gia",
+			"source": "./plugin",
+			"description": "Build components with Gia, with its documentation and 39 examples"
+		}
+	]
+}

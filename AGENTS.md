@@ -15,6 +15,8 @@ Gia is a small framework that attaches JavaScript components to server-rendered 
 | `demo/index.html`, `demo/pages/`, `demo/preview/`, `demo/assets/css/*.css`, `demo/assets/img/*.svg` | The demo. **Generated and committed** |
 | `docs/*.md`, `docs/examples/readme.md` | The guides, written by hand. Only the list of examples is generated |
 | `docs/examples/<Name>.md`, `llms.txt`, `llms-full.txt` | **Generated and committed** |
+| `skills/gia/SKILL.md` | The skill for websites that use Gia. The rules, pages and examples between the comments are generated |
+| `plugin/`, `.claude-plugin/` | The plugin for Claude Code with the skill, and the list it is installed from. `docs`, `examples` and `skills` in `plugin/` are links, whose content is copied when somebody installs it. It has no `package.json`, because Claude Code would install everything in there |
 | `tests/` | Playwright tests, and `types.test.ts` for the types |
 | `.jules/` | Notes of earlier agents. Partly outdated: if they disagree with the code, the code is right |
 
@@ -27,7 +29,7 @@ Never edit generated files. Change their source and build them again.
 | `npm run build` | After a change in `src/` or `lib/`, and before the tests: many of them load `dist/` |
 | `npm run sizes` | After a build that changes the size. Writes the sizes into `readme.md` |
 | `npm run build:demo` | After a change in `examples/`, `demo/src/` or the SCSS of the demo |
-| `npm run build:docs` | After a change in `docs/`, `demo/src/components/` or the head of an example's `.php` |
+| `npm run build:docs` | After a change in `docs/`, `skills/`, `demo/src/components/` or the head of an example's `.php` |
 | `npm test` | Before every commit. All tests and the type check |
 | `npx playwright test tests/state.spec.js` | A single file |
 | `npm run typecheck` | Only the types |
@@ -66,7 +68,8 @@ The demo looks plain and digital: no themed decoration, and drawn graphics inste
 - Try out what you write. Statements in [docs/common-mistakes.md](docs/common-mistakes.md) are covered by `tests/docs.spec.js`: add yours there.
 - Name the builds if something isn't in all of them.
 - Every fact has one place. Link to it from elsewhere.
-- A new page also belongs into the list in `docs/readme.md`, from which `llms.txt` is built.
+- A new page also belongs into the list in `docs/readme.md`, from which `llms.txt` and the skill are built.
+- The rules for agents are in `docs/ai-agents.md`. `llms.txt` and the skill get them from there.
 - Never write `npm install gia`, except as a warning. That is another package, and Gia isn't published on npm: `"private": true` in `package.json` prevents it.
 
 ## Style

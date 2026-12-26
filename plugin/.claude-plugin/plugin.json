@@ -1,0 +1,12 @@
+{
+	"name": "gia",
+	"description": "Build components with Gia, the JavaScript framework for server-rendered and static websites. Brings the documentation and 39 examples along.",
+	"author": {
+		"name": "Alexander Neumann",
+		"url": "https://www.alexanderneumann.at"
+	},
+	"homepage": "https://github.com/alexander-neumann-webdesign/gia/blob/master/docs/readme.md",
+	"repository": "https://github.com/alexander-neumann-webdesign/gia",
+	"license": "MIT",
+	"keywords": ["gia", "components", "islands", "wordpress", "progressive-enhancement"]
+}

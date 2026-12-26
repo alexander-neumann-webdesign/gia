@@ -9,7 +9,7 @@ Install it with `npm install github:alexander-neumann-webdesign/gia`, or load a 
 - In `mount()`: add listeners with `this.listen(target, "click", this.method)` or `this.delegate(".selector", "click", (event, element) => …)`, not with `addEventListener()`. They are removed automatically.
 - Clean up only what Gia can't know about, such as timers and libraries: return a function from `mount()`, or write `unmount()`. An `async mount()` can't return one.
 - Change state only with `this.setState()`. `this.state` is updated at once; `stateChange(changes)` runs in the next frame with the changed keys. Set new arrays and objects instead of changing the old ones.
-- Update the DOM in `stateChange()`. Strings, numbers and booleans in the state are also written to `data-*` attributes of the root element (`isOpen` becomes `data-is-open="true"`), so prefer CSS for styling by state.
+- Update the DOM in `stateChange()`. The first state arrives there too and replaces what the server has rendered, so leave out what the markup already shows. Strings, numbers and booleans in the state are also written to `data-*` attributes of the root element (`isOpen` becomes `data-is-open="true"`), so prefer CSS for styling by state.
 - Configure components with `data-*` attributes or JSON in `data-options`. Every option needs a default in the constructor. Use `""` for IDs and phone numbers, because `007` becomes `7` with any default that isn't a string. Objects in `data-options` replace the default, they aren't merged.
 - Methods are bound to the component, except those that start with an underscore. Don't use the names of Gia's own methods, such as `find`, `on`, `emit`, `listen` or `channel`, for your own.
 - For visibility, sizes, scrolling and media queries use `this.observeIntersection()`, `this.observeResize()`, `this.observeScroll()`, `this.observeWindowResize()` and `this.observeMediaQuery()`. Read their arguments at once and don't keep them.
@@ -506,7 +506,7 @@ Don't change `this.state` directly. Nobody is told about it.
 ## stateChange()
 
 - `changes` only has the keys that have changed. Check with `"key" in changes`, because a new value may be `false`, `0` or `null`.
-- It is never called before `mount()`. State from the constructor arrives in the first frame after it, so the first rendering needs no code of its own.
+- It is never called before `mount()`. State from the constructor arrives in the first frame after it, so the first rendering needs no code of its own. It also replaces what the server has rendered: leave a value out of the first state if the markup already shows it.
 - It runs together with the [`mutate()`](https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/docs/scheduling.md) tasks of all components. Write to the DOM here, and read sizes in `measure()`.
 - `setState()` in `stateChange()` leads to another call in the next frame.
 - Browsers pause frames in background tabs, and `stateChange()` waits with them.
