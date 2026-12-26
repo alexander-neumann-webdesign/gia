@@ -1,8 +1,10 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$soft: var(--color-soft, #f3f4f6);
-$line: var(--color-line, #e4e5ea);
-$accent: var(--color-accent, #3355ff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-soft: #f3f4f6;
+	--color-line: #e4e5ea;
+	--color-accent: #3355ff;
+}
 
 .slider-wrapper[data-component="Slider"] {
 	--slide-size: 62%;
@@ -27,6 +29,10 @@ $accent: var(--color-accent, #3355ff);
 		> * {
 			opacity: calc(0.25 + 0.75 * var(--card-slide-visibility, 1));
 			scale: calc(0.9 + 0.1 * var(--card-slide-visibility, 1));
+
+			@media (prefers-reduced-motion: reduce) {
+				scale: none;
+			}
 		}
 	}
 
@@ -47,6 +53,10 @@ $accent: var(--color-accent, #3355ff);
 		height: 100%;
 		object-fit: cover;
 		transform: translateX(var(--slide-parallax-x, 0%));
+
+		@media (prefers-reduced-motion: reduce) {
+			transform: none;
+		}
 	}
 
 	.slider-controls {
@@ -65,8 +75,8 @@ $accent: var(--color-accent, #3355ff);
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
-		color: $text;
-		background: $soft;
+		color: var(--color-text);
+		background: var(--color-soft);
 		cursor: pointer;
 
 		&:disabled {
@@ -86,17 +96,17 @@ $accent: var(--color-accent, #3355ff);
 		padding: 8px;
 		border: 0;
 		border-radius: 50%;
-		background: $line content-box;
+		background: var(--color-line) content-box;
 		cursor: pointer;
 		transition: background-color 0.2s ease;
 
 		&.is-selected {
-			background-color: $accent;
+			background-color: var(--color-accent);
 		}
 	}
 
 	:is(.slider-btn, .embla__dot):focus-visible {
-		outline: 2px solid $accent;
+		outline: 2px solid var(--color-accent);
 		outline-offset: 1px;
 	}
 }

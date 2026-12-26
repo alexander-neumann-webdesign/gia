@@ -1,6 +1,7 @@
 /** The HTML of the overview, of a component's page, and of the preview that is embedded in it. */
 
 import "../assets/js/shared.js";
+import { aiContext } from "./reference.mjs";
 import { vignette, vignetteDefs } from "./vignettes.mjs";
 
 const { escapeAttribute, changedOptions, renderHtml, cleanHtml, renderPhp, getFill } = globalThis.giaDemo;
@@ -73,7 +74,7 @@ const searchField = `<label class="search">
 		<kbd aria-hidden="true">/</kbd>
 	</label>`;
 
-const searchText = (category, component, ...more) => escapeAttribute([component.name, words(component.name), category.name, ...more].join(" ").toLowerCase());
+const searchText = (category, component, ...more) => escapeAttribute([component.name, words(component.name), category.name, component.keywords, ...more].join(" ").toLowerCase());
 
 const navigation = ({ categories, base, current }) => `<nav class="sidebar" id="navigation" popover data-component="DemoNavigation" aria-label="Components">
 	${searchField}
@@ -225,7 +226,7 @@ export const componentPage = ({ component, sources, size, categories, previous, 
 
 	const facts = [
 		`<li><strong>${size}</strong> minified and gzipped</li>`,
-		component.library && `<li>Loads <strong>${escapeText(component.library)}</strong> on demand</li>`,
+		component.library && `<li>Loads <strong>${escapeText(component.library)}</strong> ${component.libraryOption ? `with <code>${component.libraryOption}</code>` : "on demand"}</li>`,
 		component.uses && `<li>Shown with ${component.uses.map((name) => `<a href="${name}.html">${name}</a>`).join(" and ")}</li>`,
 	].filter(Boolean);
 
@@ -239,6 +240,7 @@ export const componentPage = ({ component, sources, size, categories, previous, 
 		before: component.before,
 		after: component.after,
 		php: sources.php,
+		ai: aiContext(component),
 	};
 
 	return `<!DOCTYPE html>
@@ -293,7 +295,8 @@ ${navigation({ categories, base: "../", current: component })}
 				</div>
 				<div class="copy">
 					<span class="copy__status" role="status" data-ref="copyStatus"></span>
-					<button type="button" class="copy__button" data-ref="copy">${ICONS.copy}${ICONS.check}<span data-ref="copyLabel">Copy HTML</span></button>
+					<button type="button" class="copy__button copy__button--quiet" data-ref="copyForAI" aria-label="Copy for AI" title="All files with the chosen options, and what an AI has to know about them">${ICONS.copy}${ICONS.check}<span><span class="copy__label">Copy for </span>AI</span></button>
+					<button type="button" class="copy__button" data-ref="copy">${ICONS.copy}${ICONS.check}<span class="copy__label" data-ref="copyLabel">Copy HTML</span></button>
 				</div>
 			</div>
 ${tabs

@@ -1,6 +1,7 @@
 export default {
 	name: "Accordion",
 	description: "Questions and answers in native details elements, animated to their real height. A link with the ID of an item opens it.",
+	keywords: "faq questions answers collapse expand disclosure toggle",
 	notes: [
 		"Opens and closes without an animation if the visitor prefers reduced motion.",
 	],

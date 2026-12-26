@@ -15,6 +15,7 @@ class CountUp extends gia.Component {
 			useGrouping: true,
 			threshold: 0.1,
 			startOnMount: false, // bypass intersection observer
+			rolling: false, // Roll the digits with NumberFlow instead of counting
 		};
 
 		this.setState({
@@ -29,6 +30,7 @@ class CountUp extends gia.Component {
 		this.isTicking = false;
 		this.textNode = null;
 		this.lastRendered = "";
+		this.flow = null; // The <number-flow> element, with the option `rolling`
 
 		// If end value is strictly defined in options, respect it
 		if (this.options.end === null) this.parseElementText();
@@ -76,7 +78,17 @@ class CountUp extends gia.Component {
 		return read(",", ".");
 	}
 
+	async require() {
+		// A bundler may have brought the element along
+		if (!this.options.rolling || this.prefersReducedMotion || customElements.get("number-flow")) return;
+		await this.loadScript("number-flow-js").catch((error) => {
+			console.error("CountUp: Failed to load NumberFlow. The number counts instead.", error);
+		});
+	}
+
 	mount() {
+		if (this.options.rolling && !this.prefersReducedMotion && customElements.get("number-flow")) this.setupRolling();
+
 		if (this.options.startOnMount) {
 			this.setState({ isInview: true });
 			this.startAnimation();
@@ -86,6 +98,44 @@ class CountUp extends gia.Component {
 				rootMargin: "0px",
 			});
 		}
+	}
+
+	/** Replaces the text with the element of NumberFlow, which shows the same number. */
+	setupRolling() {
+		const locales = this.findLocale();
+		if (!locales) {
+			console.warn("CountUp: NumberFlow has no format with this separator and decimal. The number counts instead.");
+			return;
+		}
+
+		const { start, prefix, suffix, decimals, duration, easing } = this.options;
+		// element.animate() doesn't know custom properties
+		const easeOut = getComputedStyle(this.element).getPropertyValue("--ease-out").trim() || "ease-out";
+
+		this.flow = document.createElement("number-flow");
+		this.flow.locales = locales;
+		this.flow.format = { useGrouping: this.hasGrouping(), minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+		this.flow.numberPrefix = prefix;
+		this.flow.numberSuffix = suffix;
+		this.flow.transformTiming = { duration, easing: easing ? easeOut : "linear" };
+		this.flow.update(start);
+
+		this.element.replaceChildren(this.flow);
+		this.textNode = null;
+		this.lastRendered = "";
+	}
+
+	hasGrouping() {
+		return this.options.useGrouping && this.options.separator !== "";
+	}
+
+	/** NumberFlow takes a language, not the characters: the first one that writes numbers like the options do. */
+	findLocale() {
+		// There are several spaces and apostrophes, which look the same
+		const simplify = (text) => text.replace(/\s/g, " ").replace(/’/g, "'");
+		const useGrouping = this.hasGrouping();
+		const expected = simplify(this.formatNumber(1234567.5, 1, useGrouping));
+		return ["en", "de", "fr", "de-CH"].find((locale) => simplify(new Intl.NumberFormat(locale, { useGrouping }).format(1234567.5)) === expected);
 	}
 
 	handleIntersect(entries) {
@@ -108,11 +158,24 @@ class CountUp extends gia.Component {
 			return;
 		}
 
+		if (this.flow) {
+			this.flow.update(this.options.end);
+			// Without an animation, e.g. in a tab in the background, there is no event either
+			if (this.flow.computedAnimated) this.listen(this.flow, "animationsfinish", this.finish, { once: true });
+			else this.finish();
+			return;
+		}
+
 		this.startTime = document.timeline.currentTime;
 		if (!this.isTicking) {
 			this.isTicking = true;
 			gia.mutate(this.tickUpdate);
 		}
+	}
+
+	finish() {
+		this.isTicking = false;
+		this.setState({ isFinished: true });
 	}
 
 	easeOutExpo(t) {
@@ -133,8 +196,7 @@ class CountUp extends gia.Component {
 		if (progress < 1) {
 			gia.mutate(this.tickUpdate);
 		} else {
-			this.isTicking = false;
-			this.setState({ isFinished: true });
+			this.finish();
 		}
 	}
 
@@ -165,6 +227,8 @@ class CountUp extends gia.Component {
 	unmount() {
 		this.isTicking = false;
 		gia.clear(this.tickUpdate);
+		// The next instance on this element reads the number from the text
+		this.renderValue(this.options.end);
 	}
 }
 

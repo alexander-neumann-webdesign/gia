@@ -641,6 +641,8 @@ class FilterableListClassic extends gia.Component {
 				let staggerIndex = 0;
 				const { staggerDelay } = this.options;
 				const maxDelay = this.options.maxStaggerDelay ?? staggerDelay * 12;
+				// element.animate() doesn't know custom properties
+				const easing = getComputedStyle(this.element).getPropertyValue('--ease-out').trim() || 'ease-out';
 
 				if (containerRect.height !== newContainerRect.height) {
 					this._heightAnimation = this.ref.container.animate([
@@ -648,7 +650,7 @@ class FilterableListClassic extends gia.Component {
 						{ height: `${newContainerRect.height}px` }
 					], {
 						duration: 400,
-						easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+						easing,
 					});
 				}
 
@@ -667,7 +669,7 @@ class FilterableListClassic extends gia.Component {
 								{ transform: 'translate(0, 0)' }
 							], {
 								duration: 400,
-								easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+								easing,
 								delay: delay,
 								fill: 'backwards'
 							});
@@ -679,7 +681,7 @@ class FilterableListClassic extends gia.Component {
 							{ opacity: 1, transform: 'scale(1)' }
 						], {
 							duration: 400,
-							easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+							easing,
 							delay: delay,
 							fill: 'backwards'
 						});

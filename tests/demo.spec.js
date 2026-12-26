@@ -3,6 +3,7 @@ const { execFileSync, spawnSync } = require("child_process");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
+const { compile } = require("sass");
 
 // The demo: that it shows what is in examples/, that the options are described as they are, and that the
 // playground changes the preview and the code.
@@ -67,6 +68,44 @@ test("the custom properties exist in the SCSS with the described values", async 
 		}
 	}
 	expect(wrong).toEqual([]);
+});
+
+test("the examples share the same colours and easing, and every file brings what it uses", () => {
+	const documented = new Map();
+	for (const [, properties, values] of read("docs/examples/readme.md").matchAll(/^\| (`--(?:color|ease)-.+?) \| (.+?) \| /gm)) {
+		const defaults = [...values.matchAll(/`(.+?)`/g)].map(([, value]) => value);
+		[...properties.matchAll(/`(--.+?)`/g)].forEach(([, property], i) => documented.set(property, defaults[i]));
+	}
+	const problems = [];
+	for (const name of names.filter((name) => name !== "ThemeToggle")) { // Its styles are the themes themselves
+		const scss = read(`examples/${name}.scss`);
+		const [block = "", body = ""] = /^:where\(:root\) \{\n([\s\S]*?)\n\}/m.exec(scss) || [];
+		const defaults = new Map([...body.matchAll(/^\t(--[\w-]+): (.+);$/gm)].map(([, property, value]) => [property, value]));
+		for (const [property, value] of defaults) if (documented.get(property) !== value) problems.push(`${name}: ${property} is ${value}`);
+
+		const rest = scss.replace(block, "");
+		const used = new Set([...`${rest}${read(`examples/${name}.js`)}`.matchAll(/--(?:color|ease)-[\w-]+/g)].map(([property]) => property));
+		for (const property of used) if (!defaults.has(property)) problems.push(`${name}: ${property} has no default`);
+		for (const property of defaults.keys()) if (!used.has(property)) problems.push(`${name}: ${property} isn't used`);
+		if (/^\$/m.test(rest)) problems.push(`${name}: has an SCSS variable`);
+		if (/cubic-bezier\(/.test(rest)) problems.push(`${name}: has a curve of its own`);
+		if (/var\(--(?:color|ease)-[\w-]+,/.test(rest)) problems.push(`${name}: repeats a default`);
+	}
+	expect(problems).toEqual([]);
+});
+
+test("a website replaces the shared properties, whatever the order of the files, and can change them at any time", async ({ page }) => {
+	const css = compile(path.join(root, "examples/Modal.scss")).css;
+	const site = ":root { --color-surface: rgb(1, 2, 3) }";
+	const background = () => page.evaluate(() => getComputedStyle(document.querySelector("dialog")).backgroundColor);
+	for (const styles of [[css], [css, site], [site, css]]) {
+		await page.setContent(`${styles.map((style) => `<style>${style}</style>`).join("")}<dialog open data-component="Modal"></dialog>`);
+		expect(await background()).toBe(styles.length === 1 ? "rgb(255, 255, 255)" : "rgb(1, 2, 3)");
+	}
+	await page.evaluate(() => document.documentElement.style.setProperty("--color-surface", "rgb(4, 5, 6)"));
+	expect(await background()).toBe("rgb(4, 5, 6)");
+	await page.evaluate(() => document.body.style.setProperty("--color-surface", "rgb(7, 8, 9)"));
+	expect(await background()).toBe("rgb(7, 8, 9)");
 });
 
 test.describe("the templates", () => {
@@ -283,6 +322,38 @@ test.describe("the playground", () => {
 		await expect.poll(clipboard).toMatch(/^import \{ Component, register \} from "gia";\n\nexport default class Accordion extends Component \{[\s\S]*\nregister\(Accordion, \{ name: "Accordion" \}\);\n$/);
 	});
 
+	test("Copy for AI has all files with the chosen options, and what an AI has to know", async ({ page, context }) => {
+		await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+		await open(page, "Slider");
+		const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+		const button = page.getByRole("button", { name: "Copy for AI" });
+
+		await control(page, "loop").getByRole("switch").uncheck();
+		await control(page, "--slide-size").getByRole("spinbutton").fill("50");
+		await button.click();
+		await expect(page.locator("[data-ref=copyStatus]")).toHaveText("Copied");
+		await expect(button).toHaveAttribute("data-copied", "");
+		await expect(page.locator("[data-ref=copy]")).not.toHaveAttribute("data-copied");
+
+		const text = await clipboard();
+		expect(text.match(/^#+ .+$/gm)).toEqual(["# Slider, an example component for Gia", "## HTML", "## PHP", "## SCSS", "## JS", "## Library", "## Options", "## Custom properties"]);
+		expect(text).toContain(`<div class="slider-wrapper" data-component="Slider" data-options='{"loop":false}'>`);
+		expect(text).toContain("'loop' => false,");
+		expect(text).toContain("--slide-size: 50%;");
+		expect(text).toContain(read("examples/Slider.js").trim());
+		expect(text).toContain("| `loop` | boolean | `true` | The first slide follows the last one. |");
+		expect(text).toContain("https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/llms.txt");
+		// Every block of code is closed
+		expect(text.match(/^```/gm).length % 2).toBe(0);
+
+		// The other button takes over the message, and the code for bundlers is copied as well
+		await page.getByRole("tab", { name: "JS" }).click();
+		await expect(button).not.toHaveAttribute("data-copied");
+		await page.getByRole("radio", { name: "ES module" }).check();
+		await button.click();
+		await expect.poll(clipboard).toContain('import { Component, register } from "gia";');
+	});
+
 	test("every page works, at the width of a phone too", async ({ page }) => {
 		test.slow(); // loads every page
 		await page.setViewportSize({ width: 390, height: 800 });
@@ -302,6 +373,12 @@ test.describe("the playground", () => {
 		await page.keyboard.press("/");
 		await page.keyboard.type("lightbox");
 		await expect(page.locator(".sidebar li:visible")).toHaveText(["LightboxGallery"]);
+		// By what it does as well, with the words in any order
+		for (const [query, name] of [["faq", "Accordion"], ["carousel", "Slider"], ["Dark Mode", "ThemeToggle"], ["cards sticky", "ScrollEffect"], ["odometer", "CountUp"]]) {
+			await page.getByRole("searchbox").fill(query);
+			await expect(page.locator(".sidebar li:visible"), query).toHaveText([name]);
+		}
+		await page.getByRole("searchbox").fill("lightbox");
 		await page.keyboard.press("Enter");
 		await expect(page).toHaveURL(/LightboxGallery\.html$/);
 	});

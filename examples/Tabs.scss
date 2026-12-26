@@ -1,9 +1,11 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$muted: var(--color-muted, #62646e);
-$soft: var(--color-soft, #f3f4f6);
-$surface: var(--color-surface, #fff);
-$accent: var(--color-accent, #3355ff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-muted: #62646e;
+	--color-soft: #f3f4f6;
+	--color-surface: #fff;
+	--color-accent: #3355ff;
+}
 
 div[data-component="Tabs"] {
 	--tabs-duration: 0.3s;
@@ -14,7 +16,7 @@ div[data-component="Tabs"] {
 		max-width: 100%;
 		padding: 4px;
 		border-radius: 10px;
-		background: $soft;
+		background: var(--color-soft);
 
 		// The component moves it to the active tab
 		&::before {
@@ -25,7 +27,7 @@ div[data-component="Tabs"] {
 			left: var(--indicator-left, 4px);
 			width: var(--indicator-width, 0);
 			border-radius: 7px;
-			background: $surface;
+			background: var(--color-surface);
 			box-shadow: 0 1px 3px rgb(14 15 20 / 0.18);
 
 			@media (prefers-reduced-motion: no-preference) {
@@ -39,7 +41,7 @@ div[data-component="Tabs"] {
 		padding: 0.5rem 1.1rem;
 		border: 0;
 		border-radius: 7px;
-		color: $muted;
+		color: var(--color-muted);
 		background: none;
 		font: inherit;
 		font-weight: 600;
@@ -48,11 +50,11 @@ div[data-component="Tabs"] {
 
 		&:hover,
 		&[aria-selected="true"] {
-			color: $text;
+			color: var(--color-text);
 		}
 
 		&:focus-visible {
-			outline: 2px solid $accent;
+			outline: 2px solid var(--color-accent);
 			outline-offset: 2px;
 		}
 	}
@@ -91,7 +93,7 @@ div[data-component="Tabs"] {
 			text-align: start;
 
 			&[aria-selected="true"] {
-				background: $surface;
+				background: var(--color-surface);
 				box-shadow: 0 1px 3px rgb(14 15 20 / 0.18);
 			}
 		}

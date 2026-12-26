@@ -9,6 +9,7 @@ const link = ([number, alt]) => `	<a href="../assets/img/art-${number}.svg" data
 export default {
 	name: "LightboxGallery",
 	description: "Opens the images of a gallery in PhotoSwipe, growing out of their thumbnails. Pinch, swipe and keyboard work, and so does the back button. PhotoSwipe is only loaded once a visitor gets to the gallery with the mouse, a finger or the keyboard.",
+	keywords: "photos zoom popup fullscreen",
 	notes: [
 		"`BottomSheet`, `LightboxGallery`, `Modal` and `OffCanvasMenu` can be open on top of each other: Escape closes only the one on top, and the page behind them stays locked until the last one is closed.",
 	],
@@ -26,7 +27,7 @@ export default {
 		hideAnimationDuration: { default: 300, min: 0, max: 1500, step: 20, unit: "ms", description: "Time it takes to close." },
 		bgOpacity: { default: 0.96, min: 0, max: 1, step: 0.02, description: "How much of the page shines through: 1 is nothing." },
 		padding: { default: { top: 48, bottom: 48, left: 12, right: 12 }, type: "json", rows: 2, description: "Space around the image in pixels." },
-		easing: { default: "cubic-bezier(0.75, 0, 0.25, 1)", description: "The curve of the animation." },
+		easing: { default: "var(--ease-in-out, ease-in-out)", description: "The curve of the animation. A custom property works as well." },
 	},
 	undocumented: ["arrowPrevSVG", "arrowNextSVG", "closeSVG", "zoomSVG"],
 	more: "Also arrowPrevSVG, arrowNextSVG, closeSVG and zoomSVG for icons of your own, and every other option of PhotoSwipe.",

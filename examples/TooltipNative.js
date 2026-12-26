@@ -292,7 +292,7 @@ class TooltipNative extends gia.Component {
 		span.textContent = this.text;
 		span.style.display = "block";
 		span.style.whiteSpace = "nowrap";
-		span.style.transition = "opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
+		span.style.transition = "opacity 0.3s ease, transform 0.4s var(--ease-out, ease-out)";
 		span.style.opacity = "1";
 		span.style.transform = "translateX(0)";
 		return span;

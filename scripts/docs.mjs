@@ -12,34 +12,21 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import list from "../demo/src/categories.mjs";
+import { RAW, attributesTable, inline, optionsTable, placeOf, stylesTable } from "../demo/src/reference.mjs";
 import { assetTags, presetHtml } from "../demo/src/templates.mjs";
+
+export { RAW };
 
 const { changedOptions, cleanHtml } = globalThis.giaDemo;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = (path) => readFile(join(root, path), "utf8");
 
-export const RAW = "https://raw.githubusercontent.com/alexander-neumann-webdesign/gia/master/";
 const DEMO = "https://alexander-neumann-webdesign.github.io/gia/demo/pages/";
 
 const fence = (language, code) => `\`\`\`${language}\n${code}\n\`\`\``;
-const inline = (value) => `\`${value}\``;
-const table = (head, rows) =>
-	[head, head.map(() => "---"), ...rows].map((cells) => `| ${cells.map((cell) => String(cell).replace(/\|/g, "\\|")).join(" | ")} |`).join("\n");
 
 /* ---------------------------------------------------------------- The examples */
-
-const typeOf = ({ default: value, choices, unit, type }) => {
-	if (choices) return choices.map((choice) => inline(JSON.stringify(choice))).join(", ");
-	const name = type === "number" ? "number" : Array.isArray(value) ? "array" : value === null ? "any" : typeof value;
-	return `${name}${unit ? ` (${unit})` : ""}${value === null ? " or `null`" : ""}`;
-};
-
-/** The attribute that a placeholder of the markup stands in, e.g. aria-orientation for `aria-orientation="{{orientation}}"`. */
-const placeOf = (html, key) => {
-	const attribute = new RegExp(`([\\w-]+)="[^"]*\\{\\{${key}\\}\\}`).exec(html)?.[1];
-	return attribute ? inline(attribute) : "the text";
-};
 
 const presetText = (component, preset) => {
 	const parts = [];
@@ -54,7 +41,7 @@ const examplePage = (component, php) => {
 	const { name } = component;
 	const usage = /\/\*\*\n([\s\S]*?)\n \*\//.exec(php)[1].replace(/^ \* ?/gm, "");
 	const needs = [
-		component.library && `${component.library}, which is loaded on demand. Put the [tags of the library](#library) on the page.`,
+		component.library && `${component.library}${component.libraryOption ? ` for the option \`${component.libraryOption}\`` : ""}, which is loaded on demand. Put the [tags of the library](#library) on the page.`,
 		component.uses && `${component.uses.map((other) => `the example [${other}](${other}.md)`).join(" and ")}, for the markup below.`,
 	].filter(Boolean);
 	const variants = component.presets.slice(1);
@@ -76,7 +63,7 @@ const examplePage = (component, php) => {
 	const options = Object.entries(component.options);
 	sections.push(
 		options.length
-			? table(["Option", "Type", "Default", "Description"], options.map(([key, field]) => [inline(key), typeOf(field), inline(JSON.stringify(field.default)), field.description]))
+			? optionsTable(component)
 			: "None.",
 	);
 	if (options.length) {
@@ -90,13 +77,13 @@ const examplePage = (component, php) => {
 	if (component.attributes) {
 		sections.push(
 			`## Values in the markup`,
-			table(["Where", "Type", "In the example", "Description"], Object.entries(component.attributes).map(([key, field]) => [placeOf(component.html, key), typeOf(field), inline(field.default), field.description])),
+			attributesTable(component),
 		);
 	}
 	if (component.styles) {
 		sections.push(
 			`## Custom properties`,
-			table(["Property", "Default", "Description"], Object.entries(component.styles).map(([key, field]) => [inline(key), inline(`${field.default}${field.unit || ""}`), field.description])),
+			stylesTable(component),
 		);
 	}
 	if (variants.length) {

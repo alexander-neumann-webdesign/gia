@@ -1,6 +1,7 @@
 export default {
 	name: "VideoPlayer",
 	description: "A video with controls of its own: timeline, volume and subtitles. It pauses as soon as it can't be seen any more.",
+	keywords: "custom controls media autoplay on hover play pause",
 	notes: [
 		"Doesn't autoplay if the visitor prefers reduced motion.",
 	],

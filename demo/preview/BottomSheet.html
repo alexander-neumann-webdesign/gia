@@ -15,6 +15,13 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-surface: #fff;
+  --color-line: #e4e5ea;
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 .bottom-sheet[data-component=BottomSheet] {
   position: fixed;
   inset: 0;
@@ -33,7 +40,7 @@
   background: #000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: opacity 0.5s var(--ease-drawer);
 }
 .bottom-sheet[data-component=BottomSheet] [data-ref=drawer] {
   position: relative;
@@ -42,12 +49,12 @@
   width: 100%;
   max-height: 90vh;
   border-radius: 16px 16px 0 0;
-  color: var(--color-text, #111218);
-  background: var(--color-surface, #fff);
+  color: var(--color-text);
+  background: var(--color-surface);
   touch-action: none;
   pointer-events: auto;
   transform: translateY(100%);
-  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.5s var(--ease-drawer);
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -72,7 +79,7 @@
   height: 5px;
   margin: 12px auto;
   border-radius: 3px;
-  background: var(--color-line, #e4e5ea);
+  background: var(--color-line);
 }
 .bottom-sheet[data-component=BottomSheet] [data-ref=scrollable] {
   flex-grow: 1;
@@ -104,8 +111,8 @@
   --bs-radius: 12px;
   --bs-offset: 14px;
   min-height: 100vh;
-  background: var(--color-surface, #fff);
-  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  background: var(--color-surface);
+  transition: transform 0.5s var(--ease-drawer), border-radius 0.5s var(--ease-drawer);
 }
 [data-bottom-sheet-wrapper][data-bottom-sheet-scaled=true] {
   overflow: hidden;

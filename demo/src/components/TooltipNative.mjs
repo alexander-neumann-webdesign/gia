@@ -7,6 +7,7 @@ const markup = (attribute) =>
 export default {
 	name: "TooltipNative",
 	description: "A tooltip without a library, placed by CSS anchor positioning. In a group, one tooltip glides from element to element.",
+	keywords: "hint info label on hover popover anchor",
 	notes: [
 		"Browsers without the Popover API or CSS anchor positioning get the same from a few lines of JavaScript.",
 	],

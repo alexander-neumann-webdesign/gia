@@ -623,7 +623,7 @@ class FilterableList extends gia.Component {
 		if (this.ref.announcer) {
 			const announcerName = `${componentId}-announcer`;
 			this.ref.announcer.style.viewTransitionName = announcerName;
-			staggerCss += `::view-transition-group(${announcerName}) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }\n`;
+			staggerCss += `::view-transition-group(${announcerName}) { animation-duration: 0.4s; animation-timing-function: var(--ease-out, ease-out); }\n`;
 		}
 
 		const maxDelay = this.options.maxStaggerDelay !== null && this.options.maxStaggerDelay !== undefined
@@ -684,7 +684,8 @@ class FilterableList extends gia.Component {
 				],
 				{
 					duration: 400,
-					easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+					// element.animate() doesn't know custom properties
+					easing: getComputedStyle(this.element).getPropertyValue('--ease-out').trim() || 'ease-out',
 					fill: 'forwards'
 				}
 			);

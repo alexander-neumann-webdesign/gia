@@ -1,7 +1,9 @@
-// Colours: set the custom properties on :root, or replace the values here
-$muted: var(--color-muted, #62646e);
-$line: var(--color-line, #e4e5ea);
-$accent: var(--color-accent, #3355ff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-muted: #62646e;
+	--color-line: #e4e5ea;
+	--color-accent: #3355ff;
+}
 
 [data-component="MultiStepForm"] {
 	[hidden] {
@@ -19,8 +21,8 @@ $accent: var(--color-accent, #3355ff);
 	.step-indicator {
 		padding: 0.6rem 0 0;
 		border: 0;
-		border-top: 4px solid $line;
-		color: $muted;
+		border-top: 4px solid var(--color-line);
+		color: var(--color-muted);
 		background: none;
 		font: inherit;
 		font-weight: 600;
@@ -29,8 +31,8 @@ $accent: var(--color-accent, #3355ff);
 		transition: border-color 0.2s ease;
 
 		&.is-active {
-			border-color: $accent;
-			color: $accent;
+			border-color: var(--color-accent);
+			color: var(--color-accent);
 		}
 
 		// The steps before it aren't complete yet
@@ -40,7 +42,7 @@ $accent: var(--color-accent, #3355ff);
 		}
 
 		&:focus-visible {
-			outline: 2px solid $accent;
+			outline: 2px solid var(--color-accent);
 			outline-offset: 4px;
 		}
 	}

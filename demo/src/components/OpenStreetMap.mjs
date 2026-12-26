@@ -6,6 +6,7 @@ const places = [
 export default {
 	name: "OpenStreetMap",
 	description: "A light map made of images, with markers and popups. Works without WebGL.",
+	keywords: "leaflet store locator locations pins",
 	layout: "full",
 	height: 460,
 	hint: "A click on a marker shows its name. The tiles come from openstreetmap.org.",

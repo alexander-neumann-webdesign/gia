@@ -1,6 +1,7 @@
 export default {
 	name: "ThemeToggle",
 	description: "Switches between a light and a dark theme and remembers the choice. Until there is one, it follows the system.",
+	keywords: "dark mode light mode",
 	notes: [
 		"Emits `theme:change` with `{ storageKey, theme }` on the event bus. Other toggles with the same `storageKey` follow it.",
 	],

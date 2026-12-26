@@ -3,6 +3,7 @@ import { article } from "../parts.mjs";
 export default {
 	name: "OffCanvasMenu",
 	description: "A menu that slides in from the side. Until it is closed, neither the mouse nor the keyboard reaches the page behind it.",
+	keywords: "mobile navigation drawer sidebar burger hamburger",
 	notes: [
 		'Open or close it from JavaScript with its state: `gia.getComponentFromElement("main-menu").setState({ isOpen: true })`.',
 		"Fades instead of sliding if the visitor prefers reduced motion.",

@@ -1,7 +1,9 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$surface: var(--color-surface, #fff);
-$line: var(--color-line, #e4e5ea);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-surface: #fff;
+	--color-line: #e4e5ea;
+}
 
 header[data-component="Header"] {
 	--header-padding: 1.75rem;
@@ -11,7 +13,7 @@ header[data-component="Header"] {
 	inset: 0 0 auto;
 	z-index: 100;
 	padding-block: var(--header-padding);
-	color: $text;
+	color: var(--color-text);
 	// Stays above the elements that a view transition moves
 	view-transition-name: main-header;
 
@@ -50,8 +52,8 @@ header[data-component="Header"] {
 
 	&[data-is-scrolled="true"] {
 		padding-block: var(--header-padding-scrolled);
-		background-color: $surface;
-		box-shadow: 0 1px 0 $line;
+		background-color: var(--color-surface);
+		box-shadow: 0 1px 0 var(--color-line);
 	}
 
 	&[data-is-hidden="true"] {
@@ -62,8 +64,8 @@ header[data-component="Header"] {
 	// scroll position instead of switching between two states
 	&[style*="--header-progress"] {
 		padding-block: calc(var(--header-padding) + (var(--header-padding-scrolled) - var(--header-padding)) * var(--header-progress));
-		background-color: color-mix(in srgb, #{$surface} calc(var(--header-progress) * 100%), transparent);
-		box-shadow: 0 1px 0 color-mix(in srgb, #{$line} calc(var(--header-progress) * 100%), transparent);
+		background-color: color-mix(in srgb, var(--color-surface) calc(var(--header-progress) * 100%), transparent);
+		box-shadow: 0 1px 0 color-mix(in srgb, var(--color-line) calc(var(--header-progress) * 100%), transparent);
 
 		@media (prefers-reduced-motion: no-preference) {
 			transition: transform 0.3s ease;

@@ -9,7 +9,7 @@ Every example consists of three files in [`examples/`](../../examples/):
 | File | Content |
 | --- | --- |
 | `<Name>.js` | The component |
-| `<Name>.scss` | Its styles. Colours are custom properties with a fallback, listed at the top. Buttons (`.btn`), form fields and type come from your site. |
+| `<Name>.scss` | Its styles, with [custom properties](#colours-and-easing) for colours and easing. Buttons (`.btn`), form fields and type come from your site. |
 | `<Name>.php` | A template part for WordPress. Its arguments are described at the top. |
 
 1. Copy the files into your project.
@@ -30,7 +30,46 @@ register(Tabs, { name: "Tabs" });
 
 The demo has this version too: choose "ES module" in the JS tab.
 
+The demo also has a button "Copy for AI". It copies all files with the options you have chosen, and what an AI has to know to adapt them.
+
 All examples work with Full and Mini. They need no other code than their own files, the library that is named on their page, and the examples that are used in their markup.
+
+## Colours and easing
+
+All examples share a few custom properties. Set them once, and every component follows:
+
+```css
+:root {
+	--color-accent: #0a7d5a;
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+| Property | Default | Used for |
+| --- | --- | --- |
+| `--color-text` | `#111218` | Text, and dark surfaces such as tooltips |
+| `--color-muted` | `#62646e` | Less important text |
+| `--color-bg` | `#fff` | The background of the page |
+| `--color-surface` | `#fff` | Panels, dialogs and menus |
+| `--color-soft` | `#f3f4f6` | Quiet areas, and buttons next to a more important one |
+| `--color-line` | `#e4e5ea` | Borders |
+| `--color-accent` | `#3355ff` | Focus, selection and progress |
+| `--color-on-accent` | `#fff` | Text on the accent colour |
+| `--color-success`, `--color-danger` | `#0f7a52`, `#d1293d` | Messages |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Whatever appears or moves to another place |
+| `--ease-in-out` | `cubic-bezier(0.75, 0, 0.25, 1)` | The zoom of the lightbox |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Large surfaces that come in from the edge |
+| `--ease-back` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Small things that go a little too far and come back |
+
+They can change at any time, for example with `document.documentElement.style.setProperty("--color-accent", "#0a7d5a")`, and for a part of the page:
+
+```html
+<section style="--color-accent: #0a7d5a">…</section>
+```
+
+The order of the files doesn't matter. Only values in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) don't replace the defaults: set them outside of the layer.
+
+What belongs to a single component, such as `--modal-width`, is on its page.
 
 ## All examples
 

@@ -1,3 +1,9 @@
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-accent: #3355ff;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 // Every control lies on the video, so they look the same in the light and the dark theme
 @mixin glass {
 	border: 1px solid rgb(255 255 255 / 0.25);
@@ -60,7 +66,7 @@
 	overflow: hidden;
 
 	&:focus-visible {
-		outline: 3px solid var(--color-accent, #3355ff);
+		outline: 3px solid var(--color-accent);
 		outline-offset: 3px;
 	}
 
@@ -124,7 +130,7 @@
 
 		// The icons change their shape, e.g. from play to pause
 		.icon-shape {
-			transition: d 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+			transition: d 0.4s var(--ease-out);
 		}
 	}
 

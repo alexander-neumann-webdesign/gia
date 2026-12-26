@@ -1,7 +1,9 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$surface: var(--color-surface, #fff);
-$soft: var(--color-soft, #f3f4f6);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-surface: #fff;
+	--color-soft: #f3f4f6;
+}
 
 dialog[data-component="Modal"] {
 	--modal-width: 28rem;
@@ -19,8 +21,8 @@ dialog[data-component="Modal"] {
 	padding: 2rem;
 	border: 0;
 	border-radius: 14px;
-	color: $text;
-	background: $surface;
+	color: var(--color-text);
+	background: var(--color-surface);
 	box-shadow: 0 24px 60px rgb(14 15 20 / 0.3);
 	opacity: 0;
 	transform: translateY(var(--modal-shift));
@@ -74,7 +76,7 @@ dialog[data-component="Modal"] {
 		border: 0;
 		border-radius: 50%;
 		color: inherit;
-		background: $soft;
+		background: var(--color-soft);
 		cursor: pointer;
 
 		&:focus-visible {

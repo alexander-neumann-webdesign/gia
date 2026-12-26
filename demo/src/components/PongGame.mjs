@@ -1,6 +1,7 @@
 export default {
 	name: "PongGame",
 	description: "Pong against the computer, drawn on a canvas. It runs at the same speed on every display.",
+	keywords: "404 arcade gimmick",
 	layout: "bare",
 	height: 480,
 	hint: "Move the mouse up and down over the preview. All options change during the game.",

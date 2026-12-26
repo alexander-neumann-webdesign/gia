@@ -82,6 +82,8 @@ class Slider extends gia.Component {
 				loop: this.options.loop,
 				align: this.options.align,
 				skipSnaps: this.options.skipSnaps,
+				// The buttons and dots change the slide at once. Embla follows the setting by itself when it changes.
+				breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
 			},
 			plugins,
 		);

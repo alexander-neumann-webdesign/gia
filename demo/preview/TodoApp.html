@@ -15,6 +15,15 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-muted: #62646e;
+  --color-line: #e4e5ea;
+  --color-soft: #f3f4f6;
+  --color-accent: #3355ff;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .todo-app {
   --todo-width: 30rem;
   max-width: var(--todo-width);
@@ -47,10 +56,10 @@
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.35rem;
-  border-bottom: 1px solid var(--color-line, #e4e5ea);
+  border-bottom: 1px solid var(--color-line);
 }
 .todo-item.is-completed .todo-text {
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
   text-decoration: line-through;
 }
 
@@ -73,27 +82,27 @@
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--color-accent, #3355ff);
+  accent-color: var(--color-accent);
 }
 
 .todo-delete-btn {
   padding: 0.3rem 0.7rem;
   border: 0;
   border-radius: 6px;
-  color: var(--color-text, #111218);
-  background: var(--color-soft, #f3f4f6);
+  color: var(--color-text);
+  background: var(--color-soft);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
 }
 .todo-delete-btn:focus-visible {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 .todo-empty {
   margin: 0;
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
 }
 
 .todo-app .visually-hidden {
@@ -108,7 +117,7 @@
 
 ::view-transition-group(*) {
   animation-duration: 0.3s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-out);
 }
 </style>
 </head>

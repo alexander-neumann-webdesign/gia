@@ -5,6 +5,7 @@ const services = [["Design", "Interfaces and systems"], ["Development", "WordPre
 export default {
 	name: "Reveal",
 	description: "Tells the styles when an element scrolls into view. Hundreds of them share one observer.",
+	keywords: "fade in on scroll animation stagger appear",
 	notes: [
 		"Everything is revealed from the start if the visitor prefers reduced motion.",
 	],

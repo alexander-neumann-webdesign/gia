@@ -1,6 +1,7 @@
 export default {
 	name: "VideoHolder",
 	description: "A muted video in a loop, as a replacement for GIFs. It only runs while it can be seen.",
+	keywords: "background video autoplay on hover",
 	notes: [
 		"If the visitor prefers reduced motion, only its button starts the video.",
 	],

@@ -1,5 +1,7 @@
 // Speeds are in pixels per frame of a 60Hz display, whatever the refresh rate of the actual display is
 const MARQUEE_FRAME = 1000 / 60;
+// A link to a place further down scrolls the whole way in a single event
+const MARQUEE_MAX_SCROLL_SPEED = 100;
 
 class Marquee extends gia.Component {
 	constructor(element) {
@@ -9,7 +11,7 @@ class Marquee extends gia.Component {
 			speed: 1, // Base scroll speed (pixels per frame at 60Hz)
 			direction: "left", // 'left' or 'right'
 			pauseOnHover: false,
-			reactToScroll: false, // Whether to react to Lenis scroll events
+			reactToScroll: false, // Speeds up while the page scrolls, and turns around when it scrolls up
 			reactToMouse: false,
 		};
 
@@ -54,6 +56,9 @@ class Marquee extends gia.Component {
 		// Scroll acceleration state
 		this.scrollVelocity = 0;
 		this.lastScrollTime = -Infinity;
+		this.lastScroll = 0;
+		this.maxScroll = 0;
+		this.turn = 1; // -1 after scrolling up: everything moves against the direction in the options
 
 		// Smooth deceleration multiplier
 		this.speedMultiplier = 1;
@@ -134,10 +139,14 @@ class Marquee extends gia.Component {
 	}
 
 	bindScroll() {
-		// Only bind scroll if lenis is active
-		if (this.options.reactToScroll && window.lenis) {
-			this.observeScroll(this.handleScroll);
-		}
+		if (!this.options.reactToScroll) return;
+		this.lastScroll = this.getScroller().scrollTop;
+		this.observeScroll(this.handleScroll);
+	}
+
+	/** Lenis can be set up to scroll a wrapper instead of the window. */
+	getScroller() {
+		return window.lenis?.rootElement || document.documentElement;
 	}
 
 	initHover() {
@@ -169,9 +178,24 @@ class Marquee extends gia.Component {
 		this.wake();
 	}
 
-	handleScroll(e) {
-		// Lenis provides e.velocity directly. Multiply by a factor to control sensitivity
-		const velocity = e.velocity * 0.5;
+	handleScroll({ scroll }) {
+		// iOS scrolls past both ends of the page and bounces back: that is no change of direction
+		if (scroll > this.maxScroll) {
+			const scroller = this.getScroller();
+			this.maxScroll = scroller.scrollHeight - scroller.clientHeight;
+		}
+		const position = Math.max(0, Math.min(scroll, this.maxScroll));
+		const distance = position - this.lastScroll;
+		this.lastScroll = position;
+		if (distance === 0) return;
+
+		// The mouse decides about the direction as well
+		if (!this.options.reactToMouse) this.turn = Math.sign(distance);
+		if (!this.isNear) return;
+
+		// Half as far as the page, along the direction of the marquee when it scrolls down
+		const factor = this.options.direction === "left" ? -0.5 : 0.5;
+		const velocity = Math.max(-MARQUEE_MAX_SCROLL_SPEED, Math.min(distance * factor, MARQUEE_MAX_SCROLL_SPEED));
 
 		if (this.prefersReducedMotion) {
 			this.pendingShift += velocity;
@@ -392,7 +416,8 @@ class Marquee extends gia.Component {
 		this.lastTime = time;
 
 		const { isDragging, isHovered } = this.state;
-		const targetMultiplier = isDragging ? 0 : this.options.pauseOnHover && isHovered ? 0.5 : 1;
+		// Below 0 it turns around, and slows down for that like for everything else
+		const targetMultiplier = isDragging ? 0 : (this.options.pauseOnHover && isHovered ? 0.5 : 1) * this.turn;
 
 		// Frame-rate independent exponential smoothing
 		const decay = Math.pow(0.9, timeScale);

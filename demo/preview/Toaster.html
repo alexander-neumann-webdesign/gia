@@ -15,6 +15,17 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-muted: #62646e;
+  --color-surface: #fff;
+  --color-soft: #f3f4f6;
+  --color-line: #e4e5ea;
+  --color-success: #0f7a52;
+  --color-danger: #d1293d;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .gia-toaster {
   --toaster-width: 356px;
   --toaster-edge: 24px;
@@ -44,15 +55,15 @@
   gap: 2px;
   width: 100%;
   padding: 14px 16px;
-  border: 1px solid var(--color-line, #e4e5ea);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  color: var(--color-text, #111218);
-  background: var(--color-surface, #fff);
+  color: var(--color-text);
+  background: var(--color-surface);
   box-shadow: 0 6px 20px rgba(14, 15, 20, 0.12);
   font-size: 0.875rem;
   pointer-events: auto;
   transform-origin: bottom center;
-  transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+  transition: transform 0.4s var(--ease-out), opacity 0.4s var(--ease-out);
   will-change: transform, opacity;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -61,10 +72,10 @@
   }
 }
 .gia-toast[data-type=success] .gia-toast-title {
-  color: var(--color-success, #0f7a52);
+  color: var(--color-success);
 }
 .gia-toast[data-type=error] .gia-toast-title {
-  color: var(--color-danger, #d1293d);
+  color: var(--color-danger);
 }
 .gia-toast:has(.gia-toast-close) {
   padding-right: 44px;
@@ -75,7 +86,7 @@
 }
 
 .gia-toast-desc {
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
 }
 
 .gia-toast-close {
@@ -89,13 +100,13 @@
   padding: 0;
   border: 0;
   border-radius: 6px;
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
   background: none;
   cursor: pointer;
 }
 .gia-toast-close:hover {
-  color: var(--color-text, #111218);
-  background: var(--color-soft, #f3f4f6);
+  color: var(--color-text);
+  background: var(--color-soft);
 }
 
 .gia-toaster[data-is-expanded=false] .gia-toast {

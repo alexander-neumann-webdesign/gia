@@ -3,6 +3,7 @@ const text = `<h2 data-component="SplitText" {{options}}>Good design is <em>quie
 export default {
 	name: "SplitText",
 	description: "Splits a text into lines, words or characters that can be animated one by one. Bold words, links and emoji survive it.",
+	keywords: "text reveal headline masked animation stagger",
 	notes: [
 		"Screen readers get the text in one piece, with its links.",
 		"Leaves the text in one piece for everyone if the visitor prefers reduced motion.",

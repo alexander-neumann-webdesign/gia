@@ -1,19 +1,21 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$line: var(--color-muted, #62646e);
-$soft: var(--color-soft, #f3f4f6);
-$success: var(--color-success, #0f7a52);
-$danger: var(--color-danger, #d1293d);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-muted: #62646e;
+	--color-soft: #f3f4f6;
+	--color-success: #0f7a52;
+	--color-danger: #d1293d;
+}
 
 button[data-component="ClipboardCopy"] {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.75rem;
 	padding: 0.75rem 1.25rem;
-	border: 2px dashed $line;
+	border: 2px dashed var(--color-muted);
 	border-radius: 10px;
-	color: $text;
-	background: $soft;
+	color: var(--color-text);
+	background: var(--color-soft);
 	font: 600 1.25rem/1.2 ui-monospace, Menlo, Consolas, monospace;
 	cursor: pointer;
 	transition: color 0.2s ease, border-color 0.2s ease;
@@ -24,13 +26,13 @@ button[data-component="ClipboardCopy"] {
 	}
 
 	&[data-status="copied"] {
-		border-color: $success;
-		color: $success;
+		border-color: var(--color-success);
+		color: var(--color-success);
 	}
 
 	&[data-status="error"] {
-		border-color: $danger;
-		color: $danger;
+		border-color: var(--color-danger);
+		color: var(--color-danger);
 	}
 
 	// Both texts lie on top of each other, so the button is always as wide as the longer one

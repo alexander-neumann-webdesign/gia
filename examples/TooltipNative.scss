@@ -1,6 +1,9 @@
-// Colours: set the custom properties on :root, or replace the values here
-$tooltip: var(--color-text, #111218);
-$on-tooltip: var(--color-bg, #fff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-bg: #fff;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 // A triangle outside of one edge of the tooltip. It begins one pixel inside, so there is no gap in between.
 @mixin arrow($edge) {
@@ -36,8 +39,8 @@ $on-tooltip: var(--color-bg, #fff);
 	padding: 0.45rem 0.85rem;
 	border: 0;
 	border-radius: 8px;
-	color: $on-tooltip;
-	background: $tooltip;
+	color: var(--color-bg);
+	background: var(--color-text);
 	font-size: 0.875rem;
 	font-weight: 500;
 	white-space: nowrap;
@@ -48,9 +51,9 @@ $on-tooltip: var(--color-bg, #fff);
 	// element to element within a group
 	transition:
 		opacity 0.3s ease,
-		inset var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1),
-		width var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1),
-		height var(--tooltip-duration) cubic-bezier(0.16, 1, 0.3, 1),
+		inset var(--tooltip-duration) var(--ease-out),
+		width var(--tooltip-duration) var(--ease-out),
+		height var(--tooltip-duration) var(--ease-out),
 		overlay 0.3s allow-discrete,
 		display 0.3s allow-discrete;
 

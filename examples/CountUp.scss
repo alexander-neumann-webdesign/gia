@@ -1,4 +1,17 @@
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-component="CountUp"] {
+	--number-flow-mask-height: 0.15em;
+
 	// Every digit is equally wide, so the number doesn't jitter while it counts
 	font-variant-numeric: tabular-nums;
+
+	// With the option "rolling". The digits fade out above and below the line, over the height that is set above.
+	// The line doesn't get higher for that.
+	number-flow {
+		margin-block: calc(var(--number-flow-mask-height) * -1);
+	}
 }

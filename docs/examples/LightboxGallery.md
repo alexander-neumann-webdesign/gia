@@ -43,7 +43,7 @@ Once per page. The component turns `data-src` and `data-href` into `src` and `hr
 | `hideAnimationDuration` | number (ms) | `300` | Time it takes to close. |
 | `bgOpacity` | number | `0.96` | How much of the page shines through: 1 is nothing. |
 | `padding` | object | `{"top":48,"bottom":48,"left":12,"right":12}` | Space around the image in pixels. |
-| `easing` | string | `"cubic-bezier(0.75, 0, 0.25, 1)"` | The curve of the animation. |
+| `easing` | string | `"var(--ease-in-out, ease-in-out)"` | The curve of the animation. A custom property works as well. |
 
 Set them [in the markup](../options.md): together as JSON in `data-options`, or one by one, e.g. `data-show-hide-animation-type`. Lists only work as JSON.
 

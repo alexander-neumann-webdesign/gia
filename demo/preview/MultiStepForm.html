@@ -15,6 +15,12 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-muted: #62646e;
+  --color-success: #0f7a52;
+  --color-danger: #d1293d;
+}
+
 [data-component=Form] {
   --form-gap: 1.25rem;
 }
@@ -42,7 +48,7 @@
   cursor: pointer;
 }
 [data-component=Form] [aria-invalid=true] {
-  border-color: var(--color-danger, #d1293d);
+  border-color: var(--color-danger);
 }
 [data-component=Form] [data-ref=submitBtn] {
   justify-self: start;
@@ -55,17 +61,24 @@
   font-weight: 600;
 }
 [data-component=Form] .form-success {
-  color: var(--color-success, #0f7a52);
-  background: color-mix(in srgb, var(--color-success, #0f7a52) 12%, transparent);
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
 }
 [data-component=Form] .form-error {
-  color: var(--color-danger, #d1293d);
-  background: color-mix(in srgb, var(--color-danger, #d1293d) 12%, transparent);
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
 }
-[data-component=Form] .form-hint {
+[data-component=Form] .form-hint,
+[data-component=Form] .form-message {
   margin: 0.35rem 0 0;
-  color: var(--color-muted, #62646e);
+  color: var(--color-muted);
   font-size: 0.875rem;
+}
+[data-component=Form] .form-message {
+  color: var(--color-danger);
+}
+[data-component=Form] .form-message:empty {
+  margin: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -79,6 +92,12 @@
     rotate: 360deg;
   }
 }
+:where(:root) {
+  --color-muted: #62646e;
+  --color-line: #e4e5ea;
+  --color-accent: #3355ff;
+}
+
 [data-component=MultiStepForm] [hidden] {
   display: none !important;
 }
@@ -92,8 +111,8 @@
 [data-component=MultiStepForm] .step-indicator {
   padding: 0.6rem 0 0;
   border: 0;
-  border-top: 4px solid var(--color-line, #e4e5ea);
-  color: var(--color-muted, #62646e);
+  border-top: 4px solid var(--color-line);
+  color: var(--color-muted);
   background: none;
   font: inherit;
   font-weight: 600;
@@ -102,15 +121,15 @@
   transition: border-color 0.2s ease;
 }
 [data-component=MultiStepForm] .step-indicator.is-active {
-  border-color: var(--color-accent, #3355ff);
-  color: var(--color-accent, #3355ff);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 [data-component=MultiStepForm] .step-indicator:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 [data-component=MultiStepForm] .step-indicator:focus-visible {
-  outline: 2px solid var(--color-accent, #3355ff);
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 [data-component=MultiStepForm] [data-ref="MultiStepForm:step"] {

@@ -15,8 +15,16 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 [data-component=CountUp] {
+  --number-flow-mask-height: 0.15em;
   font-variant-numeric: tabular-nums;
+}
+[data-component=CountUp] number-flow {
+  margin-block: calc(var(--number-flow-mask-height) * -1);
 }
 </style>
 <style>
@@ -31,6 +39,7 @@
 	requests per second
 </p>
 </div>
+<script id="number-flow-js" type="module" data-src="https://cdn.jsdelivr.net/npm/number-flow@0.6.2/+esm"></script>
 <script src="../../dist/gia.full.umd.js"></script>
 <script src="../../examples/CountUp.js"></script>
 <script src="../assets/js/shared.js"></script>

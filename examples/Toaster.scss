@@ -1,11 +1,14 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$muted: var(--color-muted, #62646e);
-$surface: var(--color-surface, #fff);
-$soft: var(--color-soft, #f3f4f6);
-$line: var(--color-line, #e4e5ea);
-$success: var(--color-success, #0f7a52);
-$danger: var(--color-danger, #d1293d);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-muted: #62646e;
+	--color-surface: #fff;
+	--color-soft: #f3f4f6;
+	--color-line: #e4e5ea;
+	--color-success: #0f7a52;
+	--color-danger: #d1293d;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 .gia-toaster {
 	--toaster-width: 356px;
@@ -40,15 +43,15 @@ $danger: var(--color-danger, #d1293d);
 	gap: 2px;
 	width: 100%;
 	padding: 14px 16px;
-	border: 1px solid $line;
+	border: 1px solid var(--color-line);
 	border-radius: 10px;
-	color: $text;
-	background: $surface;
+	color: var(--color-text);
+	background: var(--color-surface);
 	box-shadow: 0 6px 20px rgb(14 15 20 / 0.12);
 	font-size: 0.875rem;
 	pointer-events: auto;
 	transform-origin: bottom center;
-	transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), opacity 0.4s cubic-bezier(0.2, 0, 0, 1);
+	transition: transform 0.4s var(--ease-out), opacity 0.4s var(--ease-out);
 	will-change: transform, opacity;
 
 	// Toasts only fade in and out, and take their place in the stack at once
@@ -57,11 +60,11 @@ $danger: var(--color-danger, #d1293d);
 	}
 
 	&[data-type="success"] .gia-toast-title {
-		color: $success;
+		color: var(--color-success);
 	}
 
 	&[data-type="error"] .gia-toast-title {
-		color: $danger;
+		color: var(--color-danger);
 	}
 
 	&:has(.gia-toast-close) {
@@ -74,7 +77,7 @@ $danger: var(--color-danger, #d1293d);
 }
 
 .gia-toast-desc {
-	color: $muted;
+	color: var(--color-muted);
 }
 
 .gia-toast-close {
@@ -88,13 +91,13 @@ $danger: var(--color-danger, #d1293d);
 	padding: 0;
 	border: 0;
 	border-radius: 6px;
-	color: $muted;
+	color: var(--color-muted);
 	background: none;
 	cursor: pointer;
 
 	&:hover {
-		color: $text;
-		background: $soft;
+		color: var(--color-text);
+		background: var(--color-soft);
 	}
 }
 

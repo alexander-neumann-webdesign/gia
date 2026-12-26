@@ -3,6 +3,7 @@ import { fakeServer } from "../parts.mjs";
 export default {
 	name: "MultiStepForm",
 	description: "Splits a form into steps. The next one opens once the fields before it are valid, and the Form component sends it.",
+	keywords: "wizard survey progress",
 	layout: "wide",
 	height: 440,
 	hint: "Nothing is sent: the preview answers itself after a second.",

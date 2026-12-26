@@ -1,8 +1,10 @@
-// Colours: set the custom properties on :root, or replace the values here
-$text: var(--color-text, #111218);
-$bg: var(--color-bg, #fff);
-$line: var(--color-line, #e4e5ea);
-$accent: var(--color-accent, #3355ff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-text: #111218;
+	--color-bg: #fff;
+	--color-line: #e4e5ea;
+	--color-accent: #3355ff;
+}
 
 // noUiSlider brings its own styles. They are loaded later than this file, so the rules need to be more
 // specific than those.
@@ -16,7 +18,7 @@ $accent: var(--color-accent, #3355ff);
 		margin: calc((var(--range-handle) - var(--range-track)) / 2) calc(var(--range-handle) / 2);
 		border: 0;
 		border-radius: 100px;
-		background: $line;
+		background: var(--color-line);
 		box-shadow: none;
 	}
 
@@ -25,7 +27,7 @@ $accent: var(--color-accent, #3355ff);
 	}
 
 	.noUi-connect {
-		background: $accent;
+		background: var(--color-accent);
 	}
 
 	.noUi-horizontal .noUi-handle {
@@ -33,10 +35,10 @@ $accent: var(--color-accent, #3355ff);
 		right: calc(var(--range-handle) / -2);
 		width: var(--range-handle);
 		height: var(--range-handle);
-		border: 3px solid $bg;
+		border: 3px solid var(--color-bg);
 		border-radius: 50%;
-		background: $accent;
-		box-shadow: 0 0 0 1px $accent;
+		background: var(--color-accent);
+		box-shadow: 0 0 0 1px var(--color-accent);
 		cursor: grab;
 
 		&:active {
@@ -44,7 +46,7 @@ $accent: var(--color-accent, #3355ff);
 		}
 
 		&:focus-visible {
-			outline: 2px solid $accent;
+			outline: 2px solid var(--color-accent);
 			outline-offset: 4px;
 		}
 
@@ -60,8 +62,8 @@ $accent: var(--color-accent, #3355ff);
 		padding: 0.1rem 0.5rem;
 		border: 0;
 		border-radius: 5px;
-		color: $bg;
-		background: $text;
+		color: var(--color-bg);
+		background: var(--color-text);
 		font-size: 0.8125rem;
 		font-variant-numeric: tabular-nums;
 	}

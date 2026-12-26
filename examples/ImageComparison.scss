@@ -1,7 +1,9 @@
-// Colours: set the custom properties on :root, or replace the values here
-$handle: var(--color-surface, #fff);
-$on-handle: var(--color-text, #111218);
-$accent: var(--color-accent, #3355ff);
+// Shared by all examples. Your own values on :root win over these, and can change at any time.
+:where(:root) {
+	--color-surface: #fff;
+	--color-text: #111218;
+	--color-accent: #3355ff;
+}
 
 .image-comparison {
 	--handle-size: 44px;
@@ -64,7 +66,7 @@ $accent: var(--color-accent, #3355ff);
 		z-index: 1;
 		width: var(--handle-line);
 		margin-left: calc(var(--handle-line) / -2);
-		background: $handle;
+		background: var(--color-surface);
 		pointer-events: none;
 	}
 
@@ -77,8 +79,8 @@ $accent: var(--color-accent, #3355ff);
 		width: var(--handle-size);
 		height: var(--handle-size);
 		border-radius: 50%;
-		color: $on-handle;
-		background: $handle;
+		color: var(--color-text);
+		background: var(--color-surface);
 		translate: -50% -50%;
 
 		svg {
@@ -87,7 +89,7 @@ $accent: var(--color-accent, #3355ff);
 	}
 
 	&__slider:focus-visible ~ &__handle &__handle-button {
-		outline: 3px solid $accent;
+		outline: 3px solid var(--color-accent);
 		outline-offset: 2px;
 	}
 

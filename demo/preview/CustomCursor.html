@@ -15,6 +15,13 @@
 </script>
 <link rel="stylesheet" href="../assets/css/preview.css">
 <style data-preview-styles>
+:where(:root) {
+  --color-text: #111218;
+  --color-bg: #fff;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @media (pointer: fine) {
   html:has([data-component=CustomCursor][data-cursor-state]),
   html:has([data-component=CustomCursor][data-cursor-state]) a,
@@ -49,10 +56,10 @@
   margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
   border: 2px solid transparent;
   border-radius: 50%;
-  color: var(--color-bg, #fff);
-  background-color: var(--color-text, #111218);
+  color: var(--color-bg);
+  background-color: var(--color-text);
   overflow: hidden;
-  transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: 0.3s var(--ease-out);
   transition-property: width, height, margin, border-radius, border-color, background-color;
   will-change: transform;
 }
@@ -102,13 +109,13 @@
 
 [data-cursor-state=magnetic] .custom-cursor__dot,
 [data-cursor-state=stick] .custom-cursor__dot {
-  border-color: var(--color-text, #111218);
+  border-color: var(--color-text);
   background-color: transparent;
 }
 
 [data-magnetic],
 [data-cursor-stick] {
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.6s var(--ease-back);
 }
 [data-magnetic].is-magnetic-active,
 [data-cursor-stick].is-magnetic-active {

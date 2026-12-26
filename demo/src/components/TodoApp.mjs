@@ -1,6 +1,7 @@
 export default {
 	name: "TodoApp",
 	description: "A list of tasks that is still there after a reload, and that tells screen readers what has changed.",
+	keywords: "checklist local storage",
 	layout: "wide",
 	height: 400,
 	options: {

@@ -8,6 +8,8 @@ A slider that can be swiped, dragged and moved with a trackpad, with dots, butto
 
 **Needs** Embla Carousel, which is loaded on demand. Put the [tags of the library](#library) on the page.
 
+- The buttons and dots change the slide without an animation if the visitor prefers reduced motion, and `tween` and `parallax` don't move anything. Swiping and dragging still work.
+
 ## Markup
 
 ```html
