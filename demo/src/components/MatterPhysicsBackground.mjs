@@ -3,6 +3,9 @@ const palette = ["#3355ff", "#8ea2ff", "#ff6f7d", "#ffb93d", "#22c08b"];
 export default {
 	name: "MatterPhysicsBackground",
 	description: "Shapes that fall, bounce and can be thrown around behind the content of a section. It rests while it can't be seen.",
+	notes: [
+		"Moves at the same speed at every refresh rate.",
+	],
 	layout: "bare",
 	height: 520,
 	hint: "Click to drop a shape, or drag one of them.",

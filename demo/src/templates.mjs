@@ -59,7 +59,7 @@ ${["ThemeToggle", ...examples].map((name) => `<script src="${base}../examples/${
 const header = ({ base, hasSidebar }) => `<header class="bar">
 	<a class="brand" href="${base}index.html">Gia<span>Examples</span></a>
 	<div class="bar__links">
-		<a href="${REPOSITORY}#readme">Documentation</a>
+		<a href="${REPOSITORY}/blob/master/docs/readme.md">Documentation</a>
 		<a class="icon-button" href="${REPOSITORY}" aria-label="Gia on GitHub" title="GitHub">${ICONS.github}</a>
 		${themeToggle}
 		${hasSidebar ? `<button type="button" class="icon-button bar__menu" popovertarget="navigation" aria-label="All components">${ICONS.menu}</button>` : ""}
@@ -196,7 +196,7 @@ export const presetValues = (component, preset = component.presets[0]) => {
 	return values;
 };
 
-const presetHtml = (component, preset = component.presets[0]) => {
+export const presetHtml = (component, preset = component.presets[0]) => {
 	const values = presetValues(component, preset);
 	return renderHtml(preset.html || component.html, changedOptions(component.options, values.options), { ...values.options, ...values.attributes });
 };
@@ -207,7 +207,7 @@ const asset = ({ type, id, url, integrity, module }) => {
 		? `<link id="${id}" rel="stylesheet" data-href="${url}"${check}>`
 		: `<script id="${id}"${module ? ` type="module"` : ""} data-src="${url}"${check}></script>`;
 };
-const assetTags = (component) => (component.assets || []).map(asset).join("\n");
+export const assetTags = (component) => (component.assets || []).map(asset).join("\n");
 
 export const componentPage = ({ component, sources, size, categories, previous, next }) => {
 	const values = presetValues(component);

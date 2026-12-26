@@ -1,6 +1,11 @@
 export default {
 	name: "Modal",
 	description: "A native dialog that fades in and out, with a link of its own: the ID in the URL opens it, and the back button closes it.",
+	notes: [
+		'Open or close it from JavaScript with its state: `gia.getComponentFromElement("my-modal").setState({ isOpen: true })`.',
+		"Only fades if the visitor prefers reduced motion.",
+		"`BottomSheet`, `LightboxGallery`, `Modal` and `OffCanvasMenu` can be open on top of each other: Escape closes only the one on top, and the page behind them stays locked until the last one is closed.",
+	],
 	layout: "center",
 	height: 440,
 	url: true,

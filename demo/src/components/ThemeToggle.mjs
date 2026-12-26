@@ -1,6 +1,9 @@
 export default {
 	name: "ThemeToggle",
 	description: "Switches between a light and a dark theme and remembers the choice. Until there is one, it follows the system.",
+	notes: [
+		"Emits `theme:change` with `{ storageKey, theme }` on the event bus. Other toggles with the same `storageKey` follow it.",
+	],
 	layout: "center",
 	height: 320,
 	hint: "This only changes the preview. The switch in the navigation is the same component with another storageKey.",

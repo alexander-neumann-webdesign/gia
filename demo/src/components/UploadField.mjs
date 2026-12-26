@@ -1,6 +1,9 @@
 export default {
 	name: "UploadField",
 	description: "A field that files can be dropped onto. They are listed below each other, and each can be removed again before the form is sent.",
+	notes: [
+		"Dropped files have to match the `accept` attribute too. The others are named in a message.",
+	],
 	layout: "wide",
 	height: 380,
 	hint: "Nothing is uploaded: the files stay in the field until a form is sent.",

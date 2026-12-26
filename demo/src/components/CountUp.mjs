@@ -1,6 +1,9 @@
 export default {
 	name: "CountUp",
 	description: "Counts up to a number as soon as it can be seen. It reads the number, its unit and its format from the text.",
+	notes: [
+		"Reads and writes other number formats such as `1.234,56` with the options `separator` and `decimal`.",
+	],
 	layout: "center",
 	height: 320,
 	hint: "The button above the preview starts it again.",

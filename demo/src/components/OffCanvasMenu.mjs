@@ -3,6 +3,11 @@ import { article } from "../parts.mjs";
 export default {
 	name: "OffCanvasMenu",
 	description: "A menu that slides in from the side. Until it is closed, neither the mouse nor the keyboard reaches the page behind it.",
+	notes: [
+		'Open or close it from JavaScript with its state: `gia.getComponentFromElement("main-menu").setState({ isOpen: true })`.',
+		"Fades instead of sliding if the visitor prefers reduced motion.",
+		"`BottomSheet`, `LightboxGallery`, `Modal` and `OffCanvasMenu` can be open on top of each other: Escape closes only the one on top, and the page behind them stays locked until the last one is closed.",
+	],
 	layout: "page",
 	height: 460,
 	options: {

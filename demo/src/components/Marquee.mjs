@@ -10,6 +10,9 @@ const images = marquee([1, 2, 3, 6, 5, 8].map((number) => `<img src="../assets/i
 export default {
 	name: "Marquee",
 	description: "Items that pass by without end. It can be dragged and thrown, and at a constant speed the browser animates it without any JavaScript.",
+	notes: [
+		"JavaScript only takes over while a drag, hover, scroll or mouse movement changes the speed.",
+	],
 	layout: "middle",
 	height: 320,
 	hint: "Drag it with the mouse.",

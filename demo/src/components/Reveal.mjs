@@ -5,6 +5,9 @@ const services = [["Design", "Interfaces and systems"], ["Development", "WordPre
 export default {
 	name: "Reveal",
 	description: "Tells the styles when an element scrolls into view. Hundreds of them share one observer.",
+	notes: [
+		"Everything is revealed from the start if the visitor prefers reduced motion.",
+	],
 	layout: "full",
 	height: 460,
 	hint: "Scroll down inside the preview.",
