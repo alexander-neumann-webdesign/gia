@@ -238,6 +238,40 @@ for (const tier of ["full", "mini"]) {
 			<div>${[1, 2, 3].map((i) => `<div role="tabpanel" data-ref="panel" id="p${i}" ${i > 1 ? "hidden" : ""} style="height:${i * 50}px">Panel ${i}</div>`).join("")}</div></div>`;
 		const visiblePanels = () => [...document.querySelectorAll("[role=tabpanel]")].filter((p) => p.offsetParent && getComputedStyle(p).position !== "absolute").map((p) => p.id);
 
+		test("Marquee doesn't multiply its items when it is mounted again, and the keyboard gets to each link once", async ({ page }) => {
+			await openExample(page, tier, "Marquee", `<div data-component="Marquee" style="display:flex;overflow:hidden"><div data-ref="track" style="display:flex">
+				<a href="#a" id="a">One</a><span>Two <button>Button</button></span><input type="text"></div></div><button id="after">after</button>`);
+			const count = () => page.evaluate(() => {
+				const track = document.querySelector("[data-ref=track]");
+				return { links: track.querySelectorAll("a").length, wrappers: track.children.length };
+			});
+			await expect.poll(async () => (await count()).wrappers).toBeGreaterThan(2);
+			const first = await count();
+			expect(first.links).toBe(first.wrappers);
+			for (const remount of [
+				() => (gia.removeComponents(), gia.loadComponents()),
+				// Turbo stores a copy of the page with everything that the components have added
+				() => {
+					const copy = document.body.cloneNode(true);
+					gia.removeComponents();
+					document.body.replaceWith(copy);
+					gia.loadComponents();
+				},
+			]) {
+				await page.evaluate(remount);
+				await page.waitForTimeout(300);
+				expect(await count()).toEqual(first);
+				expect(await page.evaluate(() => document.querySelectorAll("#a:not([aria-hidden] *)").length)).toBe(1);
+			}
+			await page.evaluate(() => document.querySelector("#a:not([aria-hidden] *)").focus());
+			const focused = [];
+			for (let i = 0; i < 3; i++) {
+				await page.keyboard.press("Tab");
+				focused.push(await page.evaluate(() => document.activeElement.id || document.activeElement.localName));
+			}
+			expect(focused).toEqual(["button", "input", "after"]);
+		});
+
 		test("Tabs shows the panel of the last tab that was clicked, however quickly", async ({ page }) => {
 			await openExample(page, tier, "Tabs", tabs);
 			await frames(page, 5);
